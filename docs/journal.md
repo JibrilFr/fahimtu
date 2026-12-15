@@ -2,6 +2,12 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 15/12/2026 — Choix validés, dépôt renommé
+
+- L'utilisateur valide tous les choix de la phase 0. Ils passent dans le cahier des charges (annexe E), et `docs/choix-a-valider.md` est vidé.
+- Dépôt GitHub renommé : **https://github.com/JibrilFr/fahimtu** (toujours privé). L'ancienne adresse redirige vers la nouvelle.
+- Lancement de la vérification de **tous les mots restants** (au-delà du palier 80 %), à la demande de l'utilisateur, avec de nombreux assistants en parallèle.
+
 ## 15/12/2026 — Nom de l'appli et correction de Hamidullah
 
 - **Nom choisi par l'utilisateur : Fahimtu** (فَهِمْتُ, « j'ai compris »).
@@ -22,7 +28,7 @@ La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 ## 15/12/2026 — Phase 0 : pipeline de données
 
 **Dépôt**
-- Dépôt Git local et dépôt GitHub **privé** créé : https://github.com/JibrilFr/coran-mots (nom provisoire). Commits signés avec l'adresse anonyme de GitHub.
+- Dépôt Git local et dépôt GitHub **privé** créé : https://github.com/JibrilFr/coran-mots (nom provisoire, renommé fahimtu ensuite). Commits signés avec l'adresse anonyme de GitHub.
 - Ajout de `README.md`, `CREDITS.md` (sources et licences) et `pipeline/README.md`.
 
 **Téléchargements** (`pipeline/telecharger.py`, moins de 30 Mo, rangés dans `sources/`, ignoré par Git) :
