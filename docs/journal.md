@@ -2,6 +2,11 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 15/12/2026 — Précisions après la phase 0
+
+- Cahier des charges, §7 : la mention « déjà connu en français » est une aide pour retenir le mot. Elle ne le retire pas du parcours ; seul le bouton « Je le connais déjà » le fait, à l'initiative de l'utilisateur.
+- Noms d'appli proposés à l'utilisateur. Nombre de dépôts GitHub portant chaque nom, vérifié avec `gh search repos` : tafham 0, qalamot 0, kalimatic 0, yafham 1, fahimtu 3, lafdh 3, jidhr 7, kalimaty 8.
+
 ## 15/12/2026 — Phase 0 : pipeline de données
 
 **Dépôt**

@@ -326,6 +326,12 @@ Validé le 15/12/2026, de haut en bas :
 | **Famille de la racine** | Les mots de la même racine, avec leur sens et leur nombre d'occurrences, **colorés selon leur nature**, cliquables | Si le mot a une racine |
 | **Dans le Coran** | Les versets où le mot apparaît, avec le mot surligné : les premiers, puis « Voir les N versets » | Toujours |
 | **Aides-mémoire** | Icône pour les noms concrets (🐄 بَقَرَة), mention « déjà connu en français » (salât, jannah, dounya, sabr…), **note personnelle** libre | Si disponible |
+
+**La mention « déjà connu en français »** (précisé le 15/12/2026) est **une aide pour retenir le mot, pas un tri**.
+- Le mot reste dans le parcours, comme les autres. Rien n'est retiré automatiquement.
+- Sur la fiche et au verso des cartes, une ligne s'affiche : « Tu connais sûrement déjà ce mot : salât ». Faire le lien avec un mot connu aide à le retenir.
+- À la première présentation de ces mots, le bouton « Je le connais déjà » est mis en avant. C'est l'utilisateur qui décide de l'utiliser.
+- Quand le sens courant en français diffère du sens dans le Coran, la mention le dit : « En français, chahîd veut dire martyr ; ici, c'est surtout témoin. » C'est aussi un piège à éviter, donc une chose utile à apprendre.
 | **Actions** | Garder · Je le connais déjà | Toujours |
 | **Navigation** | **Mot précédent / mot suivant du verset**, sans fermer la fiche : on lit le verset mot par mot | Ouvert depuis le Coran |
 | Signaler une erreur | Lien discret qui ouvre **un e-mail déjà rempli** (le mot, sa référence, la version de l'appli) vers l'adresse du projet. Pas de compte nécessaire. **E-mail seulement** (décidé le 15/12/2026) : on recopie ensuite les signalements utiles sur GitHub. | Toujours |
