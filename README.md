@@ -7,7 +7,7 @@ Appli Android gratuite, sans compte, sans publicité et 100 % hors ligne, pour *
 ## Le principe
 
 - **451 mots** suffisent pour comprendre **80 %** des mots du Coran, **1 074** pour 90 %, **1 956** pour 95 %. Ces chiffres sont calculés par nous à partir de la morphologie du Coran (voir `pipeline/`).
-- Les sens français sont **vérifiés en croisant plusieurs sources** avant d'être publiés.
+- Les sens français sont **vérifiés en croisant plusieurs sources** : c'est fait pour les 4 805 mots du Coran et leurs 1 651 racines.
 
 ## Organisation du dépôt
 

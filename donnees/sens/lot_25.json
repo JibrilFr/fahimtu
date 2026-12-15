@@ -1,0 +1,1276 @@
+{
+  "lot": "lot_25",
+  "mots": [
+    {
+      "lemme": "ساحِر",
+      "sens": "magicien, sorcier",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pluriel سَحَرَة : les magiciens de Pharaon (7:113). Les mécréants traitaient aussi les prophètes de « magicien » (10:2)."
+    },
+    {
+      "lemme": "أَعَدَّ",
+      "sens": "préparer, tenir prêt",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Le plus souvent, Allah qui a préparé un châtiment ou une récompense : وَأَعَدَّ لَهُ عَذَابًا عَظِيمًا (4:93). À ne pas confondre avec عَدَّ (compter)."
+    },
+    {
+      "lemme": "مَكْر",
+      "sens": "ruse, stratagème, complot",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Dit aussi d'Allah (مَكْرَ اللَّهِ, 7:99) : Sa riposte imprévue, qui déjoue les ruses des comploteurs."
+    },
+    {
+      "lemme": "وَفَّى",
+      "sens": "rétribuer pleinement",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout au passif, pour le Jour du Jugement : وَوُفِّيَتْ كُلُّ نَفْسٍ مَا كَسَبَتْ « chaque âme sera pleinement rétribuée » (3:25). En 53:37 : Ibrâhîm « qui a pleinement tenu ses engagements »."
+    },
+    {
+      "lemme": "أَتَمَّ",
+      "sens": "compléter, parachever, accomplir",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "أَتْمَمْتُ عَلَيْكُمْ نِعْمَتِي « J'ai parachevé sur vous Mon bienfait » (5:3) ; وَأَتِمُّوا الْحَجَّ « accomplissez le hajj » (2:196)."
+    },
+    {
+      "lemme": "أَغْنَى",
+      "sens": "servir à, être utile, enrichir",
+      "forme_de_base": null,
+      "sens_contexte": [
+        {
+          "sens": "servir à, être utile (à rien)",
+          "part": 0.53,
+          "gloses_en": [
+            "availed",
+            "avail",
+            "has availed"
+          ],
+          "exemple": "7:48"
+        },
+        {
+          "sens": "enrichir",
+          "part": 0.2,
+          "gloses_en": [
+            "allah had enriched them",
+            "enriches"
+          ],
+          "exemple": "9:74"
+        },
+        {
+          "sens": "habiter, prospérer (en un lieu)",
+          "part": 0.27,
+          "gloses_en": [
+            "they prospered",
+            "they lived",
+            "it had flourished"
+          ],
+          "exemple": "7:92"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout au négatif : مَا أَغْنَى عَنْهُ مَالُهُ « sa fortune ne lui a servi à rien » (111:2). Le corpus range aussi ici كَأَن لَّمْ يَغْنَوْا فِيهَا « comme s'ils n'y avaient jamais prospéré » (7:92, 10:24, 11:68, 11:95), qui vient d'un autre verbe (غَنِيَ : habiter, prospérer)."
+    },
+    {
+      "lemme": "يُبْدِيَ",
+      "sens": "montrer, divulguer, dévoiler",
+      "forme_de_base": "أَبْدَى",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Contraire de كَتَمَ (cacher) : مَا تُبْدُونَ وَمَا كُنتُمْ تَكْتُمُونَ « ce que vous divulguez et ce que vous cachiez » (2:33). Employé seulement au présent ; forme de dictionnaire : le passé أَبْدَى (de بَدَا, apparaître)."
+    },
+    {
+      "lemme": "مَقام",
+      "sens": "place, station, rang",
+      "forme_de_base": null,
+      "sens_contexte": [
+        {
+          "sens": "lieu, place, station",
+          "part": 0.79,
+          "gloses_en": [
+            "standing place",
+            "position",
+            "place",
+            "their place",
+            "my stay",
+            "station"
+          ],
+          "exemple": "2:125"
+        },
+        {
+          "sens": "comparution (devant Allah)",
+          "part": 0.21,
+          "gloses_en": [
+            "standing",
+            "standing before me"
+          ],
+          "exemple": "55:46"
+        }
+      ],
+      "categorie": "nom",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "مَقَامُ إِبْرَاهِيمَ : la station d'Ibrâhîm, à La Mecque (2:125). وَلِمَنْ خَافَ مَقَامَ رَبِّهِ « pour qui aura craint de comparaître devant son Seigneur » (55:46)."
+    },
+    {
+      "lemme": "مَدَّ",
+      "sens": "étendre, prolonger, accroître",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "مَدَّ الْأَرْضَ : Il a étendu la terre (13:3). لَا تَمُدَّنَّ عَيْنَيْكَ « ne tends pas les yeux » vers ce que d'autres ont reçu (15:88). En 2:15 : Il les laisse s'enfoncer dans leur transgression."
+    },
+    {
+      "lemme": "حَفِيظ",
+      "sens": "gardien, qui préserve",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Allah et ses attributs",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Dit d'Allah : إِنَّ رَبِّي عَلَىٰ كُلِّ شَيْءٍ حَفِيظٌ (11:57). Souvent au négatif pour le Prophète : « Nous ne t'avons pas envoyé comme gardien » (4:80). Pluriel حَفَظَة : les anges gardiens (6:61)."
+    },
+    {
+      "lemme": "يَحْذَرُ",
+      "sens": "se méfier, prendre garde, craindre",
+      "forme_de_base": "حَذِرَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout à l'impératif : فَاحْذَرُوهُمْ « méfiez-vous d'eux » (64:14). Employé seulement au présent et à l'impératif ; forme de dictionnaire : le passé حَذِرَ."
+    },
+    {
+      "lemme": "عَرَبِيّ",
+      "sens": "arabe",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Parole et savoir",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Presque toujours قُرْآنًا عَرَبِيًّا « un Coran en arabe » (12:2). En 41:44 : « un Arabe »."
+    },
+    {
+      "lemme": "يَنالُ",
+      "sens": "atteindre, obtenir",
+      "forme_de_base": "نَالَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "لَن تَنَالُوا الْبِرَّ حَتَّىٰ تُنفِقُوا مِمَّا تُحِبُّونَ « vous n'atteindrez la vraie piété qu'en dépensant de ce que vous aimez » (3:92). Employé seulement au présent ; forme de dictionnaire : le passé نَالَ."
+    },
+    {
+      "lemme": "صَرَّفْ",
+      "sens": "exposer de diverses façons",
+      "forme_de_base": "صَرَّفَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Toujours dit d'Allah : نُصَرِّفُ الْآيَاتِ « Nous exposons les signes sous diverses formes » (6:46). En 25:50 : répartir (la pluie) entre eux. QUL traduit « rendre distincts »."
+    },
+    {
+      "lemme": "نَزَعَ",
+      "sens": "retirer, arracher, enlever",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "وَنَزَعَ يَدَهُ « il retira sa main » (de sa tunique), miracle de Moussa (7:108). تَنزِعُ الْمُلْكَ مِمَّن تَشَاءُ « Tu arraches la royauté à qui Tu veux » (3:26)."
+    },
+    {
+      "lemme": "حُبّ",
+      "sens": "amour",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "زُيِّنَ لِلنَّاسِ حُبُّ الشَّهَوَاتِ « on a embelli aux gens l'amour des plaisirs » (3:14). Même racine que أَحَبَّ (aimer)."
+    },
+    {
+      "lemme": "قَذَفَ",
+      "sens": "jeter, lancer",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Aussi au figuré : وَقَذَفَ فِي قُلُوبِهِمُ الرُّعْبَ « Il jeta l'effroi dans leurs cœurs » (33:26, 59:2)."
+    },
+    {
+      "lemme": "أَشُدّ",
+      "sens": "pleine maturité, force de l'âge",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Toujours avec بَلَغَ : حَتَّىٰ يَبْلُغَ أَشُدَّهُ « jusqu'à ce qu'il atteigne sa maturité » (6:152), pour l'orphelin ou l'homme adulte."
+    },
+    {
+      "lemme": "ذَهَب",
+      "sens": "or",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Objets et nourriture",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Le métal précieux, souvent avec فِضَّة (argent) : مِنَ الذَّهَبِ وَالْفِضَّةِ (3:14). Même graphie que le verbe ذَهَبَ (s'en aller)."
+    },
+    {
+      "lemme": "مُتَّكِئ",
+      "sens": "accoudé, adossé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Au-delà",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Toujours au pluriel, pour les élus au Paradis : مُتَّكِئِينَ فِيهَا عَلَى الْأَرَائِكِ « accoudés sur des lits d'apparat » (18:31). QUL traduit « allongés »."
+    },
+    {
+      "lemme": "أُمْطِرَتْ",
+      "sens": "faire pleuvoir",
+      "forme_de_base": "أَمْطَرَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Presque toujours une pluie de pierres, en châtiment : وَأَمْطَرْنَا عَلَيْهِمْ مَطَرًا (7:84), contre le peuple de Loût. Même racine que مَطَر (pluie)."
+    },
+    {
+      "lemme": "حَضَرَ",
+      "sens": "être présent, assister, survenir",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "إِذَا حَضَرَ أَحَدَكُمُ الْمَوْتُ « quand la mort se présente à l'un de vous » (2:180). En 4:8 : assister au partage d'un héritage."
+    },
+    {
+      "lemme": "طَلَعَ",
+      "sens": "découvrir, regarder d'en haut",
+      "forme_de_base": "اِطَّلَعَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach",
+        "Kazimirski"
+      ],
+      "note": "Toujours à la forme VIII (اِطَّلَعَ) : le lemme du corpus, طَلَعَ, veut dire « se lever » (soleil). لَعَلِّي أَطَّلِعُ إِلَىٰ إِلَٰهِ مُوسَىٰ « peut-être monterai-je voir le dieu de Moussa » (28:38). En 104:7, le Feu « qui monte jusqu'aux cœurs »."
+    },
+    {
+      "lemme": "هاد",
+      "sens": "guide",
+      "forme_de_base": "هَادٍ",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Souvent فَمَا لَهُ مِنْ هَادٍ « nul ne peut le guider » (13:33). Dit d'Allah en 22:54. Participe de هَدَى (guider) : le ي final tombe à l'indéfini (هَادٍ) et reste dans الْهَادِي."
+    },
+    {
+      "lemme": "باءَ",
+      "sens": "encourir, s'attirer",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach",
+        "Kazimirski"
+      ],
+      "note": "Toujours avec بِ : وَبَاءُوا بِغَضَبٍ مِّنَ اللَّهِ « ils ont encouru la colère d'Allah » (2:61). Sens propre : revenir chargé de quelque chose. En 5:29 : porter (le péché d'un autre)."
+    },
+    {
+      "lemme": "رَجِيم",
+      "sens": "maudit, banni, lapidé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Épithète de Satan : فَاسْتَعِذْ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ « cherche refuge auprès d'Allah contre Satan le banni » (16:98). Sens propre : « lapidé », chassé à coups de pierres."
+    },
+    {
+      "lemme": "غَمّ",
+      "sens": "angoisse, affliction, chagrin",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "En 21:88, Younous (Jonas) délivré de l'angoisse : وَنَجَّيْنَاهُ مِنَ الْغَمِّ. QUL traduit « tristesse », un peu faible."
+    },
+    {
+      "lemme": "مَيْتَة",
+      "sens": "bête morte, charogne",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Objets et nourriture",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Interdite à la consommation : حُرِّمَتْ عَلَيْكُمُ الْمَيْتَةُ (5:3), l'animal mort sans avoir été égorgé. En 6:139 : un mort-né ; en 36:33, adjectif : الْأَرْضُ الْمَيْتَةُ « la terre morte »."
+    },
+    {
+      "lemme": "يُجِيرُ",
+      "sens": "protéger, accorder sa protection",
+      "forme_de_base": "أَجَارَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "وَهُوَ يُجِيرُ وَلَا يُجَارُ عَلَيْهِ « Il protège, et nul ne peut être protégé contre Lui » (23:88). Même racine que جَار (voisin). Employé seulement au présent et à l'impératif ; forme de dictionnaire : le passé أَجَارَ."
+    },
+    {
+      "lemme": "انشَقَّ",
+      "sens": "se fendre, se déchirer",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "وَانشَقَّ الْقَمَرُ « et la lune s'est fendue » (54:1). Aussi le ciel qui se fendra au Jour dernier (84:1)."
+    },
+    {
+      "lemme": "حَبَّة",
+      "sens": "grain, graine",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "مِثْقَالَ حَبَّةٍ مِّنْ خَرْدَلٍ « le poids d'un grain de moutarde » (21:47, 31:16) : la plus petite chose. Le grain qui donne sept épis (2:261)."
+    },
+    {
+      "lemme": "رُعْب",
+      "sens": "terreur, effroi",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Souvent jetée par Allah dans le cœur des ennemis : سَنُلْقِي فِي قُلُوبِ الَّذِينَ كَفَرُوا الرُّعْبَ (3:151)."
+    },
+    {
+      "lemme": "عَزْم",
+      "sens": "résolution, détermination",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "مِنْ عَزْمِ الْأُمُورِ « ce qui demande une ferme résolution » (3:186). أُولُو الْعَزْمِ مِنَ الرُّسُلِ « les messagers doués de fermeté » (46:35)."
+    },
+    {
+      "lemme": "لَوْح",
+      "sens": "tablette, planche",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Objets et nourriture",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout au pluriel الْأَلْوَاح : les Tables de la Loi données à Moussa (7:145). لَوْحٍ مَّحْفُوظٍ : la Table préservée (85:22). En 54:13 : les planches de l'arche."
+    },
+    {
+      "lemme": "نُبُوَّة",
+      "sens": "prophétie, mission prophétique",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Le fait d'être prophète, pas la prédiction de l'avenir. Souvent avec الْكِتَاب et الْحُكْم, les dons faits aux prophètes (3:79). Même racine que نَبِيّ (prophète)."
+    },
+    {
+      "lemme": "أَزْكَى",
+      "sens": "plus pur, plus vertueux",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Comparatif de زَكِيّ (pur) : ذَٰلِكُمْ أَزْكَىٰ لَكُمْ وَأَطْهَرُ « c'est plus vertueux et plus pur pour vous » (2:232). En 18:19 : la nourriture la plus pure."
+    },
+    {
+      "lemme": "اسْتَخْرَجَ",
+      "sens": "extraire, faire sortir",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Tirer de la mer des parures (16:14, 35:12) ; Youssouf sortit la coupe du sac de son frère (12:76). Forme X de خَرَجَ (sortir)."
+    },
+    {
+      "lemme": "جاوَزَ",
+      "sens": "traverser, dépasser",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Avec بِ : faire traverser. وَجَاوَزْنَا بِبَنِي إِسْرَائِيلَ الْبَحْرَ « Nous avons fait traverser la mer aux Enfants d'Israël » (7:138)."
+    },
+    {
+      "lemme": "زُخْرُف",
+      "sens": "ornement, parure, or",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Objets et nourriture",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Sens premier : l'or, puis tout ornement. بَيْتٌ مِّن زُخْرُفٍ « une maison d'or » (17:93) ; زُخْرُفَ الْقَوْلِ « des paroles enjolivées » (6:112). Nom de la sourate 43."
+    },
+    {
+      "lemme": "صَرْح",
+      "sens": "palais, haute tour",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Le palais de Souleymane, pavé de cristal (27:44) ; la tour que Pharaon voulait bâtir pour monter voir le dieu de Moussa (28:38, 40:36)."
+    },
+    {
+      "lemme": "غَمام",
+      "sens": "nuages, nuées",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Nom collectif. وَظَلَّلْنَا عَلَيْكُمُ الْغَمَامَ « Nous vous avons couverts de l'ombre des nuages » (2:57)."
+    },
+    {
+      "lemme": "لَمَسُ",
+      "sens": "toucher",
+      "forme_de_base": "لَمَسَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "أَوْ لَامَسْتُمُ النِّسَاءَ « ou si vous avez touché les femmes » (4:43, 5:6) : forme III (لَامَسَ), que beaucoup d'exégètes comprennent comme les rapports conjugaux. En 72:8 : « nous avons frôlé le ciel »."
+    },
+    {
+      "lemme": "مُعَذَّب",
+      "sens": "châtié, puni",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout dans وَمَا نَحْنُ بِمُعَذَّبِينَ « nous ne serons pas châtiés » (26:138, 34:35). Participe passif de عَذَّبَ (châtier), même racine que عَذَاب."
+    },
+    {
+      "lemme": "يَخْرُصُ",
+      "sens": "conjecturer, mentir",
+      "forme_de_base": "خَرَصَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach",
+        "Kazimirski"
+      ],
+      "note": "إِنْ هُمْ إِلَّا يَخْرُصُونَ « ils ne font que conjecturer » (6:116). Sens propre : estimer au jugé (la récolte d'un palmier) ; de là : parler sans savoir, mentir. Employé seulement au présent ; forme de dictionnaire : le passé خَرَصَ."
+    },
+    {
+      "lemme": "أَحْضَرَتْ",
+      "sens": "présenter, amener, rendre présent",
+      "forme_de_base": "أَحْضَرَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "عَلِمَتْ نَفْسٌ مَّا أَحْضَرَتْ « chaque âme saura ce qu'elle a présenté » (81:14) ; لَنُحْضِرَنَّهُمْ حَوْلَ جَهَنَّمَ « Nous les amènerons autour de l'Enfer » (19:68). En 4:128, au passif : « les âmes sont portées à l'avarice »."
+    },
+    {
+      "lemme": "أُفُق",
+      "sens": "horizon",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "بِالْأُفُقِ الْأَعْلَىٰ « à l'horizon le plus haut » (53:7), où le Prophète vit Jibrîl. Pluriel آفَاق : les horizons, les contrées de l'univers (41:53)."
+    },
+    {
+      "lemme": "بَصُرَتْ",
+      "sens": "voir, apercevoir",
+      "forme_de_base": "بَصُرَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Toujours avec بِ : بَصُرْتُ بِمَا لَمْ يَبْصُرُوا بِهِ « j'ai vu ce qu'ils n'ont pas vu » (20:96, le Sâmirî) ; en 28:11, la sœur de Moussa l'aperçut de loin. Même racine que بَصَر (vue)."
+    },
+    {
+      "lemme": "ثُلَّة",
+      "sens": "grand groupe, multitude",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Seulement dans la sourate 56 : ثُلَّةٌ مِّنَ الْأَوَّلِينَ « une multitude parmi les premières générations » (56:13)."
+    },
+    {
+      "lemme": "حِذْر",
+      "sens": "précaution, vigilance",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Toujours خُذُوا حِذْرَكُمْ « prenez vos précautions » (4:71, 4:102), face à l'ennemi. Même racine que حَذِرَ (se méfier)."
+    },
+    {
+      "lemme": "رَبَطْ",
+      "sens": "raffermir, fortifier (le cœur)",
+      "forme_de_base": "رَبَطَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Toujours رَبَطَ عَلَى قَلْبِ : raffermir le cœur, donner du courage (8:11, 18:14, 28:10). Sens propre : lier, attacher."
+    },
+    {
+      "lemme": "سَلْوَى",
+      "sens": "cailles",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Animaux",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Toujours الْمَنَّ وَالسَّلْوَىٰ « la manne et les cailles », nourriture envoyée aux Enfants d'Israël dans le désert (2:57). Nom collectif."
+    },
+    {
+      "lemme": "طَوْل",
+      "sens": "moyens, aisance, largesses",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "En 4:25 : les moyens (d'épouser une femme libre) ; أُولُو الطَّوْلِ « les gens aisés » (9:86) ; ذِي الطَّوْلِ « Détenteur des largesses », dit d'Allah (40:3). À ne pas confondre avec طُول (longueur)."
+    },
+    {
+      "lemme": "فَتَى",
+      "sens": "jeune homme, serviteur",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Ici, le jeune serviteur : celui de Moussa (18:60, 18:62), et Youssouf, « son valet » pour la femme d'Al-'Azîz (12:30)."
+    }
+  ],
+  "racines": [
+    {
+      "racine": "ع د د",
+      "sens": "compter, nombre, préparer",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "أَعَدَّ : préparer, tenir prêt ; عَدَد : nombre ; عِدَّة : nombre fixé, délai."
+    },
+    {
+      "racine": "ت م م",
+      "sens": "achever, compléter",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ب د و",
+      "sens": "apparaître, se montrer",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "بَدْو : la vie au désert, en plein air (d'où « bédouin »). À ne pas confondre avec ب د أ (commencer)."
+    },
+    {
+      "racine": "م د د",
+      "sens": "étendre, prolonger, renforcer",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "أَمَدَّ : renforcer, fournir (en biens, en anges) ; مِدَاد : encre."
+    },
+    {
+      "racine": "ح ذ ر",
+      "sens": "se méfier, prendre garde",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ع ر ب",
+      "sens": "arabe, Bédouins",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "أَعْرَاب : les Bédouins. عُرُب (56:37) : épouses aimantes, sens à part."
+    },
+    {
+      "racine": "ن ي ل",
+      "sens": "atteindre, obtenir",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ن ز ع",
+      "sens": "arracher, retirer, se disputer",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "تَنَازَعَ : se disputer (chacun tire de son côté)."
+    },
+    {
+      "racine": "ق ذ ف",
+      "sens": "jeter, lancer",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "و ك أ",
+      "sens": "s'appuyer, s'accouder",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "أَتَوَكَّأُ عَلَيْهَا : « je m'appuie dessus » (le bâton de Moussa, 20:18). À ne pas confondre avec و ك ل (confiance)."
+    },
+    {
+      "racine": "م ط ر",
+      "sens": "pluie, pleuvoir",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ط ل ع",
+      "sens": "se lever, apparaître, découvrir",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "طُلُوع : lever (du soleil) ; طَلْع : spathe du palmier ; اِطَّلَعَ : regarder, découvrir."
+    },
+    {
+      "racine": "ب و أ",
+      "sens": "revenir, s'établir",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "بَاءَ بِـ : revenir chargé de, encourir ; بَوَّأَ : installer ; تَبَوَّأَ : s'établir."
+    },
+    {
+      "racine": "ر ج م",
+      "sens": "lapider, lancer des pierres",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "رَجْمًا بِالْغَيْبِ (18:22) : lancer des conjectures au hasard."
+    },
+    {
+      "racine": "غ م م",
+      "sens": "couvrir, voiler, affliger",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "غَمّ : angoisse (ce qui oppresse) ; غَمَام : nuages (qui couvrent le ciel)."
+    },
+    {
+      "racine": "ج و ر",
+      "sens": "voisinage, protection",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "جَار : voisin ; أَجَارَ : protéger. جَائِر (16:9) : qui dévie, sens à part."
+    },
+    {
+      "racine": "ر ع ب",
+      "sens": "terreur, effroi",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ع ز م",
+      "sens": "résolution, se décider",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ل و ح",
+      "sens": "tablette, planche",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "لَوَّاحَة (74:29) : qui brûle la peau, sens à part."
+    },
+    {
+      "racine": "ج و ز",
+      "sens": "traverser, dépasser, passer outre",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "نَتَجَاوَزُ عَن (46:16) : passer sur (les fautes)."
+    },
+    {
+      "racine": "ز خ ر ف",
+      "sens": "ornement, dorure",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ص ر ح",
+      "sens": "palais, édifice élevé",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "Seul mot de la racine dans le Coran."
+    },
+    {
+      "racine": "ل م س",
+      "sens": "toucher, chercher",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "اِلْتَمَسَ : chercher (57:13)."
+    },
+    {
+      "racine": "خ ر ص",
+      "sens": "conjecturer, mentir",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "Sens propre : estimer au jugé (une récolte). خَرَّاص : menteur (51:10)."
+    },
+    {
+      "racine": "أ ف ق",
+      "sens": "horizon",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ث ل ل",
+      "sens": "groupe, troupe",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ر ب ط",
+      "sens": "lier, attacher, raffermir",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "رَابِطُوا (3:200) : soyez fermes, montez la garde ; رِبَاطِ الْخَيْلِ (8:60) : chevaux tenus prêts."
+    },
+    {
+      "racine": "س ل و",
+      "sens": "se consoler, cailles",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "Sens général : oublier un souci, se consoler. Seul سَلْوَى (cailles) dans le Coran."
+    }
+  ]
+}

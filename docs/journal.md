@@ -2,6 +2,25 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Vérification de tous les mots
+
+- **Tous les mots du Coran ont un sens vérifié : 4 805 mots de base et 1 651 racines.**
+  - 60 nouveaux lots (`donnees/sens/lot_10.json` à `lot_69.json`), traités par 60 assistants en parallèle (workflow).
+  - Lots 10 à 37 : les mots jusqu'au palier 95 %, avec un dossier complet.
+  - Lots 38 à 69 : les mots rares, avec un dossier allégé ; tous les versets sont fournis quand le mot apparaît 3 fois ou moins.
+  - Une partie des lots avait été bloquée par la limite d'utilisation : relancés en reprise, sans refaire les lots terminés.
+- **Résultat :**
+  - 4 714 mots en confiance haute, 90 moyenne, 1 basse (وَطْء, en 73:6, sens précis discuté par les commentateurs, expliqué en note) ;
+  - **1 252 formes de base corrigées** (verbes au présent ou au féminin, voyelles finales, pluriels…) ;
+  - 32 catégories corrigées ;
+  - 673 cas délicats, notés dans le champ `note` des entrées.
+- **Consignes de vérification** complétées : champ `forme_de_base` et règle pour les mots rares.
+- **Outils** :
+  - `verification.py` : nouvelle commande `preparer_reste` ; la fusion contrôle maintenant les formes de base et applique la règle « pas de déjà connu sur les noms propres » ;
+  - `construire.py` : la base utilise la forme de base corrigée.
+- **Noms propres harmonisés** (47 changements) : orthographe usuelle sans accents (Haroun, Yaqoub, Ishaq, Kaaba…).
+- Base reconstruite : `build/fahimtu.sqlite`, 23 Mo.
+
 ## 15/12/2026 — Choix validés, dépôt renommé
 
 - L'utilisateur valide tous les choix de la phase 0. Ils passent dans le cahier des charges (annexe E), et `docs/choix-a-valider.md` est vidé.

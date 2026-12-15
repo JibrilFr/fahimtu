@@ -789,9 +789,9 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [x] ~~Rédiger les explications des 50 morceaux et des marques de forme~~ (15/12/2026) : `donnees/morceaux.json`, à faire relire si possible.
 - [x] ~~Construire le pipeline de données~~ (15/12/2026) : `pipeline/`, base `build/fahimtu.sqlite`.
 - [x] ~~Vérifier les sens du palier 80 %~~ (15/12/2026) : les 451 mots, tous en confiance haute, et 258 racines.
-- [ ] Vérifier les sens des **paliers 90 et 95 %** (mots 452 à 1 956), avec la même méthode et les mêmes consignes (`pipeline/consignes_verification.md`).
-- [ ] Corriger les **formes de base des verbes** au-delà du palier 80 % (environ 60 verbes ; voir `donnees/formes_de_base.csv`).
-- [ ] Vérifier le **sens général des racines** restantes (162 ont seulement le sens du Wiktionnaire, les autres n'en ont pas).
+- [x] ~~Vérifier les sens de tous les autres mots~~ (16/12/2026) : les 4 805 mots ont un sens vérifié (4 714 en confiance haute, 90 moyenne, 1 basse : وَطْء). 60 lots de plus, traités par 60 assistants.
+- [x] ~~Corriger les formes de base~~ (16/12/2026) : 1 252 formes corrigées par les vérificateurs (champ `forme_de_base`), en plus des 15 de `donnees/formes_de_base.csv`.
+- [x] ~~Vérifier le sens général des racines~~ (16/12/2026) : les 1 651 racines ont un sens vérifié.
 - [ ] Contrôler le **« sens dans ce verset »** (mot à mot QUL) mot par mot, ou décider de ne pas l'afficher (voir `docs/choix-a-valider.md`, n° 10).
 - [ ] Faire relire les **explications des morceaux** (`donnees/morceaux.json`) et les **noms des sourates** (`donnees/sourates.csv`).
 - [x] ~~Fixer la convention phonétique et coder le générateur~~ (15/12/2026) : `pipeline/phonetique.py`, 43 tests.

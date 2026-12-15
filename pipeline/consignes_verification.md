@@ -51,6 +51,20 @@ Remplis-le **seulement si le mot a des sens nettement différents** dans le Cora
 - `gloses_en` : les gloses anglaises qui y correspondent ;
 - `exemple` : un verset « sourate:verset » où ce sens apparaît (pris dans les données).
 
+## Forme de base (`forme_de_base`)
+
+Le corpus donne parfois une forme de base qui n'est pas la forme de dictionnaire, surtout pour les verbes : أَحْبَبْ au lieu de أَحَبَّ, يَشْعُرُ (présent) au lieu de شَعَرَ, مَلَكَتْ (« elle ») au lieu de مَلَكَ, voyelle finale fausse (ذاقُ au lieu de ذاقَ). Les mots marqués `"forme_de_base_a_verifier": true` sont suspects, mais vérifie aussi les autres.
+
+- Si le lemme n'est **pas** la forme de dictionnaire, écris dans `forme_de_base` la bonne forme, **entièrement vocalisée** :
+  - pour un verbe, le passé « il » (3e personne du masculin singulier) ;
+  - pour un nom ou un adjectif, le singulier indéterminé, sans voyelle de cas.
+- Exception : un verbe qui n'existe qu'au présent dans le Coran (يَذَرُ) garde sa forme de présent.
+- Sinon, mets `null`.
+
+## Mots rares
+
+Pour les mots qui apparaissent 1 à 3 fois, tous les versets sont fournis. Le sens doit correspondre à **ces emplois-là**, pas à un sens du dictionnaire absent du Coran.
+
 ## Autres champs
 
 - `categorie` : confirme la catégorie proposée ou corrige-la : « nom », « verbe », « mot outil » ou « nom propre ». Les adjectifs comptent comme « nom ». Les mots grammaticaux (prépositions, pronoms, conjonctions, « avant », « tout ») sont des « mot outil ».
@@ -88,6 +102,7 @@ Le fichier `donnees/sens/lot_XX.json` (même numéro que le lot reçu), en JSON 
     {
       "lemme": "قَلْب",
       "sens": "cœur",
+      "forme_de_base": null,
       "sens_contexte": [],
       "categorie": "nom",
       "theme": "Corps humain",

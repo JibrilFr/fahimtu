@@ -236,7 +236,8 @@ def main():
         cat = (v or {}).get("categorie") or d["categorie"]
         verbe = cat == "verbe"
         # forme affichée : celle de la vérification si elle est donnée, sinon le lemme sans « |racine »
-        arabe = (v or {}).get("arabe") or formes_de_base.get(d["lemme"]) or d["lemme"].split("|")[0]
+        arabe = ((v or {}).get("arabe") or (v or {}).get("forme_de_base") or formes_de_base.get(d["lemme"])
+                 or d["lemme"].split("|")[0])
         if v:
             stats["verifies"] += 1
             stats["confiance"][v.get("confiance")] = stats["confiance"].get(v.get("confiance"), 0) + 1

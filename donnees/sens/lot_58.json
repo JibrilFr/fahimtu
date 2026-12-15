@@ -1,0 +1,1776 @@
+{
+  "lot": "lot_58",
+  "mots": [
+    {
+      "lemme": "مَذْمُوم",
+      "sens": "blâmé, méprisé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Participe passif de ذَمَّ « blâmer ». Toujours du coupable châtié : مَذْمُومًا مَّدْحُورًا « blâmé et repoussé » (17:18) ; de Younous rejeté sur le rivage (68:49)."
+    },
+    {
+      "lemme": "مُسَخَّرَة",
+      "sens": "assujetti, soumis",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Participe passif de سَخَّرَ « assujettir ». Les astres soumis à l'ordre d'Allah (7:54, 16:12) ; les oiseaux maintenus dans l'air (16:79)."
+    },
+    {
+      "lemme": "نَوْم",
+      "sens": "sommeil",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ « ni somnolence ni sommeil ne Le saisissent » (2:255, Ayat al-Koursi)."
+    },
+    {
+      "lemme": "يَسْأَمُ",
+      "sens": "se lasser",
+      "forme_de_base": "سَئِمَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "N'apparaît qu'au présent ; forme de dictionnaire سَئِمَ. Les anges glorifient Allah sans se lasser (41:38) ; l'homme ne se lasse pas de demander le bien (41:49)."
+    },
+    {
+      "lemme": "أَبْرَص",
+      "sens": "lépreux",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Dans les miracles de 'Îsâ (Jésus) : il guérit l'aveugle-né et le lépreux (3:49, 5:110)."
+    },
+    {
+      "lemme": "أَضْعَف",
+      "sens": "plus faible",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Comparatif de ضَعِيف (faible) (19:75, 72:24)."
+    },
+    {
+      "lemme": "أَيْيد",
+      "sens": "force, puissance",
+      "forme_de_base": "أَيْد",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Forme de dictionnaire أَيْد. Dâwoud (David) ذَا ٱلْأَيْدِ « doué de force » (38:17) ; le ciel bâti بِأَيْيدٍ « avec puissance » (51:47). À ne pas confondre avec أَيْدِي « mains »."
+    },
+    {
+      "lemme": "اسْوَدَّتْ",
+      "sens": "noircir, devenir noir",
+      "forme_de_base": "اسْوَدَّ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Forme IX, de أَسْوَد (noir). Les visages qui noircissent au Jour du Jugement, opposés à ceux qui s'éclairent (3:106)."
+    },
+    {
+      "lemme": "بُعْثِرَ",
+      "sens": "bouleverser, retourner",
+      "forme_de_base": "بَعْثَرَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Toujours au passif, des tombes bouleversées à la Résurrection : وَإِذَا ٱلْقُبُورُ بُعْثِرَتْ (82:4, 100:9)."
+    },
+    {
+      "lemme": "تَعاوَنُ",
+      "sens": "s'entraider",
+      "forme_de_base": "تَعَاوَنَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَتَعَاوَنُوا۟ عَلَى ٱلْبِرِّ وَٱلتَّقْوَىٰ وَلَا تَعَاوَنُوا۟ عَلَى ٱلْإِثْمِ وَٱلْعُدْوَٰنِ « entraidez-vous dans la bonté et la piété, non dans le péché et la transgression » (5:2)."
+    },
+    {
+      "lemme": "جَنَحُ",
+      "sens": "incliner, pencher",
+      "forme_de_base": "جَنَحَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَإِن جَنَحُوا۟ لِلسَّلْمِ فَٱجْنَحْ لَهَا « s'ils inclinent à la paix, incline vers elle » (8:61). Même racine que جَنَاح (aile)."
+    },
+    {
+      "lemme": "حِطَّة",
+      "sens": "rémission (des péchés)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Kazimirski"
+      ],
+      "note": "Parole imposée aux enfants d'Israël en entrant dans la ville : وَقُولُوا۟ حِطَّةٌ « et dites : rémission ! » (2:58, 7:161). Sens propre : fait de déposer, de décharger (le fardeau des péchés) ; QUL-fr « descente » est littéral."
+    },
+    {
+      "lemme": "دَفْع",
+      "sens": "fait de repousser",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Nom d'action de دَفَعَ (repousser). وَلَوْلَا دَفْعُ ٱللَّهِ ٱلنَّاسَ بَعْضَهُم بِبَعْضٍ « si Allah ne repoussait pas les gens les uns par les autres » (2:251, 22:40)."
+    },
+    {
+      "lemme": "رَفَث",
+      "sens": "rapports intimes, propos obscènes",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "En 2:187, les rapports avec les épouses, permis la nuit du jeûne ; en 2:197, interdits pendant le pèlerinage : فَلَا رَفَثَ (ce qui couvre aussi les propos obscènes)."
+    },
+    {
+      "lemme": "سَلِيم",
+      "sens": "sain, intact",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Toujours بِقَلْبٍ سَلِيمٍ « avec un cœur sain » (pur de toute association), 26:89, 37:84. QUL-fr « en bon état » trop littéral."
+    },
+    {
+      "lemme": "صَدِيق",
+      "sens": "ami",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَلَا صَدِيقٍ حَمِيمٍ « ni ami chaleureux » (26:101) ; 24:61."
+    },
+    {
+      "lemme": "ظالِمِي",
+      "sens": "injuste",
+      "forme_de_base": "ظَالِم",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Forme d'annexion de ظَالِم : ظَالِمِىٓ أَنفُسِهِمْ « injustes envers eux-mêmes » (4:97, 16:28)."
+    },
+    {
+      "lemme": "عُتُوّ",
+      "sens": "insolence, arrogance",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Orgueil rebelle : وَعَتَوْ عُتُوًّا كَبِيرًا « ils ont été d'une grande insolence » (25:21) ; 67:21."
+    },
+    {
+      "lemme": "فَتاة",
+      "sens": "jeune fille, servante",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Dans le Coran, seulement au pluriel فَتَيَاتُكُمْ « vos servantes, vos esclaves » (4:25, 24:33). Féminin de فَتًى (jeune homme)."
+    },
+    {
+      "lemme": "كَرَّمْ",
+      "sens": "honorer",
+      "forme_de_base": "كَرَّمَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَلَقَدْ كَرَّمْنَا بَنِىٓ ءَادَمَ « Nous avons honoré les fils d'Adam » (17:70) ; 17:62. Même racine que كَرِيم (noble, généreux)."
+    },
+    {
+      "lemme": "مَخْمَصَة",
+      "sens": "faim, disette",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "فَمَنِ ٱضْطُرَّ فِى مَخْمَصَةٍ « quiconque est contraint par la faim » (5:3) ; 9:120. Sens propre : creux du ventre."
+    },
+    {
+      "lemme": "مَنشُور",
+      "sens": "déployé, déroulé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Le registre des actes déroulé le Jour du Jugement (17:13) ; فِى رَقٍّ مَّنشُورٍ « sur un parchemin déployé » (52:3)."
+    },
+    {
+      "lemme": "مُسْتَهْزِء",
+      "sens": "moqueur, railleur",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Participe de ٱسْتَهْزَأَ (se moquer) : إِنَّمَا نَحْنُ مُسْتَهْزِءُونَ « nous ne faisions que nous moquer » (2:14) ; 15:95."
+    },
+    {
+      "lemme": "نافَقُ",
+      "sens": "être hypocrite",
+      "forme_de_base": "نَافَقَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Toujours ٱلَّذِينَ نَافَقُوا۟ « ceux qui ont été hypocrites » (3:167, 59:11). Même racine que مُنَافِق (hypocrite)."
+    },
+    {
+      "lemme": "هُمَا",
+      "sens": "eux deux, ils (deux)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Pronom indépendant du duel. إِذْ هُمَا فِى ٱلْغَارِ « quand ils étaient tous deux dans la grotte » (9:40) ; 46:17."
+    },
+    {
+      "lemme": "يَخْتانُ",
+      "sens": "trahir, tromper",
+      "forme_de_base": "اخْتَانَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "N'apparaît qu'au présent ; forme VIII de la racine خ و ن (trahir). Toujours « se trahir soi-même » : تَخْتَانُونَ أَنفُسَكُمْ (2:187), يَخْتَانُونَ أَنفُسَهُمْ (4:107)."
+    },
+    {
+      "lemme": "يُحاوِرُ",
+      "sens": "converser, discuter",
+      "forme_de_base": "حَاوَرَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "N'apparaît qu'au présent : وَهُوَ يُحَاوِرُهُۥٓ « tout en conversant avec lui » (18:34, 18:37), dans la parabole des deux jardins."
+    },
+    {
+      "lemme": "آنِف",
+      "sens": "tout à l'heure, à l'instant",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Temps",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Employé comme adverbe : مَاذَا قَالَ ءَانِفًا « qu'a-t-il dit tout à l'heure ? » (47:16)."
+    },
+    {
+      "lemme": "أَذاعُ",
+      "sens": "divulguer, répandre",
+      "forme_de_base": "أَذَاعَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "أَذَاعُوا۟ بِهِۦ « ils la divulguent » : des nouvelles qu'on répand au lieu de les rapporter au Messager (4:83)."
+    },
+    {
+      "lemme": "أَعْجَمِين",
+      "sens": "non-arabe",
+      "forme_de_base": "أَعْجَم",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Pluriel de أَعْجَم : celui qui ne parle pas arabe. لَوْ نَزَّلْنَٰهُ عَلَىٰ بَعْضِ ٱلْأَعْجَمِينَ « si Nous l'avions fait descendre sur un non-Arabe » (26:198)."
+    },
+    {
+      "lemme": "أَمْت",
+      "sens": "bosse, élévation",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "moyenne",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Kazimirski",
+        "recherche web : tafsir (Ibn Kathir)"
+      ],
+      "note": "Une seule occurrence : لَّا تَرَىٰ فِيهَا عِوَجًا وَلَآ أَمْتًا « tu n'y verras ni creux ni bosse » (20:107), la terre aplanie le Jour du Jugement. Les sources divergent (QUL-fr « imperfection », Hamidullah « dépression ») ; les commentateurs l'expliquent par élévation, monticule."
+    },
+    {
+      "lemme": "إِدّ",
+      "sens": "monstrueux, abominable",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "لَّقَدْ جِئْتُمْ شَيْـًٔا إِدًّا « vous avancez une chose monstrueuse » (19:89), dit de ceux qui attribuent un enfant au Tout Miséricordieux."
+    },
+    {
+      "lemme": "اخْلَعْ",
+      "sens": "ôter, enlever",
+      "forme_de_base": "خَلَعَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Impératif : فَٱخْلَعْ نَعْلَيْكَ « ôte tes sandales » (20:12), dit à Moussa (Moïse) dans la vallée sacrée Touwâ."
+    },
+    {
+      "lemme": "اعْتِلُ",
+      "sens": "traîner (avec violence)",
+      "forme_de_base": "عَتَلَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Impératif : خُذُوهُ فَٱعْتِلُوهُ « saisissez-le et traînez-le » (44:47) vers la fournaise. Même racine que عُتُلّ (brutal)."
+    },
+    {
+      "lemme": "بابِل",
+      "sens": "Babil (Babylone)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom propre",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Les deux anges Hâroût et Mâroût à Babylone (2:102)."
+    },
+    {
+      "lemme": "بَكَّة",
+      "sens": "Bakka (La Mecque)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom propre",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Autre nom de La Mecque : لَلَّذِى بِبَكَّةَ مُبَارَكًا « celle de Bakka, bénie » (3:96), la première Maison édifiée pour les hommes. QUL-fr traduit directement « Mecque »."
+    },
+    {
+      "lemme": "تَبِيع",
+      "sens": "vengeur, qui réclame",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Celui qui poursuit pour réclamer réparation : ثُمَّ لَا تَجِدُوا۟ لَكُمْ عَلَيْنَا بِهِۦ تَبِيعًا « vous ne trouverez personne pour Nous en demander compte » (17:69)."
+    },
+    {
+      "lemme": "تَدُورُ",
+      "sens": "tourner",
+      "forme_de_base": "دَارَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "N'apparaît qu'au présent : تَدُورُ أَعْيُنُهُمْ « leurs yeux tournent » de peur (33:19)."
+    },
+    {
+      "lemme": "تَصَدَّى",
+      "sens": "s'empresser auprès, faire face",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "فَأَنتَ لَهُۥ تَصَدَّىٰ « toi, tu t'empresses auprès de lui » (80:6), du riche indifférent. Le lemme est bien la forme V تَصَدَّى."
+    },
+    {
+      "lemme": "تَفَكَّهُ",
+      "sens": "s'étonner, se lamenter",
+      "forme_de_base": "تَفَكَّهَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "moyenne",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "recherche web : tafsir (Ibn Kathir)"
+      ],
+      "note": "Une seule occurrence : فَظَلْتُمْ تَفَكَّهُونَ « vous ne cesseriez de vous étonner » (56:65), devant la récolte réduite en débris. Les commentateurs hésitent entre s'étonner et regretter, se lamenter ; Hamidullah et QUL retiennent l'étonnement."
+    },
+    {
+      "lemme": "تَناوُش",
+      "sens": "fait d'atteindre, de saisir",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَأَنَّىٰ لَهُمُ ٱلتَّنَاوُشُ مِن مَّكَانٍ بَعِيدٍ « comment atteindraient-ils [la foi] de si loin ? » (34:52) : il est trop tard pour croire."
+    },
+    {
+      "lemme": "تُغْمِضُ",
+      "sens": "fermer les yeux (sur)",
+      "forme_de_base": "أَغْمَضَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Une seule occurrence : إِلَّآ أَن تُغْمِضُوا۟ فِيهِ « à moins de fermer les yeux dessus » (2:267), c'est-à-dire l'accepter à contrecœur."
+    },
+    {
+      "lemme": "جاسُ",
+      "sens": "pénétrer, parcourir",
+      "forme_de_base": "جَاسَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "moyenne",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "recherche web : tafsir (Ibn Kathir)"
+      ],
+      "note": "Une seule occurrence : فَجَاسُوا۟ خِلَٰلَ ٱلدِّيَارِ « ils pénétrèrent à l'intérieur des demeures » (17:5), en les fouillant. QUL-fr « chercher » ne retient que la nuance de fouille."
+    },
+    {
+      "lemme": "جِباه",
+      "sens": "fronts",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Corps humain",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Pluriel de جَبْهَة (front), seule forme dans le Coran : فَتُكْوَىٰ بِهَا جِبَاهُهُمْ « leurs fronts en seront marqués au fer » (9:35)."
+    },
+    {
+      "lemme": "حَسِيس",
+      "sens": "bruit léger, murmure",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "لَا يَسْمَعُونَ حَسِيسَهَا « ils n'en entendront pas le moindre bruit » (21:102), le bruit de l'Enfer pour les élus."
+    },
+    {
+      "lemme": "حُكّام",
+      "sens": "juges, autorités",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Pluriel de حَاكِم : وَتُدْلُوا۟ بِهَآ إِلَى ٱلْحُكَّامِ « et n'en corrompez pas les juges » (2:188)."
+    },
+    {
+      "lemme": "خَرّاص",
+      "sens": "menteur, qui conjecture",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "قُتِلَ ٱلْخَرَّٰصُونَ « maudits soient les menteurs » (51:10) : ceux qui parlent par conjecture (de la Résurrection). Même racine que يَخْرُصُ (conjecturer)."
+    },
+    {
+      "lemme": "دَحَى",
+      "sens": "étendre, étaler",
+      "forme_de_base": "دَحَا",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Racine د ح و : forme de dictionnaire دَحَا. وَٱلْأَرْضَ بَعْدَ ذَٰلِكَ دَحَىٰهَآ « et la terre, après cela, Il l'a étendue » (79:30)."
+    },
+    {
+      "lemme": "ذِبْح",
+      "sens": "bête à sacrifier, sacrifice",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَفَدَيْنَٰهُ بِذِبْحٍ عَظِيمٍ « Nous le rachetâmes par une immolation généreuse » (37:107), le bélier substitué au fils d'Ibrâhîm."
+    },
+    {
+      "lemme": "رَكْب",
+      "sens": "caravane, cavaliers",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَٱلرَّكْبُ أَسْفَلَ مِنكُمْ « la caravane était plus bas que vous » (8:42), à Badr."
+    },
+    {
+      "lemme": "رِحْلَة",
+      "sens": "voyage",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ « le voyage d'hiver et d'été » des Qouraych (106:2)."
+    },
+    {
+      "lemme": "زَيَّلْ",
+      "sens": "séparer",
+      "forme_de_base": "زَيَّلَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "فَزَيَّلْنَا بَيْنَهُمْ « Nous les séparerons les uns des autres » (10:28), les associateurs et leurs idoles."
+    },
+    {
+      "lemme": "ساوَى",
+      "sens": "égaliser, mettre à niveau",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "حَتَّىٰٓ إِذَا سَاوَىٰ بَيْنَ ٱلصَّدَفَيْنِ « lorsqu'il eut comblé l'espace entre les deux montagnes » (18:96), Dhou-l-Qarnayn élevant sa muraille. QUL-fr se trompe de sujet."
+    },
+    {
+      "lemme": "سُرُور",
+      "sens": "joie, allégresse",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَلَقَّىٰهُمْ نَضْرَةً وَسُرُورًا « et leur fera rencontrer splendeur et joie » (76:11)."
+    },
+    {
+      "lemme": "شَرِيعَة",
+      "sens": "voie, loi (religieuse)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": "charia",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Une seule occurrence : ثُمَّ جَعَلْنَٰكَ عَلَىٰ شَرِيعَةٍ مِّنَ ٱلْأَمْرِ « puis Nous t'avons mis sur une voie claire » (45:18). Sens propre : chemin menant à l'eau."
+    },
+    {
+      "lemme": "شِعْرَى",
+      "sens": "Chira (Sirius)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom propre",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَأَنَّهُۥ هُوَ رَبُّ ٱلشِّعْرَىٰ « c'est Lui le Seigneur de Sirius » (53:49), étoile adorée par certains Arabes."
+    },
+    {
+      "lemme": "صَفا",
+      "sens": "Safa",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom propre",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Colline de La Mecque : إِنَّ ٱلصَّفَا وَٱلْمَرْوَةَ مِن شَعَآئِرِ ٱللَّهِ « Safâ et Marwa sont parmi les rites d'Allah » (2:158), entre lesquelles se fait le va-et-vient du pèlerinage."
+    },
+    {
+      "lemme": "ضَأْن",
+      "sens": "ovins, moutons",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Animaux",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Nom collectif : مِّنَ ٱلضَّأْنِ ٱثْنَيْنِ « deux parmi les ovins » (6:143)."
+    },
+    {
+      "lemme": "ظانّ",
+      "sens": "qui pense, qui suppose",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "ٱلظَّآنِّينَ بِٱللَّهِ ظَنَّ ٱلسَّوْءِ « qui pensent du mal d'Allah » (48:6). Participe de ظَنَّ (penser)."
+    },
+    {
+      "lemme": "عَزَلْ",
+      "sens": "écarter, mettre à l'écart",
+      "forme_de_base": "عَزَلَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَمَنِ ٱبْتَغَيْتَ مِمَّنْ عَزَلْتَ « celle que tu désires parmi celles que tu avais écartées » (33:51)."
+    },
+    {
+      "lemme": "عُمِّيَتْ",
+      "sens": "rendre obscur, cacher",
+      "forme_de_base": "عَمَّى",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Au passif en 11:28 : فَعُمِّيَتْ عَلَيْكُمْ « et elle vous a été rendue invisible », la miséricorde (la prophétie) que le peuple de Nouh ne voit pas. Même racine que أَعْمَى (aveugle)."
+    },
+    {
+      "lemme": "غَلَب",
+      "sens": "défaite (fait d'être vaincu)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Une seule occurrence : وَهُم مِّنۢ بَعْدِ غَلَبِهِمْ سَيَغْلِبُونَ « après leur défaite, ils seront vainqueurs » (30:3), les Romains. Nom d'action de غَلَبَ (vaincre), ici au sens passif."
+    },
+    {
+      "lemme": "فَتْرَة",
+      "sens": "interruption, intervalle",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Temps",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "عَلَىٰ فَتْرَةٍ مِّنَ ٱلرُّسُلِ « après une interruption des messagers » (5:19)."
+    },
+    {
+      "lemme": "فِداء",
+      "sens": "rançon",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "فَإِمَّا مَنًّۢا بَعْدُ وَإِمَّا فِدَآءً « soit la libération gratuite, soit la rançon » (47:4), pour les prisonniers."
+    },
+    {
+      "lemme": "قَضْب",
+      "sens": "fourrage vert, luzerne",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Kazimirski"
+      ],
+      "note": "Une seule occurrence : وَعِنَبًا وَقَضْبًا « et des vignes et du fourrage vert » (80:28). Kazimirski : luzerne verte, herbes vertes ; Hamidullah traduit « légumes »."
+    },
+    {
+      "lemme": "كامِلَيْن",
+      "sens": "complet, entier",
+      "forme_de_base": "كَامِل",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Au duel : حَوْلَيْنِ كَامِلَيْنِ « deux années complètes » d'allaitement (2:233)."
+    },
+    {
+      "lemme": "لاتَ",
+      "sens": "et ce n'était plus (le temps)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "moyenne",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "recherche web : grammaire arabe"
+      ],
+      "note": "Particule de négation, sœur de لَيْسَ, employée seulement avec le temps : وَّلَاتَ حِينَ مَنَاصٍ « alors qu'il n'était plus temps d'échapper » (38:3). Le corpus la classe comme verbe ; les grammairiens y voient une particule."
+    },
+    {
+      "lemme": "مارِد",
+      "sens": "rebelle",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "مِّن كُلِّ شَيْطَٰنٍ مَّارِدٍ « contre tout diable rebelle » (37:7)."
+    },
+    {
+      "lemme": "مَخْذُول",
+      "sens": "abandonné, délaissé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Participe passif de خَذَلَ (abandonner) : مَذْمُومًا مَّخْذُولًا « blâmé et abandonné » (17:22)."
+    },
+    {
+      "lemme": "مَسْغَبَة",
+      "sens": "famine, faim",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "أَوْ إِطْعَٰمٌ فِى يَوْمٍ ذِى مَسْغَبَةٍ « ou nourrir, en un jour de famine » (90:14)."
+    },
+    {
+      "lemme": "مَفاز",
+      "sens": "réussite, salut",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Au-delà",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "إِنَّ لِلْمُتَّقِينَ مَفَازًا « pour les pieux, ce sera une réussite » (78:31), le Paradis. Même racine que فَوْز (succès)."
+    },
+    {
+      "lemme": "مَنفُوش",
+      "sens": "cardé, ébouriffé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ « et les montagnes comme de la laine cardée » (101:5). QUL-fr « dispersée » est interprétatif."
+    },
+    {
+      "lemme": "مُؤْتي",
+      "sens": "qui donne",
+      "forme_de_base": "مُؤْتِي",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Participe de آتَى (donner) : وَٱلْمُؤْتُونَ ٱلزَّكَوٰةَ « et ceux qui acquittent la zakât » (4:162)."
+    },
+    {
+      "lemme": "مُثْلَى",
+      "sens": "exemplaire, idéal",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Féminin de أَمْثَل (le meilleur) : بِطَرِيقَتِكُمُ ٱلْمُثْلَىٰ « votre doctrine exemplaire » (20:63), dit par les magiciens de Pharaon."
+    },
+    {
+      "lemme": "مُرْسَلَة",
+      "sens": "envoyé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Une seule occurrence, au pluriel, dans un serment : وَٱلْمُرْسَلَٰتِ عُرْفًا « par ceux qu'on envoie en rafales » (77:1) ; les commentateurs y voient les vents ou les anges."
+    },
+    {
+      "lemme": "مُسْمِع",
+      "sens": "qui fait entendre",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Participe de أَسْمَعَ (faire entendre) : وَمَآ أَنتَ بِمُسْمِعٍ مَّن فِى ٱلْقُبُورِ « tu ne peux faire entendre ceux qui sont dans les tombes » (35:22)."
+    },
+    {
+      "lemme": "مُعْتَرّ",
+      "sens": "pauvre qui sollicite",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَأَطْعِمُوا۟ ٱلْقَانِعَ وَٱلْمُعْتَرَّ « nourrissez le pauvre discret et celui qui sollicite » (22:36), avec la viande du sacrifice."
+    },
+    {
+      "lemme": "مُكَلِّب",
+      "sens": "dresseur (de bêtes de chasse)",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "مُكَلِّبِينَ « en les dressant » : les animaux de chasse dressés (5:4). Même racine que كَلْب (chien)."
+    },
+    {
+      "lemme": "مُهْتَدِي",
+      "sens": "bien guidé",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "مَن يَهْدِ ٱللَّهُ فَهُوَ ٱلْمُهْتَدِى « quiconque Allah guide, c'est lui le bien guidé » (7:178). Participe de ٱهْتَدَى (être guidé)."
+    },
+    {
+      "lemme": "ناضِرَة",
+      "sens": "resplendissant, éclatant",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Au-delà",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وُجُوهٌ يَوْمَئِذٍ نَّاضِرَةٌ « des visages, ce jour-là, seront resplendissants » (75:22). Même racine que نَضْرَة (éclat)."
+    },
+    {
+      "lemme": "نَشْط",
+      "sens": "action de retirer doucement",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "moyenne",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Kazimirski"
+      ],
+      "note": "Une seule occurrence, dans un serment : وَٱلنَّٰشِطَٰتِ نَشْطًا « par ceux qui retirent avec douceur » (79:2), les anges qui retirent l'âme des croyants. Kazimirski : retirer d'un seul effort, dénouer un nœud ; l'interprétation reste discutée."
+    },
+    {
+      "lemme": "نَواصِي",
+      "sens": "toupets, mèches du front",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Corps humain",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Pluriel de نَاصِيَة : فَيُؤْخَذُ بِٱلنَّوَٰصِى وَٱلْأَقْدَامِ « ils seront saisis par les toupets et les pieds » (55:41)."
+    },
+    {
+      "lemme": "هَلُوع",
+      "sens": "anxieux, impatient",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "إِنَّ ٱلْإِنسَٰنَ خُلِقَ هَلُوعًا « l'homme a été créé anxieux » (70:19), expliqué aussitôt : abattu quand le mal le touche, avare quand le bien lui arrive (70:20-21)."
+    },
+    {
+      "lemme": "وَسَط",
+      "sens": "juste milieu, modéré",
+      "forme_de_base": null,
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "وَكَذَٰلِكَ جَعَلْنَٰكُمْ أُمَّةً وَسَطًا « Nous avons fait de vous une communauté du juste milieu » (2:143) ; Hamidullah traduit « de justes »."
+    },
+    {
+      "lemme": "يَبْحَثُ",
+      "sens": "gratter, creuser",
+      "forme_de_base": "بَحَثَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Une seule occurrence : غُرَابًا يَبْحَثُ فِى ٱلْأَرْضِ « un corbeau qui grattait la terre » (5:31), pour montrer à Qâbîl comment enterrer son frère."
+    },
+    {
+      "lemme": "يَحْطِمَ",
+      "sens": "écraser, briser",
+      "forme_de_base": "حَطَمَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "لَا يَحْطِمَنَّكُمْ سُلَيْمَٰنُ وَجُنُودُهُۥ « que Soulaymân et ses armées ne vous écrasent pas » (27:18), dit par la fourmi. Même racine que حُطَام (débris)."
+    },
+    {
+      "lemme": "يَصْعَدُ",
+      "sens": "monter",
+      "forme_de_base": "صَعِدَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "إِلَيْهِ يَصْعَدُ ٱلْكَلِمُ ٱلطَّيِّبُ « vers Lui monte la bonne parole » (35:10)."
+    },
+    {
+      "lemme": "يُبَطِّئَ",
+      "sens": "tarder, traîner",
+      "forme_de_base": "بَطَّأَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "لَمَن لَّيُبَطِّئَنَّ « quelqu'un qui tardera » à partir au combat (4:72)."
+    },
+    {
+      "lemme": "يُقْصِرُ",
+      "sens": "cesser, s'arrêter",
+      "forme_de_base": "أَقْصَرَ",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah"
+      ],
+      "note": "Une seule occurrence : ثُمَّ لَا يُقْصِرُونَ « puis ils ne cessent pas » (7:202), les démons entraînant leurs frères dans l'égarement."
+    }
+  ],
+  "racines": [
+    {
+      "racine": "ذ م م",
+      "sens": "blâmer ; pacte de protection",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "مَذْمُوم : blâmé ; ذِمَّة : pacte de protection (9:8, 9:10). Le Wiktionnaire « défectueux » ne couvre pas les emplois coraniques."
+    },
+    {
+      "racine": "س أ م",
+      "sens": "se lasser",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ب ر ص",
+      "sens": "lèpre",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "أَبْرَص : lépreux."
+    },
+    {
+      "racine": "ب ع ث ر",
+      "sens": "bouleverser, retourner",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "Racine quadrilitère."
+    },
+    {
+      "racine": "ح ط ط",
+      "sens": "faire descendre, décharger",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "حِطَّة : rémission (décharge) des péchés."
+    },
+    {
+      "racine": "ر ف ث",
+      "sens": "propos obscènes, rapports intimes",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "خ م ص",
+      "sens": "ventre creux, faim",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "مَخْمَصَة : faim."
+    },
+    {
+      "racine": "ذ ي ع",
+      "sens": "divulguer, se répandre",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "أ م ت",
+      "sens": "élévation, irrégularité du sol",
+      "confiance": "moyenne",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "أَمْت : bosse (20:107)."
+    },
+    {
+      "racine": "أ د د",
+      "sens": "chose grave, monstrueuse",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "خ ل ع",
+      "sens": "ôter, enlever",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ع ت ل",
+      "sens": "traîner avec violence, brutalité",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "اعْتِلُوهُ : traînez-le ; عُتُلّ : brutal (68:13)."
+    },
+    {
+      "racine": "ص د ي",
+      "sens": "faire face, écho",
+      "confiance": "moyenne",
+      "sources": [
+        "famille"
+      ],
+      "note": "تَصَدَّى : s'empresser auprès de ; تَصْدِيَة : battement des mains (8:35)."
+    },
+    {
+      "racine": "ن و ش",
+      "sens": "atteindre, saisir",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "غ م ض",
+      "sens": "fermer les yeux, être obscur",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ج و س",
+      "sens": "pénétrer, parcourir en fouillant",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ج ب ه",
+      "sens": "front, faire face",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "د ح و",
+      "sens": "étendre, étaler",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ض أ ن",
+      "sens": "ovins",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ف ت ر",
+      "sens": "se relâcher, s'interrompre",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "فَتْرَة : interruption ; يَفْتُرُونَ : ils ne se relâchent pas."
+    },
+    {
+      "racine": "ق ض ب",
+      "sens": "couper ; fourrage vert",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ل و ت",
+      "sens": "négation (لَاتَ)",
+      "confiance": "basse",
+      "sources": [
+        "famille"
+      ],
+      "note": "Racine attribuée par le corpus à la seule particule لَاتَ ; pas de vrai sens de racine."
+    },
+    {
+      "racine": "س غ ب",
+      "sens": "faim",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ن ف ش",
+      "sens": "carder, éparpiller ; paître la nuit",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "مَنفُوش : cardé ; نَفَشَتْ : (les moutons) y paissaient la nuit (21:78)."
+    },
+    {
+      "racine": "ه ل ع",
+      "sens": "anxiété, impatience",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ب ح ث",
+      "sens": "fouiller, creuser",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ب ط أ",
+      "sens": "lenteur, tarder",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    }
+  ]
+}
