@@ -10,7 +10,7 @@ python pipeline/phonetique.py               # (tests du générateur de phonéti
 python pipeline/verification.py preparer 451 9   # 2. dossiers de vérification -> build/verification/
 #   ... vérification des sens (consignes : pipeline/consignes_verification.md) -> donnees/sens/lot_XX.json
 python pipeline/verification.py fusionner   # 3. -> donnees/sens_verifies.json
-python pipeline/construire.py               # 4. -> build/coran-mots.sqlite et build/rapport.json
+python pipeline/construire.py               # 4. -> build/fahimtu.sqlite et build/rapport.json
 ```
 
 ## Téléchargement manuel : QUL
@@ -35,7 +35,7 @@ Les mots à mots de la Quranic Universal Library demandent un compte gratuit sur
 | `consignes_verification.md` | La méthode et le format de vérification des sens |
 | `construire.py` | Construit la base SQLite de l'appli et un rapport de contrôle |
 
-## Base produite : `build/coran-mots.sqlite`
+## Base produite : `build/fahimtu.sqlite`
 
 | Table | Contenu |
 |---|---|

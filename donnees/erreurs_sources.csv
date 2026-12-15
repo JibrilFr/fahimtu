@@ -1,2 +1,3 @@
-source;sourate;verset;probleme
-french_hameedullah;6;24;la source (QuranEnc) contient ici le texte du verset 6:42. Erreur constatée le 15/12/2026, à signaler à QuranEnc.
+source;sourate;verset;probleme;action;texte_corrige;source_correction
+french_hameedullah;6;24;la source (QuranEnc) contient ici le texte du verset 6:42;remplacer;Vois comment ils mentent à eux-mêmes ! Et comment les abandonnent (les associés) qu’ils inventaient !;quran.com, API v4, traduction n° 31 (Hamidullah). Même édition : les versets 6:22, 6:23, 6:25 et 6:42 sont identiques. Récupéré le 15/12/2026.
+french_hameedullah;6;42;espace manquante (« peut-êtresupplieront-ils »), aussi chez quran.com;remplacer;Nous avons, certes, envoyé (des Messagers) aux communautés avant toi. Ensuite, Nous les avons saisies par l’adversité et la détresse - peut-être supplieront-ils (la miséricorde) ! -;correction typographique

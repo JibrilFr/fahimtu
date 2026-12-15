@@ -1,6 +1,6 @@
 # Consignes de vérification des sens
 
-Ces consignes servent à vérifier le sens français des mots du Coran pour l'appli « coran-mots » : une appli Android gratuite qui apprend aux francophones débutants les mots les plus fréquents du Coran. **Le sens affiché doit être sûr** : l'utilisateur apprend ce qu'on lui montre et ne peut pas le vérifier lui-même.
+Ces consignes servent à vérifier le sens français des mots du Coran pour l'appli Fahimtu : une appli Android gratuite qui apprend aux francophones débutants les mots les plus fréquents du Coran. **Le sens affiché doit être sûr** : l'utilisateur apprend ce qu'on lui montre et ne peut pas le vérifier lui-même.
 
 ## Ce que tu reçois
 

@@ -1,9 +1,9 @@
-"""Construit la base de données de l'appli : build/coran-mots.sqlite
+"""Construit la base de données de l'appli : build/fahimtu.sqlite
 
 Usage : python pipeline/construire.py
 
 Entrées : sources/ (téléchargées par telecharger.py) et donnees/ (notre travail).
-Sorties : build/coran-mots.sqlite et build/rapport.json (chiffres de contrôle).
+Sorties : build/fahimtu.sqlite et build/rapport.json (chiffres de contrôle).
 """
 import csv
 import json
@@ -137,7 +137,9 @@ def charger_sourates():
 
 
 def charger_erreurs():
-    """donnees/erreurs_sources.csv : erreurs constatées dans les sources (source;sourate;verset;probleme)."""
+    """donnees/erreurs_sources.csv : erreurs constatées dans les sources.
+    Colonnes : source;sourate;verset;probleme;action;texte_corrige;source_correction.
+    action = « remplacer » (texte corrigé, provenance indiquée) ou « retirer »."""
     p = DONNEES / "erreurs_sources.csv"
     if not p.exists():
         return {}
@@ -163,7 +165,7 @@ def main():
         with open(DONNEES / "formes_de_base.csv", encoding="utf-8", newline="") as f:
             formes_de_base = {r["lemme"]: r["arabe"] for r in csv.DictReader(f, delimiter=";")}
 
-    chemin = BUILD / "coran-mots.sqlite"
+    chemin = BUILD / "fahimtu.sqlite"
     if chemin.exists():
         chemin.unlink()
     db = sqlite3.connect(chemin)
@@ -172,6 +174,7 @@ def main():
     print("Métadonnées et licences…")
     maintenant = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     db.executemany("INSERT INTO meta VALUES (?, ?)", [
+        ("nom_appli", "Fahimtu"), ("contact", "fahimtu.rule960@passmail.com"),
         ("version_donnees", "0.1.0"), ("date", maintenant),
         ("comptage", "mots entiers : un mot est compris si l'on connaît son mot de base"),
     ])
@@ -192,7 +195,10 @@ def main():
         lignes_tr = []
         for (s, a), v in sorted(tr.items()):
             err = erreurs.get((cle, s, a))
-            if err:  # on ne modifie jamais le texte : on le retire et on explique pourquoi
+            if err and err.get("action") == "remplacer":
+                # erreur de la source réparée avec le vrai texte du traducteur (provenance dans le CSV)
+                lignes_tr.append((nom, s, a, err["texte_corrige"], v.get("footnotes") or None))
+            elif err:
                 lignes_tr.append((nom, s, a, None, "Traduction indisponible : " + err["probleme"]))
             else:
                 lignes_tr.append((nom, s, a, v["translation"], v.get("footnotes") or None))

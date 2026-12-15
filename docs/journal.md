@@ -2,6 +2,18 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 15/12/2026 — Nom de l'appli et correction de Hamidullah
+
+- **Nom choisi par l'utilisateur : Fahimtu** (فَهِمْتُ, « j'ai compris »).
+  - Titre mis à jour dans le cahier des charges, `README.md` et `CLAUDE.md`.
+  - La base s'appelle désormais `build/fahimtu.sqlite`.
+- **Adresse e-mail du projet**, créée par l'utilisateur : fahimtu.rule960@passmail.com. Elle sert aux signalements d'erreurs (cahier des charges, §7) et figure dans la table `meta` de la base.
+- **Hamidullah, verset 6:24 : corrigé** au lieu d'être retiré, à la demande de l'utilisateur.
+  - Le bon texte vient de l'API publique de quran.com (traduction n° 31). Avant de l'utiliser, j'ai vérifié qu'il s'agit de la même édition : les versets 6:22, 6:23, 6:25 et 6:42 sont identiques aux nôtres.
+  - L'espace manquante du verset 6:42 (« peut-êtresupplieront-ils ») est aussi corrigée.
+  - Les deux corrections et leur provenance sont dans `donnees/erreurs_sources.csv`, et mentionnées dans `CREDITS.md`.
+- `docs/choix-a-valider.md` : les choix de la phase 0 sont considérés comme validés, selon la règle « silence = accord » de l'utilisateur. Les n° 14 et 16 sont réglés.
+
 ## 15/12/2026 — Précisions après la phase 0
 
 - Cahier des charges, §7 : la mention « déjà connu en français » est une aide pour retenir le mot. Elle ne le retire pas du parcours ; seul le bouton « Je le connais déjà » le fait, à l'initiative de l'utilisateur.

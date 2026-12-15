@@ -2,6 +2,8 @@
 
 Les choix faits sans l'utilisateur pendant le travail en autonomie. Chacun attend sa confirmation ; une fois confirmé, il passe dans le cahier des charges et sort de cette liste.
 
+> **15/12/2026 :** la liste de la phase 0 a été présentée à l'utilisateur, qui n'a soulevé d'objection que sur les n° 14 et 16, réglés plus bas. Selon sa règle (« si je ne réponds pas, je valide »), les autres choix sont **considérés comme validés**, sauf avis contraire.
+
 ## Phase 0 (15/12/2026)
 
 ### 1. Identité Git des commits
@@ -103,7 +105,7 @@ Les choix faits sans l'utilisateur pendant le travail en autonomie. Chacun atten
   - pas de mention « déjà connu en français » sur les noms propres, puisque le nom figure déjà dans le sens.
 - **Autre option :** la transcription précise avec accents (Ibrâhîm).
 
-### 14. Mots « déjà connus en français » : quelques choix discutables
+### 14. Mots « déjà connus en français » : réglé, ce n'est qu'une aide pour retenir
 - **Retenus sans hésitation :** salât, zakât, jannah, dounya, îmân, dîn, dhikr, harâm, nafs, oumma, rizq, khayr, salâm, fitna, âya, kâfir.
 - **À confirmer :**
   - **ajr**, **wali**, **hassanate** et **koufr** : courants chez certains, pas chez tous ;
@@ -125,11 +127,12 @@ Les choix faits sans l'utilisateur pendant le travail en autonomie. Chacun atten
   - شَيْطان « diable », qui passe de « nom propre » à « nom ».
 - **Autre option :** les laisser dans leur catégorie grammaticale.
 
-### 16. Erreur dans Hamidullah (verset 6:24) : retirée en attendant
+### 16. Erreur dans Hamidullah (verset 6:24) : réglé, corrigée le 15/12/2026
 - **Contexte :** dans la source (QuranEnc), la traduction de Hamidullah du verset 6:24 contient en fait le texte du verset 6:42. J'ai contrôlé les 4 traductions : c'est la seule erreur de ce genre.
 - **Choix fait :**
   - on n'a pas le droit de modifier le texte : cette traduction est donc retirée de la base, avec une note (`donnees/erreurs_sources.csv`) ;
   - l'appli affichera une autre traduction pour ce verset.
+- **Décision de l'utilisateur (15/12/2026) :** corriger plutôt que retirer, puisque c'est une simple réparation d'erreur. Le bon texte vient de quran.com, qui diffuse la même édition (versets voisins identiques). Une espace manquante est aussi corrigée en 6:42. Tout est tracé dans `donnees/erreurs_sources.csv`.
 - **À faire par toi, si tu veux bien :** signaler l'erreur à QuranEnc (formulaire de contact du site). Message possible : « Dans la traduction française de Hamidullah (french_hameedullah), le verset 6:24 contient le texte du verset 6:42. »
 
 ### 17. Phonétique : les terminaisons usuelles

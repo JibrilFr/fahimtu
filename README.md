@@ -1,4 +1,4 @@
-# coran-mots (nom provisoire)
+# Fahimtu
 
 Appli Android gratuite, sans compte, sans publicité et 100 % hors ligne, pour **apprendre les mots les plus fréquents du Coran** : en arabe, en français et en phonétique, avec des petits jeux et un onglet Coran où chaque mot se touche.
 
@@ -24,7 +24,7 @@ Il faut Python 3.10 ou plus récent ; le pipeline n'utilise que la bibliothèque
 
 ```powershell
 python pipeline/telecharger.py   # télécharge les sources publiques dans sources/
-python pipeline/construire.py    # construit build/coran-mots.sqlite
+python pipeline/construire.py    # construit build/fahimtu.sqlite
 ```
 
 Les mots à mots de QUL demandent un compte gratuit : voir [`pipeline/README.md`](pipeline/README.md).

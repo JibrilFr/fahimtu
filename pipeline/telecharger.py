@@ -23,7 +23,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 SOURCES = RACINE / "sources"
-UA = "coran-mots/0.1 (projet open source, script de preparation des donnees)"
+UA = "fahimtu/0.1 (projet open source, script de preparation des donnees)"
 FORCE = "--force" in sys.argv
 
 QURANENC = ["french_hameedullah", "french_rashid", "french_montada", "french_mokhtasar"]

@@ -1,4 +1,4 @@
-# Cahier des charges : appli d'apprentissage du vocabulaire du Coran
+# Cahier des charges : Fahimtu, appli d'apprentissage du vocabulaire du Coran
 
 > **Statut :** brouillon de travail, version 1 (15/12/2026).
 > **Pour qui :** nous (toi + Claude). Ce document sert de référence pour construire l'app : idées, décisions, méthode, et liste de ce qui reste à faire.
@@ -334,7 +334,7 @@ Validé le 15/12/2026, de haut en bas :
 - Quand le sens courant en français diffère du sens dans le Coran, la mention le dit : « En français, chahîd veut dire martyr ; ici, c'est surtout témoin. » C'est aussi un piège à éviter, donc une chose utile à apprendre.
 | **Actions** | Garder · Je le connais déjà | Toujours |
 | **Navigation** | **Mot précédent / mot suivant du verset**, sans fermer la fiche : on lit le verset mot par mot | Ouvert depuis le Coran |
-| Signaler une erreur | Lien discret qui ouvre **un e-mail déjà rempli** (le mot, sa référence, la version de l'appli) vers l'adresse du projet. Pas de compte nécessaire. **E-mail seulement** (décidé le 15/12/2026) : on recopie ensuite les signalements utiles sur GitHub. | Toujours |
+| Signaler une erreur | Lien discret qui ouvre **un e-mail déjà rempli** (le mot, sa référence, la version de l'appli) vers l'adresse du projet, **fahimtu.rule960@passmail.com**. Pas de compte nécessaire. **E-mail seulement** (décidé le 15/12/2026) : on recopie ensuite les signalements utiles sur GitHub. | Toujours |
 
 **Couleurs par nature :** noms, verbes et mots outils ont chacun leur couleur, la même partout (morceaux du mot, famille de la racine, listes). Couleurs tirées de la palette choisie.
 
@@ -767,9 +767,10 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] **Créer les comptes ou fournir l'email** pour les téléchargements qui l'exigent : le Quranic Arabic Corpus demande un email (la version corrigée sur GitHub l'évite) ; QUL demanderait un compte.
 - [ ] **Envoyer les demandes d'autorisation** que Claude rédigera : Mu'alim al-Qur'an et éventuellement QUL / Islamic Network.
 - [ ] Choisir avec l'ami la **traduction par défaut** et le **récitateur par défaut**.
-- [ ] Trouver le **nom de l'app** et son icône.
-- [ ] **Créer une adresse e-mail pour le projet**, pour les signalements d'erreurs envoyés depuis l'appli.
-- [ ] **Signaler à QuranEnc** l'erreur de la traduction de Hamidullah au verset 6:24 (voir `docs/choix-a-valider.md`, n° 16).
+- [x] ~~Trouver le nom de l'app~~ (15/12/2026) : **Fahimtu** (فَهِمْتُ, « j'ai compris »).
+- [ ] Trouver l'**icône** de l'app.
+- [x] ~~Créer une adresse e-mail pour le projet~~ (15/12/2026) : fahimtu.rule960@passmail.com.
+- [ ] **Signaler à QuranEnc** l'erreur de la traduction de Hamidullah au verset 6:24 (déjà corrigée chez nous, voir `donnees/erreurs_sources.csv`).
 - [ ] **Relire `docs/choix-a-valider.md`** (choix faits pendant la phase 0) et confirmer ou corriger.
 - [x] ~~Installer Android Studio et GitHub CLI~~ (fait par Claude via winget le 15/12/2026).
 - [x] ~~Ouvrir Android Studio une fois et suivre l'assistant « Standard »~~ (fait le 15/12/2026).
@@ -786,7 +787,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [x] ~~Vérifier la qualité de l'OCR du Kazimirski numérisé~~ (15/12/2026) : le français est lisible, l'arabe non. On retrouve chaque racine grâce à l'index de l'Arabic Almanac.
 - [x] ~~Écrire le script racine → page de Kazimirski → texte~~ (15/12/2026) : `pipeline/racines.py`.
 - [x] ~~Rédiger les explications des 50 morceaux et des marques de forme~~ (15/12/2026) : `donnees/morceaux.json`, à faire relire si possible.
-- [x] ~~Construire le pipeline de données~~ (15/12/2026) : `pipeline/`, base `build/coran-mots.sqlite`.
+- [x] ~~Construire le pipeline de données~~ (15/12/2026) : `pipeline/`, base `build/fahimtu.sqlite`.
 - [x] ~~Vérifier les sens du palier 80 %~~ (15/12/2026) : les 451 mots, tous en confiance haute, et 258 racines.
 - [ ] Vérifier les sens des **paliers 90 et 95 %** (mots 452 à 1 956), avec la même méthode et les mêmes consignes (`pipeline/consignes_verification.md`).
 - [ ] Corriger les **formes de base des verbes** au-delà du palier 80 % (environ 60 verbes ; voir `donnees/formes_de_base.csv`).
@@ -821,7 +822,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 | Licence du code | GPL-3.0 / autre compatible | GPL-3.0 |
 | Rythme : valeurs fixes ou libres ? | 5/10/15 / valeur libre | 5/10/15 dans l'onboarding, valeur libre dans les réglages |
 | Thèmes des mots | Quelle liste exacte ? | À établir pendant la phase 0 |
-| Nom de l'app | — | — |
+| ~~Nom de l'app~~ | **Fahimtu** (فَهِمْتُ, « j'ai compris »), choisi le 15/12/2026 parmi Tafham, Fahimtu, Yafham, Kalimaty, Jidhr. Aucun projet GitHub de ce nom (3 dépôts proches). | Décidé |
 
 ---
 

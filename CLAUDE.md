@@ -1,4 +1,4 @@
-# Appli de vocabulaire du Coran (nom provisoire : coran-mots)
+# Fahimtu : appli de vocabulaire du Coran
 
 Appli Android open source (Kotlin + Jetpack Compose) pour apprendre les mots les plus fréquents du Coran, en arabe, en français et en phonétique.
 
@@ -32,7 +32,7 @@ Appli Android open source (Kotlin + Jetpack Compose) pour apprendre les mots les
 
 ```powershell
 python pipeline/telecharger.py   # télécharge les sources publiques dans sources/
-python pipeline/construire.py    # construit build/coran-mots.sqlite à partir des sources et de donnees/
+python pipeline/construire.py    # construit build/fahimtu.sqlite à partir des sources et de donnees/
 ```
 
 Les mots à mots de QUL demandent un compte gratuit : ils se téléchargent à la main (voir `pipeline/README.md`).
