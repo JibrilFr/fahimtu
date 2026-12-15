@@ -1,0 +1,15 @@
+# Sources brutes téléchargées (licences variées : on ne les redistribue pas)
+sources/
+
+# Fichiers produits par le pipeline
+build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Système
+Thumbs.db
+desktop.ini
+.DS_Store

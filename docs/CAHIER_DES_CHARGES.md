@@ -1,0 +1,958 @@
+# Cahier des charges : appli d'apprentissage du vocabulaire du Coran
+
+> **Statut :** brouillon de travail, version 1 (15/12/2026).
+> **Pour qui :** nous (toi + Claude). Ce document sert de référence pour construire l'app : idées, décisions, méthode, et liste de ce qui reste à faire.
+> **Comment le lire :** chaque section dit **ce qu'on veut** et, quand c'est utile, **comment on le fera**. Les points pas encore tranchés sont regroupés dans [Décisions ouvertes](#18-décisions-ouvertes). Le travail manuel ou à faire plus tard est dans [Tâches manuelles et à faire plus tard](#17-tâches-manuelles-et-à-faire-plus-tard).
+
+---
+
+## Sommaire
+
+1. [Contexte et origine du projet](#1-contexte-et-origine-du-projet)
+2. [Vision, principes et public](#2-vision-principes-et-public)
+3. [Les chiffres qui fondent l'app](#3-les-chiffres-qui-fondent-lapp)
+4. [Structure de l'app (onglets)](#4-structure-de-lapp-onglets)
+5. [Onboarding](#5-onboarding)
+6. [Onglet Accueil et parcours d'apprentissage](#6-onglet-accueil-et-parcours-dapprentissage)
+7. [Onglet Mots (dictionnaire)](#7-onglet-mots-dictionnaire)
+8. [Onglet Jeux](#8-onglet-jeux)
+9. [Onglet Coran](#9-onglet-coran)
+10. [Onglet Alphabet](#10-onglet-alphabet)
+11. [Réglages et téléchargements](#11-réglages-et-téléchargements)
+12. [Design et ergonomie](#12-design-et-ergonomie)
+13. [Données texte : sources, fiabilité, préparation](#13-données-texte--sources-fiabilité-préparation)
+14. [Audio : sources, packs, préparation](#14-audio--sources-packs-préparation)
+15. [Organisation technique et open source](#15-organisation-technique-et-open-source)
+16. [Roadmap par phases](#16-roadmap-par-phases)
+17. [Tâches manuelles et à faire plus tard](#17-tâches-manuelles-et-à-faire-plus-tard)
+18. [Décisions ouvertes](#18-décisions-ouvertes)
+19. [Hors périmètre](#19-hors-périmètre)
+20. [Annexes](#20-annexes)
+
+---
+
+## 1. Contexte et origine du projet
+
+### La demande de départ
+
+Un ami veut une appli mobile pour **apprendre les mots les plus répétés du Coran**, afin de **comprendre le Coran à la lecture**. Ce qu'il a dit, en résumé :
+
+- Une partie limitée du vocabulaire (« 200, 300, 400, 500 mots ») revient sans cesse. Connaître ces mots permet de deviner le sens des phrases.
+- Il veut **juste le vocabulaire**, sous forme de **petits jeux** : un mot, une définition, on clique, on recommence.
+- Pouvoir marquer les mots : **favoris**, **« j'ai retenu »**, **« pas retenu »**.
+- Pour chaque mot, **les différents sens selon le contexte**.
+- Les **racines trilitères** sont importantes en arabe : un jeu « Racines » serait bien. Un « Sprint » aussi.
+- Il ne veut **pas apprendre la conjugaison** ni la grammaire : ça viendra avec le temps.
+- Ce qu'il veut vraiment : lire un verset et se dire « ce verset parle d'une vache, d'une grotte… ».
+- Chaque mot **en arabe, en français et en phonétique**.
+- Il ne connaît pas encore bien l'arabe : il apprend. Toi non plus. **Claude recommande, vous validez.**
+
+### L'inspiration : Muzzlimin
+
+L'idée vient de l'appli **Muzzlimin** ([muzzlimin.com](https://muzzlimin.com/)), qui fait ça mais **vend un cours par abonnement**. On s'en inspire au début, puis on s'en éloigne.
+
+Ce qu'on a observé chez eux (décembre 2026) :
+
+| Élément | Muzzlimin |
+|---|---|
+| Onglets | Accueil, Cours, Coran, Jeux, Compte |
+| Jeux | Cartes, Quiz (4 choix, 10 questions), Écoute, Paires, Sprint (60 s), Formes (passé, présent, masdar), Pluriels, Racines. Les 4 derniers sont payants. |
+| Révision | « Un mot raté dans un jeu revient plus tôt dans ta révision du jour » |
+| Progression | « 13 blocs pour 90 %, 8 blocs de plus pour 95 % » du Coran. Avant, ils annonçaient 80 %. |
+| Rythme | 12 nouveaux mots par jour par défaut, réglable |
+| Coran | Tout le Coran interactif : on touche un mot et on voit son sens, sa nature, sa racine. Les mots appris « s'allument ». |
+| Alphabet | Un « bloc 0 » pour apprendre à lire, avec l'audio |
+| Modèle | Freemium : gratuit pour commencer, abonnement « Pro » pour le reste. Compte en ligne. |
+| Onglet Mots (captures du 15/12/2026) | Les onglets sont devenus Accueil, Cours, Coran (gros bouton central), Mots, Compte. **Mots** est coupé en deux : **« Mon carnet »** (révision du jour, compteurs connus / en cours / même racine, tableaux de grammaire, « Mon chemin de mots » avec des paliers 28, 50, 86, 90, 95, 100 %) et **« Jouer »** (les jeux). Dans Jouer, « Avec quels mots ? » propose « Tous mes mots » (connus, en cours et gardés) ou « Gardés depuis le Coran » (les mots où l'on a touché « Garder »), et 10 ou 20 questions. Le jeu Écoute reste bloqué tant qu'il n'y a « pas assez de sons vérifiés ». |
+| Cartes de révision (captures du 15/12/2026) | Recto : « Tu connais ce mot ? », compteur 1/3, étiquette « Nouveau · Mes mots », audio, « Touche la carte pour voir le sens » et un bouton « Voir la réponse ». Verso : le mot, son sens, « nom · racine ح م د · 43 fois dans le Coran », un verset avec le mot surligné et sa traduction, l'audio du verset, « Ouvrir dans le Coran », un lien « Je le connais, ne plus me le montrer ». **4 boutons** : À revoir (1 min), Difficile (6 min), Bien (10 min), Facile (16 jours). Ces délais ressemblent aux réglages par défaut d'Anki avec FSRS. |
+| Fiche d'un mot touché dans le Coran (captures du 15/12/2026) | Un panneau qui défile. On y trouve : le mot du verset **découpé en morceaux colorés** (préfixe, article, mot) avec son sens dans ce verset ; la **forme de base** (nature, racine, occurrences, rang, audio) ; « Comprendre le mot » (une phrase par morceau) ; les formes (singulier, pluriel) ; la **racine et son sens** ; la **famille de la racine** (mots colorés selon leur nature, avec leur nombre) ; les **versets où le mot apparaît**. Boutons « Garder » et « Mot suivant ». |
+
+### Ce qui nous différencie
+
+- **Gratuit, sans compte, sans pub, 100 % hors ligne.**
+- **Pas de cours vidéo** : on se concentre sur les mots, les jeux et le Coran.
+- **Open source** sur GitHub.
+- Des **données vérifiées et sourcées**, avec des chiffres calculés par nous et reproductibles.
+
+---
+
+## 2. Vision, principes et public
+
+### En une phrase
+
+> Apprendre, par petits jeux, les mots les plus fréquents du Coran (arabe, français, phonétique), pour comprendre les versets à la lecture.
+
+### Principes
+
+1. **Le cœur, c'est le vocabulaire.** Tout le reste (Coran, alphabet, pluriels, formes) sert à mieux comprendre les mots.
+2. **Léger.** Pas de fonctionnalité « pour faire joli ».
+3. **Hors ligne.** Après un téléchargement unique des sons, tout marche sans connexion.
+4. **Fiable.** Chaque sens en français est croisé entre plusieurs sources et vérifié **avant** la sortie. L'app embarque des données prêtes.
+5. **Une ergonomie qui montre au lieu d'expliquer.** Chaque action montre visuellement son effet (voir [Ergonomie](#12-design-et-ergonomie)).
+6. **Un projet propre.** Code et données organisés et reproductibles, licences respectées.
+
+### Public
+
+- L'ami à l'origine du projet : débutant, il apprend l'arabe pour comprendre le Coran.
+- La famille et les amis : francophones, certains ne savent pas lire l'alphabet arabe.
+- Plus largement, tout francophone qui veut comprendre le vocabulaire du Coran.
+
+### Plateforme
+
+- **Android uniquement**, distribué en **APK** (pas d'App Store, pas d'iPhone).
+- **Une seule sortie complète**, construite par phases (voir [Roadmap](#16-roadmap-par-phases)). Pas de logique « V1 puis V2 ».
+
+---
+
+## 3. Les chiffres qui fondent l'app
+
+Calculés le 15/12/2026 à partir des données morphologiques du Coran (voir [§13](#13-données-texte--sources-fiabilité-préparation)), avec le script `recherche/couverture.py`.
+
+### Taille du Coran
+
+| Mesure | Valeur |
+|---|---|
+| Mots (tels qu'écrits) | **77 429** |
+| Mots de base distincts (« lemmes ») | **4 820** |
+| Racines | **1 651** |
+
+### Comment on compte : les « mots entiers » (décidé)
+
+Un mot du Coran est **compris** si on connaît **le sens de son mot principal**, quels que soient les petits éléments collés autour.
+
+- Exemple : وَبِٱلْآخِرَةِ (« et en l'au-delà ») compte pour **1 mot**. Il est compris si on connaît آخِرَة (au-delà).
+- **Pourquoi pas l'autre méthode ?** Compter les « morceaux » collés (و et, بِ en, ال le…) comme des mots séparés donne des chiffres **trop flatteurs** : 18 mots suffiraient pour « 50 % », alors que connaître « et, le, de » ne fait pas comprendre un verset. Muzzlimin semble utiliser ce comptage-là.
+- Les **petits mots collés** (une quinzaine) restent enseignés : c'est la leçon « Les petits mots collés » au début du parcours (voir [§6](#6-onglet-accueil-et-parcours-dapprentissage)). Ils ne comptent simplement pas dans le pourcentage.
+
+### Les objectifs proposés dans l'app
+
+| Objectif | Mots à apprendre | À 5 mots/jour | À 10 mots/jour | À 15 mots/jour | Ce que ça change |
+|---|---|---|---|---|---|
+| **80 %** | ~464 | ~3 mois | ~1 mois ½ | ~1 mois | Tu suis le sens général de la plupart des versets |
+| **90 %** | ~1 089 | ~7 mois | ~3 mois ½ | ~2 mois ½ | Il te manque rarement plus d'un mot par verset |
+| **95 %** | ~1 972 | ~13 mois | ~6 mois ½ | ~4 mois ½ | Ce qui reste, ce sont surtout des mots rares |
+
+- **Pas d'objectif sous 80 %** : ça n'aurait pas de sens pour l'utilisateur.
+- L'objectif n'est **qu'une cible**. Le parcours continue au-delà.
+- Les durées comptent seulement l'introduction des nouveaux mots. L'app les recalcule selon le rythme choisi.
+
+### Répartition par catégorie
+
+| Catégorie | Part du texte | Nb de mots de base | Exemples |
+|---|---|---|---|
+| Noms et adjectifs | 36 % | ~3 120 | رَبّ Seigneur, أَرْض terre |
+| Mots outils | 34 % | ~124 | مِن de, فِي dans, لا non, الَّذِي celui qui |
+| Verbes | 25 % | ~1 473 | قَالَ dire, عَلِمَ savoir |
+| Noms propres | 5 % | ~103 | Allah, Moussa, Ibrâhîm |
+
+**Conséquence : les mots outils sont inclus.** 124 mots couvrent 34 % du texte : sans eux, impossible de comprendre une phrase.
+
+> ⚠️ La classification automatique est à affiner. Par exemple, يَوْم (jour) est classé « mot outil » parce que le corpus l'étiquette comme adverbe de temps.
+
+D'autres chiffres sont en [annexe A](#a-chiffres-détaillés).
+
+---
+
+## 4. Structure de l'app (onglets)
+
+Une barre en bas de l'écran, **5 onglets au maximum** (recommandation Android) :
+
+| Onglet | Contenu |
+|---|---|
+| **Accueil** | Révision du jour, nouveaux mots du jour, progression vers l'objectif. Icône d'accès aux **Réglages**. |
+| **Jeux** | Tous les jeux (voir [§8](#8-onglet-jeux)) |
+| **Mots** | Le dictionnaire : liste, filtres, fiches, Ma liste (mots gardés) |
+| **Coran** | Lecture, traductions, audio, mots qu'on peut toucher |
+| **Alphabet** | Apprendre à lire. **Visible seulement si activé** dans l'onboarding ou les réglages. |
+
+Ceux qui savent lire l'arabe ne voient que 4 onglets. **L'alphabet ne se mélange jamais aux mots.**
+
+**Par rapport à Muzzlimin :** leur onglet Mots est coupé en « Mon carnet » et « Jouer ». Chez nous, c'est réparti sur 3 onglets :
+- **Accueil** : ce qu'il y a à faire aujourd'hui (révision du jour, nouveaux mots, progression) ;
+- **Mots** : le carnet et le dictionnaire (tous les mots, statuts, Ma liste, recherche) ;
+- **Jeux** : jouer.
+
+Les jeux gardent leur propre onglet parce qu'ils sont le cœur de l'appli.
+
+---
+
+## 5. Onboarding
+
+Au premier lancement, quelques écrans courts aux **questions directes**. Tout est modifiable ensuite dans les Réglages. Validé le 15/12/2026, dans cet ordre :
+
+0. **Bienvenue :** « 464 mots suffisent pour comprendre 80 % des mots du Coran ». Bouton « Commencer ».
+1. **Tu connais déjà l'alphabet arabe ?** Oui ou non. Sous-titre : « Non : un onglet Alphabet apparaît pour l'apprendre. Modifiable à tout moment. » C'est la première question, parce que c'est la toute première chose à savoir.
+2. **Afficher la phonétique ?** Oui ou non. Pré-réglée sur Oui si l'alphabet n'est pas connu. Sous-titre : « Elle s'affiche avec la réponse, jamais quand tu dois deviner. »
+3. **Ton objectif :** 80 %, 90 % ou 95 %, avec le nombre de mots et l'effort expliqués (tableau du [§3](#3-les-chiffres-qui-fondent-lapp)).
+4. **Ton rythme :** 5, 10 ou 15 nouveaux mots par jour, avec la **durée estimée** pour atteindre l'objectif.
+5. **Apprendre aussi les pluriels et les formes des verbes ?** Deux modules en option. Le vocabulaire et les **mots outils sont toujours inclus**, sans case à cocher : les mots outils font 34 % du texte, et sans eux on ne comprend aucune phrase.
+6. **Télécharger les sons pour le hors ligne ?** Alphabet + mots, environ 20 Mo. Oui ou Plus tard. Si c'est plus tard : Réglages → Téléchargements, et un rappel discret sur le bouton audio.
+
+Puis arrivée sur l'Accueil, avec la première leçon « Les petits mots collés ».
+
+**Ton de l'appli : tutoiement** partout (décidé le 15/12/2026).
+
+**Règle de la phonétique :** elle n'apparaît **jamais du côté question**, seulement avec la réponse : verso des cartes, correction des quiz, fiches. Seule exception : le quiz « phonétique → sens », où elle est la question.
+
+---
+
+## 6. Onglet Accueil et parcours d'apprentissage
+
+### Le parcours
+
+- **Par défaut, tous les mots sont dans le parcours**, dans l'**ordre de fréquence**. L'utilisateur n'a rien à ajouter.
+- Le parcours **commence par la leçon « Les petits mots collés »** : و et, فَ alors, بِ par/avec, لِ pour, كَ comme, سَ (futur), ال le/la, et les pronoms collés à la fin (ـهُمْ leur/eux, ـكُمْ vous, ـنَا nous…).
+- Les mots des modules activés (mots outils, et plus tard pluriels et formes) s'y intègrent.
+
+### Apprendre et réviser
+
+Ce sont deux activités différentes, avec chacune son bloc sur l'Accueil :
+
+| | Apprendre (nouveaux mots) | Réviser |
+|---|---|---|
+| Quels mots | Des mots **jamais vus** | Des mots **déjà vus**, dont la date de révision est arrivée |
+| Combien par jour | **N**, le rythme choisi (ex. 10). C'est un objectif, pas une limite : « Continuer » en propose 5 de plus. | Autant que l'algorithme en a prévu pour ce jour-là |
+| Si on ne le fait pas | Rien ne s'accumule : les mots non vus restent simplement en tête de la file | Les révisions restent à faire et **s'additionnent**, comme dans toute appli de révision espacée |
+| Ensuite | Le mot vu passe « En cours » et entre dans la révision | L'intervalle s'allonge si on a su, raccourcit si on n'a pas su |
+
+### Ma liste et la file des nouveaux mots (décidé le 15/12/2026)
+
+- **« Garder »** (un marque-page, dans la fiche et dans l'aperçu du Coran) range le mot dans **Ma liste**.
+- **Ma liste ne se vide jamais.** On la retrouve dans l'onglet Mots (filtre « Ma liste »), avec la date où chaque mot a été gardé et son statut.
+- **Les mots gardés passent avant tous les autres** dans la file des nouveaux mots, dans l'ordre où on les a gardés. Ensuite, le parcours reprend par fréquence.
+  - On les apprend à la prochaine séance de nouveaux mots : le soir même si on en lance une, sinon le lendemain.
+- **Il n'y a pas de liste du jour figée**, donc rien ne disparaît à minuit. L'Accueil montre simplement les prochains mots de la file, avec un marque-page sur ceux de Ma liste.
+- **La journée se termine à 4 h du matin** (comme Anki), pas à minuit : une séance tard le soir compte pour la même journée.
+- Sur un mot déjà en cours ou su, « Garder » le range juste dans Ma liste, sans changer sa révision.
+- **« Garder » remplace l'étoile Favori** : un seul bouton, une seule liste.
+- Écartés :
+  - **« Apprendre aujourd'hui »** : un mot ajouté le soir pour le lendemain se perdait dans la liste du jour, et rien ne gardait la trace des mots choisis.
+  - **Le mélange moitié liste, moitié parcours.**
+
+### Révision espacée
+
+- Une **révision du jour** regroupe les mots à revoir. L'intervalle s'allonge quand on répond bien et raccourcit quand on se trompe.
+- La révision se fait **en cartes** (le jeu Cartes, voir [§8](#8-onglet-jeux)).
+  - Le recto montre le mot arabe ; on essaie de se souvenir du sens, puis on touche la carte (ou le bouton « Voir la réponse ») pour la retourner.
+  - Le verso montre le sens, la phonétique, l'audio et un verset d'exemple, avec un lien « Ouvrir dans le Coran ».
+  - **Deux boutons, Su et Pas su (décidé le 15/12/2026).** Chaque bouton affiche quand le mot reviendra (« tout à l'heure », « dans 6 jours »).
+  - Un lien **« Je le connais déjà »** sort du parcours les mots trop faciles.
+  - Écarté : 4 boutons comme Anki et Muzzlimin (À revoir / Difficile / Bien / Facile). On hésite davantage, et beaucoup appuient sur « Difficile » alors qu'ils ont oublié : le mot revient alors trop tard. FSRS fonctionne très bien avec deux boutons, et les jeux donnent de toute façon du juste ou faux.
+- **Tous les jeux alimentent la révision** : un mot raté dans un jeu revient plus tôt.
+- Algorithme : **FSRS** (moderne, open source, utilisé par Anki) ou un **SM-2 simplifié**. À trancher au moment du code (voir [Décisions ouvertes](#18-décisions-ouvertes)).
+
+### Statuts d'un mot
+
+| Statut | Signification |
+|---|---|
+| **Nouveau** | Pas encore présenté |
+| **En cours** | En apprentissage, revient en révision |
+| **Su** | Attribué **automatiquement** après plusieurs bonnes réponses espacées dans le temps |
+| **Gardé** | Dans Ma liste (marque-page), indépendamment du statut |
+
+Chaque mot affiche aussi une **petite jauge de maîtrise**.
+
+### Actions sur un mot
+
+| Bouton | Effet | Où |
+|---|---|---|
+| **Garder** | Range le mot dans **Ma liste** (marque-page). Un mot nouveau passe en tête de la file des nouveaux mots. N'ouvre aucune page. Un second appui le retire. | Partout où le mot apparaît : fiche, aperçu dans le Coran, verso des cartes |
+| **Je le connais déjà** | Retire le mot du parcours et le marque « Su » (utile pour salât, jannah…) | Fiche du mot, première présentation, verso des cartes |
+| **Su / Pas su** | Réponse pendant les cartes : décide quand le mot revient | Cartes, révision |
+
+Chaque action **montre** son effet (voir [§12](#12-design-et-ergonomie)).
+
+### Contenu de l'écran Accueil
+
+Validé le 15/12/2026, de haut en bas :
+
+| Élément | Contenu | Au toucher |
+|---|---|---|
+| En-tête | Titre « Accueil », **série discrète** (« 6 jours de suite »), icône Réglages | Icône : **Réglages** |
+| Progression | « Tu comprends 57 % des mots du Coran », indicateur ondulé, « Objectif 80 % : encore 364 mots » | Écran **« Ma progression »** : paliers 80/90/95 %, nombre de mots sus, en cours et à venir, Ma liste |
+| **Séance du jour** (bouton principal) | « 18 à revoir · 10 nouveaux · environ 7 min » | Lance la séance : **d'abord les révisions, puis les nouveaux mots**. On peut s'arrêter à tout moment. |
+| Liens discrets sous le bouton | « Seulement réviser » · « Seulement apprendre » | Ne fait qu'une des deux parties |
+| Prochains nouveaux mots | Les prochains mots de la file, ceux de Ma liste d'abord (avec un marque-page), et l'objectif du jour (ex. 4 / 10) | Un mot : **sa fiche** |
+
+**En fin de séance :** « Séance terminée · Encore 5 mots ? ». L'objectif du jour n'est pas une limite.
+
+**Apprendre un mot nouveau** (décidé le 15/12/2026) : **présentation, puis petit quiz.**
+- Le mot est d'abord montré en entier : arabe, sens, phonétique, son, nombre d'occurrences, verset d'exemple. Boutons « Je le connais déjà », « Garder », « Suivant ».
+- **Tous les 5 mots, un quiz de 5 questions** (4 choix) sur ces 5 mots, pour les ancrer.
+- Ensuite, chaque mot entre dans la révision : il revient le lendemain.
+- Écarté : la carte à deviner directement, comme dans Anki ou Muzzlimin. C'est déroutant pour un débutant qui n'a jamais vu le mot.
+
+**Série de jours** (décidé le 15/12/2026) : discrète, sans flamme ni notification culpabilisante. Une journée compte dès qu'on a fini sa révision ou appris un mot. Un jour manqué remet le compteur à zéro, sans message.
+
+---
+
+## 7. Onglet Mots (dictionnaire)
+
+### Liste
+
+Validé le 15/12/2026, de haut en bas :
+
+| Élément | Contenu | Au toucher |
+|---|---|---|
+| Recherche | En arabe, en français ou en phonétique. **Cherche toujours dans tout le dictionnaire.** | Un résultat : sa fiche |
+| Sélecteur | **« Mes mots »** (par défaut : sus, en cours et gardés) · **« Ma liste »** (seulement les mots gardés) · **« Tous les mots »** (les ~2 000, y compris ceux pas encore vus, avec la pastille « Nouveau ») | Change la liste affichée |
+| Compteurs | « Sus 100 » · « En cours 40 » · « Ma liste 5 » | Filtre la liste sur ce statut |
+| Leçon « Les petits mots collés » | Toujours accessible : و et, بِ par, ال le… et les pronoms collés | Ouvre la leçon |
+| Filtres | Catégorie (noms, verbes, mots outils, noms propres) · Thème (animaux, nature, corps, au-delà, objets…) · Statut | — |
+| Liste | Triée **par fréquence** par défaut. Chaque ligne : l'arabe, le sens, la pastille de statut, la jauge de maîtrise. | Un mot : **sa fiche complète**, la même que depuis le Coran |
+
+### Fiche d'un mot
+
+**Présentation (décidé le 15/12/2026) :** un **panneau en verre** qui monte du bas de l'écran.
+- **Aperçu** : le panneau s'ouvre réduit, au-dessus de la barre, et le verset reste visible.
+- **Fiche complète** : on tire la **poignée** vers le haut. Le panneau prend tout l'écran et on fait défiler la fiche dedans.
+- **Fermer** : on le tire vers le bas.
+- Pas de bouton « Fiche » : la poignée suffit.
+
+**Deux points d'entrée :**
+- **Depuis le Coran**, la fiche part du mot **tel qu'il est écrit dans le verset** (ex. لِّلْمُتَّقِينَ, « pour les pieux »), puis descend vers sa forme de base.
+- **Depuis l'onglet Mots ou un jeu**, elle commence directement à la forme de base.
+
+**Contenu, de haut en bas :**
+
+| Bloc | Contenu | Quand |
+|---|---|---|
+| **Aperçu** (panneau réduit) | Le mot du verset, son **sens dans ce verset**, la forme de base et son nombre d'occurrences. Boutons Garder et Écouter. | Toujours |
+| **Le mot dans ce verset** | La référence (ex. 2:2, mot 7). Le mot **découpé en morceaux colorés** : préfixe, article, mot de base, suffixe. **Une phrase par morceau** (« لِ : pour, à », « ـِينَ : marque du pluriel »). Chaque morceau renvoie à la leçon « Les petits mots collés ». | Ouvert depuis le Coran |
+| **Forme de base** | Arabe vocalisé (grand, taille réglable). Phonétique selon les réglages (française ou académique, affichée ou non, voir [annexe B](#b-convention-phonétique-brouillon)). Sens principal en français. Nature (nom, verbe, mot outil). **Nombre d'occurrences et rang de fréquence.** Statut et jauge de maîtrise. Audio (le mot récité, pack Mots). | Toujours |
+| **Sens selon le contexte** | Chaque sens avec **un ou plusieurs versets d'exemple** et son nombre d'occurrences. Ex. ضَرَبَ : frapper / citer (un exemple) / parcourir (la terre). | Si le mot a plusieurs sens |
+| **Formes rencontrées** | Singulier, pluriels et formes verbales présents dans le Coran | Si le module est activé |
+| **Racine** | Les 3 lettres et le **sens général de la racine** (ex. و ق ي : préserver, se garder). | Si le mot a une racine |
+| **Famille de la racine** | Les mots de la même racine, avec leur sens et leur nombre d'occurrences, **colorés selon leur nature**, cliquables | Si le mot a une racine |
+| **Dans le Coran** | Les versets où le mot apparaît, avec le mot surligné : les premiers, puis « Voir les N versets » | Toujours |
+| **Aides-mémoire** | Icône pour les noms concrets (🐄 بَقَرَة), mention « déjà connu en français » (salât, jannah, dounya, sabr…), **note personnelle** libre | Si disponible |
+| **Actions** | Garder · Je le connais déjà | Toujours |
+| **Navigation** | **Mot précédent / mot suivant du verset**, sans fermer la fiche : on lit le verset mot par mot | Ouvert depuis le Coran |
+| Signaler une erreur | Lien discret qui ouvre **un e-mail déjà rempli** (le mot, sa référence, la version de l'appli) vers l'adresse du projet. Pas de compte nécessaire. **E-mail seulement** (décidé le 15/12/2026) : on recopie ensuite les signalements utiles sur GitHub. | Toujours |
+
+**Couleurs par nature :** noms, verbes et mots outils ont chacun leur couleur, la même partout (morceaux du mot, famille de la racine, listes). Couleurs tirées de la palette choisie.
+
+---
+
+## 8. Onglet Jeux
+
+**Écran (validé le 15/12/2026) :**
+- **En haut :** « Avec : Mes mots ▾ » (Mes mots, Ma liste, un thème ou une catégorie, comme le « Avec quels mots ? » de Muzzlimin), et le nombre de questions, 10 ou 20.
+- **Puis une tuile par jeu.** Toucher une tuile lance la partie tout de suite.
+- Un jeu indisponible est **grisé avec sa raison** : pack son absent pour Écoute, module désactivé pour Pluriels et Formes.
+- **Fin de partie :** le score, les mots ratés (chacun ouvre sa fiche) et « Rejouer ».
+
+Un mot gardé peut être joué avant même d'avoir été appris : le jeu compte alors comme sa première rencontre.
+
+**Effet sur la révision (décidé le 15/12/2026) : seuls les ratés comptent.**
+- Un mot raté dans un jeu revient plus tôt en révision.
+- Un mot réussi ne repousse pas sa révision : reconnaître le bon choix parmi 4 ne prouve pas qu'on le sait de mémoire.
+- Les cartes de révision restent la référence.
+
+**Records personnels (décidé le 15/12/2026)**, discrets, pour **Sprint et Paires** seulement : meilleur score sur la tuile et « Nouveau record ! » en fin de partie. Rien n'est partagé en ligne.
+
+| Jeu | Principe | Module requis |
+|---|---|---|
+| **Cartes** | Recto/verso, dans les deux sens (AR→FR et FR→AR). Réponse « Su » ou « Pas su ». | — |
+| **Quiz** | QCM à 4 choix, jusqu'à 10 questions : AR→FR, FR→AR, phonétique→sens | — |
+| **Paires** | Relier 5 mots arabes à leur traduction | — |
+| **Sprint** | 60 secondes de vrai/faux en rafale | — |
+| **Mot en contexte** | Un **vrai verset** avec un mot surligné : que veut-il dire ? (répond au « ce verset parle d'une vache ») | — |
+| **Racines** | Relier des mots à leur racine, ou trouver l'intrus d'une famille | — |
+| **Écoute** | Entendre le mot (récité) et retrouver le sens | Pack audio Mots |
+| **Pluriels** | **Reconnaissance** : on montre قُلُوب, on retrouve le mot et son sens (« cœurs » / قَلْب) | Module Pluriels |
+| **Formes** | **Reconnaissance** : on montre يَقُولُونَ, on retrouve le verbe (قَالَ, dire) et l'indication « présent, ils » | Module Formes des verbes |
+
+### Pourquoi Pluriels et Formes, alors que l'ami ne veut pas de conjugaison ?
+
+Ce ne sont **pas** des cours de grammaire : on ne demande jamais de produire une forme, seulement de la **reconnaître à la lecture**.
+
+- **Pluriels :** beaucoup sont irréguliers. قَلْب (cœur) devient قُلُوب (cœurs). Sans le savoir, on ne reconnaît pas le mot dans un verset.
+- **Formes des verbes :** قَالَ apparaît 1 618 fois, mais sous des dizaines de formes (قَالَ il a dit, يَقُولُ il dit, قُلْ dis !, قَالُوا ils ont dit…).
+
+Les deux modules sont **optionnels**, activables dans l'onboarding ou les réglages, pour la famille et les amis qui voudront aller plus loin. On n'affiche **que les formes réellement présentes dans le Coran**, extraites des mêmes données. Le jeu Formes affiche une étiquette (« présent, ils ») plutôt qu'une conjugaison française générée, trop risquée à automatiser.
+
+---
+
+## 9. Onglet Coran
+
+- **Lecture par sourate**, texte arabe (Tanzil), avec la **traduction française au choix** :
+  - Muhammad Hamidullah (révisée)
+  - Rachid Maach
+  - Montada Islamic Foundation
+  - Al-Mukhtasar : pas une traduction mais une **explication courte** de chaque verset
+- **Chaque mot se touche.** Sa fiche s'ouvre en **aperçu** dans un panneau en verre, au-dessus de la barre, avec le bouton « Garder ». On tire la poignée vers le haut pour la **fiche complète en plein écran**, et on passe au **mot suivant du verset** sans fermer (voir [§7](#7-onglet-mots-dictionnaire)).
+- **Option « surligner les mots que je connais »**, et par sourate : « tu comprends 62 % des mots d'Al-Fâtiha ». C'est le lien entre les deux onglets.
+- **Audio :** récitation verset par verset ou sourate entière, avec le récitateur au choix. Lecture en streaming si le pack n'est pas téléchargé.
+- **Pendant la récitation (décidé le 15/12/2026) :** le verset récité est surligné et l'écran défile tout seul. **Pour les récitateurs dont on a le minutage mot par mot, chaque mot s'allume aussi** au moment où il est prononcé (voir [§14](#14-audio--sources-packs-préparation)).
+
+**Écran (validé le 15/12/2026), de haut en bas :**
+
+| Élément | Contenu | Au toucher |
+|---|---|---|
+| Titre | Nom de la sourate, sens, numéro, nombre de versets | **Liste des 114 sourates** : recherche, % compris pour chacune, dernière lue |
+| Bouton lecture | Récitation de la sourate | Lance ou met en pause |
+| Ligne d'info | « Tu comprends 38 % des mots », interrupteur « surligner » | Active ou coupe le surlignage des mots connus |
+| Versets | **Verset par verset, la traduction dessous.** Un bouton cache les traductions pour lire en arabe seul. | Un mot : **son aperçu** (voir plus haut). Le numéro du verset : petit menu (écouter ce verset, copier, lire depuis ici). |
+
+- **L'appli rouvre là où on s'était arrêté.**
+- Pas de vue « pages du mushaf » : le verset par verset est plus adapté pour apprendre, et les images des pages officielles posent une question de licence.
+
+---
+
+## 10. Onglet Alphabet
+
+Visible seulement si activé. **Progression propre**, séparée de celle des mots.
+
+1. **Les 28 lettres** et leurs formes : une lettre change de forme selon sa place dans le mot (isolée, début, milieu, fin). **Par familles de formes** (décidé le 15/12/2026) : ب ت ث, puis ج ح خ, puis د ذ… On apprend une forme, puis les points qui changent tout.
+2. **Les voyelles courtes** (fatha, kasra, damma), **les voyelles longues**, puis **les signes** : soukoun, shadda, tanwin.
+3. **Lire de vrais mots du Coran** déjà présents dans la liste de vocabulaire (رَبّ, يَوْم…). L'alphabet débouche ainsi sur le vocabulaire.
+
+Exercices courts réutilisant le moteur des jeux : entendre et choisir la lettre, voir et choisir le son, lire un mot.
+
+**Écran :** un sélecteur en haut, **« Leçons » · « Toutes les lettres »**.
+- **Leçons** : la progression (« 12 / 28 lettres »), puis les 3 étapes. Chaque famille de lettres est une tuile (faite, en cours, à venir). La toucher ouvre sa leçon : le son de chaque lettre, ses formes, puis les exercices.
+- **Toutes les lettres** (ajouté le 15/12/2026) : un **tableau des 28 lettres**, accessible à tout moment, même avant les leçons.
+  - **Grille de cases** dans l'ordre alphabétique traditionnel, puisque c'est un tableau de référence. Chaque case contient la lettre en grand et son nom en dessous (alif, bâ', tâ'…).
+  - **Toucher une case joue le son** de la lettre, prononcée avec « a » (ba, ta…).
+  - Un petit sélecteur **« a · i · ou »** au-dessus de la grille fait entendre la lettre avec les autres voyelles (bi, bou). Ce sont les 84 sons du pack Alphabet (28 lettres × 3 voyelles).
+  - La case touchée s'allume pendant le son.
+
+**À la fin** (décidé le 15/12/2026) : « Bravo, tu sais lire ! » avec un bouton **« Masquer l'onglet »**. L'onglet ne disparaît pas tout seul, et on peut le remettre dans les Réglages pour réviser.
+
+**Audio :** voir [§14](#14-audio--sources-packs-préparation) (dataset Hugging Face + Mu'alim al-Qur'an).
+
+---
+
+## 11. Réglages et téléchargements
+
+### Réglages
+
+Validé le 15/12/2026. Des groupes arrondis, comme dans Essentials :
+
+| Groupe | Réglage | Valeurs |
+|---|---|---|
+| Apprentissage | Objectif | 80 / 90 / 95 % |
+| | Rythme | 5 / 10 / 15 nouveaux mots par jour, ou une valeur libre |
+| | Modules | Pluriels, Formes des verbes. Les **mots outils sont toujours inclus** : pas de case. |
+| | Onglet Alphabet | Afficher / masquer |
+| Lecture | Phonétique | Oui / non. Elle ne s'affiche de toute façon qu'avec la réponse (voir [§5](#5-onboarding)). |
+| | Style de phonétique | **Française** (par défaut) / académique |
+| | Traduction du Coran | Hamidullah / Maach / Montada / Mukhtasar (celle par défaut est à choisir avec l'ami) |
+| | Récitateur | Liste des récitateurs disponibles |
+| | Taille de l'arabe | Curseur |
+| Apparence | Palette | Or / Émeraude / Couleurs du téléphone |
+| | Mode | Automatique (suit le téléphone) / clair / sombre |
+| | Effets de flou | Oui / non |
+| — | Téléchargements | Les packs son (voir plus bas) |
+| — | Rappel quotidien | Oui / non, heure automatique ou choisie (voir plus bas) |
+| — | Données | **Exporter / importer la progression** (fichier), puisque tout est local |
+| — | À propos | Crédits, licences, signaler une erreur (e-mail) |
+
+### Rappel quotidien (décidé le 15/12/2026)
+
+- **Proposé à la fin de la première séance** : « Un rappel chaque jour ? ». Il reste désactivé tant qu'on ne dit pas oui.
+- **Heure automatique** par défaut :
+  - c'est l'**heure médiane des séances des 2 dernières semaines** ;
+  - avant 3 séances, il sonne à **18 h** ;
+  - la médiane résiste mieux aux jours inhabituels que la dernière séance seule.
+- Dans les Réglages, on peut **choisir une heure fixe** à la place.
+- **Un seul rappel par jour**, et jamais si la séance du jour est déjà faite.
+
+### Téléchargements (packs audio)
+
+Écran **Réglages → Téléchargements**. Chaque pack affiche sa taille, un bouton télécharger ou supprimer et une barre de progression.
+
+| Pack | Contenu | Taille estimée | Téléchargé depuis |
+|---|---|---|---|
+| **Alphabet** | Sons des lettres et syllabes | < 2 Mo | Notre dépôt audio |
+| **Mots** | Un extrait récité par mot (~2 000) | ~15 à 25 Mo | Notre dépôt audio |
+| **Récitation : [récitateur]** | Les 6 236 versets, en entier ou **sourate par sourate** | ~300 Mo à 1 Go selon la qualité | **EveryAyah directement**, notre dépôt en secours |
+
+- Option **« Wi-Fi uniquement »**.
+- Affichage de l'espace utilisé.
+- Mise à jour proposée quand une nouvelle version d'un pack sort (un son corrigé, par exemple).
+- Sans pack, les boutons son affichent une **petite icône de téléchargement** : on comprend tout de suite pourquoi ça ne joue pas.
+
+---
+
+## 12. Design et ergonomie
+
+### Direction visuelle
+
+**Base : Material 3 Expressive**, la dernière version du design Android. Ses composants sont stables dans Compose Material 3 1.5.0 (décembre 2026) : barre d'outils flottante, groupes de boutons, indicateurs de progression ondulés, formes qui se transforment, animations « à ressort ». Kotlin + Compose est le meilleur choix pour ça : Google sort ces composants d'abord en Compose.
+
+**Couche « verre » :** fonds translucides et flous plutôt qu'aplats de couleur. Les **formes** viennent de l'appli **Essentials** (Sameera W., open source, licence MIT : [github.com/sameerasw/essentials](https://github.com/sameerasw/essentials)), **pas son flou**.
+
+Comment Essentials fait (lu dans son code) :
+- La **barre du bas est une barre flottante** en forme de pilule, avec une **pastille qui glisse** sous l'onglet actif et un libellé qui apparaît en animation. Un bouton rond séparé (recherche) est posé à côté.
+- Son flou n'est pas un flou de la barre elle-même : c'est **le contenu de l'écran qui est flouté progressivement vers le bas** (`Modifier.blur` natif avec un rayon en dégradé), vu à travers une barre translucide à 60 %. Même principe en haut.
+- **Le flou est coupé** en mode économie d'énergie, sur les appareils où il pose problème, et via un réglage. La barre redevient alors opaque.
+
+**Décision (15/12/2026) : pas de flou progressif.** L'utilisateur trouve ce rendu pas beau. On fait un **verre dépoli sur la barre uniquement** : la barre montre, floutée, la partie du contenu qui passe **juste derrière elle**. Le reste de l'écran reste net, bords compris.
+- **Comment :** le `Modifier.blur` natif de Compose floute un élément lui-même, pas ce qu'il y a derrière. Pour flouter l'arrière-plan d'un élément, on utilise la bibliothèque **Haze** (Chris Banes, licence Apache 2.0, compatible GPL). Le contenu de l'écran est déclaré « source », la barre applique l'effet : flou, teinte de la palette, léger grain.
+- Une API native d'Android 17 pour ce type de flou est évoquée mais **non confirmée**. On reste sur Haze tant qu'elle n'est pas stable dans Compose.
+- **Pas de bouton de recherche à côté de la barre :** la barre ne contient que les onglets. La recherche de mots est un champ en haut de l'onglet Mots (voir [§7](#7-onglet-mots-dictionnaire)).
+- À juger sur maquette : le même verre pour la barre du haut quand le contenu défile dessous.
+
+Ce qu'on reprend :
+
+| Élément | Choix |
+|---|---|
+| Barre du bas | **Barre flottante en pilule**, en **verre dépoli** (flou de ce qui passe derrière), pastille glissante sous l'onglet actif. Onglets uniquement, pas de bouton à part. |
+| Bords de l'écran | **Nets.** Pas de flou progressif (rejeté). |
+| Listes et réglages | **Groupes arrondis** avec séparateurs fins (comme les réglages d'Essentials), icônes dans des carrés arrondis colorés |
+| Cartes et tuiles de jeux | Grands coins arrondis, formes Material 3 Expressive |
+| Progression | **Indicateur ondulé** de Material 3 Expressive pour la progression vers l'objectif |
+| Animations | Ressorts (Material 3 Expressive), carte qui se retourne pour les flashcards |
+| Repli | **Réglage « Effets de flou »** (activé par défaut). Coupé automatiquement en économie d'énergie, et sur Android 11 et moins (flou disponible à partir d'Android 12). La barre devient alors un aplat translucide, sans flou. |
+
+**Couleurs :** des **palettes à nous**, plutôt que les couleurs de base. L'utilisateur trouve les couleurs d'Essentials moyennes : on reprend les formes et le flou, pas les couleurs.
+
+Palettes retenues le 15/12/2026, au choix dans les réglages :
+- **Or** : accent or doux, qui évoque les mushafs enluminés. Fond presque noir bleuté en sombre, parchemin en clair.
+- **Émeraude** : accent vert émeraude. Fond sable en clair, vert très sombre en sombre.
+- **Couleurs du téléphone** (Material You) : les couleurs viennent du fond d'écran. Disponible sur Android 12 et plus seulement ; l'option est cachée en dessous.
+- *Graphite* (gris neutres) : **abandonnée**. Couleurs du téléphone joue déjà le rôle de la palette sobre, et ça fait une palette de moins à soigner.
+
+Palette par défaut : **Or** (recommandée, à confirmer).
+
+**Thème :** clair et sombre, qui suit le système par défaut.
+
+**Palette et mode, deux réglages différents :**
+- La **palette**, ce sont les couleurs. On en choisit une.
+- Le **mode**, c'est clair ou sombre. Il suit le réglage du téléphone.
+- **Chaque palette existe donc en version claire et en version sombre.**
+- « Couleurs du téléphone » (Material You) suit aussi le mode clair ou sombre.
+
+**Panneau de la fiche :** même verre dépoli que la barre, avec une poignée. Il s'ouvre en aperçu puis passe en plein écran quand on tire vers le haut (voir [§7](#7-onglet-mots-dictionnaire)).
+
+**Polices :**
+- **Interface** : la police du système, pour un rendu natif partout et aucune licence à gérer.
+- **Texte du Coran** : **Amiri Quran** (licence libre OFL), ou la police du Complexe du Roi Fahd (KFGQPC, licence à vérifier).
+- **Mots arabes des fiches** : Amiri ou Noto Naskh Arabic (OFL).
+
+**Version minimale d'Android :** Android 8 (API 26) comme Essentials, pour les téléphones plus anciens de la famille. Le flou ne s'active qu'à partir d'Android 12.
+
+**Réutilisation :** Essentials est sous licence MIT, compatible avec la GPL. On peut s'inspirer de son code, voire en reprendre des morceaux en le créditant.
+
+### Ergonomie
+
+Principe : **chaque action montre son effet**, sans long texte d'explication.
+
+- **Animation de l'effet.** « Garder » : le marque-page se remplit et le mot glisse vers l'icône Mots, qui affiche **+1**.
+- **Message bref avec « Annuler ».** « Gardé dans ta liste · Annuler ». On annule au lieu de demander « Es-tu sûr ? ».
+- **Statut toujours visible.** Pastille (Nouveau / En cours / Su) et jauge de maîtrise sur chaque mot.
+- **Une seule astuce la première fois.** Une bulle pointe vers un bouton au premier usage, puis ne revient plus.
+- **L'arabe d'abord.** Grande police arabe, réglable, toujours vocalisée.
+- **Sobriété.** Pas de surcharge : l'app reste centrée sur les mots.
+
+---
+
+## 13. Données texte : sources, fiabilité, préparation
+
+### Sources retenues
+
+| Besoin | Source | Licence / conditions | Statut |
+|---|---|---|---|
+| Texte du Coran | [Tanzil](https://tanzil.net/docs/tanzil_project) | CC BY 3.0 : citer + lien vers tanzil.net, **texte non modifié** | Retenu |
+| Morphologie : découpage, **lemme, racine, nature**, nombre, temps… pour chaque mot | [Quranic Arabic Corpus](https://corpus.quran.com/download/default.jsp) v0.4 (Univ. de Leeds), via la version corrigée [mustafa0x/quran-morphology](https://github.com/mustafa0x/quran-morphology) | GPL, citer + lien vers corpus.quran.com, copie verbatim. La [FAQ](https://Corpus.Quran.com/faq.jsp) précise « pas d'usage commercial » : OK, l'app est gratuite. La version corrigée n'affiche pas de licence (elle hérite a priori de celle du corpus). | Retenu, licence de la version corrigée à vérifier |
+| Sens anglais **de chaque occurrence** | Quranic Arabic Corpus (mot à mot). Compilé par Shehnaz Shaikh et Kausar Khatri, puis vérifié avec Sahih International, Pickthall et Yusuf Ali. | Idem corpus | Retenu. **D'où le récupérer exactement : à déterminer** (absent de la version corrigée). |
+| Traduction française mot à mot | [QUL (Tarteel)](https://qul.tarteel.ai/docs/translation) | À vérifier. Le téléchargement demanderait un compte. | À vérifier (qualité + licence) |
+| Traductions françaises des versets | [QuranEnc](https://quranenc.com/fr/home) : Hamidullah, Rachid Maach, Montada, Al-Mukhtasar | Téléchargeables (CSV, XML, SQLite). Republication autorisée **sans modification** et en citant QuranEnc. | Retenu |
+| Sens des racines (français) | Dictionnaire arabe-français **Kazimirski** (1860), [domaine public](https://opendata.uni-halle.de/handle/1981185920/100209), aussi sur archive.org | Domaine public | Retenu comme source de contrôle et comme **source principale du sens général de chaque racine** affiché dans la fiche. OCR d'archive.org vérifié le 15/12/2026 : le français est lisible, l'arabe ne l'est pas. |
+| Page de Kazimirski pour chaque racine | Index « kz » de l'[Arabic Almanac](https://ejtaal.net/aa) (fichier `mawrid-configs.js` du dépôt [ejtaal/mr](https://github.com/ejtaal/mr)) : 3 030 pages, chacune avec la première racine qu'elle contient | Pas de licence déclarée. Outil de préparation seulement, rien n'est embarqué dans l'app. | Retenu. Vérifié sur كتب : la page trouvée correspond à la référence du Wiktionnaire (tome 2, p. 858). |
+| Sens des racines en français (complément) | **Wiktionnaire français** : un modèle par racine (ex. `Modèle:ar-ktb` : « relatif à l'action d'écrire, relier »), avec les sens des mots dérivés et la page de Kazimirski | CC BY-SA 4.0 | Retenu en recoupement. Ne couvre que **~350 racines** : 39 % des racines des mots du palier 80 %, 24 % au palier 95 %. |
+| Explication des morceaux (préfixes, suffixes) | **Rédigée par nous**, à partir des étiquettes de la morphologie du corpus et de leur documentation | Notre texte | À faire. Liste relevée le 15/12/2026 : **24 préfixes et 26 suffixes**, plus une dizaine de marques de forme (pluriel en ـُونَ/ـِينَ, duel, féminin). |
+| Fréquences, couverture, catégories | **Calculées par nous** à partir de la morphologie | Script dans le dépôt | Fait (premier calcul) |
+| Phonétique | **Générée par des règles** à partir de l'arabe vocalisé | Notre code | À faire |
+
+**Écartées :**
+- **API de la Quran Foundation (quran.com)** : elle exige un serveur à nous, alors que l'app est 100 % locale.
+- **Audio mot à mot de quran.com** : il appartiendrait au Centre de Tafsir saoudien, avec une licence obligatoire (voir [§14](#14-audio--sources-packs-préparation)).
+
+### Les « sens selon le contexte » : comment on les obtient
+
+Les sens viennent **de sources externes, établies par des humains**. Nous, on se contente de **compter et regrouper** :
+
+1. Pour un mot (ex. ضَرَبَ), on liste toutes ses occurrences avec leur sens anglais.
+2. On les **regroupe par sens** : « strike » ×n, « set forth (an example) » ×m, « travel » ×k…
+3. On écrit le **sens français de chaque groupe une seule fois**, en le vérifiant (voir ci-dessous).
+4. L'app y attache automatiquement les **versets d'exemple**.
+
+### La fiabilité du français : triangulation, puis recherches ciblées
+
+**Le but est d'apprendre, donc le français doit être le plus sûr possible.** La vérification est faite **avant la sortie, par Claude**. Aucune relecture n'est demandée à l'utilisateur dans l'app.
+
+1. **Croiser des sources indépendantes** pour chaque mot et chaque sens :
+   - la traduction française mot à mot (QUL) ;
+   - le sens anglais du corpus ;
+   - comment les **3 traductions françaises** rendent le mot **dans ce verset précis** ;
+   - l'explication d'Al-Mukhtasar ;
+   - le dictionnaire Kazimirski pour la racine.
+2. **Si elles concordent :** confiance haute.
+3. **Sinon :** **recherche ciblée** sur ce mot (dictionnaires, exégèse, traductions dans plusieurs versets), puis décision documentée.
+4. **Traçabilité :** chaque entrée garde, **dans les fichiers de données** (visibles sur GitHub, **pas dans l'app**), sa **méthode de validation** (« sources concordantes » ou « vérifié par recherche ») et **ses sources**.
+5. *Optionnel, plus tard :* faire relire **un échantillon d'une cinquantaine de mots** par quelqu'un qui maîtrise l'arabe, pour mesurer la qualité. Qui ? Question en suspens.
+6. Dans l'app, un lien discret **« Signaler une erreur »**.
+
+### Pipeline de préparation des données (phase 0)
+
+Une suite de **scripts reproductibles**. N'importe qui peut relancer le calcul et obtenir le même résultat.
+
+1. Télécharger le texte Tanzil et la morphologie, puis construire la **table des occurrences** (sourate, verset, mot, segments, lemme, racine, nature, traits).
+2. Calculer **fréquences, rangs, couverture cumulée et catégories**. Corriger les catégories mal classées.
+3. Récupérer les **sens anglais par occurrence**.
+4. Récupérer les **sources françaises** (QUL mot à mot, QuranEnc ×4, Kazimirski).
+5. **Regrouper les sens par contexte** pour chaque mot.
+6. **Trianguler**, marquer la confiance, faire les **recherches ciblées** sur les cas douteux, documenter.
+7. Générer la **phonétique** (française + académique) et la tester sur des cas connus.
+8. Ajouter les **thèmes**, les **emojis/icônes** des noms concrets et les mots « déjà connus en français ».
+9. Extraire les **formes** : pluriels et formes verbales présents dans le Coran, rattachés à leur mot de base.
+10. Préparer ce qu'il faut pour **la fiche ouverte depuis le Coran** (voir [§7](#7-onglet-mots-dictionnaire)) :
+    - le **sens de chaque occurrence dans son verset** (« pour les pieux »), tiré du mot à mot français de QUL et contrôlé avec le sens validé du mot ;
+    - le **découpage en morceaux** : il est déjà dans la morphologie (préfixes, mot, suffixes) ;
+    - les **explications des morceaux** : 24 préfixes et 26 suffixes relevés dans la morphologie, plus une dizaine de marques de forme. Chacune est rédigée une seule fois en français, à partir de la documentation des étiquettes du corpus, puis vérifiée ;
+    - le **sens général de chaque racine** des ~2 000 mots (environ 860 racines) :
+      1. l'index de l'Arabic Almanac donne la page de Kazimirski ;
+      2. on prend le texte OCR de cette page (archive.org) ;
+      3. Claude le lit et en tire un sens court ;
+      4. on recoupe avec le Wiktionnaire (quand la racine y est) et avec les sens anglais des mots de la famille dans le corpus ;
+      5. en cas de doute, on consulte l'image de la page (Kazimirski, ou Lane en anglais) dans l'Arabic Almanac ;
+    - la **liste des versets** de chaque mot.
+11. Exporter vers le **format de l'app** (SQLite ou JSON, à décider), avec un fichier de crédits.
+
+Taille : il faut **au moins ~2 000 mots** (palier 95 %). On peut prioriser la vérification par ordre de fréquence : les ~460 premiers d'abord (80 %), puis jusqu'à ~1 090 (90 %), puis ~1 970 (95 %).
+
+---
+
+## 14. Audio : sources, packs, préparation
+
+### Sources
+
+| Usage | Source | Licence / statut | Décision |
+|---|---|---|---|
+| **Récitation des versets** | [EveryAyah](https://everyayah.com/) : un MP3 par verset, des dizaines de récitateurs | Pas de licence formelle. La pratique courante est de citer le récitateur et EveryAyah. | **Retenu**, téléchargé directement depuis la source |
+| Récitation (alternative) | [Islamic Network / alquran.cloud](https://alquran.cloud/terms-and-conditions) | Récitations concédées pour une redistribution **gratuite et non commerciale** | En réserve |
+| Récitation + **minutage mot par mot** | [QUL](https://qul.tarteel.ai/resources) : audio par sourate ou par verset + « segments » (début et fin de chaque mot) | Aucune licence affichée sur l'audio | Retenu pour le minutage |
+| Minutage libre | [its3li/quran-word-timings](https://github.com/its3li/quran-word-timings) (récitateur Al-Luhaidan) | **CC0** (minutage seulement, pas l'audio) | Retenu |
+| **Audio des mots** | **Découpé** dans la récitation des versets grâce au minutage | Celle de la récitation utilisée | **Retenu** |
+| Audio mot à mot de quran.com | Appartiendrait au Centre de Tafsir saoudien (licence obligatoire) | — | **Écarté** |
+| **Alphabet : base** | Dataset [Pelafalan Huruf Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah) (Hugging Face) : **84 sons** (28 lettres × fatha/kasra/damma), enregistrés par des élèves d'une école de mémorisation du Coran (Pondok Tahfidz Yanbu'ul Qur'an, Indonésie) | **AFL-3.0** (licence libre). L'auteur écrit en indonésien « utilisez-le si besoin ». Déjà utilisé par l'appli open source Kebun Huruf. | **Retenu** |
+| **Alphabet : compléments** | [Mu'alim al-Qur'an](https://mualim-alquran.com/en/about-us) : site gratuit basé sur la Qaida Nourania, prévu aussi pour les francophones | Pas de licence affichée, **aucune interdiction vue**. Une appli open source utilise déjà leurs MP3. | **Retenu** (voyelles longues, soukoun, shadda, tanwin…). Leur écrire pour demander leur accord. |
+| Synthèse vocale du téléphone | — | — | **Secours seulement** : elle prononce mal les syllabes isolées (بَ) et les lettres ع, ح, ق |
+
+**Position assumée :** l'app est gratuite et open source. Si une source n'est pas claire, on l'utilise quand même. Si un ayant droit demande d'arrêter, on retire le contenu.
+
+### Les packs
+
+- Les sons préparés sont publiés en **packs** dans les **Releases GitHub du dépôt audio**, jamais dans l'historique git.
+- Chaque pack contient un **manifeste** : version, liste des fichiers, sommes de contrôle. L'app détecte les mises à jour.
+- **Format :** audio compressé adapté à la voix (Opus ou MP3 à faible débit), volume normalisé.
+- La récitation complète est téléchargée **directement depuis EveryAyah**. Un miroir dans le dépôt audio sert **en secours** si la source change ou disparaît.
+
+### Préparation de l'audio
+
+**Pack Alphabet**
+1. Télécharger le dataset (`dataset.zip`, ~490 Mo, plusieurs prises par son).
+2. **Présélection automatique** de la meilleure prise pour chacun des 84 sons (volume, durée, bruit de fond).
+3. **Validation à l'oreille par toi**, environ 5 minutes.
+4. Compléter avec **Mu'alim al-Qur'an** : voyelles longues, soukoun, shadda, tanwin.
+5. Normaliser, encoder, publier le pack.
+
+**Pack Mots**
+1. Choisir **un récitateur** dont on a le minutage mot par mot (Al-Luhaidan en CC0, ou un récitateur couvert par les segments QUL).
+2. Pour chaque mot de la liste, choisir **une occurrence nette**, de préférence **en fin de verset**, là où le récitateur marque une pause.
+3. Découper l'extrait.
+4. **Contrôler à l'oreille** un échantillon et les cas signalés comme douteux. Limite connue : en récitation, les mots s'enchaînent, donc certains extraits sonneront coupés. On les écarte ou on choisit une autre occurrence.
+5. Normaliser, encoder, publier le pack.
+
+**Récitations**
+- Rien à préparer : l'app télécharge depuis EveryAyah. On choisit les récitateurs proposés.
+
+---
+
+## 15. Organisation technique et open source
+
+### Deux dépôts GitHub
+
+| Dépôt | Contenu |
+|---|---|
+| **Dépôt 1 : l'application** | Le code de l'app, les **données texte** (mots, sens, traductions…), les **scripts de préparation** (données et audio), la documentation, `CREDITS.md` |
+| **Dépôt 2 : l'audio** | Les **packs audio** publiés en Releases, avec leurs manifestes. **Aucun contenu tiers dans le dépôt 1.** |
+
+**Pourquoi :** si un ayant droit demande un retrait, GitHub peut désactiver **un dépôt entier** tant que les fichiers ne sont pas retirés. En isolant l'audio, le code n'est jamais menacé : on retire un pack ou on change une ligne de script.
+
+### Choix techniques
+
+| Sujet | Recommandation | Alternatives |
+|---|---|---|
+| Langage / UI | **Kotlin + Jetpack Compose + Material 3 Expressive** : natif, idéal pour Android seul. **Validé.** | — |
+| Version minimale | **Android 8 (API 26)**, flou à partir d'Android 12 | — |
+| Flou derrière la barre | Bibliothèque **Haze** (Apache 2.0) | Flou natif d'arrière-plan, s'il devient stable dans Compose |
+| Stockage local | **SQLite** (via Room) : données embarquées + progression | — |
+| Révision espacée | **FSRS** | SM-2 simplifié |
+| Scripts de préparation | **Python** | — |
+| Distribution | **APK** dans les Releases GitHub | Plus tard : **F-Droid** (le store open source ; il signale les applis qui téléchargent du contenu non libre) |
+
+### Licences
+
+- **Code : GPL-3.0 recommandée**, compatible avec les données GPL du Quranic Arabic Corpus. À confirmer.
+- **Données :** chaque source garde sa licence. Tout est crédité dans `CREDITS.md` et dans l'écran « À propos » de l'app (Tanzil, Quranic Arabic Corpus, QuranEnc, QUL, Kazimirski, EveryAyah et les récitateurs, dataset Hugging Face, Mu'alim al-Qur'an…).
+
+### Qualité du projet
+
+Projet propre dès le départ : README clair, structure de dossiers lisible, scripts reproductibles, conventions de code, issues GitHub pour les signalements d'erreurs. **Organisation détaillée à définir** au démarrage du code.
+
+### Environnement de développement
+
+**Qui fait quoi :** Claude écrit le code, compile et installe l'appli **en ligne de commande** (Gradle). Il lance l'émulateur, prend des captures d'écran et lit les journaux de plantage. L'utilisateur n'a **pas besoin d'ouvrir Android Studio**, sauf s'il veut voir les aperçus d'écrans.
+
+**État du PC (vérifié le 15/12/2026) :**
+
+| Outil | État | À faire |
+|---|---|---|
+| Java (JDK) | JDK 17, 21 et 25 installés. Le JDK 21 convient. | Rien (Android Studio apporte aussi le sien) |
+| Git | 2.42 installé | Rien |
+| Android Studio | **Installé et configuré le 15/12/2026** (2026.2.3, avec son propre JDK) | Rien |
+| SDK Android | Mis à jour : outils adb 37, émulateur récent. Plateforme de compilation encore en Android 13, sans `cmdline-tools`. | Les plateformes récentes se téléchargent toutes seules au premier build. `cmdline-tools` à ajouter via le gestionnaire de SDK si besoin. |
+| Émulateur | Accélération **WHPX disponible** (Ryzen 5 3600, 16 Go de RAM). Téléphone virtuel **« Medium Phone », Android 17**, créé. | Ajouter un téléphone virtuel Android 8 pour tester le repli sans flou |
+| GitHub CLI (`gh`) | **Installé et connecté le 15/12/2026** (2.106.1, protocole HTTPS) | Rien |
+| scrcpy | Absent | *Optionnel* : affiche et pilote le téléphone sur le PC |
+| Disque | C: 115 Go libres, E: 35 Go libres | Suffisant |
+
+Installation possible en une commande par outil via `winget` : `Google.AndroidStudio`, `GitHub.cli`, `Genymobile.scrcpy`.
+
+### Tester l'appli
+
+1. **Sur le téléphone de l'utilisateur, sans câble.** Le **débogage sans fil** (Android 11 et plus) est activé une seule fois puis appairé avec le PC par un code. Ensuite, à chaque modification, Claude installe la nouvelle version : elle apparaît sur le téléphone en quelques secondes. Pas de copie d'APK à la main. Le téléphone et le PC doivent être sur le même Wi-Fi. Claude peut aussi y prendre des captures d'écran et lire les plantages.
+2. **Sur l'émulateur du PC.** Claude teste seul : Android 8 contre Android 12+ (flou), petits écrans, thème sombre.
+3. **Pour l'ami et la famille.** **GitHub Actions** compile l'APK signé et le publie dans les **Releases** du dépôt. Sur leur téléphone : l'appli open source **Obtainium**, pointée sur le dépôt, prévient des nouvelles versions et les installe. Des versions « test » peuvent être publiées comme pré-versions à chaque étape importante.
+
+**Deux versions côte à côte sur le téléphone :** la version installée depuis le PC s'appelle « … (dev) » et a un identifiant différent (suffixe `.dev`). Elle ne remplace pas la version officielle, et les progressions restent séparées.
+
+**Clé de signature :** une seule clé, créée une fois, stockée en secret sur GitHub **et** sauvegardée par l'utilisateur (gestionnaire de mots de passe ou clé USB). **Si elle est perdue, les mises à jour deviennent impossibles** : chacun doit désinstaller puis réinstaller l'appli, et perd sa progression sauf export.
+
+---
+
+## 16. Roadmap par phases
+
+Une **seule sortie complète**, construite dans cet ordre (ajustable) :
+
+| Phase | Contenu | Dépend de |
+|---|---|---|
+| **0 · Données texte** | Pipeline du [§13](#13-données-texte--sources-fiabilité-préparation) : fréquences, sens français vérifiés, phonétique, racines, formes, traductions | — |
+| **1 · Socle** | Structure de l'app, onboarding, liste des mots, fiches, Cartes, révision espacée, progression vers l'objectif, réglages, export/import | Phase 0 |
+| **2 · Jeux** | Quiz, Paires, Sprint, Mot en contexte, Racines | Phase 1 |
+| **3 · Coran** | Lecture, 4 traductions, mots qu'on peut toucher, mots connus surlignés, % par sourate | Phases 0, 1 |
+| **4 · Audio** | Dépôt audio, packs Mots et Alphabet, écran Téléchargements, récitation (téléchargement + streaming), jeu Écoute | Phases 1, 3 |
+| **5 · Pluriels et Formes** | Modules optionnels et leurs jeux de reconnaissance | Phases 0, 2 |
+| **6 · Alphabet** | Onglet Alphabet, leçons et exercices | Phase 4 (audio) |
+| **7 · Publication** | Finitions, README, crédits, licences, APK sur GitHub | Tout |
+
+---
+
+## 17. Tâches manuelles et à faire plus tard
+
+### Pour toi (ou ton ami)
+
+- [ ] **Valider à l'oreille** les 84 sons présélectionnés de l'alphabet (~5 min), puis les compléments Mu'alim.
+- [ ] **Écouter un échantillon** des extraits du pack Mots et les cas douteux.
+- [ ] **Créer les comptes ou fournir l'email** pour les téléchargements qui l'exigent : le Quranic Arabic Corpus demande un email (la version corrigée sur GitHub l'évite) ; QUL demanderait un compte.
+- [ ] **Envoyer les demandes d'autorisation** que Claude rédigera : Mu'alim al-Qur'an et éventuellement QUL / Islamic Network.
+- [ ] Choisir avec l'ami la **traduction par défaut** et le **récitateur par défaut**.
+- [ ] Trouver le **nom de l'app** et son icône.
+- [ ] **Créer une adresse e-mail pour le projet**, pour les signalements d'erreurs envoyés depuis l'appli.
+- [x] ~~Installer Android Studio et GitHub CLI~~ (fait par Claude via winget le 15/12/2026).
+- [x] ~~Ouvrir Android Studio une fois et suivre l'assistant « Standard »~~ (fait le 15/12/2026).
+- [x] ~~Connecter GitHub CLI à ton compte~~ (fait le 15/12/2026).
+- [ ] **Activer le débogage sans fil** sur le téléphone et l'appairer avec le PC (une fois, Claude guide).
+- [ ] **Sauvegarder la clé de signature** de l'appli quand elle sera créée.
+- [ ] *(Optionnel)* Trouver quelqu'un qui maîtrise l'arabe pour **relire un échantillon** d'une cinquantaine de mots.
+
+### Pour Claude
+
+- [ ] Vérifier la **licence et la qualité** du mot à mot français de QUL.
+- [ ] Déterminer **où récupérer les sens anglais par occurrence** du corpus.
+- [ ] Vérifier la licence de la **version corrigée de la morphologie** (mustafa0x).
+- [x] ~~Vérifier la qualité de l'OCR du Kazimirski numérisé~~ (15/12/2026) : le français est lisible, l'arabe non. On retrouve chaque racine grâce à l'index de l'Arabic Almanac.
+- [ ] Écrire le script **racine → page de Kazimirski → texte**, à partir des 2 tomes d'archive.org et de l'index « kz ».
+- [ ] Rédiger les **explications des 50 morceaux** et des marques de forme.
+- [ ] Construire le **pipeline de données** et faire la **vérification des sens** (triangulation + recherches ciblées).
+- [ ] Fixer la **convention phonétique** (brouillon en [annexe B](#b-convention-phonétique-brouillon)) et coder le générateur.
+- [ ] **Présélectionner les prises** du dataset alphabet et lister les sons à prendre chez Mu'alim.
+- [ ] Choisir le **récitateur du pack Mots** (selon le minutage disponible) et découper les extraits.
+- [ ] **Rédiger les messages** de demande d'autorisation.
+- [ ] Affiner la **classification des catégories** (ex. يَوْم).
+- [x] ~~Faire une maquette visuelle (Accueil, carte, Coran) dans les 3 palettes~~ : faite le 15/12/2026 ([maquette](https://claude.ai/artifact/3JG7bNk81xSokfdEJwvnXP)). Chaque écran a un réglage « mode » (naturel / clair / sombre). Les chiffres affichés sont réels : avec les 100 mots les plus fréquents, on comprend 57 % du Coran et 38 % des mots d'Al-Fâtiha.
+- [ ] Faire la **maquette de la fiche d'un mot** : l'aperçu et la fiche complète en plein écran.
+- [ ] Vérifier la **licence de la police KFGQPC**.
+- [ ] Vérifier si **Android 17 apporte un flou d'arrière-plan natif** utilisable dans Compose. Sinon : Haze.
+- [ ] Mettre en place **GitHub Actions** (APK signé publié dans les Releases) et la **version « dev »** qui cohabite avec la version officielle.
+
+---
+
+## 18. Décisions ouvertes
+
+| Question | Options | Recommandation actuelle |
+|---|---|---|
+| Qui relit un échantillon des sens ? | Personne / l'ami / quelqu'un qui maîtrise l'arabe | **En suspens** |
+| Traduction du Coran par défaut | Hamidullah / Maach / Montada | À voir avec l'ami |
+| Récitateur par défaut (Coran) | Alafasy, Al-Minshawi, Abdul Basit… | À voir avec l'ami |
+| Récitateur du pack Mots | Al-Luhaidan (minutage CC0) / récitateur couvert par QUL | Selon la qualité des extraits |
+| Algorithme de révision | FSRS / SM-2 simplifié | FSRS |
+| Palette par défaut | Or / Émeraude / Couleurs du téléphone (les trois restent au choix dans les réglages) | Or |
+| Police du texte coranique | Amiri Quran (OFL) / KFGQPC (licence à vérifier) | Amiri Quran |
+| Format des données embarquées | SQLite / JSON | SQLite |
+| Licence du code | GPL-3.0 / autre compatible | GPL-3.0 |
+| Rythme : valeurs fixes ou libres ? | 5/10/15 / valeur libre | 5/10/15 dans l'onboarding, valeur libre dans les réglages |
+| Thèmes des mots | Quelle liste exacte ? | À établir pendant la phase 0 |
+| Nom de l'app | — | — |
+
+---
+
+## 19. Hors périmètre
+
+Ce que l'app **ne fera pas**, assumé :
+
+- Cours de **grammaire** ou de **conjugaison** (les modules Pluriels et Formes restent de la **reconnaissance**).
+- **Tafsir complet** (seule l'explication courte d'Al-Mukhtasar est proposée).
+- **Comptes en ligne**, synchronisation cloud, classements, réseau social.
+- **Publicité**, abonnement, achats.
+- **iPhone** / App Store.
+- Cours vidéo (le gros du contenu de Muzzlimin).
+
+---
+
+## 20. Annexes
+
+### A. Chiffres détaillés
+
+Calcul du 15/12/2026, morphologie [mustafa0x/quran-morphology](https://github.com/mustafa0x/quran-morphology) (dérivée du Quranic Arabic Corpus v0.4).
+
+**Comptage retenu : mots entiers** (77 429 mots, classés selon leur mot principal)
+
+| Nb de mots appris (par fréquence) | 50 | 100 | 200 | 300 | 400 | 500 | 750 | 1 000 | 1 500 | 2 000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Couverture | 46,7 % | 57,1 % | 67,4 % | 73,6 % | 77,9 % | 81,0 % | 86,0 % | 89,2 % | 92,9 % | 95,1 % |
+
+| Couverture visée | 50 % | 60 % | 70 % | 80 % | 90 % | 95 % |
+|---|---|---|---|---|---|---|
+| Mots nécessaires | 63 | 123 | 237 | 464 | 1 089 | 1 972 |
+
+**Comptage écarté : « morceaux »** (130 030 segments, préfixes et pronoms collés comptés à part)
+
+| Couverture visée | 50 % | 60 % | 70 % | 80 % | 90 % | 95 % |
+|---|---|---|---|---|---|---|
+| Éléments nécessaires | 18 | 31 | 70 | 189 | 585 | 1 275 |
+
+**Les 40 mots les plus fréquents** (comptage mots entiers) :
+
+مِن (3 226), اللَّه (2 699), ما (2 177), فِي (1 701), لا (1 691), إِنّ (1 682), قالَ (1 618), الَّذِي (1 468), عَلَى (1 445), كانَ (1 358), ذا (1 058), رَبّ (975), مَن (824), إِلَى (742), إِن (703), إِلّا (659), أَن (616), هُمْ (585), آمَنَ (537), هُوَ (481), يَوْم (475), عَن (465), أَرْض (461), إِذا (423), قَد (406), قَوْم (383), عَلِمَ (382), آيَة (382), أَنّ (362), كُلّ (359), لَم (347), جَعَلَ (340), ثُمّ (338), رَسُول (332), عَذاب (322), سَماء (310), نَفْس (295), كَفَرَ (289), شَىْء (283), أَو (280)
+
+### B. Convention phonétique (brouillon)
+
+Deux styles **générés automatiquement** à partir du même texte vocalisé. Par défaut : **français**. À valider pendant la phase 0.
+
+| Lettre | Français | Académique | | Lettre | Français | Académique |
+|---|---|---|---|---|---|---|
+| ء | ' | ʾ | | ض | d | ḍ |
+| ب | b | b | | ط | t | ṭ |
+| ت | t | t | | ظ | dh | ẓ |
+| ث | th | ṯ | | ع | ‘ | ʿ |
+| ج | dj | ǧ | | غ | gh | ġ |
+| ح | h | ḥ | | ف | f | f |
+| خ | kh | ḫ | | ق | q | q |
+| د | d | d | | ك | k | k |
+| ذ | dh | ḏ | | ل | l | l |
+| ر | r | r | | م | m | m |
+| ز | z | z | | ن | n | n |
+| س | s | s | | ه | h | h |
+| ش | ch | š | | و | w / ou | w / u |
+| ص | s | ṣ | | ي | y / i | y / i |
+
+| Voyelle | Français | Académique |
+|---|---|---|
+| fatha / alif long | a / â | a / ā |
+| kasra / ya long | i / î | i / ī |
+| damma / waw long | ou / oû | u / ū |
+
+Exemples : شَمْس → *chams* / *šams* · خَيْر → *khayr* / *ḫayr* · قُلُوب → *qouloûb* / *qulūb*
+
+Points à traiter dans le générateur :
+- **Lettres solaires** : l'article s'assimile. الشَّمْس → *ach-chams*.
+- **Tâ marbouta** : se lit *a* à la pause, *at* en liaison.
+- **Hamza de liaison** (hamzat al-wasl).
+- **Signes propres à l'écriture othmanienne** du Coran.
+- **Forme de pause** pour les fiches de mots.
+
+> Limite connue du style français : il ne distingue pas ح de ه, ni ص de س. L'académique le fait.
+
+### C. Contenu d'une entrée « mot » (ébauche du modèle de données)
+
+| Champ | Exemple |
+|---|---|
+| identifiant | `qalb` |
+| arabe vocalisé (lemme) | قَلْب |
+| catégorie | nom |
+| racine | ق ل ب |
+| occurrences / rang / couverture cumulée | 132 / … / … |
+| sens principal (FR) | cœur |
+| sens par contexte | [{sens, occurrences, versets d'exemple}] |
+| phonétique (FR / académique) | *qalb* / *qalb* |
+| formes rencontrées | قُلُوب (pluriel, n occurrences)… |
+| thèmes | corps |
+| emoji / icône | — |
+| déjà connu en français | non |
+| audio | référence de l'extrait dans le pack Mots |
+| validation | « sources concordantes » ou « vérifié par recherche » |
+| sources | [QUL FR, corpus EN, Hamidullah 2:7, …] |
+
+*(132 occurrences est le chiffre réel. Les autres valeurs de l'exemple sont à compléter par le pipeline.)*
+
+### D. Sources consultées
+
+**Muzzlimin**
+- [muzzlimin.com](https://muzzlimin.com/)
+
+**Texte et morphologie**
+- [Tanzil, présentation et conditions](https://tanzil.net/docs/tanzil_project)
+- [Quranic Arabic Corpus, téléchargement](https://corpus.quran.com/download/default.jsp) · [FAQ](https://Corpus.Quran.com/faq.jsp) · [contact (origine du mot à mot)](https://corpus.quran.com/contact.jsp)
+- [mustafa0x/quran-morphology](https://github.com/mustafa0x/quran-morphology)
+
+**Traductions et dictionnaires**
+- [QuranEnc, traductions françaises](https://quranenc.com/fr/home)
+- [QUL, traductions (dont mot à mot français)](https://qul.tarteel.ai/docs/translation) · [ressources](https://qul.tarteel.ai/resources)
+- [Kazimirski, Uni Halle (domaine public)](https://opendata.uni-halle.de/handle/1981185920/100209) · [SOAS](https://digital.soas.ac.uk/LOAA005662/00001/citation)
+
+**Audio : récitations**
+- [EveryAyah, avertissement](https://everyayah.com/data/timings_files/000_disclaimer.txt) · [statut des licences (fiche de dataset)](https://huggingface.co/datasets/Quran-Auido/en-sahih-international-ibrahim-walk-192kbps)
+- [Islamic Network, conditions](https://alquran.cloud/terms-and-conditions)
+- [Quran Foundation, conditions développeurs](https://api-docs.quran.foundation/legal/developer-terms/)
+- [QUL, question sur les permissions audio](https://github.com/TarteelAI/quranic-universal-library/issues/644)
+- [its3li/quran-word-timings (CC0)](https://github.com/its3li/quran-word-timings)
+- [QuranWBW, droits de l'audio mot à mot](https://github.com/marwan/quranwbw/issues/611)
+
+**Audio : alphabet**
+- [Dataset Pelafalan Huruf Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah)
+- [Mu'alim al-Qur'an](https://mualim-alquran.com/en/about-us)
+- Applis open source étudiées : [Kebun Huruf](https://github.com/riskirachmad/kebun-huruf), [arabic-alphabet-app](https://github.com/halouly/arabic-alphabet-app), [Baby Mo Hijaiyah](https://github.com/roisa/hijaiyah), [Alfathon](https://github.com/kholmatov/alfathon), [BelajarHijaiyah](https://github.com/Irfankurni/BelajarHijaiyah)
+- Écarté : [Arabic Letter Utterance (Mendeley), 10 lettres seulement](https://data.mendeley.com/datasets/r5y668c92d/2)
+
+**Design**
+- [Essentials (sameerasw), code source MIT](https://github.com/sameerasw/essentials) : barre flottante, réglage du flou (son flou progressif est écarté)
+- [Compose Material 3, versions](https://developer.android.com/jetpack/androidx/releases/compose-material3)
+- [Material 3 Expressive stable dans Compose (Android Headlines)](https://www.androidheadlines.com/2026/12/compose-material-3-expressive-stable-material-2-deprecated.html)
+- [Haze (flou d'arrière-plan pour Compose), retenue pour la barre](https://chrisbanes.github.io/haze) et [sa FAQ (repli sur Android 11 et moins)](https://chrisbanes.github.io/haze/faq)
+- [Le flou dans Compose (documentation Android) : `Modifier.blur` floute l'élément lui-même](https://developer.android.com/develop/ui/compose/graphics/blur/overview)
+
+**Sens des racines et révision**
+- [Wiktionnaire : page de la racine ك ت ب](https://fr.wiktionary.org/wiki/Racine:arabe/%D9%83_%D8%AA_%D8%A8) et son modèle `Modèle:ar-ktb`
+- [Arabic Almanac (ejtaal)](https://ejtaal.net/aa), [présentation (UCLA)](https://nelc.ucla.edu/resource/ejtaal-arabic-almanac/), [dépôt ejtaal/mr](https://github.com/ejtaal/mr) (index des pages de Kazimirski)
+- [Kazimirski, tome 2, avec OCR (archive.org)](https://archive.org/details/dictionnairearab02bibeuoft) et [tome 1](https://archive.org/details/dictionnairearab01bibeuoft)
+- [Forum Anki : mauvais usage du bouton « Difficile »](https://forums.ankiweb.net/t/how-to-prevent-users-from-misusing-hard-ideas-are-welcome/49092?page=8) et [deux boutons avec FSRS](https://forums.ankiweb.net/t/only-use-again-or-hard/41476)
+
+**Développement et tests**
+- [Débogage sans fil (documentation Android)](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi)
+- [Obtainium, mises à jour depuis GitHub](https://github.com/ImranR98/Obtainium)
+- [scrcpy, afficher le téléphone sur le PC](https://github.com/Genymobile/scrcpy)
