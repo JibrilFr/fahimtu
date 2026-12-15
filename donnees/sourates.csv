@@ -1,0 +1,115 @@
+numero;nom;sens
+1;Al-Fâtiha;L'Ouverture
+2;Al-Baqara;La Vache
+3;Âl ‘Imrân;La Famille d'Imran
+4;An-Nisâ';Les Femmes
+5;Al-Mâ'ida;La Table servie
+6;Al-An‘âm;Les Bestiaux
+7;Al-A‘râf;Les Murailles
+8;Al-Anfâl;Le Butin
+9;At-Tawba;Le Repentir
+10;Yoûnous;Jonas
+11;Hoûd;Hoûd
+12;Yoûsouf;Joseph
+13;Ar-Ra‘d;Le Tonnerre
+14;Ibrâhîm;Abraham
+15;Al-Hidjr;Al-Hijr
+16;An-Nahl;Les Abeilles
+17;Al-Isrâ';Le Voyage nocturne
+18;Al-Kahf;La Caverne
+19;Maryam;Marie
+20;Tâ-Hâ;Tâ-Hâ
+21;Al-Anbiyâ';Les Prophètes
+22;Al-Hadjdj;Le Pèlerinage
+23;Al-Mou'minoûn;Les Croyants
+24;An-Noûr;La Lumière
+25;Al-Fourqân;Le Discernement
+26;Ach-Chou‘arâ';Les Poètes
+27;An-Naml;Les Fourmis
+28;Al-Qasas;Le Récit
+29;Al-‘Ankaboût;L'Araignée
+30;Ar-Roûm;Les Romains
+31;Louqmân;Louqmân
+32;As-Sadjda;La Prosternation
+33;Al-Ahzâb;Les Coalisés
+34;Saba';Saba
+35;Fâtir;Le Créateur
+36;Yâ-Sîn;Yâ-Sîn
+37;As-Sâffât;Les Rangés
+38;Sâd;Sâd
+39;Az-Zoumar;Les Groupes
+40;Ghâfir;Le Pardonneur
+41;Foussilat;Les Versets détaillés
+42;Ach-Choûrâ;La Consultation
+43;Az-Zoukhrouf;L'Ornement
+44;Ad-Doukhân;La Fumée
+45;Al-Djâthiya;L'Agenouillée
+46;Al-Ahqâf;Les Dunes
+47;Mouhammad;Muhammad
+48;Al-Fath;La Victoire éclatante
+49;Al-Houdjourât;Les Appartements
+50;Qâf;Qâf
+51;Adh-Dhâriyât;Qui éparpillent
+52;At-Toûr;Le Mont
+53;An-Nadjm;L'Étoile
+54;Al-Qamar;La Lune
+55;Ar-Rahmân;Le Tout Miséricordieux
+56;Al-Wâqi‘a;L'Événement
+57;Al-Hadîd;Le Fer
+58;Al-Moudjâdila;La Discussion
+59;Al-Hachr;L'Exode
+60;Al-Moumtahana;L'Éprouvée
+61;As-Saff;Le Rang
+62;Al-Djoumou‘a;Le Vendredi
+63;Al-Mounâfiqoûn;Les Hypocrites
+64;At-Taghâboun;La Grande Perte
+65;At-Talâq;Le Divorce
+66;At-Tahrîm;L'Interdiction
+67;Al-Moulk;La Royauté
+68;Al-Qalam;La Plume
+69;Al-Hâqqa;Celle qui montre la vérité
+70;Al-Ma‘âridj;Les Voies d'ascension
+71;Noûh;Noé
+72;Al-Djinn;Les Djinns
+73;Al-Mouzzammil;L'Enveloppé
+74;Al-Mouddaththir;Le Revêtu d'un manteau
+75;Al-Qiyâma;La Résurrection
+76;Al-Insân;L'Homme
+77;Al-Moursalât;Les Envoyés
+78;An-Naba';La Nouvelle
+79;An-Nâzi‘ât;Les Anges qui arrachent les âmes
+80;‘Abasa;Il s'est renfrogné
+81;At-Takwîr;L'Obscurcissement
+82;Al-Infitâr;La Rupture
+83;Al-Moutaffifîn;Les Fraudeurs
+84;Al-Inchiqâq;La Déchirure
+85;Al-Bouroûdj;Les Constellations
+86;At-Târiq;L'Astre nocturne
+87;Al-A‘lâ;Le Très-Haut
+88;Al-Ghâchiya;L'Enveloppante
+89;Al-Fadjr;L'Aube
+90;Al-Balad;La Cité
+91;Ach-Chams;Le Soleil
+92;Al-Layl;La Nuit
+93;Ad-Douhâ;Le Jour montant
+94;Ach-Charh;L'Ouverture de la poitrine
+95;At-Tîn;Le Figuier
+96;Al-‘Alaq;L'Adhérence
+97;Al-Qadr;La Destinée
+98;Al-Bayyina;La Preuve
+99;Az-Zalzala;La Secousse
+100;Al-‘Âdiyât;Les Coursiers
+101;Al-Qâri‘a;Le Fracas
+102;At-Takâthour;La Course aux richesses
+103;Al-‘Asr;Le Temps
+104;Al-Houmaza;Les Calomniateurs
+105;Al-Fîl;L'Éléphant
+106;Qouraych;Qouraych
+107;Al-Mâ‘oûn;L'Ustensile
+108;Al-Kawthar;L'Abondance
+109;Al-Kâfiroûn;Les Infidèles
+110;An-Nasr;Le Secours
+111;Al-Masad;Les Fibres
+112;Al-Ikhlâs;Le Monothéisme pur
+113;Al-Falaq;L'Aube naissante
+114;An-Nâs;Les Hommes

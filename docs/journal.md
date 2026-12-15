@@ -2,6 +2,70 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 15/12/2026 — Phase 0 : pipeline de données
+
+**Dépôt**
+- Dépôt Git local et dépôt GitHub **privé** créé : https://github.com/JibrilFr/coran-mots (nom provisoire). Commits signés avec l'adresse anonyme de GitHub.
+- Ajout de `README.md`, `CREDITS.md` (sources et licences) et `pipeline/README.md`.
+
+**Téléchargements** (`pipeline/telecharger.py`, moins de 30 Mo, rangés dans `sources/`, ignoré par Git) :
+- morphologie mustafa0x ;
+- Tanzil (texte othmanien) ;
+- QuranEnc : Hamidullah, Maach, Montada, Al-Mukhtasar ;
+- Kazimirski (texte numérisé des 2 tomes) ;
+- index « kz » de l'Arabic Almanac ;
+- Wiktionnaire : 321 pages de racines, dont 318 avec un sens.
+
+Un manifeste garde l'adresse, la date et l'empreinte SHA-256 de chaque fichier.
+
+**Scripts du pipeline**
+- `commun.py` : lecture des sources.
+- `lexique.py` : mots de base, fréquences, couverture, catégories, formes, mots à mots regroupés.
+- `phonetique.py` : générateur et 51 tests.
+- `racines.py` : page de Kazimirski par racine et sens du Wiktionnaire.
+- `verification.py` : dossiers de vérification, fusion et contrôle automatique.
+- `construire.py` : base SQLite de l'appli et rapport de contrôle.
+
+**Données que nous avons rédigées** (`donnees/`)
+- `morceaux.json` : 24 préfixes, 19 entrées de suffixes, 10 marques de forme.
+- `categories_corrections.csv` : 27 corrections (18 au départ, 9 venues des vérificateurs).
+- `sourates.csv` : noms des 114 sourates en français.
+- `formes_de_base.csv` : formes de base corrigées pour 15 verbes.
+- `erreurs_sources.csv` : erreur constatée dans une source (Hamidullah 6:24).
+- `sens/lot_01…09.json` : sens vérifiés par lot.
+- `sens/corrections.json` : pronoms, homographes, 2 mots entrés dans le palier.
+- `sens_verifies.json` : la fusion de tous ces fichiers.
+
+**Changements de méthode**
+- Pronoms collés regroupés par personne, pronoms isolés séparés et 7 homographes séparés par racine. Les paliers deviennent **451, 1 074 et 1 956 mots** (avant : 464, 1 089, 1 972). Cahier des charges, README et écran de bienvenue mis à jour : §3, §5, §13, annexe A.
+- Catégorie d'un mot = catégorie majoritaire sur ses occurrences : يَوْم redevient un nom.
+- Contrôles de Kazimirski : l'index de l'Almanac tombe sur la bonne page, à une page près, pour 79 % des 317 racines dont le Wiktionnaire donne la page, et à 3 pages près pour 93 %. Feuillet du scan = page imprimée + 10, sur les 2 tomes.
+
+**Vérification des sens du palier 80 %**
+- 9 lots, traités en parallèle par 9 assistants qui suivent `pipeline/consignes_verification.md`.
+- Ces 9 lots couvrent les 443 premiers mots du comptage d'avant ; `corrections.json` complète avec les clés créées par les corrections.
+- Résultat : 457 mots vérifiés, dont **les 451 du palier 80 %**, tous en confiance « haute ».
+  - 20 mots ont été vérifiés par recherche ciblée (Kazimirski).
+  - 68 mots ont plusieurs sens selon le contexte.
+- 258 racines ont un sens vérifié. Les 162 autres racines ont pour l'instant seulement le sens du Wiktionnaire, non vérifié.
+- Harmonisation entre les lots :
+  - orthographe usuelle des noms propres ;
+  - pas de « déjà connu en français » sur les noms propres.
+- Phonétique : « t » après â (salât), « î » pour ـِيّ (nabî), et la variante d'écriture d'Allah reconnue.
+
+**Base de l'appli** (`build/coran-mots.sqlite`, 21 Mo, non versionnée) :
+- 77 429 mots du Coran, 6 236 versets, 4 traductions, 4 805 mots de base, 1 651 racines ;
+- découpage de chaque mot en morceaux expliqués : 52 036 morceaux reconnus, 2 sans explication ;
+- rapport de contrôle dans `build/rapport.json`.
+
+**Contrôles des sources :**
+- seule erreur trouvée dans les 4 traductions : Hamidullah 6:24 (texte du verset 6:42) ;
+- les autres textes identiques correspondent à de vrais versets répétés, ou à des traductions libres de Maach.
+
+**Cahier des charges** : tâches de phase 0 cochées au §17, chiffres recalculés au §3 et en annexe A.
+
+**Choix faits en autonomie** : voir `docs/choix-a-valider.md`.
+
 ## 15/12/2026 — Phase 0 : mise en place du dépôt
 
 - Création de la structure du projet : `docs/`, `pipeline/`, `donnees/`, `sources/` (ignoré par Git), `build/` (ignoré par Git).

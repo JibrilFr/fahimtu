@@ -1,0 +1,1233 @@
+{
+  "lot": "lot_05",
+  "mots": [
+    {
+      "lemme": "لا",
+      "sens": "ne… pas, non, aucun",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Négation : لَا رَيْبَ « aucun doute ». Devant un verbe au jussif, défense : « ne… pas ! »."
+    },
+    {
+      "lemme": "ـهُمْ",
+      "sens": "ils, eux, leur",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pronom de la 3e personne du masculin pluriel : هُمْ « ils, eux », لَهُمْ « pour eux, à eux », بِهِمْ « par eux, avec eux »."
+    },
+    {
+      "lemme": "عَن",
+      "sens": "de, au sujet de, loin de",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Idée d’éloignement (« de, loin de ») ; après « interroger, parler » : « au sujet de ». عَمَّا = عَنْ + مَا."
+    },
+    {
+      "lemme": "لَم",
+      "sens": "ne… pas (au passé)",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Devant un verbe au jussif, nie le passé : لَمْ يَلِدْ « Il n’a pas engendré » (112:3). أَلَمْ : « ne… pas ? »."
+    },
+    {
+      "lemme": "أَو",
+      "sens": "ou",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "قَبْل",
+      "sens": "avant, auparavant",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "مِنْ قَبْلُ « auparavant » ; مِنْ قَبْلِهِمْ « avant eux »."
+    },
+    {
+      "lemme": "ـهَا",
+      "sens": "elle, la, son/sa",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pronom de la 3e personne du féminin singulier ; renvoie aussi à une chose ou à un pluriel non humain (« il, cela »). Comprend هِيَ « elle » et بِهَا, لَهَا « par elle, à elle »."
+    },
+    {
+      "lemme": "اتَّقَى",
+      "sens": "craindre (Allah), se prémunir",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Sens de base : se garder, se préserver de (2:24 : « préservez-vous du Feu ») ; avec Allah : Le craindre, être pieux. Même racine que تَقْوَى « piété »."
+    },
+    {
+      "lemme": "إِلٰه",
+      "sens": "dieu, divinité",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pluriel آلِهَة « dieux, divinités ». لَا إِلٰهَ إِلَّا اللَّه : « pas de divinité en dehors d’Allah »."
+    },
+    {
+      "lemme": "أَم",
+      "sens": "ou, ou bien",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Alternative, surtout dans les questions : « ou bien… ? ». أَمَّنْ = أَمْ + مَنْ « ou qui ? »."
+    },
+    {
+      "lemme": "أَهْل",
+      "sens": "gens, famille, habitants",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "أَهْلُ الكِتَاب « les gens du Livre » ; أَهْلُهُ « sa famille » ; أَهْلُ القَرْيَة « les habitants de la cité »."
+    },
+    {
+      "lemme": "ظَلَمَ",
+      "sens": "être injuste, léser",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "ظَلَمُوا أَنْفُسَهُمْ « ils se sont fait du tort à eux-mêmes » ; au passif, يُظْلَمُونَ « ils seront lésés »."
+    },
+    {
+      "lemme": "حَكِيم",
+      "sens": "sage",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Allah et ses attributs",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Presque toujours nom d’Allah : al-Hakîm, « le Sage ». Le « parfaitement sage » de QUL-fr est une paraphrase."
+    },
+    {
+      "lemme": "مَثَل",
+      "sens": "exemple, parabole",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Parole et savoir",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "ضَرَبَ مَثَلًا « proposer une parabole ». Parfois « description » (مَثَلُ الجَنَّة, 13:35). À distinguer de مِثْل « semblable à »."
+    },
+    {
+      "lemme": "خافَ",
+      "sens": "craindre, avoir peur",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "تَوَلَّى",
+      "sens": "se détourner, prendre pour allié",
+      "sens_contexte": [
+        {
+          "sens": "se détourner",
+          "part": 0.85,
+          "gloses_en": [
+            "turn away",
+            "they turn away",
+            "turns away",
+            "you turn away",
+            "turned away",
+            "turn back"
+          ],
+          "exemple": "3:23"
+        },
+        {
+          "sens": "prendre pour allié",
+          "part": 0.15,
+          "gloses_en": [
+            "takes them as allies",
+            "take as allies",
+            "makes them allies",
+            "befriends him",
+            "protects"
+          ],
+          "exemple": "5:51"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Rare : « se charger de » (24:11). En 5:56, QUL-fr traduit « se détourne » : il s’agit de « prendre pour allié »."
+    },
+    {
+      "lemme": "لَوْلا",
+      "sens": "pourquoi ne… pas, si ce n’était",
+      "sens_contexte": [
+        {
+          "sens": "pourquoi ne… pas ?",
+          "part": 0.53,
+          "gloses_en": [
+            "why not",
+            "then why not",
+            "so why not"
+          ],
+          "exemple": "2:118"
+        },
+        {
+          "sens": "si ce n’était, sans",
+          "part": 0.47,
+          "gloses_en": [
+            "if not",
+            "and if not",
+            "had not",
+            "had it not been"
+          ],
+          "exemple": "2:64"
+        }
+      ],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Devant un nom : « si ce n’était, sans » (وَلَوْلَا فَضْلُ اللَّه « sans la grâce d’Allah ») ; devant un verbe : « pourquoi ne… pas ? »."
+    },
+    {
+      "lemme": "أَطاعَ",
+      "sens": "obéir",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "آخَر",
+      "sens": "autre",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Féminin أُخْرَى ; pluriels آخَرُون, أُخَر. À ne pas confondre avec آخِر « dernier »."
+    },
+    {
+      "lemme": "لٰكِن",
+      "sens": "mais",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "تابَ",
+      "sens": "se repentir, accepter le repentir",
+      "sens_contexte": [
+        {
+          "sens": "se repentir",
+          "part": 0.63,
+          "gloses_en": [
+            "repent",
+            "they repent",
+            "repented",
+            "repents",
+            "turn in repentance"
+          ],
+          "exemple": "3:89"
+        },
+        {
+          "sens": "accepter le repentir (Allah)",
+          "part": 0.37,
+          "gloses_en": [
+            "he turned",
+            "turned",
+            "accept repentance",
+            "will turn",
+            "turn in mercy"
+          ],
+          "exemple": "2:37"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Sens de base : revenir. تَابَ عَلَيْهِ (sujet : Allah) : « Il accueillit son repentir »."
+    },
+    {
+      "lemme": "قَضَى",
+      "sens": "décréter, juger, accomplir",
+      "sens_contexte": [
+        {
+          "sens": "décréter, décider, juger",
+          "part": 0.63,
+          "gloses_en": [
+            "he decrees",
+            "will judge",
+            "we decreed",
+            "is decreed",
+            "has been decided",
+            "you decided"
+          ],
+          "exemple": "2:117"
+        },
+        {
+          "sens": "accomplir, achever",
+          "part": 0.37,
+          "gloses_en": [
+            "that might accomplish",
+            "you complete",
+            "you finished",
+            "was fulfilled",
+            "ended",
+            "is concluded"
+          ],
+          "exemple": "62:10"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Au passif, قُضِيَ الأَمْرُ : « l’affaire est réglée »."
+    },
+    {
+      "lemme": "قَرْيَة",
+      "sens": "cité, ville, village",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach",
+        "Kazimirski"
+      ],
+      "note": "Toute agglomération, petite ou grande : أُمُّ القُرَى « la Mère des cités », La Mecque (6:92). Le « village » de QUL-fr est trop restrictif."
+    },
+    {
+      "lemme": "أَقامَ",
+      "sens": "accomplir (la prière), établir",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout أَقِيمُوا الصَّلَاة « accomplissez la prière ». Aussi : observer (la Loi, 5:66), redresser (un mur, 18:77), orienter (son visage, 30:30)."
+    },
+    {
+      "lemme": "مُجْرِم",
+      "sens": "criminel, coupable",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Presque toujours au pluriel : المُجْرِمُون « les criminels »."
+    },
+    {
+      "lemme": "مَوْت",
+      "sens": "mort",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Au-delà",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "بَصَر",
+      "sens": "vue, regard, œil",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Corps humain",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout au pluriel أَبْصَار « les regards, les yeux » ; أُولُو الأَبْصَار « les gens clairvoyants »."
+    },
+    {
+      "lemme": "إِيمان",
+      "sens": "foi",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": "îmân",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "صَدْر",
+      "sens": "poitrine, cœur",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Corps humain",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Siège des pensées et des sentiments : بِذَاتِ الصُّدُور « ce que renferment les cœurs ». Pluriel صُدُور."
+    },
+    {
+      "lemme": "اسْتَطاعَ",
+      "sens": "pouvoir, être capable",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "عَذَّبَ",
+      "sens": "châtier, punir",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "تَرَكَ",
+      "sens": "laisser, abandonner",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "جَبَل",
+      "sens": "montagne",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout au pluriel جِبَال « montagnes »."
+    },
+    {
+      "lemme": "مَيِّت",
+      "sens": "mort, sans vie",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Au-delà",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pluriels مَوْتَى, أَمْوَات « les morts ». Se dit aussi d’une terre morte (7:57)."
+    },
+    {
+      "lemme": "كُفْر",
+      "sens": "mécréance, impiété",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": "koufr",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Sens premier : couvrir, d’où nier (la foi, un bienfait) ; parfois « ingratitude »."
+    },
+    {
+      "lemme": "اخْتَلَفَ",
+      "sens": "être en désaccord, diverger",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "نَصِير",
+      "sens": "secoureur, soutien, défenseur",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Le « fort aideur contre les ennemis » de QUL-fr est une paraphrase. Pluriel أَنْصَار ; الأَنْصَار (9:100) : les Ansâr de Médine."
+    },
+    {
+      "lemme": "قامَ",
+      "sens": "se lever, se tenir debout",
+      "sens_contexte": [
+        {
+          "sens": "se lever, se tenir debout",
+          "part": 0.75,
+          "gloses_en": [
+            "stand",
+            "they stand",
+            "you stand",
+            "will stand",
+            "stand up",
+            "stands",
+            "you rise"
+          ],
+          "exemple": "5:6"
+        },
+        {
+          "sens": "survenir (l’Heure)",
+          "part": 0.2,
+          "gloses_en": [
+            "will established",
+            "is established"
+          ],
+          "exemple": "30:12"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "تَقُومُ السَّاعَة « l’Heure surviendra ». Aussi « s’acquitter de (l’équité) » (4:127, 57:25)."
+    },
+    {
+      "lemme": "كَفَى",
+      "sens": "suffire",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "كَفَى بِاللَّهِ شَهِيدًا « Allah suffit comme témoin »."
+    },
+    {
+      "lemme": "ساءَ",
+      "sens": "être mauvais, affliger",
+      "sens_contexte": [
+        {
+          "sens": "être mauvais",
+          "part": 0.77,
+          "gloses_en": [
+            "evil",
+            "evil is",
+            "it is an evil",
+            "evil it is"
+          ],
+          "exemple": "29:4"
+        },
+        {
+          "sens": "affliger, peiner",
+          "part": 0.23,
+          "gloses_en": [
+            "it grieves them",
+            "it distresses them",
+            "he was distressed",
+            "it may distress you",
+            "to sadden"
+          ],
+          "exemple": "3:120"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "سَاءَ مَا يَعْمَلُون « comme est mauvais ce qu’ils font ! »."
+    },
+    {
+      "lemme": "واحِد",
+      "sens": "un, unique, seul",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Allah et ses attributs",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout إِلٰهٌ وَاحِد « une divinité unique » ; الوَاحِد « l’Unique » (nom d’Allah)."
+    },
+    {
+      "lemme": "نَبَأ",
+      "sens": "nouvelle, récit, information",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Parole et savoir",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Nouvelle importante ; pluriel أَنْبَاء. Même racine que نَبِيّ « prophète »."
+    },
+    {
+      "lemme": "رِجال",
+      "sens": "hommes",
+      "sens_contexte": [
+        {
+          "sens": "hommes",
+          "part": 0.93,
+          "gloses_en": [
+            "men",
+            "for the men",
+            "your men",
+            "for men",
+            "in men"
+          ],
+          "exemple": "4:34"
+        },
+        {
+          "sens": "à pied",
+          "part": 0.07,
+          "gloses_en": [
+            "on foot",
+            "foot"
+          ],
+          "exemple": "22:27"
+        }
+      ],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pluriel de رَجُل « homme ». En 2:239 et 22:27, autre pluriel (de رَاجِل « piéton ») : « à pied »."
+    },
+    {
+      "lemme": "سَواء",
+      "sens": "égal, pareil, milieu",
+      "sens_contexte": [
+        {
+          "sens": "égal, pareil",
+          "part": 0.67,
+          "gloses_en": [
+            "same",
+            "equal",
+            "is same",
+            "alike",
+            "equitable",
+            "equally"
+          ],
+          "exemple": "2:6"
+        },
+        {
+          "sens": "milieu, droit (chemin)",
+          "part": 0.33,
+          "gloses_en": [
+            "midst",
+            "evenness",
+            "even",
+            "the way",
+            "right",
+            "straight"
+          ],
+          "exemple": "37:55"
+        }
+      ],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach",
+        "Kazimirski"
+      ],
+      "note": "سَوَاءٌ عَلَيْهِمْ « cela leur est égal » ; سَوَاءُ السَّبِيل « le droit chemin » (2:108). L’« uniformité » de QUL-fr est à écarter."
+    },
+    {
+      "lemme": "يُوسُف",
+      "sens": "Youssouf (Joseph)",
+      "sens_contexte": [],
+      "categorie": "nom propre",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Le prophète Joseph, fils de Jacob (sourate 12). QUL-fr écrit « Josef »."
+    },
+    {
+      "lemme": "شَهادَة",
+      "sens": "témoignage, le visible",
+      "sens_contexte": [
+        {
+          "sens": "témoignage",
+          "part": 0.62,
+          "gloses_en": [
+            "testimony",
+            "evidence",
+            "testimonies",
+            "our testimony"
+          ],
+          "exemple": "2:140"
+        },
+        {
+          "sens": "le visible",
+          "part": 0.38,
+          "gloses_en": [
+            "witnessed",
+            "seen"
+          ],
+          "exemple": "13:9"
+        }
+      ],
+      "categorie": "nom",
+      "theme": "Parole et savoir",
+      "deja_connu_fr": "chahâda",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "عَالِمُ الغَيْبِ وَالشَّهَادَة « Connaisseur de l’invisible et du visible ». En français, « chahâda » désigne surtout la profession de foi, sens absent de ces versets."
+    },
+    {
+      "lemme": "جُناح",
+      "sens": "péché, faute",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Presque toujours لَا جُنَاحَ عَلَيْكُمْ « vous ne commettez pas de péché (à…) ». À distinguer de جَنَاح « aile »."
+    },
+    {
+      "lemme": "إِيّا",
+      "sens": "toi, lui, moi (seul)",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Porte un pronom complément placé en tête pour insister : إِيَّاكَ نَعْبُدُ « c’est Toi (seul) que nous adorons » (1:5)."
+    },
+    {
+      "lemme": "وَكِيل",
+      "sens": "garant, protecteur, gardien",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Allah et ses attributs",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Celui à qui l’on confie ses affaires : وَنِعْمَ الوَكِيل « quel excellent garant ! » (3:173). Dit du Prophète : « gardien, responsable » (6:107)."
+    }
+  ],
+  "racines": [
+    {
+      "racine": "ق ب ل",
+      "sens": "avant, faire face, accepter",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "قَبْل « avant », قِبْلَة « direction (de la prière) », تَقَبَّلَ « accepter »."
+    },
+    {
+      "racine": "و ق ي",
+      "sens": "préserver, se garder",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "D’où تَقْوَى : piété (se garder de déplaire à Allah)."
+    },
+    {
+      "racine": "أ ه ل",
+      "sens": "famille, gens, être digne de",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ح ك م",
+      "sens": "juger, sagesse",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "م ث ل",
+      "sens": "ressembler, exemple",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "خ و ف",
+      "sens": "craindre, peur",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ط و ع",
+      "sens": "obéir, de bon gré, pouvoir",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "اسْتَطَاعَ : pouvoir, être capable."
+    },
+    {
+      "racine": "ت و ب",
+      "sens": "revenir, se repentir",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ق ض ي",
+      "sens": "décréter, juger, accomplir",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ق ر ي",
+      "sens": "cité, village",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "Kazimirski : aussi rassembler (l’eau), héberger un hôte."
+    },
+    {
+      "racine": "ج ر م",
+      "sens": "crime, commettre une faute",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "لَا جَرَمَ : « sans aucun doute »."
+    },
+    {
+      "racine": "م و ت",
+      "sens": "mourir, mort",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ص د ر",
+      "sens": "poitrine, devant, sortir de",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "يَصْدُرُ (99:6) : sortir, s’en retourner."
+    },
+    {
+      "racine": "ت ر ك",
+      "sens": "laisser, abandonner",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ج ب ل",
+      "sens": "montagne, façonner, créer",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "Kazimirski : former, créer ; جِبِلَّة « multitude créée, générations »."
+    },
+    {
+      "racine": "خ ل ف",
+      "sens": "derrière, succéder, différer",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "Idée de venir après : succéder (خَلِيفَة), rester en arrière, diverger (اخْتَلَفَ), manquer à (أَخْلَفَ)."
+    },
+    {
+      "racine": "ك ف ي",
+      "sens": "suffire",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ج ن ح",
+      "sens": "pencher, aile, faute",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "جُنَاح « faute » (pencher vers le mal) ; جَنَاح « aile »."
+    }
+  ]
+}

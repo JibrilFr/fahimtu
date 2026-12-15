@@ -106,14 +106,14 @@ Ce qu'on a observé chez eux (décembre 2026) :
 
 ## 3. Les chiffres qui fondent l'app
 
-Calculés le 15/12/2026 à partir des données morphologiques du Coran (voir [§13](#13-données-texte--sources-fiabilité-préparation)), avec le script `recherche/couverture.py`.
+Calculés à partir des données morphologiques du Coran (voir [§13](#13-données-texte--sources-fiabilité-préparation)). Premier calcul le 15/12/2026 avec `recherche/couverture.py`, **recalculé le même jour par le pipeline** (`pipeline/lexique.py`) après trois corrections : pronoms collés regroupés par personne (ـهُمْ, ـكُمْ…), pronoms isolés séparés (هُوَ, هُمْ…) et mots homographes séparés par racine (عَصا « bâton » / عَصَى « désobéir »). Les chiffres ont un peu changé.
 
 ### Taille du Coran
 
 | Mesure | Valeur |
 |---|---|
 | Mots (tels qu'écrits) | **77 429** |
-| Mots de base distincts (« lemmes ») | **4 820** |
+| Mots de base distincts (« lemmes ») | **4 805** |
 | Racines | **1 651** |
 
 ### Comment on compte : les « mots entiers » (décidé)
@@ -128,9 +128,9 @@ Un mot du Coran est **compris** si on connaît **le sens de son mot principal**,
 
 | Objectif | Mots à apprendre | À 5 mots/jour | À 10 mots/jour | À 15 mots/jour | Ce que ça change |
 |---|---|---|---|---|---|
-| **80 %** | ~464 | ~3 mois | ~1 mois ½ | ~1 mois | Tu suis le sens général de la plupart des versets |
-| **90 %** | ~1 089 | ~7 mois | ~3 mois ½ | ~2 mois ½ | Il te manque rarement plus d'un mot par verset |
-| **95 %** | ~1 972 | ~13 mois | ~6 mois ½ | ~4 mois ½ | Ce qui reste, ce sont surtout des mots rares |
+| **80 %** | ~451 | ~3 mois | ~1 mois ½ | ~1 mois | Tu suis le sens général de la plupart des versets |
+| **90 %** | ~1 074 | ~7 mois | ~3 mois ½ | ~2 mois ½ | Il te manque rarement plus d'un mot par verset |
+| **95 %** | ~1 956 | ~13 mois | ~6 mois ½ | ~4 mois ½ | Ce qui reste, ce sont surtout des mots rares |
 
 - **Pas d'objectif sous 80 %** : ça n'aurait pas de sens pour l'utilisateur.
 - L'objectif n'est **qu'une cible**. Le parcours continue au-delà.
@@ -140,14 +140,14 @@ Un mot du Coran est **compris** si on connaît **le sens de son mot principal**,
 
 | Catégorie | Part du texte | Nb de mots de base | Exemples |
 |---|---|---|---|
-| Noms et adjectifs | 36 % | ~3 120 | رَبّ Seigneur, أَرْض terre |
-| Mots outils | 34 % | ~124 | مِن de, فِي dans, لا non, الَّذِي celui qui |
+| Noms et adjectifs | 33 % | ~3 117 | رَبّ Seigneur, أَرْض terre |
+| Mots outils | 37 % | ~116 | مِن de, فِي dans, لا non, الَّذِي celui qui |
 | Verbes | 25 % | ~1 473 | قَالَ dire, عَلِمَ savoir |
-| Noms propres | 5 % | ~103 | Allah, Moussa, Ibrâhîm |
+| Noms propres | 5 % | ~99 | Allah, Moussa, Ibrâhîm |
 
-**Conséquence : les mots outils sont inclus.** 124 mots couvrent 34 % du texte : sans eux, impossible de comprendre une phrase.
+**Conséquence : les mots outils sont inclus.** Environ 120 mots couvrent plus d'un tiers du texte : sans eux, impossible de comprendre une phrase.
 
-> ⚠️ La classification automatique est à affiner. Par exemple, يَوْم (jour) est classé « mot outil » parce que le corpus l'étiquette comme adverbe de temps.
+> Classification affinée le 15/12/2026 : catégorie majoritaire sur toutes les occurrences (يَوْم redevient un nom), plus les corrections de `donnees/categories_corrections.csv` (« avant », « après », « tout »… comptent comme mots outils).
 
 D'autres chiffres sont en [annexe A](#a-chiffres-détaillés).
 
@@ -180,7 +180,7 @@ Les jeux gardent leur propre onglet parce qu'ils sont le cœur de l'appli.
 
 Au premier lancement, quelques écrans courts aux **questions directes**. Tout est modifiable ensuite dans les Réglages. Validé le 15/12/2026, dans cet ordre :
 
-0. **Bienvenue :** « 464 mots suffisent pour comprendre 80 % des mots du Coran ». Bouton « Commencer ».
+0. **Bienvenue :** « 451 mots suffisent pour comprendre 80 % des mots du Coran ». Bouton « Commencer ».
 1. **Tu connais déjà l'alphabet arabe ?** Oui ou non. Sous-titre : « Non : un onglet Alphabet apparaît pour l'apprendre. Modifiable à tout moment. » C'est la première question, parce que c'est la toute première chose à savoir.
 2. **Afficher la phonétique ?** Oui ou non. Pré-réglée sur Oui si l'alphabet n'est pas connu. Sous-titre : « Elle s'affiche avec la réponse, jamais quand tu dois deviner. »
 3. **Ton objectif :** 80 %, 90 % ou 95 %, avec le nombre de mots et l'effort expliqués (tableau du [§3](#3-les-chiffres-qui-fondent-lapp)).
@@ -622,7 +622,7 @@ Une suite de **scripts reproductibles**. N'importe qui peut relancer le calcul e
     - la **liste des versets** de chaque mot.
 11. Exporter vers le **format de l'app** (SQLite ou JSON, à décider), avec un fichier de crédits.
 
-Taille : il faut **au moins ~2 000 mots** (palier 95 %). On peut prioriser la vérification par ordre de fréquence : les ~460 premiers d'abord (80 %), puis jusqu'à ~1 090 (90 %), puis ~1 970 (95 %).
+Taille : il faut **au moins ~2 000 mots** (palier 95 %). On peut prioriser la vérification par ordre de fréquence : les 451 premiers d'abord (80 %), puis jusqu'à 1 074 (90 %), puis 1 956 (95 %).
 
 ---
 
@@ -763,6 +763,8 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] Choisir avec l'ami la **traduction par défaut** et le **récitateur par défaut**.
 - [ ] Trouver le **nom de l'app** et son icône.
 - [ ] **Créer une adresse e-mail pour le projet**, pour les signalements d'erreurs envoyés depuis l'appli.
+- [ ] **Signaler à QuranEnc** l'erreur de la traduction de Hamidullah au verset 6:24 (voir `docs/choix-a-valider.md`, n° 16).
+- [ ] **Relire `docs/choix-a-valider.md`** (choix faits pendant la phase 0) et confirmer ou corriger.
 - [x] ~~Installer Android Studio et GitHub CLI~~ (fait par Claude via winget le 15/12/2026).
 - [x] ~~Ouvrir Android Studio une fois et suivre l'assistant « Standard »~~ (fait le 15/12/2026).
 - [x] ~~Connecter GitHub CLI à ton compte~~ (fait le 15/12/2026).
@@ -772,18 +774,24 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 
 ### Pour Claude
 
-- [ ] Vérifier la **licence et la qualité** du mot à mot français de QUL.
-- [ ] Déterminer **où récupérer les sens anglais par occurrence** du corpus.
-- [ ] Vérifier la licence de la **version corrigée de la morphologie** (mustafa0x).
+- [x] ~~Vérifier la licence et la qualité du mot à mot français de QUL~~ (15/12/2026) : licence « non confirmée » par QUL, téléchargement avec un compte gratuit. Qualité : couvre les 77 429 mots, mais souvent interprétatif (الحمد : « Tous les compliments ») : on ne le recopie jamais sans contrôle.
+- [x] ~~Déterminer où récupérer les sens anglais par occurrence~~ (15/12/2026) : mot à mot anglais de QUL, dans le style du Quranic Arabic Corpus, aligné mot pour mot sur la morphologie.
+- [x] ~~Vérifier la licence de la version corrigée de la morphologie (mustafa0x)~~ (15/12/2026) : le dépôt ne déclare aucune licence. On s'en tient à la GPL du corpus d'origine.
 - [x] ~~Vérifier la qualité de l'OCR du Kazimirski numérisé~~ (15/12/2026) : le français est lisible, l'arabe non. On retrouve chaque racine grâce à l'index de l'Arabic Almanac.
-- [ ] Écrire le script **racine → page de Kazimirski → texte**, à partir des 2 tomes d'archive.org et de l'index « kz ».
-- [ ] Rédiger les **explications des 50 morceaux** et des marques de forme.
-- [ ] Construire le **pipeline de données** et faire la **vérification des sens** (triangulation + recherches ciblées).
-- [ ] Fixer la **convention phonétique** (brouillon en [annexe B](#b-convention-phonétique-brouillon)) et coder le générateur.
+- [x] ~~Écrire le script racine → page de Kazimirski → texte~~ (15/12/2026) : `pipeline/racines.py`.
+- [x] ~~Rédiger les explications des 50 morceaux et des marques de forme~~ (15/12/2026) : `donnees/morceaux.json`, à faire relire si possible.
+- [x] ~~Construire le pipeline de données~~ (15/12/2026) : `pipeline/`, base `build/coran-mots.sqlite`.
+- [x] ~~Vérifier les sens du palier 80 %~~ (15/12/2026) : les 451 mots, tous en confiance haute, et 258 racines.
+- [ ] Vérifier les sens des **paliers 90 et 95 %** (mots 452 à 1 956), avec la même méthode et les mêmes consignes (`pipeline/consignes_verification.md`).
+- [ ] Corriger les **formes de base des verbes** au-delà du palier 80 % (environ 60 verbes ; voir `donnees/formes_de_base.csv`).
+- [ ] Vérifier le **sens général des racines** restantes (162 ont seulement le sens du Wiktionnaire, les autres n'en ont pas).
+- [ ] Contrôler le **« sens dans ce verset »** (mot à mot QUL) mot par mot, ou décider de ne pas l'afficher (voir `docs/choix-a-valider.md`, n° 10).
+- [ ] Faire relire les **explications des morceaux** (`donnees/morceaux.json`) et les **noms des sourates** (`donnees/sourates.csv`).
+- [x] ~~Fixer la convention phonétique et coder le générateur~~ (15/12/2026) : `pipeline/phonetique.py`, 43 tests.
 - [ ] **Présélectionner les prises** du dataset alphabet et lister les sons à prendre chez Mu'alim.
 - [ ] Choisir le **récitateur du pack Mots** (selon le minutage disponible) et découper les extraits.
 - [ ] **Rédiger les messages** de demande d'autorisation.
-- [ ] Affiner la **classification des catégories** (ex. يَوْم).
+- [x] ~~Affiner la classification des catégories~~ (15/12/2026) : catégorie majoritaire, plus `donnees/categories_corrections.csv`.
 - [x] ~~Faire une maquette visuelle (Accueil, carte, Coran) dans les 3 palettes~~ : faite le 15/12/2026 ([maquette](https://claude.ai/artifact/3JG7bNk81xSokfdEJwvnXP)). Chaque écran a un réglage « mode » (naturel / clair / sombre). Les chiffres affichés sont réels : avec les 100 mots les plus fréquents, on comprend 57 % du Coran et 38 % des mots d'Al-Fâtiha.
 - [ ] Faire la **maquette de la fiche d'un mot** : l'aperçu et la fiche complète en plein écran.
 - [ ] Vérifier la **licence de la police KFGQPC**.
@@ -828,17 +836,17 @@ Ce que l'app **ne fera pas**, assumé :
 
 ### A. Chiffres détaillés
 
-Calcul du 15/12/2026, morphologie [mustafa0x/quran-morphology](https://github.com/mustafa0x/quran-morphology) (dérivée du Quranic Arabic Corpus v0.4).
+Calcul du 15/12/2026 (recalculé par le pipeline : pronoms et homographes corrigés), morphologie [mustafa0x/quran-morphology](https://github.com/mustafa0x/quran-morphology) (dérivée du Quranic Arabic Corpus v0.4).
 
 **Comptage retenu : mots entiers** (77 429 mots, classés selon leur mot principal)
 
 | Nb de mots appris (par fréquence) | 50 | 100 | 200 | 300 | 400 | 500 | 750 | 1 000 | 1 500 | 2 000 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Couverture | 46,7 % | 57,1 % | 67,4 % | 73,6 % | 77,9 % | 81,0 % | 86,0 % | 89,2 % | 92,9 % | 95,1 % |
+| Couverture | 47,4 % | 57,8 % | 68,1 % | 74,2 % | 78,4 % | 81,4 % | 86,3 % | 89,3 % | 93,0 % | 95,2 % |
 
 | Couverture visée | 50 % | 60 % | 70 % | 80 % | 90 % | 95 % |
 |---|---|---|---|---|---|---|
-| Mots nécessaires | 63 | 123 | 237 | 464 | 1 089 | 1 972 |
+| Mots nécessaires | 59 | 117 | 227 | 451 | 1 074 | 1 956 |
 
 **Comptage écarté : « morceaux »** (130 030 segments, préfixes et pronoms collés comptés à part)
 
@@ -848,7 +856,7 @@ Calcul du 15/12/2026, morphologie [mustafa0x/quran-morphology](https://github.co
 
 **Les 40 mots les plus fréquents** (comptage mots entiers) :
 
-مِن (3 226), اللَّه (2 699), ما (2 177), فِي (1 701), لا (1 691), إِنّ (1 682), قالَ (1 618), الَّذِي (1 468), عَلَى (1 445), كانَ (1 358), ذا (1 058), رَبّ (975), مَن (824), إِلَى (742), إِن (703), إِلّا (659), أَن (616), هُمْ (585), آمَنَ (537), هُوَ (481), يَوْم (475), عَن (465), أَرْض (461), إِذا (423), قَد (406), قَوْم (383), عَلِمَ (382), آيَة (382), أَنّ (362), كُلّ (359), لَم (347), جَعَلَ (340), ثُمّ (338), رَسُول (332), عَذاب (322), سَماء (310), نَفْس (295), كَفَرَ (289), شَىْء (283), أَو (280)
+مِن (3 226), اللَّه (2 699), ما (2 177), فِي (1 701), لا (1 691), إِنّ (1 682), قالَ (1 618), الَّذِي (1 468), عَلَى (1 445), كانَ (1 358), ذا (1 058), رَبّ (975), مَن (824), إِلَى (742), إِن (703), إِلّا (659), ـهُ (637, pronom collé), أَن (616), آمَنَ (537), هُوَ (481), يَوْم (475), عَن (465), ـهُمْ (464, pronom collé), أَرْض (461), هُمْ (442), إِذا (423), قَد (406), ـكُمْ (395, pronom collé), قَوْم (383), آيَة (382), عَلِمَ (382), أَنّ (362), كُلّ (359), لَم (347), جَعَلَ (340), ثُمّ (338), رَسُول (332), عَذاب (322), سَماء (310), نَفْس (295)
 
 ### B. Convention phonétique (brouillon)
 

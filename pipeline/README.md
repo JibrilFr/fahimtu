@@ -1,0 +1,49 @@
+# Pipeline de préparation des données (phase 0)
+
+Méthode complète : cahier des charges, §13.
+
+## Étapes
+
+```powershell
+python pipeline/telecharger.py              # 1. sources publiques -> sources/
+python pipeline/phonetique.py               # (tests du générateur de phonétique)
+python pipeline/verification.py preparer 451 9   # 2. dossiers de vérification -> build/verification/
+#   ... vérification des sens (consignes : pipeline/consignes_verification.md) -> donnees/sens/lot_XX.json
+python pipeline/verification.py fusionner   # 3. -> donnees/sens_verifies.json
+python pipeline/construire.py               # 4. -> build/coran-mots.sqlite et build/rapport.json
+```
+
+## Téléchargement manuel : QUL
+
+Les mots à mots de la Quranic Universal Library demandent un compte gratuit sur [qul.tarteel.ai](https://qul.tarteel.ai).
+1. Connecte-toi.
+2. Télécharge, au format JSON, « French wbw translation » et « English Word by Word Translation ».
+3. Range les deux fichiers dans `sources/qul/` sans les décompresser : `french-wbw-translation.json.zip` et `english-wbw-translation.json.zip`.
+
+`telecharger.py` vérifie leurs empreintes MD5.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `commun.py` | Chemins, lecture des sources, aides pour l'arabe |
+| `telecharger.py` | Télécharge les sources publiques, tient `sources/manifeste.json` (adresse, date, SHA-256) |
+| `lexique.py` | Mots de base : fréquences, rangs, couverture, catégories, formes, mots à mots regroupés |
+| `phonetique.py` | Phonétique française et académique (DIN 31635), avec ses tests |
+| `racines.py` | Page de Kazimirski de chaque racine (index de l'Arabic Almanac) et sens du Wiktionnaire. `python pipeline/racines.py كتب` affiche la page. |
+| `verification.py` | Prépare les dossiers de vérification des sens et fusionne les résultats |
+| `consignes_verification.md` | La méthode et le format de vérification des sens |
+| `construire.py` | Construit la base SQLite de l'appli et un rapport de contrôle |
+
+## Base produite : `build/coran-mots.sqlite`
+
+| Table | Contenu |
+|---|---|
+| `lemme` | Les mots de base (4 805) : arabe, racine, catégorie, fréquence, couverture, palier, phonétiques, sens vérifié, confiance, thème… |
+| `sens_contexte` | Les sens selon le contexte, quand un mot en a plusieurs |
+| `forme` | Les formes rencontrées (pluriels, formes des verbes) |
+| `racine` | Les racines : sens général, confiance, page de Kazimirski |
+| `mot` | Les 77 429 mots du Coran : forme, mot de base, découpage en morceaux, mot à mot français et anglais |
+| `morceau` | Les explications des petits morceaux collés (préfixes, suffixes, marques de forme) |
+| `verset`, `traduction`, `sourate` | Le texte, les 4 traductions, les noms des sourates |
+| `licence`, `meta` | Mentions obligatoires des sources, version des données |

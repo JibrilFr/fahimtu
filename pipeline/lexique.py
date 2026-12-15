@@ -50,12 +50,16 @@ def norm_glose(texte, langue):
 
 
 # ---------------------------------------------------------------- formes
-_FIN_CAS = re.compile("[ًٌٍَُِْۡ]+$")
+_FIN_CAS = re.compile("[ًٌٍَُِْۭۡۢ]+$")
 _NOMBRE = re.compile(r"^[MF]?[SDP]?$")
 _PERSONNE = re.compile(r"^[123][MF]?[SDP]$")
 
 
 def forme_sans_cas(forme):
+    """Retire la voyelle de cas finale. Après l'article, le texte othmanien écrit
+    la hamza sur un trait d'allongement (ٱلْـَٔايَٰت) : on la remet en ء (ءَايَٰت)."""
+    if forme.startswith("ـ"):
+        forme = "ء" + forme[1:].replace("ٔ", "", 1)
     return _FIN_CAS.sub("", forme)
 
 
@@ -90,13 +94,40 @@ def description_forme(tags, pos):
 
 
 # ---------------------------------------------------------------- lexique
+# Lemmes que le corpus écrit pareil mais qui viennent de racines différentes
+# (عَصا : « désobéir » عصي et « bâton » عصو). On les sépare : « عَصا|عصي ».
+MULTI = set()
+
+
+def _cle_racine(c, racine):
+    if c in MULTI:
+        return f"{c}|{racine or '-'}"
+    return c
+
+
+def cle(m):
+    """Clé du mot de base d'un mot du Coran (avec la racine si le lemme est ambigu)."""
+    return _cle_racine(m.cle, m.tronc.racine)
+
+
+def cle_segment(g):
+    """Clé d'un segment principal (pour un second mot soudé, comme مَا dans مِمَّا)."""
+    return _cle_racine(g.lemme, g.racine) if g.lemme else None
+
+
 def construire(mots, qul_fr, qul_en):
     corrections = charger_corrections()
     total = len(mots)
+    # Lemmes ambigus : plusieurs racines, ou des occurrences avec et sans racine (نَعَم « bétail » / « oui »)
+    racines_de = collections.defaultdict(set)
+    for m in mots.values():
+        racines_de[m.cle].add(m.tronc.racine)
+    MULTI.clear()
+    MULTI.update(c for c, rs in racines_de.items() if len(rs) > 1)
     lex = {}
     for k, m in mots.items():
         t = m.tronc
-        cle = m.cle
+        cle = _cle_racine(m.cle, t.racine)
         d = lex.get(cle)
         if d is None:
             d = lex[cle] = {

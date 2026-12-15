@@ -1,0 +1,1308 @@
+{
+  "lot": "lot_03",
+  "mots": [
+    {
+      "lemme": "ما",
+      "sens": "ce que, quoi, ne… pas",
+      "sens_contexte": [
+        {
+          "sens": "ce que, quoi",
+          "part": 0.68,
+          "gloses_en": [
+            "what",
+            "whatever",
+            "of what",
+            "for what",
+            "because",
+            "as",
+            "in what"
+          ],
+          "exemple": "2:4"
+        },
+        {
+          "sens": "ne… pas",
+          "part": 0.32,
+          "gloses_en": [
+            "not",
+            "none",
+            "no"
+          ],
+          "exemple": "2:8"
+        }
+      ],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Relatif ou interrogatif (ce que, quoi) ou négation (ne… pas) : le contexte tranche."
+    },
+    {
+      "lemme": "ذا",
+      "sens": "ce, ceci, cela",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Démonstratif : هذا ceci, ذلك cela, تلك celle-là, أولئك ceux-là ; كذلك : ainsi."
+    },
+    {
+      "lemme": "ـكُمْ",
+      "sens": "vous, votre, vos",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pronom collé (لكم : pour vous) ; regroupe aussi le pronom isolé أنتم (vous, 135 fois)."
+    },
+    {
+      "lemme": "أَنّ",
+      "sens": "que",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Avec بِ (بِأَنَّ) : parce que."
+    },
+    {
+      "lemme": "كَفَرَ",
+      "sens": "ne pas croire, renier",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Parfois : être ingrat envers un bienfait (2:152, 14:7)."
+    },
+    {
+      "lemme": "كِتاب",
+      "sens": "livre, écrit",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Parole et savoir",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Souvent l'Écriture révélée ; parfois registre des actes ou prescription (décret)."
+    },
+    {
+      "lemme": "بَعْد",
+      "sens": "après",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "دَعا",
+      "sens": "appeler, invoquer, inviter",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "« Invoquer » : appeler Allah (ou une fausse divinité) dans la prière."
+    },
+    {
+      "lemme": "كافِر",
+      "sens": "mécréant, incroyant",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": "kâfir",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Pluriel courant : كُفّار (kouffâr)."
+    },
+    {
+      "lemme": "حَتَّى",
+      "sens": "jusqu'à ce que, jusqu'à",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "لَعَلّ",
+      "sens": "afin que, peut-être",
+      "sens_contexte": [],
+      "categorie": "mot outil",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Dans le Coran, surtout « afin que » (لعلّكم تتّقون : afin que vous soyez pieux)."
+    },
+    {
+      "lemme": "دُنْيا",
+      "sens": "ici-bas, ce monde, vie présente",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Au-delà",
+      "deja_connu_fr": "dounya",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Sens propre : le plus proche (le ciel le plus proche, 37:6). Thème « Au-delà » : s'oppose à l'âkhira."
+    },
+    {
+      "lemme": "عَزِيز",
+      "sens": "puissant, fort",
+      "sens_contexte": [
+        {
+          "sens": "puissant, fort",
+          "part": 0.92,
+          "gloses_en": [
+            "all-mighty",
+            "mighty",
+            "stern",
+            "most honorable"
+          ],
+          "exemple": "2:129"
+        },
+        {
+          "sens": "grand intendant (titre)",
+          "part": 0.04,
+          "gloses_en": [
+            "aziz",
+            "o aziz"
+          ],
+          "exemple": "12:30"
+        },
+        {
+          "sens": "pénible, difficile",
+          "part": 0.03,
+          "gloses_en": [
+            "grievous",
+            "great",
+            "difficult"
+          ],
+          "exemple": "14:20"
+        }
+      ],
+      "categorie": "nom",
+      "theme": "Allah et ses attributs",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout nom d'Allah : le Tout-Puissant. « al-‘Azîz » est aussi le titre du maître de Joseph (sourate 12)."
+    },
+    {
+      "lemme": "شَيْطان",
+      "sens": "diable, Satan, démon",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": "chaytân",
+      "confiance": "haute",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach",
+        "Kazimirski"
+      ],
+      "note": "Catégorie corrigée (nom propre → nom) : a un pluriel (شياطين) et désigne tout démon ; avec l'article, le plus souvent Satan."
+    },
+    {
+      "lemme": "فَضْل",
+      "sens": "faveur, grâce, bienfait",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Allah et ses attributs",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout la faveur d'Allah ; parfois mérite, supériorité."
+    },
+    {
+      "lemme": "رَجَعَ",
+      "sens": "revenir, retourner, ramener",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Souvent au passif : être ramené (à Allah)."
+    },
+    {
+      "lemme": "زَوْج",
+      "sens": "époux, épouse, couple",
+      "sens_contexte": [
+        {
+          "sens": "époux, épouse",
+          "part": 0.68,
+          "gloses_en": [
+            "wives",
+            "their spouses",
+            "spouses",
+            "your spouses",
+            "your wives",
+            "its mate"
+          ],
+          "exemple": "2:234"
+        },
+        {
+          "sens": "couple, paire, espèce",
+          "part": 0.32,
+          "gloses_en": [
+            "pairs",
+            "kind",
+            "kinds",
+            "pair",
+            "categories"
+          ],
+          "exemple": "6:143"
+        }
+      ],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Désigne l'un ou l'autre conjoint ; aussi paire, espèce (plantes, animaux)."
+    },
+    {
+      "lemme": "جَزَى",
+      "sens": "rétribuer, récompenser",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Rétribuer en bien comme en mal ; 2 fois : suffire, tenir lieu (2:48)."
+    },
+    {
+      "lemme": "بَيِّنَة",
+      "sens": "preuve claire, évidence",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Parole et savoir",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Aussi adjectif : clair, évident (آيات بيّنات : signes clairs)."
+    },
+    {
+      "lemme": "بَيْت",
+      "sens": "maison, demeure",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "« al-Bayt » : la Maison sacrée (Kaaba)."
+    },
+    {
+      "lemme": "أُمَّة",
+      "sens": "communauté, nation",
+      "sens_contexte": [
+        {
+          "sens": "communauté, nation",
+          "part": 0.88,
+          "gloses_en": [
+            "nation",
+            "community",
+            "nations",
+            "people",
+            "communities"
+          ],
+          "exemple": "4:41"
+        },
+        {
+          "sens": "religion, voie",
+          "part": 0.09,
+          "gloses_en": [
+            "religion",
+            "your religion"
+          ],
+          "exemple": "43:22"
+        },
+        {
+          "sens": "période",
+          "part": 0.03,
+          "gloses_en": [
+            "time",
+            "period"
+          ],
+          "exemple": "12:45"
+        }
+      ],
+      "categorie": "nom",
+      "theme": "Personnes et famille",
+      "deja_connu_fr": "oumma",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "رَزَقَ",
+      "sens": "pourvoir, accorder",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Donner de quoi vivre (subsistance, biens)."
+    },
+    {
+      "lemme": "رَحْمٰن",
+      "sens": "Tout Miséricordieux",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Allah et ses attributs",
+      "deja_connu_fr": "Rahmân",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Nom d'Allah, employé pour Lui seul (d'où la majuscule)."
+    },
+    {
+      "lemme": "رِزْق",
+      "sens": "subsistance, nourriture",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Objets et nourriture",
+      "deja_connu_fr": "rizq",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Tout ce qu'Allah accorde pour vivre."
+    },
+    {
+      "lemme": "بَعَثَ",
+      "sens": "ressusciter, envoyer",
+      "sens_contexte": [
+        {
+          "sens": "ressusciter",
+          "part": 0.52,
+          "gloses_en": [
+            "they are resurrected",
+            "they will be resurrected",
+            "we will resurrect",
+            "allah will raise them",
+            "he raised him"
+          ],
+          "exemple": "2:259"
+        },
+        {
+          "sens": "envoyer",
+          "part": 0.48,
+          "gloses_en": [
+            "send",
+            "we sent",
+            "sent",
+            "raise up",
+            "appoint"
+          ],
+          "exemple": "7:103"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Aussi : réveiller (les gens de la caverne, 18:19)."
+    },
+    {
+      "lemme": "سُوء",
+      "sens": "mal, malheur",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "« sû' al-‘adhâb » : le pire châtiment."
+    },
+    {
+      "lemme": "مُتَّقي",
+      "sens": "pieux, craignant Allah",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Participe de اتّقى : qui se préserve (du châtiment) en craignant Allah."
+    },
+    {
+      "lemme": "شَكَرَ",
+      "sens": "remercier, être reconnaissant",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "حَسِبَ",
+      "sens": "penser, croire, s'imaginer",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Souvent une opinion fausse (« ne pense pas que… »)."
+    },
+    {
+      "lemme": "نُور",
+      "sens": "lumière",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "حَمَلَ",
+      "sens": "porter, transporter",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Aussi : porter un enfant (19:22)."
+    },
+    {
+      "lemme": "بَلَغَ",
+      "sens": "atteindre, parvenir",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "إِذْن",
+      "sens": "permission, autorisation",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout بإذن الله : avec la permission d'Allah."
+    },
+    {
+      "lemme": "ضَلال",
+      "sens": "égarement, erreur",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "عَصا",
+      "sens": "désobéir, bâton",
+      "sens_contexte": [
+        {
+          "sens": "désobéir",
+          "part": 0.73,
+          "gloses_en": [
+            "they disobeyed",
+            "disobeyed",
+            "disobeys",
+            "you disobeyed",
+            "we disobeyed"
+          ],
+          "exemple": "2:61"
+        },
+        {
+          "sens": "bâton",
+          "part": 0.27,
+          "gloses_en": [
+            "with your staff",
+            "his staff",
+            "your staff",
+            "my staff"
+          ],
+          "exemple": "2:60"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "moyenne",
+      "methode": "vérifié par recherche",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach",
+        "Kazimirski"
+      ],
+      "note": "Deux mots fusionnés : le verbe عصى (désobéir, 27 fois) et le nom عصا (bâton, 10 fois, racine ع ص و)."
+    },
+    {
+      "lemme": "رَدَّ",
+      "sens": "ramener, rendre, repousser",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Souvent au passif : être ramené ; aussi faire redevenir (3:100)."
+    },
+    {
+      "lemme": "مُرْسَل",
+      "sens": "envoyé, messager",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Presque toujours au pluriel (المرسلون : les envoyés)."
+    },
+    {
+      "lemme": "شَمْس",
+      "sens": "soleil",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Univers et nature",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "عاقِبَة",
+      "sens": "fin, issue, sort",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Souvent : « voyez quelle fut la fin de… »."
+    },
+    {
+      "lemme": "واحِدَة",
+      "sens": "une, une seule",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Féminin de واحد (un, seul)."
+    },
+    {
+      "lemme": "لَبِثَ",
+      "sens": "demeurer, rester",
+      "sens_contexte": [],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Rester quelque part un certain temps."
+    },
+    {
+      "lemme": "عَهْد",
+      "sens": "pacte, engagement",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Foi et culte",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "حَدِيث",
+      "sens": "récit, discours, parole",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Parole et savoir",
+      "deja_connu_fr": "hadîth",
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "En français, « hadîth » désigne une parole du Prophète ; dans le Coran, le mot signifie récit, discours."
+    },
+    {
+      "lemme": "باب",
+      "sens": "porte",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "مَكان",
+      "sens": "lieu, endroit, place",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Lieux et habitat",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Aussi : à la place de (4:20)."
+    },
+    {
+      "lemme": "خَوْف",
+      "sens": "peur, crainte",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": ""
+    },
+    {
+      "lemme": "بَغَى",
+      "sens": "chercher, transgresser, opprimer",
+      "sens_contexte": [
+        {
+          "sens": "chercher, désirer",
+          "part": 0.6,
+          "gloses_en": [
+            "they seek",
+            "seeking it",
+            "seek",
+            "seek in it",
+            "i seek",
+            "we desire"
+          ],
+          "exemple": "3:83"
+        },
+        {
+          "sens": "transgresser, opprimer",
+          "part": 0.4,
+          "gloses_en": [
+            "rebel",
+            "oppresses",
+            "he oppressed",
+            "has wronged",
+            "they transgress"
+          ],
+          "exemple": "49:9"
+        }
+      ],
+      "categorie": "verbe",
+      "theme": null,
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Avec على : agir injustement contre quelqu'un."
+    },
+    {
+      "lemme": "أَكْبَر",
+      "sens": "plus grand",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Qualités et sentiments",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Comparatif de كبير ; « Allâhou akbar » : Allah est plus grand."
+    },
+    {
+      "lemme": "لِقاء",
+      "sens": "rencontre",
+      "sens_contexte": [],
+      "categorie": "nom",
+      "theme": "Au-delà",
+      "deja_connu_fr": null,
+      "confiance": "haute",
+      "methode": "sources concordantes",
+      "sources": [
+        "QUL-fr",
+        "QUL-en",
+        "Hamidullah",
+        "Maach"
+      ],
+      "note": "Surtout la rencontre d'Allah, au Jour dernier."
+    }
+  ],
+  "racines": [
+    {
+      "racine": "ك ف ر",
+      "sens": "couvrir, renier, ne pas croire",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "Idée de couvrir : كفّارة, expiation (qui couvre la faute)."
+    },
+    {
+      "racine": "ك ت ب",
+      "sens": "écrire, prescrire",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ب ع د",
+      "sens": "être loin, après",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "د ع و",
+      "sens": "appeler, invoquer, inviter",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "د ن و",
+      "sens": "être proche, s'approcher, bas",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "الدنيا : la (vie) la plus proche, ici-bas."
+    },
+    {
+      "racine": "ع ز ز",
+      "sens": "puissance, honneur, être rare",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ش ط ن",
+      "sens": "être éloigné, diable",
+      "confiance": "moyenne",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "Kazimirski : être éloigné ; d'autres rattachent شيطان à ش ي ط (brûler)."
+    },
+    {
+      "racine": "ف ض ل",
+      "sens": "surplus, dépasser, préférer, faveur",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ر ج ع",
+      "sens": "revenir, retourner",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ز و ج",
+      "sens": "paire, couple, marier",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ج ز ي",
+      "sens": "rétribuer, payer en retour",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "Aussi : suffire, tenir lieu (2:48) ; جزية : tribut."
+    },
+    {
+      "racine": "ب ي ت",
+      "sens": "maison, passer la nuit",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "أ م م",
+      "sens": "mère, se diriger vers, guider",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "أمّ mère, أمّة communauté, إمام guide, أمام devant."
+    },
+    {
+      "racine": "ر ز ق",
+      "sens": "pourvoir, subsistance",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ب ع ث",
+      "sens": "envoyer, susciter, ressusciter",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ش ك ر",
+      "sens": "remercier, reconnaissance",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "Le sens « graisse » du Wiktionnaire est absent du Coran."
+    },
+    {
+      "racine": "ح س ب",
+      "sens": "compter, estimer, penser",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ح م ل",
+      "sens": "porter, charge",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ب ل غ",
+      "sens": "atteindre, parvenir, transmettre",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "أ ذ ن",
+      "sens": "permettre, oreille, annoncer",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "إذن permission, أذن oreille, أذان annonce (appel)."
+    },
+    {
+      "racine": "ع ص ي",
+      "sens": "désobéir, se rebeller",
+      "confiance": "haute",
+      "sources": [
+        "famille",
+        "Kazimirski"
+      ],
+      "note": "عصا (bâton) relève de ع ص و ; fusionné ici dans le lemme عصا."
+    },
+    {
+      "racine": "ر د د",
+      "sens": "ramener, rendre, repousser",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ش م س",
+      "sens": "soleil",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ع ق ب",
+      "sens": "venir après, suite, talon",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": "عاقبة fin, issue ; عقاب châtiment (ce qui suit la faute) ; عقب talon."
+    },
+    {
+      "racine": "و ح د",
+      "sens": "un, seul, unicité",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ل ب ث",
+      "sens": "demeurer, rester",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ع ه د",
+      "sens": "engagement, pacte, recommander",
+      "confiance": "haute",
+      "sources": [
+        "famille"
+      ],
+      "note": ""
+    },
+    {
+      "racine": "ح د ث",
+      "sens": "nouveau, survenir, raconter",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": "Ce qui est nouveau, l'événement, d'où le récit (حديث)."
+    },
+    {
+      "racine": "ب و ب",
+      "sens": "porte",
+      "confiance": "haute",
+      "sources": [
+        "Wiktionnaire",
+        "famille"
+      ],
+      "note": ""
+    }
+  ]
+}

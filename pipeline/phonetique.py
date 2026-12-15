@@ -66,13 +66,22 @@ def _voyelle(signes):
     return None
 
 
-def transcrire(mot, style="fr"):
-    """Transcrit un mot arabe vocalisé. style = 'fr' ou 'acad'."""
+def transcrire(mot, style="fr", verbe=False):
+    """Transcrit un mot arabe vocalisé. style = 'fr' ou 'acad'.
+    verbe=True : un « ال » initial n'est pas l'article (الْتَقَى = iltaqâ)."""
     k = 0 if style == "fr" else 1
-    mot = mot.strip()
+    mot = mot.strip().lstrip("ـ")  # pronoms collés notés « ـهُمْ »
     if mot in EXCEPTIONS:
         return EXCEPTIONS[mot][k]
+    squelette = "".join(c for c in mot if c not in SIGNES).replace("ٱ", "ا")
+    if squelette == "الله":  # quel que soit l'ordre des signes (shadda puis fatha, ou l'inverse)
+        return EXCEPTIONS["اللَّه"][k]
     L = _lettres(mot)
+    if verbe and L and L[0][0] in ("ا", "ٱ") and len(L) > 1 and L[1][0] == "ل":
+        L[0][0] = "VERBE"  # neutralise la détection de l'article ci-dessous
+        out_init = "i"
+    else:
+        out_init = None
     out = []          # morceaux produits
     i = 0
     derniere_voyelle = None  # dernière voyelle brève prononcée (a/i/u) pour les longues
@@ -82,8 +91,11 @@ def transcrire(mot, style="fr"):
         out.append((LONGUES if longue else VOYELLES)[v][k])
         derniere_voyelle = None if longue else v
 
+    if out_init:
+        out.append(out_init)
+        i = 1
     # --- début de mot : alif sans hamza (article, hamzat al-wasl)
-    if L and L[0][0] in ("ا", "ٱ") and _voyelle(L[0][1]) is None and MADDA not in L[0][1]:
+    elif L and L[0][0] in ("ا", "ٱ") and _voyelle(L[0][1]) is None and MADDA not in L[0][1]:
         if len(L) > 1 and L[1][0] == "ل":
             # article al- (ou allaḏī…) : solaire si la lettre suivante porte la shadda
             if len(L) > 2 and SHADDA in L[2][1] and L[2][0] in SOLAIRES and _voyelle(L[1][1]) is None:
@@ -107,30 +119,66 @@ def transcrire(mot, style="fr"):
         v = _voyelle(s)
         fin = i == len(L) - 1
 
-        # consonne précédente sans aucun signe : fatha implicite devant un alif (قالَ, كِتاب)
-        prec_nue = i > 0 and L[i - 1][0] in CONSONNES and L[i - 1][1] == "" and out
+        # consonne précédente sans voyelle ni soukoun : fatha implicite devant un alif (قالَ, كِتاب, أَمّا)
+        prec_nue = (i > 0 and L[i - 1][0] in CONSONNES and _voyelle(L[i - 1][1]) is None
+                    and SUKUN not in L[i - 1][1] and SUKUN_U not in L[i - 1][1] and out)
 
-        # alif : allongement, madda, ou support de hamza initiale
-        if c in ("ا", "ٱ", "ى", "آ"):
-            madda = MADDA in s or c == "آ"
-            if derniere_voyelle == "a" and out:   # a + alif = â (avec ou sans madda)
+        # petits waw / ya coraniques : allongent la voyelle précédente
+        if c in ("ۥ", "ۦ"):
+            if out and derniere_voyelle in ("u", "i"):
+                out[-1] = LONGUES[derniere_voyelle][k]
+                derniere_voyelle = None
+            i += 1
+            continue
+
+        # ى : a long après fatha, i long après kasra, sinon ya consonne (شَيْء, بُنَيّ, خِزْي)
+        if c == "ى":
+            if i > 0 and FATHATAN in L[i - 1][1]:  # support muet du tanwîn (هُدًى)
+                i += 1
+                continue
+            if v or SHADDA in s or SUKUN in s or SUKUN_U in s:
+                c = "ي"
+            elif derniere_voyelle == "i" and out:
+                out[-1] = LONGUES["i"][k]
+                derniere_voyelle = None
+                i += 1
+                continue
+            elif not (derniere_voyelle == "a" or prec_nue):
+                c = "ي"
+
+        # آ (alif madda) : hamza (sauf en début de mot) + â (آمَنَ, مَآب, قُرْآن)
+        if c == "آ":
+            if out:
+                out.append(CONSONNES["ء"][k])
+            ajouter_voyelle("a", longue=True)
+            i += 1
+            continue
+
+        # alif : allongement ou voyelle portée
+        if c in ("ا", "ٱ", "ى"):
+            if derniere_voyelle == "a" and out:   # a + alif = â
                 out[-1] = LONGUES["a"][k]
                 derniere_voyelle = None
-            elif prec_nue and c != "ٱ":
+            elif (prec_nue or MADDA in s) and c != "ٱ":
                 out.append(LONGUES["a"][k])
-            elif madda:                            # ʾā : hamza (sauf en début de mot) + â
-                if out:
-                    out.append(CONSONNES["ء"][k])
-                ajouter_voyelle("a", longue=True)
             elif v:
                 ajouter_voyelle(v)
             i += 1
             continue
 
-        # tâ marbûta à la pause
+        # tâ marbûta à la pause : « a », mais « t » après un â (salât, zakât, hayât)
         if c == "ة":
-            if derniere_voyelle != "a":
+            if out and out[-1] == LONGUES["a"][k]:
+                out.append("t")
+            elif derniere_voyelle != "a":
                 out.append("a")
+            i += 1
+            continue
+
+        # ya / waw final sans signe après une consonne sans voyelle : i long / ou long implicites (مُتَّقي)
+        if c in ("ي", "و") and s == "" and i == len(L) - 1 and prec_nue:
+            out.append(LONGUES["i" if c == "ي" else "u"][k])
+            derniere_voyelle = None
             i += 1
             continue
 
@@ -175,6 +223,11 @@ def transcrire(mot, style="fr"):
         i += 1
 
     res = "".join(out)
+    if k == 0:  # style français : forme usuelle à la pause (nabî, walî, ‘adoû)
+        if res.endswith("iyy"):
+            res = res[:-3] + "î"
+        elif res.endswith("ouww"):
+            res = res[:-4] + "oû"
     return res
 
 
@@ -194,6 +247,7 @@ TESTS = [
     ("دُنْيا", "dounyâ", "dunyā"),
     ("عِلْم", "‘ilm", "ʿilm"),
     ("اللَّه", "Allâh", "Allāh"),
+    ("\u0627\u0644\u0644\u0651\u064e\u0647", "Allâh", "Allāh"),
     ("مِن", "min", "min"),
     ("فِي", "fî", "fī"),
     ("الَّذِي", "alladhî", "allaḏī"),
@@ -201,7 +255,12 @@ TESTS = [
     ("عَظِيم", "‘adhîm", "ʿaẓīm"),
     ("كِتاب", "kitâb", "kitāb"),
     ("أَرْض", "ard", "arḍ"),
-    ("سَمَآء", "samâ'", "samāʾ"),
+    ("سَماء", "samâ'", "samāʾ"),
+    ("مَآب", "ma'âb", "maʾāb"),
+    ("شَىْء", "chay'", "šayʾ"),
+    ("خِزْى", "khizy", "ḫizy"),
+    ("هُدًى", "houdan", "hudan"),
+    ("ـهُمْ", "houm", "hum"),
     ("اسْم", "ism", "ism"),
     ("رَبّ", "rabb", "rabb"),
     ("مُؤْمِن", "mou'min", "muʾmin"),
@@ -212,6 +271,19 @@ TESTS = [
     ("دِين", "dîn", "dīn"),
     ("آيَة", "âya", "āya"),
     ("قُرْآن", "qour'ân", "qurʾān"),
+    ("بُنَىّ", "bounayy", "bunayy"),
+    ("نَبِيّ", "nabî", "nabiyy"),
+    ("عَدُوّ", "‘adoû", "ʿaduww"),
+    ("حَياة", "hayât", "ḥayāt"),
+    ("مُتَّقي", "mouttaqî", "muttaqī"),
+    ("صَلاة", "salât", "ṣalāt"),
+    ("زَكاة", "zakât", "zakāt"),
+    ("أَحَبَّ", "ahabba", "aḥabba"),
+    ("أَمّا", "ammâ", "ammā"),
+    ("فِى", "fî", "fī"),
+    ("اهْتَدَى", "ihtadâ", "ihtadā"),
+    ("قُوَّة", "qouwwa", "quwwa"),
+    ("مَسْجِد", "masdjid", "masǧid"),
 ]
 
 

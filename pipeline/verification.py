@@ -85,20 +85,69 @@ def preparer(n_mots, n_lots):
         print(f"lot_{i + 1:02d} : {len(lots[i])} mots, {len(racines_lots[i])} racines")
 
 
+THEMES = {"Allah et ses attributs", "Foi et culte", "Au-delà", "Univers et nature", "Animaux", "Corps humain",
+          "Personnes et famille", "Temps", "Lieux et habitat", "Objets et nourriture", "Qualités et sentiments",
+          "Parole et savoir"}
+CATEGORIES = {"nom", "verbe", "mot outil", "nom propre"}
+CONFIANCES = {"haute", "moyenne", "basse"}
+METHODES = {"sources concordantes", "vérifié par recherche"}
+ANGLAIS = {"the", "and", "of", "to", "with", "which", "who", "when", "not", "is", "are", "be", "they", "you"}
+
+
+def controler(e, lot):
+    """Liste des anomalies d'une entrée vérifiée."""
+    pb = []
+    s = e.get("sens") or ""
+    if not s.strip():
+        pb.append("sens vide")
+    if len(s) > 45:
+        pb.append(f"sens long ({len(s)} car.)")
+    if set(s.lower().replace(",", " ").split()) & ANGLAIS:
+        pb.append(f"mot anglais ? « {s} »")
+    if e.get("categorie") not in CATEGORIES:
+        pb.append(f"catégorie {e.get('categorie')!r}")
+    if e.get("theme") not in THEMES and e.get("theme") is not None:
+        pb.append(f"thème {e.get('theme')!r}")
+    if e.get("confiance") not in CONFIANCES:
+        pb.append(f"confiance {e.get('confiance')!r}")
+    if e.get("methode") not in METHODES:
+        pb.append(f"méthode {e.get('methode')!r}")
+    for sc in e.get("sens_contexte") or []:
+        if not sc.get("sens"):
+            pb.append("sens_contexte sans sens")
+    return [f"{lot} · {e.get('lemme')} : {x}" for x in pb]
+
+
 def fusionner():
     sens, racines_res, problemes = {}, {}, []
-    for p in sorted((DONNEES / "sens").glob("lot_*.json")):
+    fichiers = sorted((DONNEES / "sens").glob("lot_*.json")) + [DONNEES / "sens" / "corrections.json"]
+    for p in fichiers:
+        if not p.exists():
+            continue
+        correction = p.name == "corrections.json"
         d = lire_json(p, {})
+        entree = lire_json(BUILD / "verification" / p.name, {})
+        attendus = [m["lemme"] for m in entree.get("mots", [])]
+        recus = [m.get("lemme") for m in d.get("mots", [])]
+        if attendus and attendus != recus:
+            manquants = set(attendus) - set(recus)
+            problemes.append(f"{p.name} : liste différente de l'entrée (manquants : {sorted(manquants)[:5]})")
         for e in d.get("mots", []):
-            if e.get("lemme") in sens:
+            if e.get("lemme") in sens and not correction:
                 problemes.append(f"doublon {e['lemme']} ({p.name})")
+            problemes += controler(e, p.stem)
             sens[e["lemme"]] = e
         for r in d.get("racines", []):
+            if not (r.get("sens") or "").strip():
+                problemes.append(f"{p.stem} · racine {r.get('racine')} : sens vide")
             racines_res[r["racine"]] = r
     ecrire_json(DONNEES / "sens_verifies.json",
                 {"_explication": "Sens vérifiés (méthode : cahier des charges, §13). Produit par pipeline/verification.py à partir de donnees/sens/.",
                  "mots": sens, "racines": racines_res})
-    print(f"{len(sens)} mots, {len(racines_res)} racines ; problèmes : {problemes or 'aucun'}")
+    print(f"{len(sens)} mots, {len(racines_res)} racines")
+    print(f"{len(problemes)} anomalie(s)" + (" :" if problemes else ""))
+    for x in problemes:
+        print("  -", x)
 
 
 if __name__ == "__main__":

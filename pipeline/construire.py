@@ -1,0 +1,301 @@
+"""Construit la base de données de l'appli : build/coran-mots.sqlite
+
+Usage : python pipeline/construire.py
+
+Entrées : sources/ (téléchargées par telecharger.py) et donnees/ (notre travail).
+Sorties : build/coran-mots.sqlite et build/rapport.json (chiffres de contrôle).
+"""
+import csv
+import json
+import re
+import sqlite3
+from datetime import datetime, timezone
+
+from commun import (BUILD, DONNEES, QURANENC, SOURCES, charger_morphologie, charger_qul, charger_quranenc,
+                    charger_tanzil, ecrire_json, lire_json, sans_voyelles)
+import lexique
+import phonetique
+import racines as rac
+
+SCHEMA = """
+CREATE TABLE meta (cle TEXT PRIMARY KEY, valeur TEXT);
+CREATE TABLE licence (source TEXT PRIMARY KEY, texte TEXT);
+CREATE TABLE sourate (numero INTEGER PRIMARY KEY, nom TEXT, sens TEXT, nb_versets INTEGER);
+CREATE TABLE verset (sourate INTEGER, verset INTEGER, texte TEXT, PRIMARY KEY (sourate, verset));
+CREATE TABLE traduction (source TEXT, sourate INTEGER, verset INTEGER, texte TEXT, notes TEXT,
+                         PRIMARY KEY (source, sourate, verset));
+CREATE TABLE racine (id INTEGER PRIMARY KEY, racine TEXT UNIQUE, lettres TEXT, sens TEXT, confiance TEXT,
+                     verifie INTEGER, sources TEXT, kazimirski TEXT, lien_kazimirski TEXT);
+CREATE TABLE lemme (id INTEGER PRIMARY KEY, arabe TEXT, arabe_nu TEXT, racine_id INTEGER, categorie TEXT,
+                    occurrences INTEGER, couverture_cumulee REAL, palier INTEGER,
+                    phonetique_fr TEXT, phonetique_acad TEXT,
+                    sens TEXT, confiance TEXT, methode TEXT, verifie INTEGER, sources TEXT,
+                    theme TEXT, deja_connu_fr TEXT, note TEXT, lecon_petits_mots INTEGER);
+CREATE TABLE sens_contexte (lemme_id INTEGER, ordre INTEGER, sens TEXT, part REAL, exemple TEXT);
+CREATE TABLE forme (lemme_id INTEGER, forme TEXT, description TEXT, occurrences INTEGER);
+CREATE TABLE mot (sourate INTEGER, verset INTEGER, position INTEGER, forme TEXT, lemme_id INTEGER,
+                  morceaux TEXT, sens_fr TEXT, sens_en TEXT, PRIMARY KEY (sourate, verset, position));
+CREATE TABLE morceau (cle TEXT PRIMARY KEY, type TEXT, arabe TEXT, nom TEXT, explication TEXT);
+CREATE INDEX mot_lemme ON mot (lemme_id);
+CREATE INDEX lemme_racine ON lemme (racine_id);
+CREATE INDEX lemme_nu ON lemme (arabe_nu);
+"""
+
+LICENCES = {
+    "Tanzil": None,  # lu dans le fichier source (bloc obligatoire)
+    "Quranic Arabic Corpus": "Morphologie : Quranic Arabic Corpus (corpus.quran.com), licence GNU GPL. "
+                             "Version corrigée de mustafa0x/quran-morphology.",
+    "QuranEnc": "Traductions françaises : QuranEnc (quranenc.com) — Hamidullah, Rachid Maach, Montada (Noor "
+                "International), Al-Mukhtasar. Reproduites sans modification, avec citation de la source.",
+    "QUL": "Mot à mot français et anglais : Quranic Universal Library (qul.tarteel.ai). Licence non confirmée "
+           "par QUL à ce jour.",
+    "Kazimirski": "Dictionnaire arabe-français de A. de Biberstein Kazimirski (1860), domaine public, "
+                  "numérisé par archive.org.",
+    "Wiktionnaire": "Sens de certaines racines : Wiktionnaire français, licence CC BY-SA 4.0.",
+}
+
+
+def bloc_tanzil():
+    lignes = [l.rstrip("\n") for l in open(SOURCES / "tanzil" / "quran-uthmani.txt", encoding="utf-8")
+              if l.startswith("#")]
+    return "\n".join(lignes)
+
+
+# ---------------------------------------------------------------- morceaux d'un mot
+def charger_morceaux():
+    d = lire_json(DONNEES / "morceaux.json", {})
+    res = {}
+    for typ in ("prefixes", "suffixes", "marques"):
+        for e in d.get(typ, []):
+            res[e["cle"]] = dict(e, type=typ[:-1])
+    return res
+
+
+def cle_morceau(g):
+    tags = g.tags()
+    if g.pref:
+        return f"{g.lemme}|{tags[0]}" if tags else g.lemme
+    if "PRON" in tags:
+        pers = next((t for t in tags if t[:1] in "123"), "")
+        return f"PRON|{pers}"
+    for t in ("ADDR", "DIST", "EMPH", "ATT", "VOC"):
+        if t in tags:
+            return t
+    return None
+
+
+def marques_tronc(t):
+    tags = t.tags()
+    nu = sans_voyelles(t.forme)
+    res = []
+    if t.pos == "V":
+        for a in ("PERF", "IMPF", "IMPV", "PASS"):
+            if a in tags:
+                res.append(a)
+    elif t.pos == "N" and not any(x in tags for x in ("PRON", "DEM", "REL", "PN")):
+        if "MP" in tags and (nu.endswith("ون") or nu.endswith("ين")):
+            res.append("PLURIEL_M")
+        elif "FP" in tags and nu.endswith("ات"):
+            res.append("PLURIEL_F")
+        elif any(x in tags for x in ("MP", "FP", "P")):
+            res.append("PLURIEL_BRISE")
+        elif any(x in tags for x in ("MD", "FD", "D")):
+            res.append("DUEL")
+        elif "F" in tags and nu.endswith("ة"):
+            res.append("FEMININ")
+        if "INDEF" in tags:
+            res.append("INDEFINI")
+    return res
+
+
+def morceaux_du_mot(m, morceaux, id_de):
+    """[[forme, rôle, clé, lemme_id], …] dans l'ordre du mot.
+    Rôle : prefixe, mot, suffixe. Clé : le morceau expliqué (préfixe, suffixe) ou les
+    marques de forme du mot principal (« PLURIEL_BRISE+INDEFINI »). lemme_id : pour
+    le mot principal, et pour un second mot soudé (مِمَّا = مِن + مَا, يَوْمَئِذٍ)."""
+    t = m.tronc
+    res = []
+    for g in m.segments:
+        if g is t:
+            res.append([g.forme, "mot", "+".join(marques_tronc(g)) or None, id_de.get(lexique.cle(m))])
+        elif not g.pref and not g.suff and g.lemme:
+            res.append([g.forme, "mot", "+".join(marques_tronc(g)) or None, id_de.get(lexique.cle_segment(g))])
+        else:
+            role = "prefixe" if g.pref or m.segments.index(g) < m.segments.index(t) else "suffixe"
+            k = cle_morceau(g)
+            res.append([g.forme, role, k if k in morceaux else None, None])
+    return res
+
+
+# ---------------------------------------------------------------- sourates
+def charger_sourates():
+    p = DONNEES / "sourates.csv"
+    if not p.exists():
+        return {}
+    with open(p, encoding="utf-8", newline="") as f:
+        return {int(r["numero"]): r for r in csv.DictReader(f, delimiter=";")}
+
+
+def charger_erreurs():
+    """donnees/erreurs_sources.csv : erreurs constatées dans les sources (source;sourate;verset;probleme)."""
+    p = DONNEES / "erreurs_sources.csv"
+    if not p.exists():
+        return {}
+    with open(p, encoding="utf-8", newline="") as f:
+        return {(r["source"], int(r["sourate"]), int(r["verset"])): r for r in csv.DictReader(f, delimiter=";")}
+
+
+# ---------------------------------------------------------------- construction
+def main():
+    BUILD.mkdir(exist_ok=True)
+    print("Lecture des sources…")
+    mots = charger_morphologie()
+    qfr, qen = charger_qul("french"), charger_qul("english")
+    tanzil = charger_tanzil()
+    classes = lexique.construire(mots, qfr, qen)
+    verifies = lire_json(DONNEES / "sens_verifies.json", {"mots": {}, "racines": {}})
+    morceaux = charger_morceaux()
+    kaz = rac.Kazimirski()
+    wik = rac.charger_wiktionnaire()
+    sourates = charger_sourates()
+    formes_de_base = {}
+    if (DONNEES / "formes_de_base.csv").exists():
+        with open(DONNEES / "formes_de_base.csv", encoding="utf-8", newline="") as f:
+            formes_de_base = {r["lemme"]: r["arabe"] for r in csv.DictReader(f, delimiter=";")}
+
+    chemin = BUILD / "coran-mots.sqlite"
+    if chemin.exists():
+        chemin.unlink()
+    db = sqlite3.connect(chemin)
+    db.executescript(SCHEMA)
+
+    print("Métadonnées et licences…")
+    maintenant = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    db.executemany("INSERT INTO meta VALUES (?, ?)", [
+        ("version_donnees", "0.1.0"), ("date", maintenant),
+        ("comptage", "mots entiers : un mot est compris si l'on connaît son mot de base"),
+    ])
+    lic = dict(LICENCES, Tanzil=bloc_tanzil())
+    db.executemany("INSERT INTO licence VALUES (?, ?)", lic.items())
+
+    print("Versets et traductions…")
+    nb_versets = {}
+    for (s, a), t in tanzil.items():
+        nb_versets[s] = max(nb_versets.get(s, 0), a)
+    db.executemany("INSERT INTO verset VALUES (?, ?, ?)", [(s, a, t) for (s, a), t in sorted(tanzil.items())])
+    for n in range(1, 115):
+        so = sourates.get(n, {})
+        db.execute("INSERT INTO sourate VALUES (?, ?, ?, ?)", (n, so.get("nom"), so.get("sens"), nb_versets[n]))
+    erreurs = charger_erreurs()
+    for cle, nom in QURANENC.items():
+        tr = charger_quranenc(cle)
+        lignes_tr = []
+        for (s, a), v in sorted(tr.items()):
+            err = erreurs.get((cle, s, a))
+            if err:  # on ne modifie jamais le texte : on le retire et on explique pourquoi
+                lignes_tr.append((nom, s, a, None, "Traduction indisponible : " + err["probleme"]))
+            else:
+                lignes_tr.append((nom, s, a, v["translation"], v.get("footnotes") or None))
+        db.executemany("INSERT INTO traduction VALUES (?, ?, ?, ?, ?)", lignes_tr)
+
+    print("Racines…")
+    racine_id = {}
+    sens_racines = verifies.get("racines", {})
+    for d in classes:
+        r = d["racine"]
+        if not r or r in racine_id:
+            continue
+        lettres = lexique.racine_lettres(r)
+        v = sens_racines.get(lettres)
+        w = wik.get(rac._cle_almanac(r))
+        if v:
+            sens, conf, verif, src = v["sens"], v.get("confiance"), 1, json.dumps(v.get("sources", []), ensure_ascii=False)
+        elif w:
+            sens, conf, verif, src = w["sens"], None, 0, json.dumps(["Wiktionnaire"], ensure_ascii=False)
+        else:
+            sens, conf, verif, src = None, None, 0, None
+        tome, page = kaz.reference(r)
+        cur = db.execute("INSERT INTO racine (racine, lettres, sens, confiance, verifie, sources, kazimirski, lien_kazimirski)"
+                         " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                         (r, lettres, sens, conf, verif, src, f"tome {tome}, page {page}", kaz.lien(r)))
+        racine_id[r] = cur.lastrowid
+
+    print("Mots de base (lemmes)…")
+    id_de = {}
+    stats = {"lemmes": len(classes), "verifies": 0, "confiance": {}}
+    for d in classes:
+        lid = d["rang"]
+        id_de[d["lemme"]] = lid
+        v = verifies["mots"].get(d["lemme"])
+        cat = (v or {}).get("categorie") or d["categorie"]
+        verbe = cat == "verbe"
+        # forme affichée : celle de la vérification si elle est donnée, sinon le lemme sans « |racine »
+        arabe = (v or {}).get("arabe") or formes_de_base.get(d["lemme"]) or d["lemme"].split("|")[0]
+        if v:
+            stats["verifies"] += 1
+            stats["confiance"][v.get("confiance")] = stats["confiance"].get(v.get("confiance"), 0) + 1
+        db.execute("INSERT INTO lemme VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+            lid, arabe, sans_voyelles(arabe).lstrip("ـ"), racine_id.get(d["racine"]), cat,
+            d["occurrences"], round(d["couverture_cumulee"], 6), d["palier"],
+            phonetique.transcrire(arabe, "fr", verbe), phonetique.transcrire(arabe, "acad", verbe),
+            (v or {}).get("sens"), (v or {}).get("confiance"), (v or {}).get("methode"), 1 if v else 0,
+            json.dumps((v or {}).get("sources", []), ensure_ascii=False) if v else None,
+            (v or {}).get("theme"), (v or {}).get("deja_connu_fr"), (v or {}).get("note") or None,
+            1 if d["lemme"].startswith("ـ") else 0,
+        ))
+        for i, sc in enumerate((v or {}).get("sens_contexte") or []):
+            db.execute("INSERT INTO sens_contexte VALUES (?, ?, ?, ?, ?)",
+                       (lid, i + 1, sc.get("sens"), sc.get("part"), sc.get("exemple")))
+        for (forme, desc), n in d["formes"].most_common(12):
+            if n >= 2 or len(d["formes"]) <= 4:
+                db.execute("INSERT INTO forme VALUES (?, ?, ?, ?)", (lid, forme, desc, n))
+
+    print("Mots du Coran (occurrences)…")
+    lignes = []
+    for (s, a, w), m in mots.items():
+        lignes.append((s, a, w, m.forme, id_de[lexique.cle(m)], json.dumps(morceaux_du_mot(m, morceaux, id_de), ensure_ascii=False),
+                       qfr.get((s, a, w)), qen.get((s, a, w))))
+    db.executemany("INSERT INTO mot VALUES (?, ?, ?, ?, ?, ?, ?, ?)", lignes)
+    db.executemany("INSERT INTO morceau VALUES (?, ?, ?, ?, ?)",
+                   [(k, e["type"], e.get("arabe"), e["nom"], e["explication"]) for k, e in morceaux.items()])
+    db.commit()
+
+    # ------------------------------------------------------------ contrôles
+    print("Contrôles…")
+    q = lambda sql: db.execute(sql).fetchone()[0]
+    rapport = {
+        "date": maintenant,
+        "mots_du_coran": q("SELECT COUNT(*) FROM mot"),
+        "versets": q("SELECT COUNT(*) FROM verset"),
+        "lemmes": stats["lemmes"],
+        "paliers": lexique.palier_limites(classes),
+        "lemmes_verifies": stats["verifies"],
+        "confiance": stats["confiance"],
+        "racines": q("SELECT COUNT(*) FROM racine"),
+        "racines_avec_sens_verifie": q("SELECT COUNT(*) FROM racine WHERE verifie = 1"),
+        "racines_avec_sens_wiktionnaire_seul": q("SELECT COUNT(*) FROM racine WHERE verifie = 0 AND sens IS NOT NULL"),
+        "traductions": q("SELECT COUNT(*) FROM traduction"),
+        "mots_sans_sens_fr_qul": q("SELECT COUNT(*) FROM mot WHERE sens_fr IS NULL"),
+        "morceaux_reconnus": 0, "morceaux_inconnus": 0,
+        "sourates_sans_nom": q("SELECT COUNT(*) FROM sourate WHERE nom IS NULL"),
+        "taille_octets": 0,
+    }
+    inconnus = {}
+    for (js,) in db.execute("SELECT morceaux FROM mot"):
+        for forme, role, cle, _lid in json.loads(js):
+            if role != "mot":
+                if cle:
+                    rapport["morceaux_reconnus"] += 1
+                else:
+                    rapport["morceaux_inconnus"] += 1
+                    inconnus[forme] = inconnus.get(forme, 0) + 1
+    rapport["morceaux_inconnus_detail"] = dict(sorted(inconnus.items(), key=lambda x: -x[1])[:20])
+    db.execute("VACUUM")
+    db.close()
+    rapport["taille_octets"] = chemin.stat().st_size
+    ecrire_json(BUILD / "rapport.json", rapport)
+    print(json.dumps(rapport, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

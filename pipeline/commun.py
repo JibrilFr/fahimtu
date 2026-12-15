@@ -38,6 +38,12 @@ PRONOMS_COLLES = {
     "2MS": "ـكَ", "2FS": "ـكِ", "2D": "ـكُمَا", "2MP": "ـكُمْ", "2FP": "ـكُنَّ",
     "3MS": "ـهُ", "3FS": "ـهَا", "3D": "ـهُمَا", "3MP": "ـهُمْ", "3FP": "ـهُنَّ",
 }
+# Forme canonique des pronoms isolés
+PRONOMS_ISOLES = {
+    "1S": "أَنَا", "1P": "نَحْنُ",
+    "2MS": "أَنتَ", "2FS": "أَنتِ", "2D": "أَنتُمَا", "2MP": "أَنتُمْ", "2FP": "أَنتُنَّ",
+    "3MS": "هُوَ", "3FS": "هِيَ", "3D": "هُمَا", "3MP": "هُمْ", "3FP": "هُنَّ",
+}
 
 
 class Segment:
@@ -82,15 +88,20 @@ class Mot:
 
     @property
     def cle(self):
-        """Clé du mot de base. Les pronoms collés après une préposition (لَهُمْ, بِهِ)
-        n'ont pas de lemme dans le corpus : on les regroupe par personne (ـهُمْ…)."""
+        """Clé du mot de base. Les pronoms n'ont pas de lemme dans le corpus. On les
+        regroupe par personne, en séparant :
+        - les pronoms collés après une préposition (لَهُمْ, بِهِ) : ـهُمْ, ـهُ… ;
+        - les pronoms isolés (هُوَ, وَهُمْ, أَنتَ) : هُوَ, هُمْ, أَنتَ…"""
         t = self.tronc
         if t.lemme:
             return t.lemme
         if "PRON" in t.traits:
             pers = next((x for x in t.traits if x[:1] in "123" and len(x) <= 3), None)
-            if pers in PRONOMS_COLLES:
-                return PRONOMS_COLLES[pers]
+            i = self.segments.index(t)
+            apres_preposition = i > 0 and self.segments[i - 1].pref and "P" in self.segments[i - 1].tags()
+            table = PRONOMS_COLLES if apres_preposition else PRONOMS_ISOLES
+            if pers in table:
+                return table[pers]
         return t.forme
 
 

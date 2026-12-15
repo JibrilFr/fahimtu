@@ -1,0 +1,405 @@
+{
+ "lot": "corrections",
+ "_explication": "Compléments et corrections après les 9 lots : pronoms isolés séparés des pronoms collés, lemmes ambigus séparés par racine (عَصا, عاد, نَعَم), mots entrés dans le palier 80 % après le recomptage. Ces entrées remplacent celles des lots pour la même clé. Vérifiées par Claude le 15/12/2026 avec les mêmes sources (mot à mot QUL français et anglais, Hamidullah, Maach).",
+ "mots": [
+  {
+   "lemme": "هُوَ",
+   "sens": "il, lui",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé. Pour une chose, il se traduit aussi par « cela, ce »."
+  },
+  {
+   "lemme": "هُمْ",
+   "sens": "ils, eux",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé (وَهُمْ : « alors qu'ils »). Le pronom collé après une préposition (لَهُمْ : « pour eux ») est ـهُمْ."
+  },
+  {
+   "lemme": "أَنتُمْ",
+   "sens": "vous",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé, quand on s'adresse à plusieurs personnes."
+  },
+  {
+   "lemme": "نَحْنُ",
+   "sens": "nous",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé. Quand Allah parle de Lui-même, c'est le « Nous » de majesté."
+  },
+  {
+   "lemme": "أَنتَ",
+   "sens": "tu, toi",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé, quand on s'adresse à un homme."
+  },
+  {
+   "lemme": "أَنَا",
+   "sens": "je, moi",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé."
+  },
+  {
+   "lemme": "هِيَ",
+   "sens": "elle",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé. Il renvoie aussi à une chose féminine ou à un pluriel non humain (« ils, elles, cela »)."
+  },
+  {
+   "lemme": "هُنَّ",
+   "sens": "elles",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom isolé, féminin pluriel."
+  },
+  {
+   "lemme": "ـهُ",
+   "sens": "lui, cela",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لَهُ « à lui, pour lui », بِهِ « par lui, en lui ». Pour une chose : « cela »."
+  },
+  {
+   "lemme": "ـهُمْ",
+   "sens": "eux",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لَهُمْ « pour eux, à eux », بِهِمْ « par eux »."
+  },
+  {
+   "lemme": "ـكُمْ",
+   "sens": "vous",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لَكُمْ « pour vous, à vous », بِكُمْ « avec vous »."
+  },
+  {
+   "lemme": "ـهَا",
+   "sens": "elle, cela",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لَهَا « à elle », بِهَا « par elle, en cela ». Renvoie aussi à une chose ou à un pluriel non humain."
+  },
+  {
+   "lemme": "ـنَا",
+   "sens": "nous",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لَنَا « pour nous », بِنَا « avec nous »."
+  },
+  {
+   "lemme": "ـكَ",
+   "sens": "toi",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition, quand on s'adresse à un homme : لَكَ « pour toi », بِكَ « par toi »."
+  },
+  {
+   "lemme": "ـي",
+   "sens": "moi",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لِي « à moi, pour moi », بِي « en moi »."
+  },
+  {
+   "lemme": "ـهُنَّ",
+   "sens": "elles",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لَهُنَّ « pour elles »."
+  },
+  {
+   "lemme": "ـهُمَا",
+   "sens": "eux deux",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Pronom collé après une préposition : لَهُمَا « pour eux deux »."
+  },
+  {
+   "lemme": "نَعَم|نعم",
+   "arabe": "نَعَم",
+   "sens": "bétail, troupeaux",
+   "sens_contexte": [],
+   "categorie": "nom",
+   "theme": "Animaux",
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en",
+    "Hamidullah"
+   ],
+   "note": "Les bêtes d'élevage : chameaux, bovins, ovins et caprins (6:143-144). Souvent au pluriel أَنْعَام."
+  },
+  {
+   "lemme": "نَعَم|-",
+   "arabe": "نَعَمْ",
+   "sens": "oui",
+   "sens_contexte": [],
+   "categorie": "mot outil",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Particule de réponse (7:44)."
+  },
+  {
+   "lemme": "عَصا|عصي",
+   "arabe": "عَصَى",
+   "sens": "désobéir",
+   "sens_contexte": [],
+   "categorie": "verbe",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en",
+    "Hamidullah"
+   ],
+   "note": "Le corpus écrit ce verbe comme le nom عَصا (bâton) ; ils ont des racines différentes (ع ص ي / ع ص و)."
+  },
+  {
+   "lemme": "عَصا|عصو",
+   "arabe": "عَصا",
+   "sens": "bâton",
+   "sens_contexte": [],
+   "categorie": "nom",
+   "theme": "Objets et nourriture",
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en",
+    "Hamidullah"
+   ],
+   "note": "Surtout le bâton de Moussa (Moïse)."
+  },
+  {
+   "lemme": "عاد|عود",
+   "arabe": "عاد",
+   "sens": "‘Âd (peuple ancien)",
+   "sens_contexte": [],
+   "categorie": "nom propre",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en",
+    "Hamidullah"
+   ],
+   "note": "Le peuple auquel fut envoyé le prophète Hoûd."
+  },
+  {
+   "lemme": "عاد|عدو",
+   "arabe": "عادٍ",
+   "sens": "transgresseur",
+   "sens_contexte": [],
+   "categorie": "nom",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en",
+    "Hamidullah"
+   ],
+   "note": "Celui qui dépasse les limites (2:173, 23:7). Racine ع د و, sans rapport avec le peuple de ‘Âd."
+  },
+  {
+   "lemme": "سَبْع",
+   "sens": "sept",
+   "sens_contexte": [],
+   "categorie": "nom",
+   "theme": null,
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en"
+   ],
+   "note": "Le pluriel سَبْعُون veut dire « soixante-dix » (3 fois)."
+  },
+  {
+   "lemme": "ظُلُمَة",
+   "sens": "ténèbres, obscurité",
+   "sens_contexte": [],
+   "categorie": "nom",
+   "theme": "Univers et nature",
+   "deja_connu_fr": null,
+   "confiance": "haute",
+   "methode": "sources concordantes",
+   "sources": [
+    "QUL-fr",
+    "QUL-en",
+    "Hamidullah"
+   ],
+   "note": "Presque toujours au pluriel ظُلُمَات, souvent opposé à la lumière (نُور)."
+  }
+ ],
+ "racines": [
+  {
+   "racine": "س ب ع",
+   "sens": "sept ; bête féroce",
+   "confiance": "haute",
+   "sources": [
+    "famille",
+    "QUL-en"
+   ],
+   "note": "سَبْع « sept », سَبُع « bête féroce » (5:3)."
+  }
+ ]
+}
