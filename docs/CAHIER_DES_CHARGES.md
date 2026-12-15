@@ -756,6 +756,16 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 | **6 · Alphabet** | Onglet Alphabet, leçons et exercices | Phase 4 (audio) |
 | **7 · Publication** | Finitions, README, crédits, licences, APK sur GitHub | Tout |
 
+### Décisions pour la phase 1 (16/12/2026)
+
+- **Révision : FSRS.**
+- **Tests :** sur le téléphone de l'utilisateur (débogage sans fil) et sur l'émulateur. L'utilisateur voit l'appli **à chaque gros écran** (onboarding, Accueil, Mots, fiche, cartes) : il répond s'il veut, sinon on continue.
+- **Onglets Jeux et Coran :** visibles dès la phase 1, avec un écran « Bientôt disponible ».
+- **Traduction affichée sous les versets d'exemple :** Hamidullah, en attendant le choix avec l'ami.
+- **Identifiant de l'appli :** `io.github.jibrilfr.fahimtu` (la convention pour un projet sans nom de domaine, hébergé sur GitHub ; c'est aussi ce qu'attend F-Droid). Version de test : `io.github.jibrilfr.fahimtu.dev`.
+- **APK pour l'ami (GitHub Actions, clé de signature) :** reporté à la phase 7.
+- **GitHub :** une branche et une pull request par étape. Claude fusionne lui-même chaque PR, **sans supprimer la branche**. Les branches inutiles seront supprimées au moment de la publication.
+
 ---
 
 ## 17. Tâches manuelles et à faire plus tard
@@ -803,7 +813,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] Faire la **maquette de la fiche d'un mot** : l'aperçu et la fiche complète en plein écran.
 - [ ] Vérifier la **licence de la police KFGQPC**.
 - [ ] Vérifier si **Android 17 apporte un flou d'arrière-plan natif** utilisable dans Compose. Sinon : Haze.
-- [ ] Mettre en place **GitHub Actions** (APK signé publié dans les Releases) et la **version « dev »** qui cohabite avec la version officielle.
+- [ ] Mettre en place la **version « dev »** qui cohabite avec la version officielle (phase 1), puis **GitHub Actions** (APK signé publié dans les Releases, phase 7).
 
 ---
 
@@ -812,10 +822,10 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 | Question | Options | Recommandation actuelle |
 |---|---|---|
 | Qui relit un échantillon des sens ? | Personne / l'ami / quelqu'un qui maîtrise l'arabe | **En suspens** |
-| Traduction du Coran par défaut | Hamidullah / Maach / Montada | À voir avec l'ami |
+| Traduction du Coran par défaut | Hamidullah / Maach / Montada | À voir avec l'ami. **Hamidullah en attendant** (16/12/2026). |
 | Récitateur par défaut (Coran) | Alafasy, Al-Minshawi, Abdul Basit… | À voir avec l'ami |
 | Récitateur du pack Mots | Al-Luhaidan (minutage CC0) / récitateur couvert par QUL | Selon la qualité des extraits |
-| Algorithme de révision | FSRS / SM-2 simplifié | FSRS |
+| ~~Algorithme de révision~~ | FSRS / SM-2 simplifié | **FSRS**, décidé le 16/12/2026 |
 | Palette par défaut | Or / Émeraude / Couleurs du téléphone (les trois restent au choix dans les réglages) | Or |
 | Police du texte coranique | Amiri Quran (OFL) / KFGQPC (licence à vérifier) | Amiri Quran |
 | Format des données embarquées | SQLite / JSON | SQLite |

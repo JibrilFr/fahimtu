@@ -2,6 +2,12 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Questions de la phase 1
+
+- **Décisions prises avec l'utilisateur pour la phase 1** (cahier des charges, §16) : FSRS, tests sur son téléphone et sur l'émulateur avec un point à chaque gros écran, onglets Jeux et Coran visibles avec « Bientôt disponible », Hamidullah sous les versets d'exemple en attendant, identifiant `io.github.jibrilfr.fahimtu`, APK pour l'ami reporté à la phase 7.
+- **Nouvelle façon d'enregistrer le travail :** une branche et une pull request par étape, fusionnée par Claude, sans supprimer la branche.
+- Décisions ouvertes (§18) mises à jour : FSRS décidé, Hamidullah par défaut en attendant.
+
 ## 16/12/2026 — Vérification de tous les mots
 
 - **Tous les mots du Coran ont un sens vérifié : 4 805 mots de base et 1 651 racines.**
