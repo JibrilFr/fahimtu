@@ -8,19 +8,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material.icons.outlined.Abc
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Abc
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Translate
 
 enum class Onglet(val libelle: String, val icone: ImageVector) {
-    ACCUEIL("Accueil", Icons.Outlined.Home),
-    JEUX("Jeux", Icons.Outlined.SportsEsports),
-    MOTS("Mots", Icons.Outlined.MenuBook),
-    CORAN("Coran", Icons.Outlined.AutoStories),
-    ALPHABET("Alphabet", Icons.Outlined.Abc),
+    ACCUEIL("Accueil", Icons.Rounded.Home),
+    JEUX("Jeux", Icons.Rounded.SportsEsports),
+    MOTS("Mots", Icons.Rounded.MenuBook),
+    CORAN("Coran", Icons.Rounded.AutoStories),
+    ALPHABET("Alphabet", Icons.Rounded.Abc),
 }
 
 enum class TypeSeance { TOUT, REVISER, APPRENDRE }

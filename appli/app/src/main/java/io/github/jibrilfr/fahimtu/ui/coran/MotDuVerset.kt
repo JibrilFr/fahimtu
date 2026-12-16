@@ -14,11 +14,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -102,7 +102,7 @@ fun BlocMotDuVerset(ref: Reference) {
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = { ctx.garder(mot.motId) }) {
-                Icon(if (garde) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp))
+                Icon(if (garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp)); Text(if (garde) "Gardé" else "Garder")
             }
             io.github.jibrilfr.fahimtu.ui.composants.BoutonSon(mot.motId, texte = true)
@@ -142,10 +142,10 @@ fun BlocMotDuVerset(ref: Reference) {
         val precedent = tous.getOrNull(index - 1)
         val suivant = tous.getOrNull(index + 1)
         TextButton(onClick = { precedent?.let { ctx.nav.remplacer(Ecran.Fiche(it.motId, it.reference)) } }, enabled = precedent != null) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Mot précédent")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Mot précédent")
         }
         TextButton(onClick = { suivant?.let { ctx.nav.remplacer(Ecran.Fiche(it.motId, it.reference)) } }, enabled = suivant != null) {
-            Text("Mot suivant"); Spacer(Modifier.width(4.dp)); Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp))
+            Text("Mot suivant"); Spacer(Modifier.width(4.dp)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp))
         }
     }
 }

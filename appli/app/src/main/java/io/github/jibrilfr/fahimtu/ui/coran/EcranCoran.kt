@@ -29,12 +29,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Subtitles
-import androidx.compose.material.icons.outlined.SubtitlesOff
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.SubtitlesOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -191,21 +192,19 @@ private fun EnTete(
     val ctx = LocalContexte.current
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).clickable { ctx.nav.ouvrir(Ecran.Sourates) }.padding(8.dp)
-            ) {
+            IconButton(onClick = { ctx.fermerSourate() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(nom, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                    Icon(Icons.Outlined.ExpandMore, "Choisir une sourate")
                 }
                 Text("${sens ?: ""} · sourate $numero · $nbVersets versets", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (lecture != null) {
-                IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Filled.Stop, "Arrêter la récitation") }
+                IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Rounded.Stop, "Arrêter la récitation") }
             }
             IconButton(onClick = { ctx.reglages.modifier { it.copy(traductionsVisibles = !it.traductionsVisibles) } }) {
-                Icon(if (traductions) Icons.Outlined.Subtitles else Icons.Outlined.SubtitlesOff,
+                Icon(if (traductions) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff,
                     if (traductions) "Cacher les traductions" else "Afficher les traductions")
             }
             FilledIconButton(
@@ -220,7 +219,7 @@ private fun EnTete(
                 modifier = Modifier.size(52.dp),
             ) {
                 if (lecture?.chargement == true) LoadingIndicator(Modifier.size(28.dp))
-                else Icon(if (lecture?.enLecture == true) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                else Icon(if (lecture?.enLecture == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     if (lecture?.enLecture == true) "Pause" else "Écouter la sourate")
             }
         }
@@ -324,16 +323,11 @@ private fun EnTeteCompact(numero: Int, nom: String, nbVersets: Int, lecture: Eta
             .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable { ctx.nav.ouvrir(Ecran.Sourates) }.padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("$numero. $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Icon(Icons.Outlined.ExpandMore, "Choisir une sourate")
-        }
+        IconButton(onClick = { ctx.fermerSourate() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
+        Text("$numero. $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         if (lecture == null) {
             IconButton(onClick = { ctx.reciter(numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) }) {
-                Icon(Icons.Filled.PlayArrow, "Écouter depuis ici")
+                Icon(Icons.Rounded.PlayArrow, "Écouter depuis ici")
             }
         }
     }

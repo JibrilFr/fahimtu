@@ -24,11 +24,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.ArrowDropDown
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -128,8 +128,8 @@ fun EcranMots() {
                 onValueChange = { requete = it },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("Arabe, français ou phonétique") },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                trailingIcon = { if (requete.isNotEmpty()) IconButton(onClick = { requete = "" }) { Icon(Icons.Filled.Close, "Effacer") } },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = { if (requete.isNotEmpty()) IconButton(onClick = { requete = "" }) { Icon(Icons.Rounded.Close, "Effacer") } },
                 singleLine = true,
                 shape = CircleShape,
                 colors = TextFieldDefaults.colors(
@@ -168,7 +168,7 @@ fun EcranMots() {
             }
             item {
                 TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) {
-                    Icon(Icons.Outlined.School, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Leçon : les petits mots collés (وَ, بِ, ال…)")
+                    Icon(Icons.Rounded.School, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Leçon : les petits mots collés (وَ, بِ, ال…)")
                 }
             }
         }
@@ -198,7 +198,7 @@ private fun Menu(titre: String, choix: String?, options: List<String>, sansTous:
             selected = choix != null,
             onClick = { ouvert = true },
             label = { Text(choix ?: titre) },
-            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null) },
+            trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, null) },
         )
         DropdownMenu(ouvert, { ouvert = false }) {
             if (!sansTous) DropdownMenuItem({ Text("Tous") }, { choisir(null); ouvert = false })
@@ -225,7 +225,7 @@ fun LigneMot(m: Mot, carte: Carte, onClick: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (carte.garde) Icon(Icons.Filled.Bookmark, "Dans ma liste", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                if (carte.garde) Icon(Icons.Rounded.Bookmark, "Dans ma liste", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                 PastilleStatut(carte.statut)
             }
             if (carte.statut != Statut.NOUVEAU) JaugeMaitrise(carte.maitrise)
