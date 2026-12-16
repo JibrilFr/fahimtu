@@ -99,6 +99,12 @@ class Progression(context: Context) {
         _lecons.value = _lecons.value + cle
     }
 
+    /** « Marquer à refaire » : la leçon redevient à faire. */
+    fun retirerLecon(cle: String) {
+        db.delete("lecon", "cle = ?", arrayOf(cle))
+        _lecons.value = _lecons.value - cle
+    }
+
     // ------------------------------------------------------------------ export / import
 
     /** Toute la progression dans un fichier JSON lisible (cartes, historique, séances, séries, leçons). */
