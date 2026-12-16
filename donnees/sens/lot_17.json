@@ -35,7 +35,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Catégorie corrigée (nom dans le corpus) : interrogatif, comme كَيْف. كَمْ لَبِثْتَ : « combien de temps es-tu resté ? » ; souvent exclamatif : كَمْ أَهْلَكْنَا « que de [générations] Nous avons détruites ! » (6:6)."
+   "note": "كَمْ لَبِثْتَ : « combien de temps es-tu resté ? » ; souvent exclamatif : كَمْ أَهْلَكْنَا « que de [générations] Nous avons détruites ! » (6:6).",
+   "note_interne": "nom dans le corpus … Catégorie corrigée : interrogatif, comme كَيْف."
   },
   {
    "lemme": "أَقْرَب",
@@ -184,7 +185,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Aumône en général ; en 9:60 et 9:103, l’aumône obligatoire (zakât). Le « don charitable » de QUL-fr est une périphrase."
+   "note": "Aumône en général ; en 9:60 et 9:103, l’aumône obligatoire (zakât).",
+   "note_interne": "Le « don charitable » de QUL-fr est une périphrase."
   },
   {
    "lemme": "اصْطَفَى",
@@ -329,7 +331,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "يَبْغُونَهَا عِوَجًا : « ils veulent la rendre tortueuse » (la voie d’Allah, 7:45) ; لَمْ يَجْعَل لَّهُ عِوَجًا : « Il n’y a mis aucune déviation » (le Livre, 18:1). QUL-fr « fléchie » est écarté."
+   "note": "يَبْغُونَهَا عِوَجًا : « ils veulent la rendre tortueuse » (la voie d’Allah, 7:45) ; لَمْ يَجْعَل لَّهُ عِوَجًا : « Il n’y a mis aucune déviation » (le Livre, 18:1).",
+   "note_interne": "QUL-fr « fléchie » est écarté."
   },
   {
    "lemme": "يَنطِقُ",
@@ -540,7 +543,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Catégorie corrigée (nom dans le corpus) : adverbe interrogatif. Toujours à propos de l’Heure ou de la résurrection : أَيَّانَ مُرْسَاهَا « quand arrivera-t-elle ? » (7:187)."
+   "note": "Toujours à propos de l’Heure ou de la résurrection : أَيَّانَ مُرْسَاهَا « quand arrivera-t-elle ? » (7:187).",
+   "note_interne": "nom dans le corpus … Catégorie corrigée : adverbe interrogatif."
   },
   {
    "lemme": "خُلْد",
@@ -685,7 +689,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "QUL-fr « méthode » est approximatif. طَرِيقَتِكُمُ الْمُثْلَىٰ : votre voie (doctrine) exemplaire (20:63) ; عَلَى الطَّرِيقَةِ : sur la voie droite (72:16) ; pluriel طَرَائِق : voies (23:17, 72:11)."
+   "note": "طَرِيقَتِكُمُ الْمُثْلَىٰ : votre voie (doctrine) exemplaire (20:63) ; عَلَى الطَّرِيقَةِ : sur la voie droite (72:16) ; pluriel طَرَائِق : voies (23:17, 72:11).",
+   "note_interne": "QUL-fr « méthode » est approximatif."
   },
   {
    "lemme": "قَرَّبَ",
@@ -740,7 +745,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "أَجْمَعُوا أَمْرَهُمْ : « ils se mirent d’accord sur leur plan » (12:102) ; فَأَجْمِعُوا أَمْرَكُمْ : « concertez-vous » (10:71). Le « assemblez » de QUL-fr est trop littéral."
+   "note": "أَجْمَعُوا أَمْرَهُمْ : « ils se mirent d’accord sur leur plan » (12:102) ; فَأَجْمِعُوا أَمْرَكُمْ : « concertez-vous » (10:71).",
+   "note_interne": "Le « assemblez » de QUL-fr est trop littéral."
   },
   {
    "lemme": "أُزْلِفَتْ",
@@ -759,7 +765,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Surtout au passif : وَأُزْلِفَتِ الْجَنَّةُ « le Paradis sera rapproché » (26:90, 50:31, 81:13). En 26:64 : « Nous fîmes approcher les autres » (QUL-fr « assemblé » écarté)."
+   "note": "Surtout au passif : وَأُزْلِفَتِ الْجَنَّةُ « le Paradis sera rapproché » (26:90, 50:31, 81:13). En 26:64 : « Nous fîmes approcher les autres ».",
+   "note_interne": "QUL-fr « assemblé » écarté"
   },
   {
    "lemme": "تَمارَ",
@@ -778,7 +785,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Le corpus regroupe la forme III مَارَى (42:18, 53:12 : disputer, contester) et la forme VI تَمَارَى (53:55, 54:36 : mettre en doute). Kazimirski : « douter, révoquer en doute ; disputer »."
+   "note": null,
+   "note_interne": "Le corpus regroupe la forme III مَارَى (42:18, 53:12 : disputer, contester) et la forme VI تَمَارَى (53:55, 54:36 : mettre en doute). … Kazimirski : « douter, révoquer en doute ; disputer »."
   },
   {
    "lemme": "داخِر",
@@ -797,7 +805,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Toujours au pluriel دَاخِرُونَ / دَاخِرِينَ : en toute humilité, humiliés (devant Allah, 16:48, 40:60). Kazimirski : être petit, méprisé ; être avili."
+   "note": "Toujours au pluriel دَاخِرُونَ / دَاخِرِينَ : en toute humilité, humiliés (devant Allah, 16:48, 40:60). Être avili.",
+   "note_interne": "Kazimirski : être petit, méprisé"
   },
   {
    "lemme": "شَقِيّ",
@@ -870,7 +879,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Toujours au pluriel : فَإِذَا هُم مُّبْلِسُونَ « les voilà désespérés » (6:44). Kazimirski : être au désespoir, rester muet de chagrin."
+   "note": "Toujours au pluriel : فَإِذَا هُم مُّبْلِسُونَ « les voilà désespérés » (6:44).",
+   "note_interne": "Kazimirski : être au désespoir, rester muet de chagrin."
   },
   {
    "lemme": "واعَدْ",
@@ -997,7 +1007,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "جَعَلَهُ دَكًّا : « Il le réduisit en poussière » (le mont, 7:143) ; دُكَّتِ الْأَرْضُ دَكًّا دَكًّا : « la terre sera entièrement pulvérisée » (89:21). Kazimirski : piler, aplanir."
+   "note": "جَعَلَهُ دَكًّا : « Il le réduisit en poussière » (le mont, 7:143) ; دُكَّتِ الْأَرْضُ دَكًّا دَكًّا : « la terre sera entièrement pulvérisée » (89:21).",
+   "note_interne": "Kazimirski : piler, aplanir."
   },
   {
    "lemme": "سارِق",
@@ -1087,7 +1098,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Pluriel de قَارُورَة (flacon), seul employé dans le Coran ; l’alif final du lemme vient de la pause (76:15). Palais pavé de cristal (27:44), coupes de cristal du Paradis (76:15-16)."
+   "note": "Pluriel de قَارُورَة (flacon), seul employé dans le Coran. Palais pavé de cristal (27:44), coupes de cristal du Paradis (76:15-16).",
+   "note_interne": "l’alif final du lemme vient de la pause (76:15)."
   }
  ],
  "racines": [

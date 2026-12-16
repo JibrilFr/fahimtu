@@ -220,7 +220,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Presque toujours nom d’Allah : al-Hakîm, « le Sage ». Le « parfaitement sage » de QUL-fr est une paraphrase."
+      "note": "Presque toujours nom d’Allah : al-Hakîm, « le Sage ».",
+      "note_interne": "Le « parfaitement sage » de QUL-fr est une paraphrase."
     },
     {
       "lemme": "مَثَل",
@@ -297,7 +298,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Rare : « se charger de » (24:11). En 5:56, QUL-fr traduit « se détourne » : il s’agit de « prendre pour allié »."
+      "note": "Rare : « se charger de » (24:11).",
+      "note_interne": "En 5:56, QUL-fr traduit « se détourne » : il s’agit de « prendre pour allié »."
     },
     {
       "lemme": "لَوْلا",
@@ -491,7 +493,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toute agglomération, petite ou grande : أُمُّ القُرَى « la Mère des cités », La Mecque (6:92). Le « village » de QUL-fr est trop restrictif."
+      "note": "Toute agglomération, petite ou grande : أُمُّ القُرَى « la Mère des cités », La Mecque (6:92).",
+      "note_interne": "Le « village » de QUL-fr est trop restrictif."
     },
     {
       "lemme": "أَقامَ",
@@ -729,7 +732,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le « fort aideur contre les ennemis » de QUL-fr est une paraphrase. Pluriel أَنْصَار ; الأَنْصَار (9:100) : les Ansâr de Médine."
+      "note": "Pluriel أَنْصَار ; الأَنْصَار (9:100) : les Ansâr de Médine.",
+      "note_interne": "Le « fort aideur contre les ennemis » de QUL-fr est une paraphrase."
     },
     {
       "lemme": "قامَ",
@@ -946,7 +950,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "سَوَاءٌ عَلَيْهِمْ « cela leur est égal » ; سَوَاءُ السَّبِيل « le droit chemin » (2:108). L’« uniformité » de QUL-fr est à écarter."
+      "note": "سَوَاءٌ عَلَيْهِمْ « cela leur est égal » ; سَوَاءُ السَّبِيل « le droit chemin » (2:108).",
+      "note_interne": "L’« uniformité » de QUL-fr est à écarter."
     },
     {
       "lemme": "يُوسُف",
@@ -963,7 +968,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le prophète Joseph, fils de Jacob (sourate 12). QUL-fr écrit « Josef »."
+      "note": "Le prophète Joseph, fils de Jacob (sourate 12).",
+      "note_interne": "QUL-fr écrit « Josef »."
     },
     {
       "lemme": "شَهادَة",

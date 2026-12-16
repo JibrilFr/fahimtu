@@ -357,7 +357,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Catégorie corrigée (nom propre → nom) : le corpus le classe comme nom ; pluriel فَرَادِيس hors du Coran. جَنَّٰتُ ٱلْفِرْدَوْسِ « les Jardins du Firdaws » (18:107) ; يَرِثُونَ ٱلْفِرْدَوْسَ (23:11)."
+      "note": "Pluriel فَرَادِيس hors du Coran. جَنَّٰتُ ٱلْفِرْدَوْسِ « les Jardins du Firdaws » (18:107) ; يَرِثُونَ ٱلْفِرْدَوْسَ (23:11).",
+      "note_interne": "Catégorie corrigée (nom propre → nom) : le corpus le classe comme nom"
     },
     {
       "lemme": "كِبْر",
@@ -544,7 +545,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Une seule occurrence : ٱشْدُدْ بِهِۦٓ أَزْرِى « fortifie par lui mon dos (ma force) » (20:31), Moussa (Moïse) parlant de Hâroûn. Le sens propre est « dos, reins », d'où « force » (QUL-en, Hamidullah)."
+      "note": "Une seule occurrence : ٱشْدُدْ بِهِۦٓ أَزْرِى « fortifie par lui mon dos (ma force) » (20:31), Moussa (Moïse) parlant de Hâroûn. Le sens propre est « dos, reins », d'où « force ».",
+      "note_interne": "QUL-en … Hamidullah"
     },
     {
       "lemme": "أَفْضَى",
@@ -560,7 +562,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Une seule occurrence : وَقَدْ أَفْضَىٰ بَعْضُكُمْ إِلَىٰ بَعْضٍ « alors que vous vous êtes unis l'un à l'autre » (4:21), l'union conjugale. Sens propre « parvenir à » ; le mot à mot QUL-fr est inexact."
+      "note": "Une seule occurrence : وَقَدْ أَفْضَىٰ بَعْضُكُمْ إِلَىٰ بَعْضٍ « alors que vous vous êtes unis l'un à l'autre » (4:21), l'union conjugale. Sens propre « parvenir à ».",
+      "note_interne": "le mot à mot QUL-fr est inexact."
     },
     {
       "lemme": "أَنامِل",
@@ -662,7 +665,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de بَدَنَة (le corpus le compte comme singulier). Une seule occurrence : وَٱلْبُدْنَ جَعَلْنَٰهَا لَكُم مِّن شَعَٰٓئِرِ ٱللَّهِ « les chameaux (de sacrifice), Nous en avons fait des rites d'Allah » (22:36) ; certains y incluent les bovins."
+      "note": "Pluriel de بَدَنَة. Une seule occurrence : وَٱلْبُدْنَ جَعَلْنَٰهَا لَكُم مِّن شَعَٰٓئِرِ ٱللَّهِ « les chameaux (de sacrifice), Nous en avons fait des rites d'Allah » (22:36) ; certains y incluent les bovins.",
+      "note_interne": "le corpus le compte comme singulier"
     },
     {
       "lemme": "تَتْرا",
@@ -1020,7 +1024,8 @@
         "Hamidullah",
         "recherche web : quran.com (tafsir Ibn Kathir)"
       ],
-      "note": "Une seule occurrence : ٱللَّهُ ٱلصَّمَدُ (112:2). Nom divin aux explications multiples : Celui vers qui tous se tournent pour leurs besoins et qui ne dépend de rien (Hamidullah), l'Absolu, l'Éternel (QUL)."
+      "note": "Une seule occurrence : ٱللَّهُ ٱلصَّمَدُ (112:2). Nom divin aux explications multiples : Celui vers qui tous se tournent pour leurs besoins et qui ne dépend de rien, l'Absolu, l'Éternel.",
+      "note_interne": "Hamidullah … QUL"
     },
     {
       "lemme": "ضَيْر",
@@ -1122,7 +1127,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Une seule occurrence : مِنۢ بَيْنِ فَرْثٍ وَدَمٍ لَّبَنًا خَالِصًا « d'entre le contenu des intestins et le sang, un lait pur » (16:66). Hamidullah traduit « chyme » ; « bowels » (QUL-en) est approximatif."
+      "note": "Une seule occurrence : مِنۢ بَيْنِ فَرْثٍ وَدَمٍ لَّبَنًا خَالِصًا « d'entre le contenu des intestins et le sang, un lait pur » (16:66).",
+      "note_interne": "QUL-en … Hamidullah traduit « chyme » … « bowels » est approximatif."
     },
     {
       "lemme": "قاب",
@@ -1310,7 +1316,8 @@
         "Hamidullah",
         "recherche web : tafsir"
       ],
-      "note": "Une seule occurrence : كُلُّ شِرْبٍ مُّحْتَضَرٌ « chaque tour d'eau, (l'ayant droit) s'y présente » (54:28), le partage de l'eau entre Thamoûd et la chamelle. QUL-fr « visitée » est inexact ; Hamidullah paraphrase « chacun boira à son tour »."
+      "note": "Une seule occurrence : كُلُّ شِرْبٍ مُّحْتَضَرٌ « chaque tour d'eau, (l'ayant droit) s'y présente » (54:28), le partage de l'eau entre Thamoûd et la chamelle.",
+      "note_interne": "QUL-fr « visitée » est inexact … Hamidullah paraphrase « chacun boira à son tour »."
     },
     {
       "lemme": "مُزْدَجَر",
@@ -1412,7 +1419,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent ; forme de dictionnaire بَرَأَ. Une seule occurrence : مِّن قَبْلِ أَن نَّبْرَأَهَآ « avant que Nous ne l'ayons créé » (57:22). Même racine que ٱلْبَارِئ (le Créateur)."
+      "note": "Forme de dictionnaire بَرَأَ. Une seule occurrence : مِّن قَبْلِ أَن نَّبْرَأَهَآ « avant que Nous ne l'ayons créé » (57:22). Même racine que ٱلْبَارِئ (le Créateur).",
+      "note_interne": "Lemme au présent"
     },
     {
       "lemme": "نَظَر",

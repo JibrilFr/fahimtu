@@ -102,7 +102,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 4:88 et 4:91, à propos des hypocrites : وَٱللَّهُ أَرْكَسَهُم بِمَا كَسَبُوٓا۟ « Allah les a fait retomber (dans leur mécréance) à cause de ce qu'ils ont acquis » ; كُلَّ مَا رُدُّوٓا۟ إِلَى ٱلْفِتْنَةِ أُرْكِسُوا۟ فِيهَا « chaque fois qu'on les ramène à la sédition, ils y retombent ». Kazimirski : renverser ; faire retomber quelqu'un dans son ancien état."
+      "note": "Seulement en 4:88 et 4:91, à propos des hypocrites : وَٱللَّهُ أَرْكَسَهُم بِمَا كَسَبُوٓا۟ « Allah les a fait retomber (dans leur mécréance) à cause de ce qu'ils ont acquis » ; كُلَّ مَا رُدُّوٓا۟ إِلَى ٱلْفِتْنَةِ أُرْكِسُوا۟ فِيهَا « chaque fois qu'on les ramène à la sédition, ils y retombent ». Faire retomber quelqu'un dans son ancien état.",
+      "note_interne": "Kazimirski : renverser"
     },
     {
       "lemme": "أَكْمام",
@@ -136,7 +137,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement dans l'interdiction de tuer ses enfants : مِّنْ إِمْلَٰقٍ « pour cause de pauvreté » (6:151) ; خَشْيَةَ إِمْلَٰقٍ « par crainte de pauvreté » (17:31). QUL-fr : « pauvreté extrême »."
+      "note": "Seulement dans l'interdiction de tuer ses enfants : مِّنْ إِمْلَٰقٍ « pour cause de pauvreté » (6:151) ; خَشْيَةَ إِمْلَٰقٍ « par crainte de pauvreté » (17:31).",
+      "note_interne": "QUL-fr : « pauvreté extrême »."
     },
     {
       "lemme": "باقي",
@@ -153,7 +155,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au pluriel ٱلْبَاقِينَ : « le reste », les mécréants noyés après le Déluge (26:120) ; la descendance de Nouh (Noé), seuls survivants (37:77). Participe de بَقِيَ (rester), compté à part de بَاقٍ (16:96) ; le ي final tombe à l'indéfini (بَاقٍ)."
+      "note": "Seulement au pluriel ٱلْبَاقِينَ : « le reste », les mécréants noyés après le Déluge (26:120) ; la descendance de Nouh (Noé), seuls survivants (37:77). Participe de بَقِيَ (rester) de بَاقٍ (16:96) ; le ي final tombe à l'indéfini (بَاقٍ)."
     },
     {
       "lemme": "تَتْبِير",
@@ -170,7 +172,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours après son verbe pour le renforcer : وَكُلًّا تَبَّرْنَا تَتْبِيرًا « et Nous les avons tous anéantis » (25:39) ; وَلِيُتَبِّرُوا۟ مَا عَلَوْا۟ تَتْبِيرًا « pour détruire complètement ce dont ils s'étaient emparés » (17:7). Nom d'action de تَبَّرَ. QUL-fr ajoute « en morceaux »."
+      "note": "Toujours après son verbe pour le renforcer : وَكُلًّا تَبَّرْنَا تَتْبِيرًا « et Nous les avons tous anéantis » (25:39) ; وَلِيُتَبِّرُوا۟ مَا عَلَوْا۟ تَتْبِيرًا « pour détruire complètement ce dont ils s'étaient emparés » (17:7). Nom d'action de تَبَّرَ.",
+      "note_interne": "QUL-fr ajoute « en morceaux »."
     },
     {
       "lemme": "تَوْفِيق",
@@ -221,7 +224,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours حَٰشَ لِلَّهِ, exclamation qui écarte une idée de façon indignée ou admirative, comme سُبْحَانَ ٱللَّهِ : les femmes devant la beauté de Youssouf (Joseph), حَٰشَ لِلَّهِ مَا هَٰذَا بَشَرًا « À Allah ne plaise ! Ce n'est pas un être humain » (12:31) ; puis pour le déclarer innocent (12:51). QUL-fr : « Perfection »."
+      "note": "Toujours حَٰشَ لِلَّهِ, exclamation qui écarte une idée de façon indignée ou admirative, comme سُبْحَانَ ٱللَّهِ : les femmes devant la beauté de Youssouf (Joseph), حَٰشَ لِلَّهِ مَا هَٰذَا بَشَرًا « À Allah ne plaise ! Ce n'est pas un être humain » (12:31) ; puis pour le déclarer innocent (12:51).",
+      "note_interne": "QUL-fr : « Perfection »."
     },
     {
       "lemme": "خَلّاق",
@@ -273,7 +277,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "N'apparaît qu'au pluriel زُمَرًا « par groupes » (singulier زُمْرَة) : les mécréants conduits par groupes vers l'Enfer (39:71), les pieux vers le Paradis (39:73) ; d'où le nom de la sourate 39, ٱلزُّمَر. QUL-fr ajoute « aux sons incompréhensibles », sans appui."
+      "note": "N'apparaît qu'au pluriel زُمَرًا « par groupes » (singulier زُمْرَة) : les mécréants conduits par groupes vers l'Enfer (39:71), les pieux vers le Paradis (39:73) ; d'où le nom de la sourate 39, ٱلزُّمَر.",
+      "note_interne": "QUL-fr ajoute « aux sons incompréhensibles », sans appui."
     },
     {
       "lemme": "سِقايَة",
@@ -341,7 +346,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom d'action de عَدَا (dépasser les bornes) : hostilité injuste. فَيَسُبُّوا۟ ٱللَّهَ عَدْوًۢا بِغَيْرِ عِلْمٍ « ils insulteraient Allah par hostilité, sans savoir » (6:108) ; Firaoun (Pharaon) poursuit les fils d'Israël بَغْيًا وَعَدْوًا « par tyrannie et hostilité » (10:90). À distinguer de عَدُوّ (ennemi). QUL-fr développe : « hostilité montrée en étant injustes »."
+      "note": "Nom d'action de عَدَا (dépasser les bornes) : hostilité injuste. فَيَسُبُّوا۟ ٱللَّهَ عَدْوًۢا بِغَيْرِ عِلْمٍ « ils insulteraient Allah par hostilité, sans savoir » (6:108) ; Firaoun (Pharaon) poursuit les fils d'Israël بَغْيًا وَعَدْوًا « par tyrannie et hostilité » (10:90). À distinguer de عَدُوّ (ennemi).",
+      "note_interne": "QUL-fr développe : « hostilité montrée en étant injustes »."
     },
     {
       "lemme": "غافِر",
@@ -376,7 +382,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "N'apparaît qu'au pluriel ٱلْقَلَٰٓئِد (singulier قِلَادَة) : colliers ou guirlandes mis au cou des bêtes destinées au sacrifice du pèlerinage, et ces bêtes elles-mêmes (5:2, 5:97). Kazimirski : قَلَّدَ, mettre une guirlande au cou de la victime conduite à La Mecque."
+      "note": "N'apparaît qu'au pluriel ٱلْقَلَٰٓئِد (singulier قِلَادَة) : colliers ou guirlandes mis au cou des bêtes destinées au sacrifice du pèlerinage, et ces bêtes elles-mêmes (5:2, 5:97).",
+      "note_interne": "Kazimirski : قَلَّدَ, mettre une guirlande au cou de la victime conduite à La Mecque."
     },
     {
       "lemme": "لُغُوب",
@@ -444,7 +451,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "En 35:32, parmi les héritiers du Livre, entre celui qui se fait tort et celui qui devance dans le bien : وَمِنْهُم مُّقْتَصِدٌ « d'autres suivent une voie moyenne ». En 31:32, rescapés de la mer, فَمِنْهُم مُّقْتَصِدٌ « certains restent modérés (dans leur foi) » ; Hamidullah : « réticents ». Le féminin مُقْتَصِدَة (5:66) est compté à part."
+      "note": "En 35:32, parmi les héritiers du Livre, entre celui qui se fait tort et celui qui devance dans le bien : وَمِنْهُم مُّقْتَصِدٌ « d'autres suivent une voie moyenne ». En 31:32, rescapés de la mer, فَمِنْهُم مُّقْتَصِدٌ « certains restent modérés (dans leur foi) ».",
+      "note_interne": "Hamidullah : « réticents ». … Le féminin مُقْتَصِدَة (5:66) est compté à part."
     },
     {
       "lemme": "نَقْض",
@@ -478,7 +486,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 28:82, deux fois, dans وَيْكَأَنَّ : ceux qui enviaient Qâroûn (Coré) s'exclament « Ah ! c'est donc qu'Allah étend ou restreint Ses dons… ». Interjection d'étonnement suivie de كَأَنَّ (analyse la plus répandue) ; certains lisent وَيْكَ + أَنَّ, d'autres comprennent « ne vois-tu pas que » (d'où QUL-fr). Le sens d'exclamation est sûr, l'analyse grammaticale discutée."
+      "note": "Seulement en 28:82, deux fois, dans وَيْكَأَنَّ : ceux qui enviaient Qâroûn (Coré) s'exclament « Ah ! c'est donc qu'Allah étend ou restreint Ses dons… ». Interjection d'étonnement suivie de كَأَنَّ (analyse la plus répandue) ; certains lisent وَيْكَ + أَنَّ, d'autres comprennent « ne vois-tu pas que ». Le sens d'exclamation est sûr, l'analyse grammaticale discutée.",
+      "note_interne": "d'où QUL-fr"
     },
     {
       "lemme": "يَعْزُبُ",
@@ -512,7 +521,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 22:30 et 22:32 : وَمَن يُعَظِّمْ شَعَٰٓئِرَ ٱللَّهِ فَإِنَّهَا مِن تَقْوَى ٱلْقُلُوبِ « quiconque honore les rites sacrés d'Allah, cela vient de la piété des cœurs » (22:32). Forme II de la racine de عَظِيم : tenir pour grand. Le lemme porte le soukoun de la condition ; forme de dictionnaire : عَظَّمَ."
+      "note": "Seulement en 22:30 et 22:32 : وَمَن يُعَظِّمْ شَعَٰٓئِرَ ٱللَّهِ فَإِنَّهَا مِن تَقْوَى ٱلْقُلُوبِ « quiconque honore les rites sacrés d'Allah, cela vient de la piété des cœurs » (22:32). Forme II de la racine de عَظِيم : tenir pour grand. Forme de dictionnaire : عَظَّمَ.",
+      "note_interne": "Le lemme porte le soukoun de la condition"
     },
     {
       "lemme": "أَجِنَّة",
@@ -546,7 +556,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 19:29 : فَأَشَارَتْ إِلَيْهِ « elle fit signe vers lui » : Maryam (Marie), tenue au silence, désigne le nouveau-né Issa (Jésus). Le corpus donne la forme « elle » ; forme de dictionnaire : أَشَارَ. Même racine que شُورَى (consultation)."
+      "note": "Seulement en 19:29 : فَأَشَارَتْ إِلَيْهِ « elle fit signe vers lui » : Maryam (Marie), tenue au silence, désigne le nouveau-né Issa (Jésus). Forme de dictionnaire : أَشَارَ. Même racine que شُورَى (consultation).",
+      "note_interne": "Le corpus donne la forme « elle »"
     },
     {
       "lemme": "أَقْنَى",
@@ -564,7 +575,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Verbe (forme IV, passé), et non un nom. Seulement en 53:48 : وَأَنَّهُۥ هُوَ أَغْنَىٰ وَأَقْنَىٰ « c'est Lui qui a enrichi et qui a fait acquérir » (des biens que l'on garde). Kazimirski : rendre riche ; قِنْيَة, bien acquis pour son usage. Les commentateurs varient sur la nuance (faire acquérir, satisfaire) ; QUL-en : « suffices »."
+      "note": "Verbe (forme IV, passé), et non un nom. Seulement en 53:48 : وَأَنَّهُۥ هُوَ أَغْنَىٰ وَأَقْنَىٰ « c'est Lui qui a enrichi et qui a fait acquérir » (des biens que l'on garde). قِنْيَة, bien acquis pour son usage. Les commentateurs varient sur la nuance (faire acquérir, satisfaire).",
+      "note_interne": "Kazimirski : rendre riche … QUL-en : « suffices »."
     },
     {
       "lemme": "أَهِلَّة",
@@ -615,7 +627,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 6:71 : كَٱلَّذِى ٱسْتَهْوَتْهُ ٱلشَّيَٰطِينُ فِى ٱلْأَرْضِ حَيْرَانَ « comme celui que les diables ont séduit et qui erre perplexe sur la terre ». Forme X de la racine de هَوًى (passion). Le corpus donne la forme « elle » (sujet : les diables) ; forme de dictionnaire : اسْتَهْوَى."
+      "note": "Seulement en 6:71 : كَٱلَّذِى ٱسْتَهْوَتْهُ ٱلشَّيَٰطِينُ فِى ٱلْأَرْضِ حَيْرَانَ « comme celui que les diables ont séduit et qui erre perplexe sur la terre ». Forme X de la racine de هَوًى (passion). Forme de dictionnaire : اسْتَهْوَى.",
+      "note_interne": "Le corpus donne la forme « elle » (sujet : les diables)"
     },
     {
       "lemme": "امْتازُ",
@@ -632,7 +645,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 36:59 : وَٱمْتَٰزُوا۟ ٱلْيَوْمَ أَيُّهَا ٱلْمُجْرِمُونَ « tenez-vous à l'écart aujourd'hui, ô criminels » (séparés des croyants au Jugement). Forme VIII de مَازَ (distinguer, séparer). Le corpus donne l'impératif ; forme de dictionnaire : امْتَازَ."
+      "note": "Seulement en 36:59 : وَٱمْتَٰزُوا۟ ٱلْيَوْمَ أَيُّهَا ٱلْمُجْرِمُونَ « tenez-vous à l'écart aujourd'hui, ô criminels » (séparés des croyants au Jugement). Forme VIII de مَازَ (distinguer, séparer). Forme de dictionnaire : امْتَازَ.",
+      "note_interne": "Le corpus donne l'impératif"
     },
     {
       "lemme": "بَحِيرَة",
@@ -700,7 +714,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 48:25 : لَوْ تَزَيَّلُوا۟ لَعَذَّبْنَا ٱلَّذِينَ كَفَرُوا۟ « s'ils (les croyants restés à La Mecque) s'étaient séparés (des mécréants), Nous aurions châtié les mécréants ». Passé « ils » que le corpus étiquette impératif ; forme de dictionnaire : تَزَيَّلَ."
+      "note": "Seulement en 48:25 : لَوْ تَزَيَّلُوا۟ لَعَذَّبْنَا ٱلَّذِينَ كَفَرُوا۟ « s'ils (les croyants restés à La Mecque) s'étaient séparés (des mécréants), Nous aurions châtié les mécréants ». Forme de dictionnaire : تَزَيَّلَ.",
+      "note_interne": "Passé « ils » que le corpus étiquette impératif"
     },
     {
       "lemme": "تَعُولُ",
@@ -718,7 +733,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 4:3, à propos de la polygamie : ذَٰلِكَ أَدْنَىٰٓ أَلَّا تَعُولُوا۟ « cela est plus sûr pour ne pas être injustes ». Sens retenu par la plupart des commentateurs : pencher, dévier de l'équité. Autre lecture (al-Châfi‘î ; Hamidullah entre parenthèses) : « ne pas aggraver votre charge de famille ». Kazimirski donne les deux sens de عَالَ (présent يَعُولُ)."
+      "note": "Seulement en 4:3, à propos de la polygamie : ذَٰلِكَ أَدْنَىٰٓ أَلَّا تَعُولُوا۟ « cela est plus sûr pour ne pas être injustes ». Sens retenu par la plupart des commentateurs : pencher, dévier de l'équité. Autre lecture (al-Châfi‘î) : « ne pas aggraver votre charge de famille ».",
+      "note_interne": "Hamidullah entre parenthèses … Kazimirski donne les deux sens de عَالَ (présent يَعُولُ)."
     },
     {
       "lemme": "تَكْلِيم",
@@ -752,7 +768,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 75:16 : لَا تُحَرِّكْ بِهِۦ لِسَانَكَ لِتَعْجَلَ بِهِۦٓ « ne remue pas ta langue pour hâter (la récitation du Coran) ». Le lemme porte le soukoun de la défense ; forme de dictionnaire : حَرَّكَ."
+      "note": "Seulement en 75:16 : لَا تُحَرِّكْ بِهِۦ لِسَانَكَ لِتَعْجَلَ بِهِۦٓ « ne remue pas ta langue pour hâter (la récitation du Coran) ». Forme de dictionnaire : حَرَّكَ.",
+      "note_interne": "Le lemme porte le soukoun de la défense"
     },
     {
       "lemme": "ثالِثَة",
@@ -769,7 +786,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 53:20 : وَمَنَوٰةَ ٱلثَّالِثَةَ ٱلْأُخْرَىٰٓ « et Manât, cette troisième autre » : idole des Arabes païens, citée avec al-Lât et al-‘Uzzâ. Féminin de ثَالِث, compté à part."
+      "note": "Seulement en 53:20 : وَمَنَوٰةَ ٱلثَّالِثَةَ ٱلْأُخْرَىٰٓ « et Manât, cette troisième autre » : idole des Arabes païens, citée avec al-Lât et al-‘Uzzâ. Féminin de ثَالِث."
     },
     {
       "lemme": "جَنِيّ",
@@ -837,7 +854,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 4:142 : إِنَّ ٱلْمُنَٰفِقِينَ يُخَٰدِعُونَ ٱللَّهَ وَهُوَ خَٰدِعُهُمْ « les hypocrites cherchent à tromper Allah, mais c'est Lui qui retourne leur tromperie contre eux ». Participe de خَدَعَ (tromper) ; dit d'Allah, il désigne la riposte à leur ruse (QUL : « celui qui les trompe »)."
+      "note": "Seulement en 4:142 : إِنَّ ٱلْمُنَٰفِقِينَ يُخَٰدِعُونَ ٱللَّهَ وَهُوَ خَٰدِعُهُمْ « les hypocrites cherchent à tromper Allah, mais c'est Lui qui retourne leur tromperie contre eux ». Participe de خَدَعَ (tromper) ; dit d'Allah, il désigne la riposte à leur ruse.",
+      "note_interne": "QUL : « celui qui les trompe »"
     },
     {
       "lemme": "خُلُود",
@@ -905,7 +923,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 67:5 : وَجَعَلْنَٰهَا رُجُومًا لِّلشَّيَٰطِينِ « et Nous en avons fait (des lampes du ciel) des projectiles contre les diables ». Pluriel de رَجْم, de رَجَمَ (lapider) ; le corpus le marque singulier."
+      "note": "Seulement en 67:5 : وَجَعَلْنَٰهَا رُجُومًا لِّلشَّيَٰطِينِ « et Nous en avons fait (des lampes du ciel) des projectiles contre les diables ». Pluriel de رَجْم, de رَجَمَ (lapider).",
+      "note_interne": "le corpus le marque singulier."
     },
     {
       "lemme": "زاهِد",
@@ -922,7 +941,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 12:20 : وَكَانُوا۟ فِيهِ مِنَ ٱلزَّٰهِدِينَ « ils ne tenaient pas à lui » : ceux qui vendirent Youssouf (Joseph) pour quelques dirhams. Ailleurs, زَاهِد désigne l'ascète (de زُهْد, renoncement), sens absent du Coran ; QUL-fr « ceux qui se contentent de peu » suit ce sens-là."
+      "note": "Seulement en 12:20 : وَكَانُوا۟ فِيهِ مِنَ ٱلزَّٰهِدِينَ « ils ne tenaient pas à lui » : ceux qui vendirent Youssouf (Joseph) pour quelques dirhams. Ailleurs, زَاهِد désigne l'ascète (de زُهْد, renoncement), sens absent du Coran.",
+      "note_interne": "QUL-fr « ceux qui se contentent de peu » suit ce sens-là."
     },
     {
       "lemme": "سابِحَة",
@@ -1007,7 +1027,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 37:177 : فَسَآءَ صَبَاحُ ٱلْمُنذَرِينَ « quel mauvais matin pour ceux qui ont été avertis ! » : le châtiment qui les surprend au matin. QUL-fr : « aube »."
+      "note": "Seulement en 37:177 : فَسَآءَ صَبَاحُ ٱلْمُنذَرِينَ « quel mauvais matin pour ceux qui ont été avertis ! » : le châtiment qui les surprend au matin.",
+      "note_interne": "QUL-fr : « aube »."
     },
     {
       "lemme": "صَيْف",
@@ -1058,7 +1079,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 4:19 : وَعَاشِرُوهُنَّ بِٱلْمَعْرُوفِ « vivez avec elles (vos épouses) de façon convenable ». Forme III : partager la vie de quelqu'un ; même racine que عَشِيرَة (clan). Le corpus donne l'impératif ; forme de dictionnaire : عَاشَرَ."
+      "note": "Seulement en 4:19 : وَعَاشِرُوهُنَّ بِٱلْمَعْرُوفِ « vivez avec elles (vos épouses) de façon convenable ». Forme III : partager la vie de quelqu'un ; même racine que عَشِيرَة (clan). Forme de dictionnaire : عَاشَرَ.",
+      "note_interne": "Le corpus donne l'impératif"
     },
     {
       "lemme": "عَمْر",
@@ -1075,7 +1097,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement dans le serment لَعَمْرُكَ « par ta vie ! » (15:72), adressé au Prophète. Variante de عُمُر (durée de vie), réservée aux serments. QUL-fr : « par ta période de vie »."
+      "note": "Seulement dans le serment لَعَمْرُكَ « par ta vie ! » (15:72), adressé au Prophète. Variante de عُمُر (durée de vie), réservée aux serments.",
+      "note_interne": "QUL-fr : « par ta période de vie »."
     },
     {
       "lemme": "غائِظ",
@@ -1109,7 +1132,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 13:14 : لِيَبْلُغَ فَاهُ « pour (que l'eau) atteigne sa bouche », image de l'invocation vaine adressée aux idoles. فَاهُ est la forme annexée de ce nom au cas direct ; forme de dictionnaire : فَم. Le pluriel أَفْوَاه est compté à part."
+      "note": "Seulement en 13:14 : لِيَبْلُغَ فَاهُ « pour (que l'eau) atteigne sa bouche », image de l'invocation vaine adressée aux idoles. فَاهُ est la forme annexée de ce nom au cas direct ; forme de dictionnaire : فَم.",
+      "note_interne": "Le pluriel أَفْوَاه est compté à part."
     },
     {
       "lemme": "فَكِه",
@@ -1126,7 +1150,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 83:31 : ٱنقَلَبُوا۟ فَكِهِينَ « ils retournaient (chez eux) en plaisantant » : les criminels qui se moquaient des croyants. Proche de فَاكِه (qui se réjouit, 36:55), compté à part."
+      "note": "Seulement en 83:31 : ٱنقَلَبُوا۟ فَكِهِينَ « ils retournaient (chez eux) en plaisantant » : les criminels qui se moquaient des croyants. Proche de فَاكِه (qui se réjouit, 36:55)."
     },
     {
       "lemme": "قاع",
@@ -1160,7 +1184,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 8:42 (bataille de Badr) : وَهُم بِٱلْعُدْوَةِ ٱلْقُصْوَىٰ « et eux (l'ennemi) sur le versant le plus éloigné ». Féminin de أَقْصَى, compté à part."
+      "note": "Seulement en 8:42 (bataille de Badr) : وَهُم بِٱلْعُدْوَةِ ٱلْقُصْوَىٰ « et eux (l'ennemi) sur le versant le plus éloigné ». Féminin de أَقْصَى."
     },
     {
       "lemme": "كَوْثَر",
@@ -1330,7 +1354,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 33:53, sur les visites chez le Prophète : وَلَا مُسْتَـْٔنِسِينَ لِحَدِيثٍ « sans vous attarder pour converser ». Forme X de la racine أ ن س (familiarité) : chercher la compagnie, se mettre à l'aise. QUL-fr « des gens qui cherchent » est incomplet."
+      "note": "Seulement en 33:53, sur les visites chez le Prophète : وَلَا مُسْتَـْٔنِسِينَ لِحَدِيثٍ « sans vous attarder pour converser ». Forme X de la racine أ ن س (familiarité) : chercher la compagnie, se mettre à l'aise.",
+      "note_interne": "QUL-fr « des gens qui cherchent » est incomplet."
     },
     {
       "lemme": "مُضْعِف",
@@ -1347,7 +1372,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 30:39 : l'aumône donnée pour la Face d'Allah, فَأُو۟لَٰٓئِكَ هُمُ ٱلْمُضْعِفُونَ « ceux-là verront (leur récompense) multipliée », à l'opposé de l'usure. Participe de أَضْعَفَ (obtenir le double, le multiple) ; QUL-fr « ceux qui multiplient » est ambigu."
+      "note": "Seulement en 30:39 : l'aumône donnée pour la Face d'Allah, فَأُو۟لَٰٓئِكَ هُمُ ٱلْمُضْعِفُونَ « ceux-là verront (leur récompense) multipliée », à l'opposé de l'usure. Participe de أَضْعَفَ (obtenir le double, le multiple).",
+      "note_interne": "QUL-fr « ceux qui multiplient » est ambigu."
     },
     {
       "lemme": "مُقَسِّمَة",
@@ -1398,7 +1424,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 18:16 : وَيُهَيِّئْ لَكُم مِّنْ أَمْرِكُم مِّرْفَقًا « et Il vous préparera de quoi adoucir votre sort » : promesse aux gens de la Caverne. Le même mot désigne le coude : ٱلْمَرَافِق « les coudes » (5:6), compté à part."
+      "note": "Seulement en 18:16 : وَيُهَيِّئْ لَكُم مِّنْ أَمْرِكُم مِّرْفَقًا « et Il vous préparera de quoi adoucir votre sort » : promesse aux gens de la Caverne. Le même mot désigne le coude : ٱلْمَرَافِق « les coudes » (5:6)."
     },
     {
       "lemme": "نَحْس",
@@ -1449,7 +1475,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au passif en 21:65 : ثُمَّ نُكِسُوا۟ عَلَىٰ رُءُوسِهِمْ « puis ils furent retournés sur leurs têtes » : après un instant de lucidité, le peuple d'Ibrahim revient à son erreur (Hamidullah : « ils firent volte-face »). Le corpus donne un passif à voyelle finale fausse ; forme de dictionnaire : نَكَسَ."
+      "note": "Seulement au passif en 21:65 : ثُمَّ نُكِسُوا۟ عَلَىٰ رُءُوسِهِمْ « puis ils furent retournés sur leurs têtes » : après un instant de lucidité, le peuple d'Ibrahim revient à son erreur. Forme de dictionnaire : نَكَسَ.",
+      "note_interne": "Hamidullah : « ils firent volte-face » … Le corpus donne un passif à voyelle finale fausse"
     },
     {
       "lemme": "واعِيَة",

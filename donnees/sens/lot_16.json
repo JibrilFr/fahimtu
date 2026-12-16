@@ -275,7 +275,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Ce qui souille : vin, jeux de hasard, idoles (5:90), viande interdite (6:145). En 7:71 (رِجْسٌ وَغَضَبٌ), plutôt le châtiment, la colère (Kazimirski)."
+      "note": "Ce qui souille : vin, jeux de hasard, idoles (5:90), viande interdite (6:145). En 7:71 (رِجْسٌ وَغَضَبٌ), plutôt le châtiment, la colère.",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "مَرَّ",
@@ -728,7 +729,8 @@
         "Maach",
         "recherche web : laneslexicon.com"
       ],
-      "note": "Toujours أَصْحَابُ الْأَيْكَةِ : les gens du Bois (al-Ayka), peuple auquel fut envoyé Chou‘ayb (26:176-177). Hamidullah et Maach gardent le nom propre ; une lecture (Layka) en fait le nom d’une ville."
+      "note": "Toujours أَصْحَابُ الْأَيْكَةِ : les gens du Bois (al-Ayka), peuple auquel fut envoyé Chou‘ayb (26:176-177). Une lecture (Layka) en fait le nom d’une ville.",
+      "note_interne": "Hamidullah et Maach gardent le nom propre"
     },
     {
       "lemme": "تَلَقَّى",
@@ -764,7 +766,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours avec قَطَعَ « couper » : قُطِعَ دَابِرُ الْقَوْمِ « les gens furent exterminés jusqu’au dernier » (6:45). Le « retour » du mot à mot QUL ne convient pas."
+      "note": "Toujours avec قَطَعَ « couper » : قُطِعَ دَابِرُ الْقَوْمِ « les gens furent exterminés jusqu’au dernier » (6:45).",
+      "note_interne": "Le « retour » du mot à mot QUL ne convient pas."
     },
     {
       "lemme": "شَقُ",
@@ -1034,7 +1037,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Sens propre : flot qui submerge (Kazimirski). Toujours au figuré : être « plongé » dans l’égarement, l’aveuglement (23:54, 23:63, 51:11)."
+      "note": "Sens propre : flot qui submerge. Toujours au figuré : être « plongé » dans l’égarement, l’aveuglement (23:54, 23:63, 51:11).",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "قَسَتْ",

@@ -150,9 +150,10 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                     "Apprendre aussi les pluriels et les formes des verbes ?",
                     "Deux modules en option, pour reconnaître قُلُوب (cœurs) ou يَقُولُونَ (ils disent). Coche ceux que tu veux, ou aucun. " +
                         "Les mots outils (et, de, dans…) sont toujours inclus.",
+                    // Marques \u2068…\u2069 : chaque mot arabe est isolé, la flèche se lit de gauche à droite.
                     options = listOf(
-                        Option("Les pluriels", "قَلْب → قُلُوب", pluriels, coche = true) { pluriels = !pluriels },
-                        Option("Les formes des verbes", "قَالَ → يَقُولُ, قُلْ…", formes, coche = true) { formes = !formes },
+                        Option("Les pluriels", "\u2068قَلْب\u2069 → \u2068قُلُوب\u2069", pluriels, coche = true) { pluriels = !pluriels },
+                        Option("Les formes des verbes", "\u2068قَالَ\u2069 → \u2068يَقُولُ\u2069, \u2068قُلْ\u2069…", formes, coche = true) { formes = !formes },
                     ),
                     bouton = "Continuer",
                     continuer = { etape = 6 },

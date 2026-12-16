@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from commun import (BUILD, DONNEES, QURANENC, SOURCES, charger_morphologie, charger_qul, charger_quranenc,
                     charger_tanzil, ecrire_json, lire_json, sans_voyelles)
 import lexique
+import notes
 import phonetique
 import racines as rac
 
@@ -230,6 +231,7 @@ def main():
         racine_id[r] = cur.lastrowid
 
     print("Mots de base (lemmes)…")
+    jargon = []  # remarques de travail repérées dans les textes affichés
     id_de = {}
     stats = {"lemmes": len(classes), "verifies": 0, "confiance": {}}
     for d in classes:
@@ -241,6 +243,14 @@ def main():
         # forme affichée : celle de la vérification si elle est donnée, sinon le lemme sans « |racine »
         arabe = ((v or {}).get("arabe") or (v or {}).get("forme_de_base") or formes_de_base.get(d["lemme"])
                  or d["lemme"].split("|")[0])
+        # La note affichée dans la fiche : jamais de remarque de travail interne (voir pipeline/notes.py).
+        note, retire = notes.separer((v or {}).get("note"))
+        if retire:
+            jargon.append(f"note de {d['lemme']} : « {retire} »")
+        for champ, texte in [("sens", (v or {}).get("sens")), ("deja_connu_fr", (v or {}).get("deja_connu_fr"))] + \
+                [("sens_contexte", sc.get("sens")) for sc in (v or {}).get("sens_contexte") or []]:
+            if notes.interne(texte):
+                jargon.append(f"{champ} de {d['lemme']} : « {texte} » (laissé tel quel, à corriger dans donnees/)")
         if v:
             stats["verifies"] += 1
             stats["confiance"][v.get("confiance")] = stats["confiance"].get(v.get("confiance"), 0) + 1
@@ -250,7 +260,7 @@ def main():
             phonetique.transcrire(arabe, "fr", verbe), phonetique.transcrire(arabe, "acad", verbe),
             (v or {}).get("sens"), (v or {}).get("confiance"), (v or {}).get("methode"), 1 if v else 0,
             json.dumps((v or {}).get("sources", []), ensure_ascii=False) if v else None,
-            (v or {}).get("theme"), (v or {}).get("deja_connu_fr"), (v or {}).get("note") or None,
+            (v or {}).get("theme"), (v or {}).get("deja_connu_fr"), note,
             1 if d["lemme"].startswith("ـ") else 0,
         ))
         for i, sc in enumerate((v or {}).get("sens_contexte") or []):
@@ -307,6 +317,12 @@ def main():
                     lignes_mn.append((nom, int(so), i + 1, debut, fin, compact))
         db.executemany("INSERT INTO minutage_verset VALUES (?, ?, ?, ?, ?, ?)", lignes_mn)
 
+    for k, e in morceaux.items():
+        if notes.interne(e.get("nom")) or notes.interne(e.get("explication")):
+            jargon.append(f"morceau {k} : « {e.get('explication')} » (laissé tel quel, à corriger dans donnees/morceaux.json)")
+    for (lettres, sens_r) in db.execute("SELECT lettres, sens FROM racine"):
+        if notes.interne(sens_r):
+            jargon.append(f"sens de la racine {lettres} : « {sens_r} » (laissé tel quel, à corriger dans donnees/)")
     db.executemany("INSERT INTO morceau VALUES (?, ?, ?, ?, ?)",
                    [(k, e["type"], e.get("arabe"), e["nom"], e["explication"]) for k, e in morceaux.items()])
     db.commit()
@@ -341,11 +357,20 @@ def main():
                     rapport["morceaux_inconnus"] += 1
                     inconnus[forme] = inconnus.get(forme, 0) + 1
     rapport["morceaux_inconnus_detail"] = dict(sorted(inconnus.items(), key=lambda x: -x[1])[:20])
+    rapport["jargon_interne_ecarte"] = len(jargon)
     db.execute("VACUUM")
     db.close()
     rapport["taille_octets"] = chemin.stat().st_size
     ecrire_json(BUILD / "rapport.json", rapport)
     print(json.dumps(rapport, ensure_ascii=False, indent=1))
+    if jargon:
+        # Les notes sont filtrées (seule l'astuce entre dans la base) ; le reste est à ranger dans
+        # « note_interne » (python pipeline/notes.py separer) ou à corriger à la main.
+        print(f"\nATTENTION : {len(jargon)} texte(s) contenaient des remarques de travail internes :")
+        for x in jargon[:50]:
+            print("  -", x)
+        if len(jargon) > 50:
+            print(f"  … et {len(jargon) - 50} autres")
 
 
 if __name__ == "__main__":

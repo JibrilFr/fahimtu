@@ -682,7 +682,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Mot unique (22:29) : ثُمَّ لْيَقْضُوا تَفَثَهُمْ, « qu'ils en finissent avec leur malpropreté » : cheveux, ongles, saleté laissés pendant l'ihrâm, donc qu'ils sortent de l'état de sacralisation. Kazimirski : « ordure des ongles ». Les sources divergent (QUL-en « obligations prescrites »)."
+      "note": "Mot unique (22:29) : ثُمَّ لْيَقْضُوا تَفَثَهُمْ, « qu'ils en finissent avec leur malpropreté » : cheveux, ongles, saleté laissés pendant l'ihrâm, donc qu'ils sortent de l'état de sacralisation.",
+      "note_interne": "Kazimirski : « ordure des ongles ». … QUL-en « obligations prescrites » … Les sources divergent."
     },
     {
       "lemme": "تَناد",
@@ -974,7 +975,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "سَأُرْهِقُهُ صَعُودًا « je le contraindrai à gravir une pente pénible » (74:17) : un châtiment épuisant. Les traductions sont interprétatives (QUL-fr « bouleversant »)."
+      "note": "سَأُرْهِقُهُ صَعُودًا « je le contraindrai à gravir une pente pénible » (74:17) : un châtiment épuisant. Les traductions sont interprétatives.",
+      "note_interne": "QUL-fr « bouleversant »"
     },
     {
       "lemme": "ضاحِك",
@@ -1197,7 +1199,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "وَالْبَحْرِ الْمَسْجُورِ (52:6) : la mer « embrasée, portée à ébullition » (Hamidullah, QUL-fr) ou « remplie, gonflée » (QUL-en). Kazimirski donne les deux idées (remplir, chauffer le four) ; cf. سُجِّرَتْ (81:6)."
+      "note": "وَالْبَحْرِ الْمَسْجُورِ (52:6) : la mer « embrasée, portée à ébullition » ou « remplie, gonflée ». Cf. سُجِّرَتْ (81:6).",
+      "note_interne": "Hamidullah … QUL-fr … QUL-en … Kazimirski donne les deux idées (remplir, chauffer le four)"
     },
     {
       "lemme": "مَغْشِيّ",
@@ -1335,7 +1338,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "مَتَاعًا لِلْمُقْوِينَ (56:73) : le feu est une ressource « pour les voyageurs du désert » (QUL) ou « pour ceux qui en ont besoin » (Hamidullah). Les exégètes donnent les deux sens."
+      "note": "مَتَاعًا لِلْمُقْوِينَ (56:73) : le feu est une ressource « pour les voyageurs du désert » ou « pour ceux qui en ont besoin ». Les exégètes donnent les deux sens.",
+      "note_interne": "QUL … Hamidullah"
     },
     {
       "lemme": "مُنْهَمِر",
@@ -1523,7 +1527,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement au passif : فِيهِ يُغَاثُ النَّاسُ « les gens y auront de la pluie » (12:49). Le corpus le rattache à غَيْث « pluie » ; d'autres le lisent « seront secourus » (racine غ و ث). Les deux idées vont ensemble."
+      "note": "Seulement au passif : فِيهِ يُغَاثُ النَّاسُ « les gens y auront de la pluie » (12:49). D'autres le lisent « seront secourus » (racine غ و ث). Les deux idées vont ensemble.",
+      "note_interne": "Le corpus le rattache à غَيْث « pluie »"
     }
   ],
   "racines": [

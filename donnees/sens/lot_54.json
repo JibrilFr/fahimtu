@@ -67,7 +67,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué : forme VIII de دَعَا (appeler). وَلَهُم مَّا يَدَّعُونَ « ils auront ce qu'ils réclameront » (36:57, Paradis) ; en 67:27, هَٰذَا الَّذِي كُنتُم بِهِ تَدَّعُونَ « voilà ce que vous réclamiez » (le châtiment)."
+      "note": "وَلَهُم مَّا يَدَّعُونَ « ils auront ce qu'ils réclameront » (36:57, Paradis) ; en 67:27, هَٰذَا الَّذِي كُنتُم بِهِ تَدَّعُونَ « voilà ce que vous réclamiez » (le châtiment).",
+      "note_interne": "Lemme tronqué : forme VIII de دَعَا (appeler)."
     },
     {
       "lemme": "يُوزَعُ",
@@ -84,7 +85,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif de وَزَعَ (retenir, contenir), seule voix employée : فَهُمْ يُوزَعُونَ « ils furent placés en rangs » (27:17, 27:83, 41:19) ; les premiers sont retenus pour que les derniers les rejoignent. Le « restreints » de QUL-fr rend le sens littéral (retenus)."
+      "note": "Passif de وَزَعَ (retenir, contenir), seule voix employée : فَهُمْ يُوزَعُونَ « ils furent placés en rangs » (27:17, 27:83, 41:19) ; les premiers sont retenus pour que les derniers les rejoignent.",
+      "note_interne": "Le « restreints » de QUL-fr rend le sens littéral (retenus)."
     },
     {
       "lemme": "أَصْدَق",
@@ -118,7 +120,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de وَادٍ (vallée), compté à part : فَسَالَتْ أَوْدِيَةٌ بِقَدَرِهَا « des vallées s'écoulèrent selon leur mesure » (13:17) ; مُسْتَقْبِلَ أَوْدِيَتِهِمْ « se dirigeant vers leurs vallées » (46:24)."
+      "note": "Pluriel de وَادٍ (vallée) : فَسَالَتْ أَوْدِيَةٌ بِقَدَرِهَا « des vallées s'écoulèrent selon leur mesure » (13:17) ; مُسْتَقْبِلَ أَوْدِيَتِهِمْ « se dirigeant vers leurs vallées » (46:24)."
     },
     {
       "lemme": "اسْتَيْأَسَ",
@@ -203,7 +205,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme mal vocalisé ; seul le pluriel حُرُمَات est employé. وَالْحُرُمَاتُ قِصَاصٌ « le talion s'applique aux choses sacrées » (2:194) ; وَمَن يُعَظِّمْ حُرُمَاتِ اللَّهِ « quiconque honore les choses sacrées d'Allah » (22:30). QUL-en « violations » en 2:194 est interprétatif."
+      "note": "Seul le pluriel حُرُمَات est employé. وَالْحُرُمَاتُ قِصَاصٌ « le talion s'applique aux choses sacrées » (2:194) ; وَمَن يُعَظِّمْ حُرُمَاتِ اللَّهِ « quiconque honore les choses sacrées d'Allah » (22:30).",
+      "note_interne": "Lemme mal vocalisé … QUL-en « violations » en 2:194 est interprétatif."
     },
     {
       "lemme": "دائِم",
@@ -271,7 +274,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Féminin de صَابِر, compté à part : مِّائَةٌ صَابِرَةٌ « cent endurants » (8:66, accord avec مِائَة) ; pluriel وَالصَّابِرَاتِ « et les femmes endurantes » (33:35)."
+      "note": "Féminin de صَابِر : مِّائَةٌ صَابِرَةٌ « cent endurants » (8:66, accord avec مِائَة) ; pluriel وَالصَّابِرَاتِ « et les femmes endurantes » (33:35)."
     },
     {
       "lemme": "طَوِيل",
@@ -441,7 +444,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme V de كَبُرَ, au présent dans le corpus : فَمَا يَكُونُ لَكَ أَن تَتَكَبَّرَ فِيهَا « tu n'as pas à t'enfler d'orgueil ici » (7:13, à Iblîs) ; يَتَكَبَّرُونَ فِي الْأَرْضِ (7:146)."
+      "note": "Forme V de كَبُرَ, au présent : فَمَا يَكُونُ لَكَ أَن تَتَكَبَّرَ فِيهَا « tu n'as pas à t'enfler d'orgueil ici » (7:13, à Iblîs) ; يَتَكَبَّرُونَ فِي الْأَرْضِ (7:146)."
     },
     {
       "lemme": "يَهِيجُ",
@@ -492,7 +495,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 36:80 : مِّنَ الشَّجَرِ الْأَخْضَرِ نَارًا « de l'arbre vert, (Il a fait) du feu ». Pluriel خُضْر compté à part."
+      "note": "Seulement en 36:80 : مِّنَ الشَّجَرِ الْأَخْضَرِ نَارًا « de l'arbre vert, (Il a fait) du feu ».",
+      "note_interne": "Pluriel خُضْر compté à part."
     },
     {
       "lemme": "أَظْلَمَ",
@@ -543,7 +547,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme IV de عَاذَ (se réfugier). Seulement en 3:36 : وَإِنِّي أُعِيذُهَا بِكَ « je la place sous Ta protection » (la mère de Maryam). Le « je cherche refuge » de QUL-fr est inexact."
+      "note": "Forme IV de عَاذَ (se réfugier). Seulement en 3:36 : وَإِنِّي أُعِيذُهَا بِكَ « je la place sous Ta protection » (la mère de Maryam).",
+      "note_interne": "Le « je cherche refuge » de QUL-fr est inexact."
     },
     {
       "lemme": "اجْنُبْ",
@@ -560,7 +565,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif. Seulement en 14:35 : وَاجْنُبْنِي وَبَنِيَّ أَن نَّعْبُدَ الْأَصْنَامَ « préserve-moi, ainsi que mes enfants, de l'adoration des idoles » (Ibrâhîm)."
+      "note": "Seulement en 14:35 : وَاجْنُبْنِي وَبَنِيَّ أَن نَّعْبُدَ الْأَصْنَامَ « préserve-moi, ainsi que mes enfants, de l'adoration des idoles » (Ibrâhîm).",
+      "note_interne": "Lemme à l'impératif."
     },
     {
       "lemme": "اطْرَحُ",
@@ -577,7 +583,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif tronqué. Seulement en 12:9 : أَوِ اطْرَحُوهُ أَرْضًا « ou bien éloignez-le dans n'importe quel pays » (les frères de Youssouf)."
+      "note": "Seulement en 12:9 : أَوِ اطْرَحُوهُ أَرْضًا « ou bien éloignez-le dans n'importe quel pays » (les frères de Youssouf).",
+      "note_interne": "Lemme à l'impératif tronqué."
     },
     {
       "lemme": "انْهارَ",
@@ -696,7 +703,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme VI (réciproque). Seulement en 49:11 : وَلَا تَنَابَزُوا بِالْأَلْقَابِ « ne vous lancez pas mutuellement des sobriquets (injurieux) ». QUL-en « call each other » est incomplet."
+      "note": "Forme VI (réciproque). Seulement en 49:11 : وَلَا تَنَابَزُوا بِالْأَلْقَابِ « ne vous lancez pas mutuellement des sobriquets (injurieux) ».",
+      "note_interne": "QUL-en « call each other » est incomplet."
     },
     {
       "lemme": "تُصَعِّرْ",
@@ -747,7 +755,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Catégorie corrigée (nom propre → nom) : nom de jour, comme سَبْت. Seulement en 62:9 : إِذَا نُودِيَ لِلصَّلَاةِ مِن يَوْمِ الْجُمُعَةِ « quand on appelle à la prière du vendredi »."
+      "note": "Seulement en 62:9 : إِذَا نُودِيَ لِلصَّلَاةِ مِن يَوْمِ الْجُمُعَةِ « quand on appelle à la prière du vendredi ».",
+      "note_interne": "Catégorie corrigée (nom propre → nom) : nom de jour, comme سَبْت."
     },
     {
       "lemme": "حَرْد",
@@ -764,7 +773,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 68:25 : وَغَدَوْا عَلَىٰ حَرْدٍ قَادِرِينَ « ils partirent de bon matin, résolus (à priver les pauvres) ». Les exégètes y lisent aussi « refus » ou « colère » ; « résolution » suit QUL et Hamidullah."
+      "note": "Seulement en 68:25 : وَغَدَوْا عَلَىٰ حَرْدٍ قَادِرِينَ « ils partirent de bon matin, résolus (à priver les pauvres) ». Les exégètes y lisent aussi « refus » ou « colère ».",
+      "note_interne": "« résolution » suit QUL et Hamidullah."
     },
     {
       "lemme": "حُصُون",
@@ -849,7 +859,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 18:9 : أَصْحَابَ الْكَهْفِ وَالرَّقِيمِ « les gens de la Caverne et d'Ar-Raqîm ». Sens premier « écrit, gravé » ; les exégètes divergent : tablette portant leurs noms, ou nom d'un lieu (Hamidullah garde « Ar-Raqîm »)."
+      "note": "Seulement en 18:9 : أَصْحَابَ الْكَهْفِ وَالرَّقِيمِ « les gens de la Caverne et d'Ar-Raqîm ». Sens premier « écrit, gravé » ; les exégètes divergent : tablette portant leurs noms, ou nom d'un lieu.",
+      "note_interne": "Hamidullah garde « Ar-Raqîm »"
     },
     {
       "lemme": "رِءْي",
@@ -883,7 +894,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 68:13 : عُتُلٍّ بَعْدَ ذَٰلِكَ زَنِيمٍ « au cœur dur, et en plus bâtard ». Sens retenu par la plupart des exégètes : celui qui se rattache à un clan qui n'est pas le sien. Autre lecture : « marqué (par sa méchanceté) », d'où le « facilement reconnu » de QUL-fr ; QUL-en « utterly useless » est à écarter."
+      "note": "Seulement en 68:13 : عُتُلٍّ بَعْدَ ذَٰلِكَ زَنِيمٍ « au cœur dur, et en plus bâtard ». Sens retenu par la plupart des exégètes : celui qui se rattache à un clan qui n'est pas le sien. Autre lecture : « marqué (par sa méchanceté) ».",
+      "note_interne": "d'où le « facilement reconnu » de QUL-fr … QUL-en « utterly useless » est à écarter."
     },
     {
       "lemme": "سامِد",
@@ -900,7 +912,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 53:61 : وَأَنتُمْ سَامِدُونَ « tandis que vous êtes distraits (insouciants) ». Les exégètes y voient aussi l'orgueil (tête haute) ou le divertissement (chant), d'où le « gens qui s'amusent » de QUL."
+      "note": "Seulement en 53:61 : وَأَنتُمْ سَامِدُونَ « tandis que vous êtes distraits (insouciants) ». Les exégètes y voient aussi l'orgueil (tête haute) ou le divertissement (chant).",
+      "note_interne": "d'où le « gens qui s'amusent » de QUL."
     },
     {
       "lemme": "سُحْق",
@@ -1104,7 +1117,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 74:51 : فَرَّتْ مِن قَسْوَرَةٍ « (des ânes) s'enfuyant devant un lion ». Sens retenu par Hamidullah et QUL-en ; certains exégètes comprennent « chasseurs, archers », d'où le « groupe puissant » de QUL-fr."
+      "note": "Seulement en 74:51 : فَرَّتْ مِن قَسْوَرَةٍ « (des ânes) s'enfuyant devant un lion ». Certains exégètes comprennent « chasseurs, archers ».",
+      "note_interne": "Sens retenu par Hamidullah et QUL-en … d'où le « groupe puissant » de QUL-fr."
     },
     {
       "lemme": "كاف",
@@ -1138,7 +1152,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Catégorie corrigée (nom → mot outil) : féminin de كِلَا, toujours suivi d'un complément, comme كُلّ. Seulement en 18:33 : كِلْتَا الْجَنَّتَيْنِ آتَتْ أُكُلَهَا « les deux jardins produisaient leur récolte »."
+      "note": "Seulement en 18:33 : كِلْتَا الْجَنَّتَيْنِ آتَتْ أُكُلَهَا « les deux jardins produisaient leur récolte ».",
+      "note_interne": "Catégorie corrigée (nom → mot outil) : féminin de كِلَا, toujours suivi d'un complément, comme كُلّ."
     },
     {
       "lemme": "لِواذ",
@@ -1257,7 +1272,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe actif de تَوَفَّى (reprendre en totalité, reprendre l'âme). Seulement en 3:55 : إِنِّي مُتَوَفِّيكَ وَرَافِعُكَ إِلَيَّ « Je vais te reprendre et t'élever vers Moi » (à ‘Îsâ). Les exégètes divergent : mort, sommeil, ou enlèvement corps et âme ; Hamidullah « mettre fin à ta vie terrestre »."
+      "note": "Participe actif de تَوَفَّى (reprendre en totalité, reprendre l'âme). Seulement en 3:55 : إِنِّي مُتَوَفِّيكَ وَرَافِعُكَ إِلَيَّ « Je vais te reprendre et t'élever vers Moi » (à ‘Îsâ). Les exégètes divergent : mort, sommeil, ou enlèvement corps et âme.",
+      "note_interne": "Hamidullah « mettre fin à ta vie terrestre »."
     },
     {
       "lemme": "مُرْتَقِب",
@@ -1325,7 +1341,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au pluriel en annexion (مُقْنِعِي). Seulement en 14:43 : مُهْطِعِينَ مُقْنِعِي رُءُوسِهِمْ « courant, levant la tête » (le Jour dernier)."
+      "note": "Seulement en 14:43 : مُهْطِعِينَ مُقْنِعِي رُءُوسِهِمْ « courant, levant la tête » (le Jour dernier).",
+      "note_interne": "Lemme au pluriel en annexion (مُقْنِعِي)."
     },
     {
       "lemme": "مُنْخَنِقَة",
@@ -1359,7 +1376,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 73:6 : إِنَّ نَاشِئَةَ اللَّيْلِ هِيَ أَشَدُّ وَطْئًا « se lever la nuit (pour prier) est plus efficace ». Les exégètes y voient le lever nocturne, les heures de la nuit ou la prière de nuit (Hamidullah) ; le « période » de QUL-fr est trop vague."
+      "note": "Seulement en 73:6 : إِنَّ نَاشِئَةَ اللَّيْلِ هِيَ أَشَدُّ وَطْئًا « se lever la nuit (pour prier) est plus efficace ». Les exégètes y voient le lever nocturne, les heures de la nuit ou la prière de nuit.",
+      "note_interne": "Hamidullah … le « période » de QUL-fr est trop vague."
     },
     {
       "lemme": "نَسْفَعًۢ",
@@ -1376,7 +1394,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le lemme garde le nûn d'insistance écrit en tanwîn. Seulement en 96:15 : لَنَسْفَعًا بِالنَّاصِيَةِ « Nous le saisirons certes par le toupet » (pour le traîner)."
+      "note": "Seulement en 96:15 : لَنَسْفَعًا بِالنَّاصِيَةِ « Nous le saisirons certes par le toupet » (pour le traîner).",
+      "note_interne": "Le lemme garde le nûn d'insistance écrit en tanwîn."
     },
     {
       "lemme": "نَمارِق",
@@ -1444,7 +1463,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme apocopé (يَأْنِ pour يَأْنِي). Seulement en 57:16 : أَلَمْ يَأْنِ لِلَّذِينَ آمَنُوا أَن تَخْشَعَ قُلُوبُهُمْ « le moment n'est-il pas venu pour ceux qui ont cru que leurs cœurs s'humilient ? »."
+      "note": "Seulement en 57:16 : أَلَمْ يَأْنِ لِلَّذِينَ آمَنُوا أَن تَخْشَعَ قُلُوبُهُمْ « le moment n'est-il pas venu pour ceux qui ont cru que leurs cœurs s'humilient ? ».",
+      "note_interne": "Lemme apocopé (يَأْنِ pour يَأْنِي)."
     },
     {
       "lemme": "يَجْمَحُ",
@@ -1495,7 +1515,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif de أَثَرَ (rapporter, transmettre), seule voix employée. Seulement en 74:24 : إِنْ هَٰذَا إِلَّا سِحْرٌ يُؤْثَرُ « ceci n'est que magie transmise (des anciens) ». QUL-en « imitated » est interprétatif."
+      "note": "Passif de أَثَرَ (rapporter, transmettre), seule voix employée. Seulement en 74:24 : إِنْ هَٰذَا إِلَّا سِحْرٌ يُؤْثَرُ « ceci n'est que magie transmise (des anciens) ».",
+      "note_interne": "QUL-en « imitated » est interprétatif."
     },
     {
       "lemme": "يُغاثُ|غوث",
@@ -1512,7 +1533,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif de أَغَاثَ (secourir) ; lemme du corpus mal formé (« يُغاثُ|غوث »). Seulement en 18:29 : وَإِن يَسْتَغِيثُوا يُغَاثُوا بِمَاءٍ كَالْمُهْلِ « s'ils implorent du secours, on les secourra d'une eau comme du métal fondu » (Enfer)."
+      "note": "Passif de أَغَاثَ (secourir). Seulement en 18:29 : وَإِن يَسْتَغِيثُوا يُغَاثُوا بِمَاءٍ كَالْمُهْلِ « s'ils implorent du secours, on les secourra d'une eau comme du métal fondu » (Enfer).",
+      "note_interne": "« يُغاثُ|غوث » … lemme du corpus mal formé."
     }
   ],
   "racines": [

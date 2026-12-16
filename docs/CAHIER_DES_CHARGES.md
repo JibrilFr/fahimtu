@@ -630,6 +630,10 @@ Une suite de **scripts reproductibles**. N'importe qui peut relancer le calcul e
 
 Taille : il faut **au moins ~2 000 mots** (palier 95 %). On peut prioriser la vérification par ordre de fréquence : les 451 premiers d'abord (80 %), puis jusqu'à 1 074 (90 %), puis 1 956 (95 %).
 
+### Notes des mots : astuces et remarques internes (16/12/2026)
+
+Dans `donnees/sens/`, chaque mot a deux notes : `note`, une **astuce pour l'utilisateur** affichée dans la fiche (pluriel, emploi typique, verset), et `note_interne`, nos **remarques de travail** (comparaison des sources, défauts du corpus, « à séparer »…), jamais envoyée dans l'appli. `pipeline/notes.py` a fait le tri le 16/12/2026 ; `construire.py` filtre toute note qui contient encore ce jargon (QUL, corpus, lemme, Kazimirski, Hamidullah…) et l'affiche en avertissement.
+
 ---
 
 ## 14. Audio : sources, packs, préparation

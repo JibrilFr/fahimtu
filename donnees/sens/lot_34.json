@@ -167,7 +167,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Attendre ce qui va arriver, souvent en guettant le malheur de l'autre : فَتَرَبَّصُوا إِنَّا مَعَكُم مُّتَرَبِّصُونَ « Attendez donc ! Nous attendons avec vous » (9:52). Pour les divorcées et les veuves : observer un délai d'attente (2:228, 2:234). Le lemme du corpus n'est pas la forme de dictionnaire."
+      "note": "Attendre ce qui va arriver, souvent en guettant le malheur de l'autre : فَتَرَبَّصُوا إِنَّا مَعَكُم مُّتَرَبِّصُونَ « Attendez donc ! Nous attendons avec vous » (9:52). Pour les divorcées et les veuves : observer un délai d'attente (2:228, 2:234).",
+      "note_interne": "Le lemme du corpus n'est pas la forme de dictionnaire."
     },
     {
       "lemme": "أَدْنَى",
@@ -226,7 +227,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "صَاحِبُكُمْ « votre compagnon » désigne le Prophète (53:2, 81:22) ; يَا صَاحِبَيِ السِّجْنِ « ô mes deux compagnons de prison » (12:39). Le pluriel أَصْحَاب « compagnons, gens de » est compté à part."
+      "note": "صَاحِبُكُمْ « votre compagnon » désigne le Prophète (53:2, 81:22) ; يَا صَاحِبَيِ السِّجْنِ « ô mes deux compagnons de prison » (12:39).",
+      "note_interne": "Le pluriel أَصْحَاب « compagnons, gens de » est compté à part."
     },
     {
       "lemme": "إِحْدَى",
@@ -280,7 +282,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme II de ثَبَتَ (être ferme). Dans la prière : وَثَبِّتْ أَقْدَامَنَا « et affermis nos pas » (2:250). Allah affermit les croyants par la parole ferme (14:27) et le cœur du Prophète par la révélation (25:32). Le lemme du corpus est l'impératif."
+      "note": "Forme II de ثَبَتَ (être ferme). Dans la prière : وَثَبِّتْ أَقْدَامَنَا « et affermis nos pas » (2:250). Allah affermit les croyants par la parole ferme (14:27) et le cœur du Prophète par la révélation (25:32).",
+      "note_interne": "Le lemme du corpus est l'impératif."
     },
     {
       "lemme": "فَسَقَ",
@@ -298,7 +301,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Sortir de l'obéissance à Allah : Iblîs فَفَسَقَ عَنْ أَمْرِ رَبِّهِ « se révolta contre l'ordre de son Seigneur » (18:50). Souvent بِمَا كَانُوا يَفْسُقُونَ « parce qu'ils étaient pervers » (2:59). QUL-fr traduit « faire de l'immoralité ». Même racine que فَاسِق « pervers »."
+      "note": "Sortir de l'obéissance à Allah : Iblîs فَفَسَقَ عَنْ أَمْرِ رَبِّهِ « se révolta contre l'ordre de son Seigneur » (18:50). Souvent بِمَا كَانُوا يَفْسُقُونَ « parce qu'ils étaient pervers » (2:59). Même racine que فَاسِق « pervers ».",
+      "note_interne": "QUL-fr traduit « faire de l'immoralité »."
     },
     {
       "lemme": "أَساطِير",
@@ -370,7 +374,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme VIII de زَادَ : croître en quelque chose. لِيَزْدَادُوا إِيمَانًا « pour qu'ils croissent en foi » (48:4) ; ازْدَادُوا كُفْرًا « ils ont accru leur mécréance » (3:90). En 18:25, « (et) ajoutèrent neuf (ans) ». Le lemme du corpus a une voyelle finale fausse."
+      "note": "Forme VIII de زَادَ : croître en quelque chose. لِيَزْدَادُوا إِيمَانًا « pour qu'ils croissent en foi » (48:4) ; ازْدَادُوا كُفْرًا « ils ont accru leur mécréance » (3:90). En 18:25, « (et) ajoutèrent neuf (ans) ».",
+      "note_interne": "Le lemme du corpus a une voyelle finale fausse."
     },
     {
       "lemme": "ضَعِيف",
@@ -463,7 +468,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "ضُرِبَتْ عَلَيْهِمُ الذِّلَّةُ « l'avilissement s'abattit sur eux » (2:61, 3:112). Au Jour dernier, l'humiliation couvre les damnés (68:43, 70:44). QUL-fr traduit « déshonneur »."
+      "note": "ضُرِبَتْ عَلَيْهِمُ الذِّلَّةُ « l'avilissement s'abattit sur eux » (2:61, 3:112). Au Jour dernier, l'humiliation couvre les damnés (68:43, 70:44).",
+      "note_interne": "QUL-fr traduit « déshonneur »."
     },
     {
       "lemme": "فُرْقان",
@@ -681,7 +687,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus réunit deux verbes : « détourner frauduleusement une part du butin » (3:161, trois fois) et « mettre un carcan » (غُلّ) : غُلَّتْ أَيْدِيهِمْ « que leurs mains soient liées » (5:64) ; فَغُلُّوهُ « mettez-lui un carcan » (69:30)."
+      "note": "On regroupe ici deux verbes : « détourner frauduleusement une part du butin » (3:161, trois fois) et « mettre un carcan » (غُلّ) : غُلَّتْ أَيْدِيهِمْ « que leurs mains soient liées » (5:64) ; فَغُلُّوهُ « mettez-lui un carcan » (69:30)."
     },
     {
       "lemme": "مُتْرَف",
@@ -699,7 +705,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Participe passif de أَتْرَفَ (combler de bien-être) ; toujours au pluriel : les riches d'une cité, qui rejettent les messagers (34:34, 43:23) et se livrent à la perversité (17:16). QUL-fr traduit « gens aisés »."
+      "note": "Participe passif de أَتْرَفَ (combler de bien-être) ; toujours au pluriel : les riches d'une cité, qui rejettent les messagers (34:34, 43:23) et se livrent à la perversité (17:16).",
+      "note_interne": "QUL-fr traduit « gens aisés »."
     },
     {
       "lemme": "يَجْهَلُ",
@@ -771,7 +778,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout dit d'Allah : وَكَفَىٰ بِاللَّهِ حَسِيبًا « Allah suffit pour tenir le compte » (4:6, 33:39). En 17:14, l'homme est son propre comptable le Jour du Jugement. Même racine que حِسَاب « compte ». QUL-fr traduit « être qui dénombre parfaitement »."
+      "note": "Surtout dit d'Allah : وَكَفَىٰ بِاللَّهِ حَسِيبًا « Allah suffit pour tenir le compte » (4:6, 33:39). En 17:14, l'homme est son propre comptable le Jour du Jugement. Même racine que حِسَاب « compte ».",
+      "note_interne": "QUL-fr traduit « être qui dénombre parfaitement »."
     },
     {
       "lemme": "سَقْف",
@@ -880,7 +888,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "La femme d'Imrân voue à Allah l'enfant qu'elle porte (3:35) ; Maryam a voué un jeûne (de silence) (19:26). En 21:45, يُنذَرُونَ « ils sont avertis » relève du sens « avertir » (أَنذَرَ, même racine). Le lemme du corpus n'a pas sa voyelle finale."
+      "note": "La femme d'Imrân voue à Allah l'enfant qu'elle porte (3:35) ; Maryam a voué un jeûne (de silence) (19:26). En 21:45, يُنذَرُونَ « ils sont avertis » relève du sens « avertir » (أَنذَرَ, même racine).",
+      "note_interne": "Le lemme du corpus n'a pas sa voyelle finale."
     },
     {
       "lemme": "يُحافِظُ",

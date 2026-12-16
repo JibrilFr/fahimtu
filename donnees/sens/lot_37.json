@@ -17,7 +17,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Se construit avec بِ : مَا كَانُوا بِهِ يَسْتَهْزِئُونَ « ce dont ils se moquaient » (6:5). Le corpus donne le passif ٱسْتُهْزِئَ (« on s'est moqué de », 6:10) comme forme de base."
+      "note": "Se construit avec بِ : مَا كَانُوا بِهِ يَسْتَهْزِئُونَ « ce dont ils se moquaient » (6:5).",
+      "note_interne": "Le corpus donne le passif ٱسْتُهْزِئَ (« on s'est moqué de », 6:10) comme forme de base."
     },
     {
       "lemme": "صابِر",
@@ -111,7 +112,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout سُنَّةَ اللَّهِ « la règle (immuable) d'Allah » envers les peuples (33:62, 48:23) et سُنَّةُ الْأَوَّلِينَ « le sort des anciens » (15:13). Dans le Coran, ce n'est pas la Sounna du Prophète. QUL-fr « manière de se comporter » est interprétatif."
+      "note": "Surtout سُنَّةَ اللَّهِ « la règle (immuable) d'Allah » envers les peuples (33:62, 48:23) et سُنَّةُ الْأَوَّلِينَ « le sort des anciens » (15:13). Dans le Coran, ce n'est pas la Sounna du Prophète.",
+      "note_interne": "QUL-fr « manière de se comporter » est interprétatif."
     },
     {
       "lemme": "شَكّ",
@@ -183,7 +185,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours opposé au secret : يَعْلَمُ مَا يُسِرُّونَ وَمَا يُعْلِنُونَ « Il sait ce qu'ils cachent et ce qu'ils divulguent » (2:77). QUL-fr « annoncer manifestement » est interprétatif. Le corpus donne la forme sans voyelle finale."
+      "note": "Toujours opposé au secret : يَعْلَمُ مَا يُسِرُّونَ وَمَا يُعْلِنُونَ « Il sait ce qu'ils cachent et ce qu'ils divulguent » (2:77).",
+      "note_interne": "QUL-fr « annoncer manifestement » est interprétatif. … Le corpus donne la forme sans voyelle finale."
     },
     {
       "lemme": "طِين",
@@ -260,7 +263,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus réunit deux verbes : لَبَسَ يَلْبِسُ « mêler, rendre confus » : وَلَا تَلْبِسُوا الْحَقَّ بِالْبَاطِلِ « ne mêlez pas le vrai au faux » (2:42) ; et لَبِسَ يَلْبَسُ « porter, revêtir » : les habits de soie des élus (18:31)."
+      "note": "On regroupe ici deux verbes : لَبَسَ يَلْبِسُ « mêler, rendre confus » : وَلَا تَلْبِسُوا الْحَقَّ بِالْبَاطِلِ « ne mêlez pas le vrai au faux » (2:42) ; et لَبِسَ يَلْبَسُ « porter, revêtir » : les habits de soie des élus (18:31)."
     },
     {
       "lemme": "جِنَّة",
@@ -350,7 +353,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Souvent avec بَأْسَاء (misère) : فِي الْبَأْسَاءِ وَالضَّرَّاءِ « dans la misère et l'adversité » (2:177) ; opposé à سَرَّاء « prospérité » (3:134, 7:95). QUL-fr « difficulté accompagnée de dommage » est une glose."
+      "note": "Souvent avec بَأْسَاء (misère) : فِي الْبَأْسَاءِ وَالضَّرَّاءِ « dans la misère et l'adversité » (2:177) ; opposé à سَرَّاء « prospérité » (3:134, 7:95).",
+      "note_interne": "QUL-fr « difficulté accompagnée de dommage » est une glose."
     },
     {
       "lemme": "نَبات",
@@ -425,7 +429,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Opposé à بَاطِن (caché) : ظَاهِرَ الْإِثْمِ وَبَاطِنَهُ « le péché apparent et le caché » (6:120). الظَّاهِرُ « l'Apparent », nom d'Allah (57:3), que QUL-fr rend par « Celui qui est au-dessus de tout ». En 40:29 et 61:14 : dominant, victorieux."
+      "note": "Opposé à بَاطِن (caché) : ظَاهِرَ الْإِثْمِ وَبَاطِنَهُ « le péché apparent et le caché » (6:120). الظَّاهِرُ « l'Apparent », nom d'Allah (57:3). En 40:29 et 61:14 : dominant, victorieux.",
+      "note_interne": "que QUL-fr rend par « Celui qui est au-dessus de tout »."
     },
     {
       "lemme": "يَئِسَ",
@@ -443,7 +448,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "لَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ « ne désespérez pas de la miséricorde d'Allah » (12:87). En 13:31, أَفَلَمْ يَيْأَسِ est rendu « ne savent-ils pas » (Hamidullah, Maach) : sens rare « savoir ». Forme de base correcte."
+      "note": "لَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ « ne désespérez pas de la miséricorde d'Allah » (12:87). En 13:31, أَفَلَمْ يَيْأَسِ est rendu « ne savent-ils pas » : sens rare « savoir ». Forme de base correcte.",
+      "note_interne": "Hamidullah … Maach"
     },
     {
       "lemme": "بَيْع",
@@ -569,7 +575,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "يُقَلِّبُ اللَّهُ اللَّيْلَ وَالنَّهَارَ « Allah fait alterner la nuit et le jour » (24:44) ; يُقَلِّبُ كَفَّيْهِ « il se tordait les mains » de regret (18:42). Voyelle finale du corpus corrigée."
+      "note": "يُقَلِّبُ اللَّهُ اللَّيْلَ وَالنَّهَارَ « Allah fait alterner la nuit et le jour » (24:44) ; يُقَلِّبُ كَفَّيْهِ « il se tordait les mains » de regret (18:42).",
+      "note_interne": "Voyelle finale du corpus corrigée."
     },
     {
       "lemme": "نَزَلَ",
@@ -625,7 +632,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Ibrâhîm : أَسْكَنتُ مِن ذُرِّيَّتِي بِوَادٍ « j'ai établi une partie de ma descendance dans une vallée » (14:37). En 42:33, يُسْكِنِ الرِّيحَ : « Il calme le vent ». Le corpus donne la forme sans voyelle finale."
+      "note": "Ibrâhîm : أَسْكَنتُ مِن ذُرِّيَّتِي بِوَادٍ « j'ai établi une partie de ma descendance dans une vallée » (14:37). En 42:33, يُسْكِنِ الرِّيحَ : « Il calme le vent ».",
+      "note_interne": "Le corpus donne la forme sans voyelle finale."
     },
     {
       "lemme": "تَطَهَّرْ",
@@ -737,7 +745,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "فَرَقْنَا بِكُمُ الْبَحْرَ « Nous avons fendu la mer pour vous » (2:50). En 44:4, يُفْرَقُ كُلُّ أَمْرٍ حَكِيمٍ « tout ordre sage y est décidé ». En 9:56, يَفْرَقُونَ « ils ont peur » vient d'un autre verbe (فَرِقَ), rangé ici par le corpus."
+      "note": "فَرَقْنَا بِكُمُ الْبَحْرَ « Nous avons fendu la mer pour vous » (2:50). En 44:4, يُفْرَقُ كُلُّ أَمْرٍ حَكِيمٍ « tout ordre sage y est décidé ». En 9:56, يَفْرَقُونَ « ils ont peur » vient d'un autre verbe (فَرِقَ).",
+      "note_interne": "rangé ici par le corpus."
     },
     {
       "lemme": "مُشْرِكَة",
@@ -827,7 +836,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours au passif, pour les élus : يُحَلَّوْنَ فِيهَا مِنْ أَسَاوِرَ مِن ذَهَبٍ « ils y seront parés de bracelets d'or » (18:31). Le corpus donne une forme passive ; forme de dictionnaire : حَلَّى (forme II). Même racine que حِلْيَة (parure)."
+      "note": "Toujours au passif, pour les élus : يُحَلَّوْنَ فِيهَا مِنْ أَسَاوِرَ مِن ذَهَبٍ « ils y seront parés de bracelets d'or » (18:31). Forme de dictionnaire : حَلَّى (forme II). Même racine que حِلْيَة (parure).",
+      "note_interne": "Le corpus donne une forme passive"
     },
     {
       "lemme": "سَيِّئ",
@@ -997,7 +1007,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Trois emplois : des tentes « que vous trouvez légères » (16:80) ; وَلَا يَسْتَخِفَّنَّكَ « qu'ils ne t'ébranlent pas » (30:60) ; Pharaon « étourdit » son peuple, le prit pour sot, et fut obéi (43:54). Kazimirski : trouver léger ; faire peu de cas de ; faire changer quelqu'un de résolution."
+      "note": "Trois emplois : des tentes « que vous trouvez légères » (16:80) ; وَلَا يَسْتَخِفَّنَّكَ « qu'ils ne t'ébranlent pas » (30:60) ; Pharaon « étourdit » son peuple, le prit pour sot, et fut obéi (43:54). Faire peu de cas de ; faire changer quelqu'un de résolution.",
+      "note_interne": "Kazimirski : trouver léger"
     },
     {
       "lemme": "تَأَخَّرَ",
@@ -1033,7 +1044,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "يُحَاسِبْكُم بِهِ اللَّهُ « Allah vous en demandera compte » (2:284) ; فَسَوْفَ يُحَاسَبُ حِسَابًا يَسِيرًا « il sera jugé d'un jugement facile » (84:8). Même racine que حِسَاب. QUL-fr « dénombrer » est trop littéral."
+      "note": "يُحَاسِبْكُم بِهِ اللَّهُ « Allah vous en demandera compte » (2:284) ; فَسَوْفَ يُحَاسَبُ حِسَابًا يَسِيرًا « il sera jugé d'un jugement facile » (84:8). Même racine que حِسَاب.",
+      "note_interne": "QUL-fr « dénombrer » est trop littéral."
     },
     {
       "lemme": "خَفَّتْ",
@@ -1051,7 +1063,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours وَمَنْ خَفَّتْ مَوَازِينُهُ « celui dont la balance sera légère » (7:9, 23:103, 101:8) : les perdants du Jour du Jugement. Le corpus donne la forme « elle » (خَفَّتْ)."
+      "note": "Toujours وَمَنْ خَفَّتْ مَوَازِينُهُ « celui dont la balance sera légère » (7:9, 23:103, 101:8) : les perdants du Jour du Jugement.",
+      "note_interne": "Le corpus donne la forme « elle » (خَفَّتْ)."
     },
     {
       "lemme": "زان",
@@ -1104,7 +1117,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Père de Maryam (3:35, 66:12) ; آلَ عِمْرَانَ « la famille d'Imrân » (3:33) donne son nom à la sourate 3. QUL-fr « Joachim » est une identification de la tradition chrétienne, que Hamidullah et Maach ne retiennent pas."
+      "note": "Père de Maryam (3:35, 66:12) ; آلَ عِمْرَانَ « la famille d'Imrân » (3:33) donne son nom à la sourate 3.",
+      "note_interne": "QUL-fr « Joachim » est une identification de la tradition chrétienne, que Hamidullah et Maach ne retiennent pas."
     },
     {
       "lemme": "فِصال",

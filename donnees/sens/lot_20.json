@@ -255,7 +255,7 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Le corpus regroupe deux mots : هَوًى (passion, désir), 10 fois, surtout ٱتَّبَعَ هَوَىٰه « il suivit sa passion » (7:176) ; et هَوَاء (air, vide), une fois : وَأَفْـِٔدَتُهُمْ هَوَآءٌ « leurs cœurs seront vides » (14:43)."
+      "note": "On regroupe ici deux mots : هَوًى (passion, désir), 10 fois, surtout ٱتَّبَعَ هَوَىٰه « il suivit sa passion » (7:176) ; et هَوَاء (air, vide), une fois : وَأَفْـِٔدَتُهُمْ هَوَآءٌ « leurs cœurs seront vides » (14:43)."
     },
     {
       "lemme": "سَعْي",
@@ -373,7 +373,7 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Le corpus regroupe deux mots : غِلّ (rancune), 3 fois, ôtée des cœurs des gens du Paradis (7:43, 15:47, 59:10) ; et أَغْلَال, pluriel de غُلّ (carcan), 6 fois, au cou des damnés (13:5, 34:33, 36:8)."
+      "note": "On regroupe ici deux mots : غِلّ (rancune), 3 fois, ôtée des cœurs des gens du Paradis (7:43, 15:47, 59:10) ; et أَغْلَال, pluriel de غُلّ (carcan), 6 fois, au cou des damnés (13:5, 34:33, 36:8)."
     },
     {
       "lemme": "يُسارِعُ",
@@ -757,7 +757,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "L'Égypte de Youssouf et de Moussa. En 2:61, مِصْرًا (avec tanwîn) : « une ville » quelconque, selon Hamidullah et Maach."
+      "note": "L'Égypte de Youssouf et de Moussa. En 2:61, مِصْرًا (avec tanwîn) : « une ville » quelconque.",
+      "note_interne": "selon Hamidullah et Maach."
     },
     {
       "lemme": "أَخْسَر",
