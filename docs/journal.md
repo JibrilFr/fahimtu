@@ -2,6 +2,16 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 (soir) — Finitions : dernières remarques et nouvelles demandes
+
+L'utilisateur a validé les choix n° 4 à 9 et demandé de corriger toutes les remarques restantes, plus quelques finitions (cahier des charges §16, « Décisions du 16/12/2026 au soir », PR #30). Quatre lots en parallèle puis deux vérifications sur l'émulateur :
+- **Coran, fiche, son** (PR #31) : le son d'un mot s'arrête quand on quitte l'appli (la récitation continue) ; un seul toucher sur un autre mot ouvre sa fiche ; « Annuler » n'efface plus la note ; boutons de la fiche toujours au même endroit ; « Ma note » plus haut ; liste des sourates (légende, marges, nom arabe aligné).
+- **Réglages et sons** (PR #32) : réglages en sous-pages (« Affichage et thème » avec l'effet de flou), mise en avant d'un réglage, « Pas de connexion » en mode avion, import vérifié d'abord, sourates commencées visibles, rappel autorisé en veille profonde.
+- **Navigation** (PR #33) : retour prédictif d'Android (la fiche suit le geste), écrans qui se ferment avec l'animation inverse, changement d'onglet animé, nom « Mots » dans la mini-pilule, zone protégée autour de la barre du bas, retour au bon écran après une fermeture par Android, capsule lisible en clair ; ancien écran des sourates retiré.
+- **Données et contenu** (PR #34) : « Allah (Dieu) », typographie des traductions et versets d'exemple mieux répartis (base reconstruite), petits mots collés sans long trait, précisions « gorge / appuyé » dans l'Alphabet, jeux préparés hors du fil principal. Nouveau choix à valider n° 4 (typographie des traductions de QuranEnc).
+- **Vérifications 5 et 6** (PR #35, #36) : textes superposés pendant l'ouverture des écrans, légende des sourates, dialogues d'arrêt dans le même ordre, raccourci Pluriels qui revient à Jeux, touchers non bloqués pendant une fermeture, en-tête de sourate, aperçu de بِسْمِ, grille de l'Alphabet.
+- Les 21 remarques mineures restantes de l'audit sont traitées (bilan mis à jour dans `docs/audit-ecrans.md`). Nouvelle version installée sur le téléphone.
+
 ## 16/12/2026 — Vérifications sur l'émulateur et bilan de l'audit
 
 Quatre passages de vérification sur l'émulateur, l'un après l'autre, chacun corrigeant ce qu'il trouvait (PR #24, #25, #27, #28), et un bilan remarque par remarque de l'audit (PR #26).
