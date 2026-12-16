@@ -1,0 +1,119 @@
+package io.github.jibrilfr.fahimtu.rappel
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import io.github.jibrilfr.fahimtu.MainActivity
+import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.appli
+import io.github.jibrilfr.fahimtu.revision.Jour
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+
+/**
+ * Rappel quotidien (cahier des charges, §11) : un seul par jour, jamais si la séance du jour est faite.
+ * Heure automatique : la médiane des débuts de séance des deux dernières semaines, 18 h avant 3 séances.
+ */
+object Rappel {
+    private const val CANAL = "rappel_quotidien"
+    private const val HEURE_PAR_DEFAUT = 18 * 60
+    private const val FENETRE_MS = 15 * 60 * 1000L
+
+    /** Heure du rappel en minutes après minuit. */
+    fun heure(context: Context): Int {
+        context.appli.reglages.valeur.rappelHeureFixe?.let { return it }
+        val depuis = System.currentTimeMillis() - 14L * 24 * 3600 * 1000
+        val minutes = context.appli.progression.debutsDeSeance(depuis).map {
+            val t = LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault())
+            // Une séance à 1 h du matin compte comme « tard le soir » (25 h) pour la médiane.
+            val m = t.hour * 60 + t.minute
+            if (t.hour < Jour.HEURE_DE_BASCULE) m + 24 * 60 else m
+        }.sorted()
+        if (minutes.size < 3) return HEURE_PAR_DEFAUT
+        val mediane = if (minutes.size % 2 == 1) minutes[minutes.size / 2]
+        else (minutes[minutes.size / 2 - 1] + minutes[minutes.size / 2]) / 2
+        return mediane % (24 * 60)
+    }
+
+    /** (Re)programme le prochain rappel, ou l'annule s'il est désactivé. */
+    fun programmer(context: Context) {
+        val alarmes = context.getSystemService(AlarmManager::class.java) ?: return
+        val intention = intention(context)
+        alarmes.cancel(intention)
+        if (!context.appli.reglages.valeur.rappelActif) return
+        val h = heure(context)
+        val zone = ZoneId.systemDefault()
+        var moment = LocalDate.now().atTime(LocalTime.of(h / 60, h % 60))
+        if (!moment.isAfter(LocalDateTime.now())) moment = moment.plusDays(1)
+        val ms = moment.atZone(zone).toInstant().toEpochMilli()
+        alarmes.setWindow(AlarmManager.RTC_WAKEUP, ms, FENETRE_MS, intention)
+    }
+
+    fun creerCanal(context: Context) {
+        val canal = NotificationChannel(CANAL, "Rappel quotidien", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Un rappel par jour pour ta séance de mots"
+        }
+        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(canal)
+    }
+
+    fun notificationsPermises(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    internal fun notifier(context: Context) {
+        val app = context.appli
+        val aujourdhui = Jour.aujourdhui()
+        if (aujourdhui in app.progression.joursActifs.value) return
+        if (!notificationsPermises(context)) return
+        val aReviser = app.progression.cartes.value.values.count { it.aReviser(aujourdhui) }
+        val texte = if (aReviser > 0) "$aReviser mots à revoir, et de nouveaux mots à découvrir."
+        else "De nouveaux mots t'attendent."
+        creerCanal(context)
+        val ouvrir = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notif = NotificationCompat.Builder(context, CANAL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("C'est l'heure de ta séance")
+            .setContentText(texte)
+            .setContentIntent(ouvrir)
+            .setAutoCancel(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(1, notif)
+        } catch (_: SecurityException) {
+            // Permission retirée entre-temps : on ne fait rien.
+        }
+    }
+
+    private fun intention(context: Context) = PendingIntent.getBroadcast(
+        context, 0, Intent(context, RecepteurRappel::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+}
+
+class RecepteurRappel : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        Rappel.notifier(context)
+        Rappel.programmer(context)
+    }
+}
+
+class RecepteurDemarrage : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) Rappel.programmer(context)
+    }
+}

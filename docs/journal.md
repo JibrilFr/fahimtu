@@ -2,6 +2,28 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Phase 1 : le socle de l'appli
+
+- **Projet Android créé dans `appli/`** : Kotlin, Jetpack Compose, Material 3 Expressive (BOM 2026.12.00, Material 3 1.5.0), Haze 2.2 pour le verre dépoli, Gradle 9.9.4, AGP 9.5.3, compilé pour Android 17.2, minimum Android 8.
+  - Identifiant `io.github.jibrilfr.fahimtu` ; la version installée depuis le PC est `…fahimtu.dev`, nommée « Fahimtu (dev) ».
+  - La base du pipeline est copiée dans l'APK à la construction (tâche Gradle `copierBaseMots`), puis sur le téléphone au premier lancement.
+  - Police Amiri Quran (OFL) ajoutée au dépôt, avec sa licence dans `appli/licences/`.
+- **Écrans faits :**
+  - onboarding (bienvenue, alphabet, phonétique, objectif, rythme, modules) ;
+  - barre flottante en pilule de verre, avec la pastille qui glisse et le « +1 » sur Mots après « Garder » ;
+  - Accueil : progression avec l'indicateur ondulé, séance du jour, prochains nouveaux mots, première leçon ;
+  - séance : cartes de révision qui se retournent (Su / Pas su), nouveaux mots présentés par 5 puis petit quiz, écran de fin, proposition du rappel ;
+  - Mots : recherche (arabe sans voyelles, français, phonétique), Mes mots / Ma liste / Tous les mots, compteurs, filtres nature et thème ;
+  - fiche d'un mot dans un panneau en verre avec poignée : sens selon le contexte, formes, racine, famille, versets avec le mot surligné, note personnelle, signaler une erreur ;
+  - leçon « Les petits mots collés », liste des versets d'un mot, Ma progression ;
+  - Réglages complets (sauf récitateur et téléchargements, qui viennent avec l'audio), export / import de la progression, crédits et licences ;
+  - Jeux, Coran et Alphabet : écran « Bientôt disponible ».
+- **Révision : FSRS-6** (`revision/Fsrs.kt`), avec la journée qui finit à 4 h. Rappel quotidien à heure automatique (médiane des séances) ou fixe.
+- **Tests :** 8 tests unitaires (FSRS, file des nouveaux mots, série, recherche). Testé sur l'émulateur (Android 17) et installé sur le téléphone de l'utilisateur (Samsung, Android 17) par débogage sans fil.
+- **Pipeline :** nouvelle table `occurrence` (toutes les places de chaque mot, y compris les pronoms collés) et colonne `lemme.exemple` (verset d'exemple de chaque mot).
+- **Choix faits en autonomie** : 11 points dans `docs/choix-a-valider.md`.
+- Bon à savoir : le PATH de Windows contient une entrée avec un guillemet en trop (`C:\Program Files\PowerToys\bin"`), qui empêche Gradle de lancer les tests. On lance Gradle avec un PATH nettoyé (voir `CLAUDE.md`).
+
 ## 16/12/2026 — Questions de la phase 1
 
 - **Décisions prises avec l'utilisateur pour la phase 1** (cahier des charges, §16) : FSRS, tests sur son téléphone et sur l'émulateur avec un point à chaque gros écran, onglets Jeux et Coran visibles avec « Bientôt disponible », Hamidullah sous les versets d'exemple en attendant, identifiant `io.github.jibrilfr.fahimtu`, APK pour l'ami reporté à la phase 7.
