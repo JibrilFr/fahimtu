@@ -1,15 +1,20 @@
 package io.github.jibrilfr.fahimtu.ui.jeux
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,25 +23,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -44,21 +53,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.donnees.Categorie
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
+import io.github.jibrilfr.fahimtu.ui.TypeSeance
+import io.github.jibrilfr.fahimtu.ui.composants.ListeChoix
 import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
+import io.github.jibrilfr.fahimtu.ui.nombre
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 fun TypeJeu.icone(): ImageVector = when (this) {
     TypeJeu.CARTES -> Icons.Rounded.Style
@@ -72,182 +90,273 @@ fun TypeJeu.icone(): ImageVector = when (this) {
     TypeJeu.FORMES -> Icons.Rounded.Extension
 }
 
-/** Nombre minimum de mots pour lancer une partie (il faut au moins 5 mots pour Paires). */
-const val MOTS_MINIMUM = 5
+/** Pourquoi un jeu ne se lance pas, et ce que fait sa tuile au toucher. */
+private sealed interface Blocage {
+    val raison: String
+    /** Il manque quelque chose à télécharger ou à activer : la tuile y mène. */
+    data class AFaire(override val raison: String, val action: () -> Unit) : Blocage
+    /** Il manque des mots : la tuile le redit et propose « Tous les mots ». */
+    data class Mots(override val raison: String) : Blocage
+}
 
-/** Onglet Jeux (cahier des charges, §8) : « Avec : Mes mots ▾ », le nombre de questions, puis une tuile par jeu. */
+/**
+ * Onglet Jeux (cahier des charges, §8 et §16) : le titre « Choisis un jeu », la puce « Avec : Mes mots ▾ » qui ouvre
+ * le panneau des choix (mots, filtre, nombre de questions), puis une tuile par jeu.
+ */
 @Composable
 fun EcranJeux() {
     val ctx = LocalContexte.current
     val context = LocalContext.current
     val cartes by ctx.progression.cartes.collectAsStateWithLifecycle()
     val reglages by ctx.reglages.reglages.collectAsStateWithLifecycle()
+    // Suit les téléchargements : la tuile Écoute se débloque dès que le pack son est installé.
+    val revisionSons by ctx.telechargements.revision.collectAsStateWithLifecycle()
     var source by rememberSaveable { mutableStateOf("mes") }
     var nombre by rememberSaveable { mutableStateOf(10) }
+    var panneau by rememberSaveable { mutableStateOf(false) }
     val mots = remember(source, cartes) { SourceMots.mots(source, ctx.base, cartes) }
     val themes = remember(ctx.base) { ctx.base.mots.mapNotNull { it.theme }.distinct().sorted() }
-    val audio = remember(reglages) { ctx.audioMotsDisponible() }
+    val audio = remember(revisionSons) { ctx.audioMotsDisponible() }
+    // Les jeux qui manquent de mots jouables (racine, pluriel, son…), calculés hors du fil principal.
+    val manques by produceState<Map<TypeJeu, String>>(emptyMap(), mots, audio) {
+        value = withContext(Dispatchers.IO) {
+            TypeJeu.entries.mapNotNull { jeu ->
+                Jeux.manque(jeu, mots, ctx.base) { id -> audio && ctx.lecteur.fichierMot(id).exists() }?.let { jeu to it }
+            }.toMap()
+        }
+    }
+    val tousSansFiltre = SourceMots.base(source) == "tous" && SourceMots.filtre(source) == null
 
-    fun raison(jeu: TypeJeu): String? = when {
-        jeu == TypeJeu.ECOUTE && !audio -> "Touche ici pour télécharger le pack son « Mots »"
-        jeu == TypeJeu.PLURIELS && !reglages.modulePluriels -> "Active le module Pluriels dans les Réglages"
-        jeu == TypeJeu.FORMES && !reglages.moduleFormes -> "Active le module Formes des verbes dans les Réglages"
-        mots.size < MOTS_MINIMUM -> null // message global plus bas
-        else -> null
+    fun blocage(jeu: TypeJeu): Blocage? = when {
+        jeu == TypeJeu.ECOUTE && !audio -> Blocage.AFaire("Télécharge le pack son « Mots » : touche ici") { ctx.ouvrirSons("mots") }
+        jeu == TypeJeu.PLURIELS && !reglages.modulePluriels ->
+            Blocage.AFaire("Active le module Pluriels dans les Réglages : touche ici") { ctx.nav.ouvrir(Ecran.Reglages) }
+        jeu == TypeJeu.FORMES && !reglages.moduleFormes ->
+            Blocage.AFaire("Active le module Formes des verbes dans les Réglages : touche ici") { ctx.nav.ouvrir(Ecran.Reglages) }
+        mots.size < MOTS_MINIMUM -> Blocage.Mots("Il te faut au moins $MOTS_MINIMUM mots")
+        else -> manques[jeu]?.let { Blocage.Mots(it) }
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+    // Les jeux disponibles d'abord, puis ceux qui ne le sont pas.
+    val jeux = TypeJeu.entries.map { it to blocage(it) }.sortedBy { it.second != null }
+
+    LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp, bottom = 128.dp,
         ),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(span = { GridItemSpan(2) }) { TitreEcran("Jeux", Modifier.padding(start = 4.dp, bottom = 4.dp)) }
-        item(span = { GridItemSpan(2) }) {
-            Column {
-                // 1. Quels mots : trois choix expliqués, en tuiles à coche.
-                val bases = SourceMots.BASES
-                io.github.jibrilfr.fahimtu.ui.composants.ListeChoix(
-                    bases.map { it.second to it.third }, bases.indexOfFirst { it.first == SourceMots.base(source) }.coerceAtLeast(0),
-                ) { i -> source = bases[i].first + (SourceMots.filtre(source)?.let { "|$it" } ?: "") }
-                Spacer(Modifier.height(10.dp))
-                // 2. Un filtre en option, et le nombre de questions.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ChoixFiltre(SourceMots.filtre(source), themes) { f ->
-                        source = SourceMots.base(source) + (f?.let { "|$it" } ?: "")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    SingleChoiceSegmentedButtonRow {
-                        listOf(10, 20).forEachIndexed { i, n ->
-                            SegmentedButton(nombre == n, { nombre = n }, SegmentedButtonDefaults.itemShape(i, 2)) { Text("$n") }
+        item { TitreEcran("Choisis un jeu", Modifier.padding(start = 4.dp)) }
+        item { PuceSource(source, nombre, mots.size) { panneau = true } }
+        if (mots.size < MOTS_MINIMUM) item { PasAssezDeMots(source, mots.size) { source = it } }
+        // Deux tuiles par rangée, de même hauteur.
+        items(jeux.chunked(2)) { rangee ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                rangee.forEach { (jeu, b) ->
+                    val taille = if (jeu == TypeJeu.PAIRES) nombre else 0
+                    val record = if (jeu == TypeJeu.SPRINT || jeu == TypeJeu.PAIRES) Jeux.record(context, jeu, taille) else null
+                    Tuile(jeu, nombre, b, record, Modifier.weight(1f)) {
+                        when (b) {
+                            null -> ctx.nav.ouvrir(Ecran.Jeu(jeu, source, nombre))
+                            is Blocage.AFaire -> b.action()
+                            is Blocage.Mots ->
+                                if (tousSansFiltre) ctx.message(b.raison)
+                                else ctx.message("${b.raison} parmi ces mots", "Tous les mots") { source = "tous" }
                         }
                     }
-                    Spacer(Modifier.width(6.dp))
-                    Text("questions", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (mots.size < MOTS_MINIMUM) PasAssezDeMots(source, mots.size) { source = it }
-            }
-        }
-        // Les jeux indisponibles (module désactivé, pack son absent) passent en bas.
-        val jeux = TypeJeu.entries.sortedBy { raison(it) != null }
-        items(jeux) { jeu ->
-            val r = raison(jeu)
-            val possible = r == null && mots.size >= MOTS_MINIMUM
-            val record = if (jeu == TypeJeu.SPRINT || jeu == TypeJeu.PAIRES) Jeux.record(context, jeu) else null
-            // Écoute sans pack son : la tuile mène directement au bon pack.
-            val sansSon = jeu == TypeJeu.ECOUTE && !audio
-            Tuile(jeu, r, record, possible || sansSon) {
-                if (sansSon) ctx.ouvrirSons("mots") else ctx.nav.ouvrir(Ecran.Jeu(jeu, source, nombre))
+                if (rangee.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
+
+    if (panneau) {
+        PanneauSource(
+            source, nombre, themes,
+            choisirSource = { source = it }, choisirNombre = { nombre = it }, fermer = { panneau = false },
+        )
+    }
 }
 
-/** Durée indicative d'une partie de 10 questions. */
-private fun TypeJeu.duree(): String = when (this) {
-    TypeJeu.SPRINT -> "1 min"
-    TypeJeu.PAIRES -> "~1 min"
-    TypeJeu.CARTES, TypeJeu.CONTEXTE -> "~3 min"
-    else -> "~2 min"
+/** Durée indicative d'une partie. */
+private fun TypeJeu.duree(nombre: Int): String {
+    val facteur = if (nombre >= 20) 2 else 1
+    return when (this) {
+        TypeJeu.SPRINT -> "1 min"
+        TypeJeu.PAIRES -> "~$facteur min"
+        TypeJeu.CARTES, TypeJeu.CONTEXTE -> "~${3 * facteur} min"
+        else -> "~${2 * facteur} min"
+    }
 }
 
-/** Le filtre en option : palier, nature ou thème, dans un panneau en sections. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** La puce « Avec : Mes mots ▾ » : ce qu'on a choisi, en clair, sur des lignes qui peuvent passer à la ligne. */
 @Composable
-private fun ChoixFiltre(filtre: String?, themes: List<String>, choisir: (String?) -> Unit) {
-    var ouvert by remember { mutableStateOf(false) }
-    androidx.compose.material3.FilterChip(
-        selected = filtre != null,
-        onClick = { ouvert = true },
-        label = { Text(filtre?.let { SourceMots.libelleFiltre(it) } ?: "Filtrer") },
-        trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, null) },
-    )
-    if (ouvert) {
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ouvert = false }) {
-            androidx.compose.foundation.lazy.LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
-                fun section(titre: String, cles: List<String?>) {
-                    item { Text(titre, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp, start = 4.dp)) }
-                    item {
-                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            cles.forEach { k ->
-                                androidx.compose.material3.FilterChip(
-                                    selected = k == filtre, onClick = { choisir(k); ouvert = false },
-                                    label = { Text(k?.let { SourceMots.libelleFiltre(it) } ?: "Aucun filtre") },
-                                )
-                            }
+private fun PuceSource(source: String, nombreQuestions: Int, nombreMots: Int, ouvrir: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.clip(RoundedCornerShape(20.dp)).background(c.secondaryContainer)
+            .clickable(onClickLabel = "Changer les mots du jeu", onClick = ouvrir)
+            .padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f, fill = false)) {
+            Text("Avec : " + SourceMots.libelle(source), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
+            Text("${nombre(nombreMots, "mot")} · ${nombre(nombreQuestions, "question")}", style = MaterialTheme.typography.bodySmall,
+                color = c.onSecondaryContainer)
+        }
+        Spacer(Modifier.width(4.dp))
+        Icon(Icons.Rounded.ArrowDropDown, null, tint = c.onSecondaryContainer)
+    }
+}
+
+/** Le panneau de la puce : avec quels mots (expliqués), le nombre de questions, puis un filtre en option. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun PanneauSource(
+    source: String,
+    nombre: Int,
+    themes: List<String>,
+    choisirSource: (String) -> Unit,
+    choisirNombre: (Int) -> Unit,
+    fermer: () -> Unit,
+) {
+    val filtre = SourceMots.filtre(source)
+    fun avecFiltre(f: String?) = SourceMots.base(source) + (f?.let { "|$it" } ?: "")
+    ModalBottomSheet(onDismissRequest = fermer) {
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+            item {
+                Text("Avec quels mots ?", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, bottom = 16.dp))
+                val bases = SourceMots.BASES
+                ListeChoix(bases.map { it.second to it.third }, bases.indexOfFirst { it.first == SourceMots.base(source) }.coerceAtLeast(0)) { i ->
+                    choisirSource(bases[i].first + (filtre?.let { "|$it" } ?: ""))
+                }
+            }
+            item {
+                TitrePanneau("Nombre de questions")
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(10, 20).forEachIndexed { i, n ->
+                        SegmentedButton(nombre == n, { choisirNombre(n) }, SegmentedButtonDefaults.itemShape(i, 2), Modifier.weight(1f)) {
+                            Text("$n questions")
                         }
                     }
                 }
-                section("Tous", listOf(null))
-                section("Par palier", listOf("p80", "p90", "p95"))
-                section("Par nature", Categorie.entries.map { "c:${it.name}" })
-                section("Par thème", themes.map { "t:$it" })
+                Text("Le Sprint dure toujours 1 minute.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
+            }
+            item {
+                TitrePanneau("Filtrer (si tu veux)")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = filtre == null, onClick = { choisirSource(avecFiltre(null)) }, label = { Text("Aucun filtre") })
+                }
+            }
+            fun section(titre: String, explication: String?, cles: List<String>) {
+                item {
+                    TitrePanneau(titre, petit = true)
+                    if (explication != null) {
+                        Text(explication, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        cles.forEach { k ->
+                            FilterChip(selected = k == filtre, onClick = { choisirSource(avecFiltre(k)) }, label = { Text(SourceMots.libelleCourt(k)) })
+                        }
+                    }
+                }
+            }
+            section("Les mots les plus fréquents", "Les mots qui, à eux seuls, font 80 %, 90 % ou 95 % du texte du Coran", listOf("p80", "p90", "p95"))
+            section("Par nature", null, Categorie.entries.map { "c:${it.name}" })
+            section("Par thème", null, themes.map { "t:$it" })
+            item {
+                Button(onClick = fermer, modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp)) { Text("C'est bon") }
             }
         }
     }
 }
 
-/** Pas assez de mots : on dit pourquoi, et on propose quoi faire. */
+@Composable
+private fun TitrePanneau(texte: String, petit: Boolean = false) {
+    Text(
+        texte,
+        style = if (petit) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = if (petit) 12.dp else 20.dp, bottom = 6.dp, start = 4.dp),
+    )
+}
+
+/** Pas assez de mots : on dit pourquoi, et on propose quoi faire (boutons l'un sous l'autre, en pleine largeur). */
 @Composable
 private fun PasAssezDeMots(source: String, n: Int, changer: (String) -> Unit) {
     val ctx = LocalContexte.current
+    val base = SourceMots.base(source)
+    val filtre = SourceMots.filtre(source)
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer).padding(18.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             when {
-                SourceMots.base(source) == "mes" && SourceMots.filtre(source) == null ->
-                    "Tu n'as pas encore vu assez de mots pour jouer (il en faut $MOTS_MINIMUM)."
-                SourceMots.base(source) == "garde" && SourceMots.filtre(source) == null ->
-                    "Tu as gardé $n mot${if (n > 1) "s" else ""} : il en faut au moins $MOTS_MINIMUM pour jouer."
-                else -> "Seulement $n mot${if (n > 1) "s" else ""} avec ce choix : il en faut au moins $MOTS_MINIMUM."
+                base == "mes" && filtre == null -> "Tu n'as pas encore vu assez de mots pour jouer (il en faut $MOTS_MINIMUM)."
+                base == "garde" && filtre == null -> "Tu as gardé ${nombre(n, "mot")} : il en faut au moins $MOTS_MINIMUM pour jouer."
+                else -> "Seulement ${nombre(n, "mot")} avec ce choix : il en faut au moins $MOTS_MINIMUM."
             },
             color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (SourceMots.base(source) == "mes") {
-                androidx.compose.material3.Button(onClick = { ctx.nav.ouvrir(Ecran.Seance(io.github.jibrilfr.fahimtu.ui.TypeSeance.TOUT)) }) {
-                    Text("Faire une séance")
-                }
-            }
-            androidx.compose.material3.OutlinedButton(onClick = { changer("tous" + (SourceMots.filtre(source)?.let { "|$it" } ?: "")) }) {
+        if (base == "mes" && filtre == null) {
+            Button(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.TOUT)) }, Modifier.fillMaxWidth()) { Text("Faire une séance") }
+        }
+        if (base != "tous") {
+            OutlinedButton(onClick = { changer("tous" + (filtre?.let { "|$it" } ?: "")) }, Modifier.fillMaxWidth()) {
                 Text("Jouer avec tous les mots")
             }
+        } else if (filtre != null) {
+            OutlinedButton(onClick = { changer("tous") }, Modifier.fillMaxWidth()) { Text("Jouer avec tous les mots, sans filtre") }
         }
     }
 }
 
+/**
+ * La tuile d'un jeu. Disponible : pleine, en couleur. Indisponible : nettement grisée (sans fond, contour, cadenas),
+ * avec sa raison bien lisible (couleur « onSurfaceVariant », pas de transparence : contraste ≥ 4,5:1).
+ */
 @Composable
-private fun Tuile(jeu: TypeJeu, raison: String?, record: Int?, possible: Boolean, lancer: () -> Unit) {
+private fun Tuile(jeu: TypeJeu, nombre: Int, blocage: Blocage?, record: Int?, modifier: Modifier, toucher: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    val dispo = blocage == null
+    val forme = RoundedCornerShape(28.dp)
     Column(
-        Modifier.fillMaxWidth().heightIn(min = 150.dp).clip(RoundedCornerShape(28.dp))
-            .background(if (possible) c.surfaceContainerLow else c.surfaceContainerLow.copy(alpha = 0.6f))
-            .clickable(enabled = possible, onClick = lancer)
-            .padding(16.dp)
-            .alpha(if (possible) 1f else 0.55f),
+        modifier.fillMaxHeight().heightIn(min = 150.dp).clip(forme)
+            .then(if (dispo) Modifier.background(c.surfaceContainerHigh) else Modifier.border(1.dp, c.outline, forme))
+            .clickable(role = Role.Button, onClickLabel = if (dispo) "Jouer" else null, onClick = toucher)
+            .semantics { if (!dispo) stateDescription = "Indisponible" }
+            .padding(16.dp),
     ) {
-        Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(c.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) { Icon(jeu.icone(), null, tint = c.onPrimaryContainer) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dispo) c.primaryContainer else c.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) { Icon(jeu.icone(), null, tint = if (dispo) c.onPrimaryContainer else c.onSurfaceVariant) }
+            if (!dispo) {
+                Spacer(Modifier.weight(1f))
+                Icon(Icons.Rounded.Lock, null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            }
+        }
         Spacer(Modifier.height(12.dp))
-        Text(jeu.titre, style = MaterialTheme.typography.titleMedium)
-        Text(raison ?: jeu.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-        if (raison == null) Text(jeu.duree(), style = MaterialTheme.typography.labelSmall, color = c.primary, modifier = Modifier.padding(top = 4.dp))
+        Text(jeu.titre, style = MaterialTheme.typography.titleMedium, color = if (dispo) c.onSurface else c.onSurfaceVariant)
+        if (blocage == null) {
+            Text(jeu.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            Text(jeu.duree(nombre), style = MaterialTheme.typography.labelSmall, color = c.primary, modifier = Modifier.padding(top = 4.dp))
+        } else {
+            Text(blocage.raison, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        }
         if (record != null) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.EmojiEvents, null, Modifier.size(16.dp), tint = c.primary)
                 Spacer(Modifier.width(4.dp))
-                Text(Jeux.formaterRecord(jeu, record), style = MaterialTheme.typography.labelMedium, color = c.primary)
+                Text("Record : " + Jeux.formaterRecord(jeu, record), style = MaterialTheme.typography.labelMedium, color = c.primary,
+                    textAlign = TextAlign.Start)
             }
         }
     }
