@@ -94,7 +94,7 @@ import kotlin.math.roundToInt
  * On le ferme en tirant la poignée vers le bas, ou en touchant à côté.
  */
 @Composable
-fun PanneauFiche(motId: Int, etatFlou: HazeState?, surFermer: () -> Unit) {
+fun PanneauFiche(motId: Int, depuis: Reference?, etatFlou: HazeState?, surFermer: () -> Unit) {
     val scope = rememberCoroutineScope()
     val densite = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -102,7 +102,9 @@ fun PanneauFiche(motId: Int, etatFlou: HazeState?, surFermer: () -> Unit) {
         val haut = with(densite) { WindowInsets.statusBars.getTop(this) + 8.dp.toPx() }
         val decalage = remember { Animatable(hauteur) }
         val ressort = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
-        LaunchedEffect(Unit) { decalage.animateTo(haut, ressort) }
+        // Ouverte depuis le Coran : d'abord un aperçu réduit (le verset reste visible), on tire la poignée pour la fiche complète.
+        val apercu: Float? = remember(depuis != null, hauteur) { if (depuis != null) hauteur * 0.5f else null }
+        LaunchedEffect(Unit) { decalage.animateTo(apercu ?: haut, ressort) }
 
         fun fermer() {
             scope.launch {
@@ -120,9 +122,23 @@ fun PanneauFiche(motId: Int, etatFlou: HazeState?, surFermer: () -> Unit) {
         // Se ferme seulement si on l'a descendue au-delà de la moitié de l'écran (ou lancée fort et déjà bien descendue) :
         // un petit glissement involontaire la fait simplement remonter.
         fun relacher(vitesse: Float) {
-            val descente = (decalage.value - haut) / (hauteur - haut)
-            if (descente > 0.5f || (vitesse > 3000f && descente > 0.2f)) fermer()
-            else scope.launch { decalage.animateTo(haut, ressort) }
+            val pos = decalage.value
+            if (apercu == null) {
+                val descente = (pos - haut) / (hauteur - haut)
+                if (descente > 0.5f || (vitesse > 3000f && descente > 0.2f)) fermer()
+                else scope.launch { decalage.animateTo(haut, ressort) }
+                return
+            }
+            val sousApercu = (pos - apercu) / (hauteur - apercu)
+            val cible = when {
+                sousApercu > 0.5f || (vitesse > 3000f && sousApercu > 0.15f) -> null
+                pos >= apercu -> apercu
+                vitesse < -800f -> haut
+                vitesse > 800f -> apercu
+                pos - haut < apercu - pos -> haut
+                else -> apercu
+            }
+            if (cible == null) fermer() else scope.launch { decalage.animateTo(cible, ressort) }
         }
         // Glisser vers le bas n'importe où sur la fiche : le contenu remonte d'abord, puis le panneau descend.
         val defilementImbrique = remember {
@@ -176,7 +192,7 @@ fun PanneauFiche(motId: Int, etatFlou: HazeState?, surFermer: () -> Unit) {
             ) {
                 Box(Modifier.width(40.dp).height(5.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)))
             }
-            ContenuFiche(motId, Modifier.weight(1f))
+            ContenuFiche(motId, depuis, Modifier.weight(1f))
         }
     }
 }
@@ -191,7 +207,7 @@ private class DonneesFiche(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ContenuFiche(motId: Int, modifier: Modifier = Modifier) {
+fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Modifier) {
     val ctx = LocalContexte.current
     val mot = ctx.base.mot(motId) ?: return
     val cartes by ctx.progression.cartes.collectAsStateWithLifecycle()
@@ -213,6 +229,11 @@ fun ContenuFiche(motId: Int, modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 48.dp)) {
+        // ---------------------------------------------------------------- le mot tel qu'il est écrit dans le verset
+        if (depuis != null) {
+            io.github.jibrilfr.fahimtu.ui.coran.BlocMotDuVerset(depuis)
+            TitreBloc("Forme de base")
+        }
         // ---------------------------------------------------------------- forme de base
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             TexteArabe(mot.arabe, taille = 52f, couleur = couleurNature)

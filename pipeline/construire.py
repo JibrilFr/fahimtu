@@ -288,6 +288,23 @@ def main():
             meilleur[lid] = (cle_tri, f"{s}:{a}:{w}")
     db.executemany("UPDATE lemme SET exemple = ? WHERE id = ?", [(v[1], lid) for lid, v in meilleur.items()])
 
+    # Minutage mot par mot de la récitation d'Alafasy (préparé par pipeline/audio/minutage.py) :
+    # temps relatifs au fichier MP3 de chaque verset. Sert à allumer chaque mot pendant la récitation.
+    fichier_minutage = BUILD / "audio" / "minutage_alafasy.json"
+    if fichier_minutage.exists():
+        print("Minutage de la récitation…")
+        mn = json.loads(fichier_minutage.read_text(encoding="utf-8"))
+        db.execute("CREATE TABLE minutage_verset (recitateur TEXT, sourate INTEGER, verset INTEGER, debut INTEGER, fin INTEGER, mots TEXT,"
+                   " PRIMARY KEY (recitateur, sourate, verset))")
+        db.execute("INSERT INTO meta VALUES ('minutage_url', ?)", (mn.get("url_modele"),))
+        lignes_mn = []
+        for so, d in mn["sourates"].items():
+            for i, (debut, fin, mots_v) in enumerate(d["versets"]):
+                # mots : « position,début,fin;… » (compact, lu par l'appli)
+                compact = ";".join(f"{m[0]},{m[1]},{m[2]}" for m in mots_v)
+                lignes_mn.append(("alafasy", int(so), i + 1, debut, fin, compact))
+        db.executemany("INSERT INTO minutage_verset VALUES (?, ?, ?, ?, ?, ?)", lignes_mn)
+
     db.executemany("INSERT INTO morceau VALUES (?, ?, ?, ?, ?)",
                    [(k, e["type"], e.get("arabe"), e["nom"], e["explication"]) for k, e in morceaux.items()])
     db.commit()

@@ -27,10 +27,12 @@ enum class TypeSeance { TOUT, REVISER, APPRENDRE }
 /** Les écrans qui s'ouvrent par-dessus les onglets. */
 sealed interface Ecran {
     data class Seance(val type: TypeSeance) : Ecran
-    data class Fiche(val motId: Int) : Ecran
+    /** [depuis] : le mot tel qu'il est écrit dans un verset (fiche ouverte depuis le Coran, en aperçu). */
+    data class Fiche(val motId: Int, val depuis: io.github.jibrilfr.fahimtu.donnees.Reference? = null) : Ecran
     data class Versets(val motId: Int) : Ecran
     data class Jeu(val jeu: io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu, val source: String, val nombre: Int) : Ecran
     data object Reglages : Ecran
+    data object Sourates : Ecran
     data object MaProgression : Ecran
     data object LeconPetitsMots : Ecran
     data object APropos : Ecran
@@ -55,6 +57,11 @@ class Navigateur {
     }
 
     fun fermerTout() = pile.clear()
+
+    /** Remplace l'écran du dessus (mot suivant du verset dans la fiche). */
+    fun remplacer(e: Ecran) {
+        if (pile.isNotEmpty()) pile[pile.lastIndex] = e else pile.add(e)
+    }
 
     /** Retour arrière : écran ouvert, sinon retour à l'Accueil. Faux s'il n'y a plus rien à faire. */
     fun retour(): Boolean = when {

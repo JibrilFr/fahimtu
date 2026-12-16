@@ -73,3 +73,19 @@ enum class Statut(val libelle: String) {
     EN_COURS("En cours"),
     SU("Su"),
 }
+
+/** Un morceau d'un mot du Coran : préfixe, mot de base ou suffixe (cahier des charges, §7). */
+data class Piece(val forme: String, val role: String, val cle: String?, val motId: Int?)
+
+/** Un mot tel qu'il est écrit dans un verset. */
+data class MotCoran(
+    val reference: Reference,
+    val forme: String,
+    val motId: Int,
+    val pieces: List<Piece>,
+    /** Sens de ce mot dans ce verset (mot à mot français de QUL). */
+    val sensIci: String?,
+)
+
+/** Minutage d'un verset récité : début et fin du verset, et de chaque mot (ms, relatifs au fichier du verset). */
+data class MinutageVerset(val debut: Int, val fin: Int, val mots: List<Triple<Int, Int, Int>>)
