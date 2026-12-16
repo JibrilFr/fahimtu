@@ -18,7 +18,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "N’apparaît qu’au présent ; forme de dictionnaire : رَجَا. أُولَٰئِكَ يَرْجُونَ رَحْمَتَ اللَّهِ « ceux-là espèrent la miséricorde d’Allah » (2:218). Souvent nié : لَا يَرْجُونَ لِقَاءَنَا « ceux qui n’espèrent pas Notre rencontre » (10:7), c.-à-d. qui ne croient pas au Jugement. Kazimirski donne aussi « craindre », sens retenu par certains en 71:13."
+      "note": "N’apparaît qu’au présent ; forme de dictionnaire : رَجَا. أُولَٰئِكَ يَرْجُونَ رَحْمَتَ اللَّهِ « ceux-là espèrent la miséricorde d’Allah » (2:218). Souvent nié : لَا يَرْجُونَ لِقَاءَنَا « ceux qui n’espèrent pas Notre rencontre » (10:7), c.-à-d. qui ne croient pas au Jugement.",
+      "note_interne": "Kazimirski donne aussi « craindre », sens retenu par certains en 71:13."
     },
     {
       "lemme": "حِزْب",
@@ -54,7 +55,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme IV ; le lemme du corpus est un passif (مَا أُخْفِيَ لَهُم « ce qui leur est tenu caché », 32:17). Contraire : أَبْدَى (montrer) : إِن تُخْفُوا مَا فِي صُدُورِكُمْ أَوْ تُبْدُوهُ « que vous cachiez ce qui est dans vos poitrines ou que vous le montriez » (3:29)."
+      "note": "Forme IV. Contraire : أَبْدَى (montrer) : إِن تُخْفُوا مَا فِي صُدُورِكُمْ أَوْ تُبْدُوهُ « que vous cachiez ce qui est dans vos poitrines ou que vous le montriez » (3:29).",
+      "note_interne": "le lemme du corpus est un passif (مَا أُخْفِيَ لَهُم « ce qui leur est tenu caché », 32:17)."
     },
     {
       "lemme": "بَطْن",
@@ -109,7 +111,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Surtout dit d’Allah (11 fois sur 15), al-Halîm : Celui qui ne se hâte pas de punir (غَفُورٌ حَلِيمٌ, 2:225). Dit aussi d’Ibrâhîm (9:114, 11:75) et du fils qui lui est annoncé (37:101). QUL-fr : « très indulgent » ; Maach : « Longanime »."
+      "note": "Surtout dit d’Allah (11 fois sur 15), al-Halîm : Celui qui ne se hâte pas de punir (غَفُورٌ حَلِيمٌ, 2:225). Dit aussi d’Ibrâhîm (9:114, 11:75) et du fils qui lui est annoncé (37:101).",
+      "note_interne": "QUL-fr : « très indulgent » … Maach : « Longanime »."
     },
     {
       "lemme": "بَلَد",
@@ -163,7 +166,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme IV ; le lemme du corpus est tronqué. مَن تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ « celui que Tu fais entrer dans le Feu, Tu l’as couvert d’ignominie » (3:192) ; لَا تُخْزُونِ فِي ضَيْفِي « ne me déshonorez pas dans mes hôtes » (11:78). Même racine : خِزْي (ignominie)."
+      "note": "Forme IV. مَن تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ « celui que Tu fais entrer dans le Feu, Tu l’as couvert d’ignominie » (3:192) ; لَا تُخْزُونِ فِي ضَيْفِي « ne me déshonorez pas dans mes hôtes » (11:78). Même racine : خِزْي (ignominie).",
+      "note_interne": "le lemme du corpus est tronqué."
     },
     {
       "lemme": "سِنِين",
@@ -181,7 +185,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel de سَنَة (année), que le corpus compte à part. عَدَدَ السِّنِينَ وَالْحِسَابَ « le nombre des années et le calcul (du temps) » (10:5) ; بِضْعَ سِنِينَ « quelques années » (12:42)."
+      "note": "Pluriel de سَنَة (année). عَدَدَ السِّنِينَ وَالْحِسَابَ « le nombre des années et le calcul (du temps) » (10:5) ; بِضْعَ سِنِينَ « quelques années » (12:42).",
+      "note_interne": "que le corpus compte à part."
     },
     {
       "lemme": "إِبْلِيس",
@@ -199,7 +204,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Nom propre du Diable : le djinn (18:50) qui refusa de se prosterner devant Âdam (2:34). Maach traduit « Satan » ; ailleurs il est appelé الشَّيْطَان."
+      "note": "Nom propre du Diable : le djinn (18:50) qui refusa de se prosterner devant Âdam (2:34). Ailleurs il est appelé الشَّيْطَان.",
+      "note_interne": "Maach traduit « Satan »"
     },
     {
       "lemme": "قَدَر",
@@ -271,7 +277,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme employée avec un nom masculin : أَرْبَعَةِ أَشْهُرٍ « quatre mois » (2:226). Avec un nom féminin : أَرْبَع (أَرْبَعُ شَهَادَاتٍ, 24:6), compté à part."
+      "note": "Forme employée avec un nom masculin : أَرْبَعَةِ أَشْهُرٍ « quatre mois » (2:226). Avec un nom féminin : أَرْبَع (أَرْبَعُ شَهَادَاتٍ, 24:6)."
     },
     {
       "lemme": "سَبَب",
@@ -307,7 +313,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Du verbe وَعَظَ (exhorter). Le Coran est appelé مَوْعِظَة (10:57) ; بِالْحِكْمَةِ وَالْمَوْعِظَةِ الْحَسَنَةِ « par la sagesse et la bonne exhortation » (16:125). Le « conseil émouvant » de QUL-fr est une paraphrase."
+      "note": "Du verbe وَعَظَ (exhorter). Le Coran est appelé مَوْعِظَة (10:57) ; بِالْحِكْمَةِ وَالْمَوْعِظَةِ الْحَسَنَةِ « par la sagesse et la bonne exhortation » (16:125).",
+      "note_interne": "Le « conseil émouvant » de QUL-fr est une paraphrase."
     },
     {
       "lemme": "ارْتَدَّ",
@@ -385,7 +392,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Ce que l’on prépare pour recevoir l’hôte (Kazimirski). Le Paradis est un « accueil » de la part d’Allah (3:198, 18:107) ; par ironie, l’Enfer et ses breuvages pour les mécréants (18:102, 56:56). Même racine que نَزَلَ (descendre, faire halte)."
+      "note": "Ce que l’on prépare pour recevoir l’hôte. Le Paradis est un « accueil » de la part d’Allah (3:198, 18:107) ; par ironie, l’Enfer et ses breuvages pour les mécréants (18:102, 56:56). Même racine que نَزَلَ (descendre, faire halte).",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "الْتَقَى",
@@ -444,7 +452,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "دَلَّ عَلَى : indiquer, mener à. هَلْ أَدُلُّكُمْ عَلَىٰ تِجَارَةٍ « vous indiquerai-je un commerce… ? » (61:10). En 7:22, فَدَلَّاهُمَا بِغُرُورٍ « il les fit déchoir par tromperie » (Satan et le couple) : c’est le verbe دَلَّى (faire descendre), que le corpus range ici."
+      "note": "دَلَّ عَلَى : indiquer, mener à. هَلْ أَدُلُّكُمْ عَلَىٰ تِجَارَةٍ « vous indiquerai-je un commerce… ? » (61:10). En 7:22, فَدَلَّاهُمَا بِغُرُورٍ « il les fit déchoir par tromperie » (Satan et le couple) : c’est le verbe دَلَّى (faire descendre).",
+      "note_interne": "que le corpus range ici."
     },
     {
       "lemme": "فَحْشاء",
@@ -516,7 +525,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "N’apparaît qu’au pluriel سُرُر (singulier سَرِير) : lits de repos du Paradis où les élus s’accoudent face à face (15:47, 52:20). QUL-en traduit « trônes »."
+      "note": "N’apparaît qu’au pluriel سُرُر (singulier سَرِير) : lits de repos du Paradis où les élus s’accoudent face à face (15:47, 52:20).",
+      "note_interne": "QUL-en traduit « trônes »."
     },
     {
       "lemme": "فِضَّة",
@@ -607,7 +617,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Celui qui commet une faute, un péché : les frères de Youssouf (12:91, 12:97), Firaoun et Hâmân (28:8). QUL-fr parle d’« erreur » ; Kazimirski donne « pécheur ». Même racine : خَطِيئَة (péché)."
+      "note": "Celui qui commet une faute, un péché : les frères de Youssouf (12:91, 12:97), Firaoun et Hâmân (28:8). Même racine : خَطِيئَة (péché).",
+      "note_interne": "QUL-fr parle d’« erreur » … Kazimirski donne « pécheur »."
     },
     {
       "lemme": "شاعِر",
@@ -662,7 +673,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Celui qui s’attache au faux (بَاطِل) ou le propage. وَخَسِرَ هُنَالِكَ الْمُبْطِلُونَ « et les tenants du faux sont alors perdants » (40:78). Hamidullah : « imposteurs » ; Maach : « négateurs »."
+      "note": "Celui qui s’attache au faux (بَاطِل) ou le propage. وَخَسِرَ هُنَالِكَ الْمُبْطِلُونَ « et les tenants du faux sont alors perdants » (40:78).",
+      "note_interne": "Hamidullah : « imposteurs » … Maach : « négateurs »."
     },
     {
       "lemme": "يَبْخَسْ",
@@ -752,7 +764,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Un des noms de l’Enfer : سَأُصْلِيهِ سَقَرَ « Je vais le brûler dans Saqar » (74:26). Hamidullah ajoute « la chaleur brûlante de l’Enfer » (54:48)."
+      "note": "Un des noms de l’Enfer : سَأُصْلِيهِ سَقَرَ « Je vais le brûler dans Saqar » (74:26).",
+      "note_interne": "Hamidullah ajoute « la chaleur brûlante de l’Enfer » (54:48)."
     },
     {
       "lemme": "طَلْع",
@@ -898,7 +911,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours dans يُرْسِلُ الرِّيَاحَ بُشْرًا بَيْنَ يَدَيْ رَحْمَتِهِ « Il envoie les vents en annonce de Sa miséricorde » (la pluie) : 7:57, 25:48, 27:63. Maach : « vents annonciateurs ». Même famille que بُشْرَى (bonne nouvelle) et بَشِير."
+      "note": "Toujours dans يُرْسِلُ الرِّيَاحَ بُشْرًا بَيْنَ يَدَيْ رَحْمَتِهِ « Il envoie les vents en annonce de Sa miséricorde » (la pluie) : 7:57, 25:48, 27:63. Même famille que بُشْرَى (bonne nouvelle) et بَشِير.",
+      "note_interne": "Maach : « vents annonciateurs »."
     },
     {
       "lemme": "جُزْء",
@@ -989,7 +1003,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Nom collectif (Kazimirski) : رَفَعَ السَّمَاوَاتِ بِغَيْرِ عَمَدٍ تَرَوْنَهَا « Il a élevé les cieux sans piliers visibles » (13:2, 31:10). En 104:9, des colonnes (de flammes) étendues. Même racine : عِمَاد « colonnes » (89:7)."
+      "note": "Nom collectif : رَفَعَ السَّمَاوَاتِ بِغَيْرِ عَمَدٍ تَرَوْنَهَا « Il a élevé les cieux sans piliers visibles » (13:2, 31:10). En 104:9, des colonnes (de flammes) étendues. Même racine : عِمَاد « colonnes » (89:7).",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "فِتْيَة",
@@ -1007,7 +1022,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "N’apparaît qu’au pluriel : فِتْيَة, les jeunes gens de la Caverne (18:10, 18:13), et فِتْيَان, les serviteurs de Youssouf (12:62). Singulier فَتًى, compté à part."
+      "note": "N’apparaît qu’au pluriel : فِتْيَة, les jeunes gens de la Caverne (18:10, 18:13), et فِتْيَان, les serviteurs de Youssouf (12:62). Singulier فَتًى."
     }
   ],
   "racines": [

@@ -204,7 +204,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "De جَبَلَ « créer, former ». الْجِبِلَّةَ الْأَوَّلِينَ « les générations anciennes » (26:184) ; جِبِلًّا كَثِيرًا « une grande multitude » égarée par Satan (36:62). Le QUL-fr « créations » est trop littéral."
+      "note": "De جَبَلَ « créer, former ». الْجِبِلَّةَ الْأَوَّلِينَ « les générations anciennes » (26:184) ; جِبِلًّا كَثِيرًا « une grande multitude » égarée par Satan (36:62).",
+      "note_interne": "Le QUL-fr « créations » est trop littéral."
     },
     {
       "lemme": "خامِسَة",
@@ -374,7 +375,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "يَخْرُجُ مِنْهُمَا اللُّؤْلُؤُ وَالْمَرْجَانُ « la perle et le corail » (55:22, 55:58). Certains exégètes anciens y voient de petites perles (d'où QUL-fr) ; « corail » est le sens retenu par les traductions."
+      "note": "يَخْرُجُ مِنْهُمَا اللُّؤْلُؤُ وَالْمَرْجَانُ « la perle et le corail » (55:22, 55:58). Certains exégètes anciens y voient de petites perles ; « corail » est le sens retenu par les traductions.",
+      "note_interne": "d'où QUL-fr"
     },
     {
       "lemme": "مَواخِر",
@@ -612,7 +614,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de بَزَغَ « poindre » : Ibrâhîm voit la lune « se lever » (6:77), puis le soleil (6:78, بَازِغَة). QUL-fr « vante » est une erreur."
+      "note": "Participe de بَزَغَ « poindre » : Ibrâhîm voit la lune « se lever » (6:77), puis le soleil (6:78, بَازِغَة).",
+      "note_interne": "QUL-fr « vante » est une erreur."
     },
     {
       "lemme": "بَيْض",
@@ -918,7 +921,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le courroux d'Allah, opposé à Son agrément (رِضْوَان) : بَاءَ بِسَخَطٍ مِّنَ اللَّهِ (3:162). QUL-fr « énervement » est trop faible."
+      "note": "Le courroux d'Allah, opposé à Son agrément (رِضْوَان) : بَاءَ بِسَخَطٍ مِّنَ اللَّهِ (3:162).",
+      "note_interne": "QUL-fr « énervement » est trop faible."
     },
     {
       "lemme": "سُكِّرَتْ",
@@ -1329,7 +1333,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "إِنَّا لَمُغْرَمُونَ « nous voilà endettés (ruinés) ! », devant la récolte détruite (56:66). De غُرْم « dette, perte » ; QUL-fr « châtiés » est isolé."
+      "note": "إِنَّا لَمُغْرَمُونَ « nous voilà endettés (ruinés) ! », devant la récolte détruite (56:66). De غُرْم « dette, perte ».",
+      "note_interne": "QUL-fr « châtiés » est isolé."
     },
     {
       "lemme": "مُمَدَّدَة",
@@ -1414,7 +1419,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de نَذْر : وَلْيُوفُوا نُذُورَهُمْ « qu'ils accomplissent leurs vœux » (22:29). Le corpus le classe à tort au singulier."
+      "note": "Pluriel de نَذْر : وَلْيُوفُوا نُذُورَهُمْ « qu'ils accomplissent leurs vœux » (22:29).",
+      "note_interne": "Le corpus le classe à tort au singulier."
     },
     {
       "lemme": "هُدِّمَتْ",

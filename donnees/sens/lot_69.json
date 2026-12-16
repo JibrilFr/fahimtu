@@ -33,7 +33,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Avec damma (مُقَام, de أَقَامَ « demeurer ») : « quel mauvais / beau gîte et lieu de séjour » (25:66, 25:76) ; لَا مُقَامَ لَكُمْ « pas de séjour possible pour vous ici » (33:13). Le mot à mot QUL « endroit où se tenir debout » confond avec مَقَام."
+      "note": "Avec damma (مُقَام, de أَقَامَ « demeurer ») : « quel mauvais / beau gîte et lieu de séjour » (25:66, 25:76) ; لَا مُقَامَ لَكُمْ « pas de séjour possible pour vous ici » (33:13).",
+      "note_interne": "Le mot à mot QUL « endroit où se tenir debout » confond avec مَقَام."
     },
     {
       "lemme": "والِدَة",
@@ -67,7 +68,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Allah sait ce qui pénètre dans la terre (34:2, 57:4) ; ils n'entreront au Paradis que quand le chameau passera par le chas de l'aiguille (7:40)."
+      "note": "Allah sait ce qui pénètre dans la terre (34:2, 57:4) ; ils n'entreront au Paradis que quand le chameau passera par le chas de l'aiguille (7:40).",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "أَخْلَصُ",
@@ -152,7 +154,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne l'impératif. Seulement en 58:11 : وَإِذَا قِيلَ انشُزُوا فَانشُزُوا « quand on vous dit : levez-vous, levez-vous »."
+      "note": "Seulement en 58:11 : وَإِذَا قِيلَ انشُزُوا فَانشُزُوا « quand on vous dit : levez-vous, levez-vous ».",
+      "note_interne": "Le corpus donne l'impératif."
     },
     {
       "lemme": "تَبَع",
@@ -186,7 +189,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. يَوْمَ تَمُورُ السَّمَاءُ مَوْرًا « le jour où le ciel sera agité » (52:9) ; فَإِذَا هِيَ تَمُورُ « et voici que la terre tremble » (67:16)."
+      "note": "يَوْمَ تَمُورُ السَّمَاءُ مَوْرًا « le jour où le ciel sera agité » (52:9) ; فَإِذَا هِيَ تَمُورُ « et voici que la terre tremble » (67:16).",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "حاجِز",
@@ -237,7 +241,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le passé féminin. وَخَشَعَتِ الْأَصْوَاتُ لِلرَّحْمَٰنِ « les voix s'abaisseront devant le Tout Miséricordieux » (20:108) ; أَن تَخْشَعَ قُلُوبُهُمْ « que leurs cœurs s'humilient » (57:16)."
+      "note": "وَخَشَعَتِ الْأَصْوَاتُ لِلرَّحْمَٰنِ « les voix s'abaisseront devant le Tout Miséricordieux » (20:108) ; أَن تَخْشَعَ قُلُوبُهُمْ « que leurs cœurs s'humilient » (57:16).",
+      "note_interne": "Le corpus donne le passé féminin."
     },
     {
       "lemme": "ذُباب",
@@ -271,7 +276,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours بِزَعْمِهِمْ « selon leur prétention » (6:136, 6:138). Le mot à mot QUL est une paraphrase."
+      "note": "Toujours بِزَعْمِهِمْ « selon leur prétention » (6:136, 6:138).",
+      "note_interne": "Le mot à mot QUL est une paraphrase."
     },
     {
       "lemme": "سِخْرِيّ",
@@ -340,7 +346,8 @@
         "Hamidullah",
         "famille"
       ],
-      "note": "N'existe qu'au pluriel, comme nom du lieu où est inscrit le registre des bons : إِنَّ كِتَابَ الْأَبْرَارِ لَفِي عِلِّيِّينَ (83:18-19), opposé à سِجِّين. Du verbe عَلَا « être haut » ; lieu le plus élevé (septième ciel) ou registre selon les commentateurs. Catégorie corrigée : nom -> nom propre."
+      "note": "N'existe qu'au pluriel, comme nom du lieu où est inscrit le registre des bons : إِنَّ كِتَابَ الْأَبْرَارِ لَفِي عِلِّيِّينَ (83:18-19), opposé à سِجِّين. Du verbe عَلَا « être haut » ; lieu le plus élevé (septième ciel) ou registre selon les commentateurs.",
+      "note_interne": "Catégorie corrigée : nom -> nom propre."
     },
     {
       "lemme": "قَبْضَة",
@@ -374,7 +381,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lait pur tiré des bestiaux (16:66) ; ruisseaux de lait au goût inaltérable au Paradis (47:15). Le mot à mot QUL « it » est une erreur."
+      "note": "Lait pur tiré des bestiaux (16:66) ; ruisseaux de lait au goût inaltérable au Paradis (47:15).",
+      "note_interne": "Le mot à mot QUL « it » est une erreur."
     },
     {
       "lemme": "مَزِيد",
@@ -408,7 +416,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le duel. Toujours شَهْرَيْنِ مُتَتَابِعَيْنِ « deux mois consécutifs » de jeûne en expiation (4:92, 58:4)."
+      "note": "Toujours شَهْرَيْنِ مُتَتَابِعَيْنِ « deux mois consécutifs » de jeûne en expiation (4:92, 58:4).",
+      "note_interne": "Le corpus donne le duel."
     },
     {
       "lemme": "مُغْني",
@@ -476,7 +485,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. وَأَن تَصُومُوا خَيْرٌ لَّكُمْ « il est mieux pour vous de jeûner » (2:184) ; فَلْيَصُمْهُ « qu'il le jeûne » (le mois de Ramadan, 2:185)."
+      "note": "وَأَن تَصُومُوا خَيْرٌ لَّكُمْ « il est mieux pour vous de jeûner » (2:184) ; فَلْيَصُمْهُ « qu'il le jeûne » (le mois de Ramadan, 2:185).",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "يُسْحَبُ",
@@ -629,7 +639,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne l'impératif. Seulement en 34:19 : رَبَّنَا بَاعِدْ بَيْنَ أَسْفَارِنَا « Seigneur, allonge les distances entre nos étapes » (le peuple de Saba)."
+      "note": "Seulement en 34:19 : رَبَّنَا بَاعِدْ بَيْنَ أَسْفَارِنَا « Seigneur, allonge les distances entre nos étapes » (le peuple de Saba).",
+      "note_interne": "Le corpus donne l'impératif."
     },
     {
       "lemme": "بِئْر",
@@ -663,7 +674,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 89:18 : وَلَا تَحَاضُّونَ عَلَىٰ طَعَامِ الْمِسْكِينِ « vous ne vous incitez pas mutuellement à nourrir le pauvre »."
+      "note": "Seulement en 89:18 : وَلَا تَحَاضُّونَ عَلَىٰ طَعَامِ الْمِسْكِينِ « vous ne vous incitez pas mutuellement à nourrir le pauvre ».",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "تَرْدَى",
@@ -680,7 +692,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 20:16 : فَتَرْدَىٰ « sinon tu périras » (si l'on te détourne de l'Heure)."
+      "note": "Seulement en 20:16 : فَتَرْدَىٰ « sinon tu périras » (si l'on te détourne de l'Heure).",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "تَعاطَى",
@@ -714,7 +727,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent (apocopé). Seulement en 93:9 : فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ « quant à l'orphelin, ne l'opprime pas »."
+      "note": "Seulement en 93:9 : فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ « quant à l'orphelin, ne l'opprime pas ».",
+      "note_interne": "Le corpus donne le présent (apocopé)."
     },
     {
       "lemme": "تَوْصِيَة",
@@ -748,7 +762,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 48:9 : وَتُعَزِّرُوهُ وَتُوَقِّرُوهُ « que vous le souteniez et l'honoriez »."
+      "note": "Seulement en 48:9 : وَتُعَزِّرُوهُ وَتُوَقِّرُوهُ « que vous le souteniez et l'honoriez ».",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "جَمَل",
@@ -816,7 +831,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 4:98 : لَا يَسْتَطِيعُونَ حِيلَةً « incapables de trouver un moyen (de partir) ». Le mot à mot QUL « plan secret » est trop interprétatif."
+      "note": "Seulement en 4:98 : لَا يَسْتَطِيعُونَ حِيلَةً « incapables de trouver un moyen (de partir) ».",
+      "note_interne": "Le mot à mot QUL « plan secret » est trop interprétatif."
     },
     {
       "lemme": "خُرْطُوم",
@@ -1054,7 +1070,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le lemme du corpus n'a pas la voyelle finale. Seulement en 5:89 : بِمَا عَقَّدتُّمُ الْأَيْمَانَ « pour les serments que vous avez conclus délibérément » (litt. « noués »)."
+      "note": "Seulement en 5:89 : بِمَا عَقَّدتُّمُ الْأَيْمَانَ « pour les serments que vous avez conclus délibérément » (litt. « noués »).",
+      "note_interne": "Le lemme du corpus n'a pas la voyelle finale."
     },
     {
       "lemme": "عِمارَة",
@@ -1105,7 +1122,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le lemme du corpus est écrit avec ت. Seulement en 70:13 : وَفَصِيلَتِهِ الَّتِي تُؤْوِيهِ « et son clan qui l'abritait »."
+      "note": "Seulement en 70:13 : وَفَصِيلَتِهِ الَّتِي تُؤْوِيهِ « et son clan qui l'abritait ».",
+      "note_interne": "Le lemme du corpus est écrit avec ت."
     },
     {
       "lemme": "قاصِف",
@@ -1190,7 +1208,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le duel féminin. Seulement en 5:64 : بَلْ يَدَاهُ مَبْسُوطَتَانِ « Ses deux mains sont au contraire largement ouvertes »."
+      "note": "Seulement en 5:64 : بَلْ يَدَاهُ مَبْسُوطَتَانِ « Ses deux mains sont au contraire largement ouvertes ».",
+      "note_interne": "Le corpus donne le duel féminin."
     },
     {
       "lemme": "مَرِيج",
@@ -1378,7 +1397,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 13:13 : وَهُوَ شَدِيدُ الْمِحَالِ « Il est redoutable en force ». Les commentateurs hésitent entre force, rigueur du châtiment et ruse (sens que donne aussi Kazimirski pour la racine) ; le mot à mot QUL « capacité de changer l'état » n'est pas retenu."
+      "note": "Seulement en 13:13 : وَهُوَ شَدِيدُ الْمِحَالِ « Il est redoutable en force ». Les commentateurs hésitent entre force, rigueur du châtiment et ruse.",
+      "note_interne": "sens que donne aussi Kazimirski pour la racine … le mot à mot QUL « capacité de changer l'état » n'est pas retenu."
     },
     {
       "lemme": "نَجَس",
@@ -1412,7 +1432,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le duel. Seulement en 20:12 : فَاخْلَعْ نَعْلَيْكَ « enlève tes sandales » (Moûsâ dans la vallée sacrée)."
+      "note": "Seulement en 20:12 : فَاخْلَعْ نَعْلَيْكَ « enlève tes sandales » (Moûsâ dans la vallée sacrée).",
+      "note_interne": "Le corpus donne le duel."
     },
     {
       "lemme": "نُقَدِّسُ",
@@ -1429,7 +1450,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 2:30 : وَنَحْنُ نُسَبِّحُ بِحَمْدِكَ وَنُقَدِّسُ لَكَ « alors que nous Te glorifions et Te sanctifions » (les anges)."
+      "note": "Seulement en 2:30 : وَنَحْنُ نُسَبِّحُ بِحَمْدِكَ وَنُقَدِّسُ لَكَ « alors que nous Te glorifions et Te sanctifions » (les anges).",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "واثَقَ",
@@ -1481,7 +1503,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 83:30 : وَإِذَا مَرُّوا بِهِمْ يَتَغَامَزُونَ « en passant près d'eux, ils se faisaient des œillades » (moqueries envers les croyants)."
+      "note": "Seulement en 83:30 : وَإِذَا مَرُّوا بِهِمْ يَتَغَامَزُونَ « en passant près d'eux, ils se faisaient des œillades » (moqueries envers les croyants).",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "يَسَّمَّعُ",
@@ -1515,7 +1538,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 44:45 : كَالْمُهْلِ يَغْلِي فِي الْبُطُونِ « comme du métal en fusion, il bouillonnera dans les ventres » (l'arbre de Zaqqoûm)."
+      "note": "Seulement en 44:45 : كَالْمُهْلِ يَغْلِي فِي الْبُطُونِ « comme du métal en fusion, il bouillonnera dans les ventres » (l'arbre de Zaqqoûm).",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "يُدافِعُ",
@@ -1532,7 +1556,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 22:38 : إِنَّ اللَّهَ يُدَافِعُ عَنِ الَّذِينَ آمَنُوا « Allah prend la défense de ceux qui croient »."
+      "note": "Seulement en 22:38 : إِنَّ اللَّهَ يُدَافِعُ عَنِ الَّذِينَ آمَنُوا « Allah prend la défense de ceux qui croient ».",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "يُوقِعَ",
@@ -1549,7 +1574,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 5:91 : أَن يُوقِعَ بَيْنَكُمُ الْعَدَاوَةَ وَالْبَغْضَاءَ « (Satan veut) susciter entre vous l'inimitié et la haine »."
+      "note": "Seulement en 5:91 : أَن يُوقِعَ بَيْنَكُمُ الْعَدَاوَةَ وَالْبَغْضَاءَ « (Satan veut) susciter entre vous l'inimitié et la haine ».",
+      "note_interne": "Le corpus donne le présent."
     }
   ],
   "racines": [

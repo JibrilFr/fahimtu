@@ -101,7 +101,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme IV : imposer quelque chose de pénible. وَلَا تُرْهِقْنِي مِنْ أَمْرِي عُسْرًا « ne m'impose pas de difficulté » (18:73) ; أَن يُرْهِقَهُمَا طُغْيَانًا وَكُفْرًا « qu'il ne leur impose rébellion et mécréance » (18:80) ; سَأُرْهِقُهُ صَعُودًا « Je l'astreindrai à une pente pénible » (74:17). QUL-fr (« placer », « couvrir ») est inexact."
+      "note": "Forme IV : imposer quelque chose de pénible. وَلَا تُرْهِقْنِي مِنْ أَمْرِي عُسْرًا « ne m'impose pas de difficulté » (18:73) ; أَن يُرْهِقَهُمَا طُغْيَانًا وَكُفْرًا « qu'il ne leur impose rébellion et mécréance » (18:80) ; سَأُرْهِقُهُ صَعُودًا « Je l'astreindrai à une pente pénible » (74:17).",
+      "note_interne": "QUL-fr (« placer », « couvrir ») est inexact."
     },
     {
       "lemme": "أَسْرَع",
@@ -135,7 +136,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَيُلْهِهِمُ الْأَمَلُ « que l'espoir les distraie » (15:3) ; les bonnes œuvres durables sont خَيْرٌ أَمَلًا « meilleures en espérance » (18:46). QUL-fr ajoute « lointain », « grand » : ce n'est pas dans le mot."
+      "note": "وَيُلْهِهِمُ الْأَمَلُ « que l'espoir les distraie » (15:3) ; les bonnes œuvres durables sont خَيْرٌ أَمَلًا « meilleures en espérance » (18:46).",
+      "note_interne": "QUL-fr ajoute « lointain », « grand » : ce n'est pas dans le mot."
     },
     {
       "lemme": "اسْتَأْجَرْ",
@@ -169,7 +171,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme II de la racine ب ر أ (être exempt de). وَمَا أُبَرِّئُ نَفْسِي « je ne m'innocente pas » (12:53) ; فَبَرَّأَهُ اللَّهُ مِمَّا قَالُوا « Allah l'a innocenté de ce qu'ils disaient » (Moussa, 33:69). QUL-fr « désavouer » est inexact."
+      "note": "Forme II de la racine ب ر أ (être exempt de). وَمَا أُبَرِّئُ نَفْسِي « je ne m'innocente pas » (12:53) ; فَبَرَّأَهُ اللَّهُ مِمَّا قَالُوا « Allah l'a innocenté de ce qu'ils disaient » (Moussa, 33:69).",
+      "note_interne": "QUL-fr « désavouer » est inexact."
     },
     {
       "lemme": "تَراض",
@@ -203,7 +206,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme employée devant un nom masculin : تِسْعَةُ رَهْطٍ « neuf individus » (27:48). Dans تِسْعَةَ عَشَرَ « dix-neuf » (74:30) : les gardiens de l'Enfer. تِسْع est compté à part."
+      "note": "Forme employée devant un nom masculin : تِسْعَةُ رَهْطٍ « neuf individus » (27:48). Dans تِسْعَةَ عَشَرَ « dix-neuf » (74:30) : les gardiens de l'Enfer.",
+      "note_interne": "تِسْع est compté à part."
     },
     {
       "lemme": "حَذَر",
@@ -220,7 +224,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours حَذَرَ الْمَوْتِ « par crainte de la mort » (2:19, 2:243). À distinguer de حِذْر « précaution, armes » (4:71, 4:102), compté à part."
+      "note": "Toujours حَذَرَ الْمَوْتِ « par crainte de la mort » (2:19, 2:243). À distinguer de حِذْر « précaution, armes » (4:71, 4:102)."
     },
     {
       "lemme": "خَيْط",
@@ -271,7 +275,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "رَأْيَ الْعَيْنِ « de leurs propres yeux » (3:13) ; بَادِيَ الرَّأْيِ « sans réflexion, à première vue » (11:27). Nom d'action de رَأَى « voir ». Le corpus écrit le ي final sans points (graphie othmanienne)."
+      "note": "رَأْيَ الْعَيْنِ « de leurs propres yeux » (3:13) ; بَادِيَ الرَّأْيِ « sans réflexion, à première vue » (11:27). Nom d'action de رَأَى « voir ».",
+      "note_interne": "Le corpus écrit le ي final sans points (graphie othmanienne)."
     },
     {
       "lemme": "ساهي",
@@ -339,7 +344,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme employée devant un nom masculin : إِطْعَامُ عَشَرَةِ مَسَاكِينَ « nourrir dix pauvres » (5:89) ; تِلْكَ عَشَرَةٌ كَامِلَةٌ « cela fait dix (jours) complets » (2:196). عَشْر, عَشَر et عَشْرَة sont comptés à part."
+      "note": "Forme employée devant un nom masculin : إِطْعَامُ عَشَرَةِ مَسَاكِينَ « nourrir dix pauvres » (5:89) ; تِلْكَ عَشَرَةٌ كَامِلَةٌ « cela fait dix (jours) complets » (2:196).",
+      "note_interne": "عَشْر, عَشَر et عَشْرَة sont comptés à part."
     },
     {
       "lemme": "غَنِمْ",
@@ -493,7 +499,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "وَإِلَى الْجِبَالِ كَيْفَ نُصِبَتْ « et les montagnes, comment elles ont été dressées » (88:19). En 94:7, فَإِذَا فَرَغْتَ فَانصَبْ « quand tu as fini, dépense-toi (dans l'adoration) » : c'est le verbe voisin نَصِبَ « peiner, faire des efforts » (Kazimirski), rangé sous ce lemme par le corpus."
+      "note": "وَإِلَى الْجِبَالِ كَيْفَ نُصِبَتْ « et les montagnes, comment elles ont été dressées » (88:19). En 94:7, فَإِذَا فَرَغْتَ فَانصَبْ « quand tu as fini, dépense-toi (dans l'adoration) » : c'est le verbe voisin نَصِبَ « peiner, faire des efforts ».",
+      "note_interne": "Kazimirski … rangé sous ce lemme par le corpus."
     },
     {
       "lemme": "يَأْتَمِرُ",
@@ -545,7 +552,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Toujours au sujet du vin du Paradis, qui n'enivre pas : وَلَا هُمْ عَنْهَا يُنزَفُونَ « et ils n'en seront pas enivrés » (37:47) ; 56:19. Sens premier : épuiser (un puits) ; d'où « perdre ses facultés » par l'ivresse (Kazimirski)."
+      "note": "Toujours au sujet du vin du Paradis, qui n'enivre pas : وَلَا هُمْ عَنْهَا يُنزَفُونَ « et ils n'en seront pas enivrés » (37:47) ; 56:19. Sens premier : épuiser (un puits) ; d'où « perdre ses facultés » par l'ivresse.",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "أَحْتَنِكَ",
@@ -563,7 +571,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 17:62, paroles d'Iblîs : لَأَحْتَنِكَنَّ ذُرِّيَّتَهُ إِلَّا قَلِيلًا « je m'emparerai de sa descendance, sauf d'un petit nombre ». Litt. « brider » (حَنَك « palais, mâchoire ») ; Kazimirski donne aussi « soumettre » et « dévaster » (sauterelles), d'où « détruire » chez QUL. Hamidullah : « éprouver »."
+      "note": "Seulement en 17:62, paroles d'Iblîs : لَأَحْتَنِكَنَّ ذُرِّيَّتَهُ إِلَّا قَلِيلًا « je m'emparerai de sa descendance, sauf d'un petit nombre ». Litt. « brider » (حَنَك « palais, mâchoire »).",
+      "note_interne": "Kazimirski donne aussi « soumettre » et « dévaster » (sauterelles), d'où « détruire » chez QUL. … Hamidullah : « éprouver »."
     },
     {
       "lemme": "أَصَمَّ",
@@ -767,7 +776,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 37:103 : وَتَلَّهُ لِلْجَبِينِ « et il le coucha sur le front » : Ibrâhîm s'apprêtant à immoler son fils. QUL-fr (« placer ») est trop vague."
+      "note": "Seulement en 37:103 : وَتَلَّهُ لِلْجَبِينِ « et il le coucha sur le front » : Ibrâhîm s'apprêtant à immoler son fils.",
+      "note_interne": "QUL-fr (« placer ») est trop vague."
     },
     {
       "lemme": "تُراث",
@@ -818,7 +828,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 16:79 : الطَّيْرِ مُسَخَّرَاتٍ فِي جَوِّ السَّمَاءِ « les oiseaux assujettis dans l'atmosphère du ciel ». QUL-en traduit « midst » (le milieu)."
+      "note": "Seulement en 16:79 : الطَّيْرِ مُسَخَّرَاتٍ فِي جَوِّ السَّمَاءِ « les oiseaux assujettis dans l'atmosphère du ciel ».",
+      "note_interne": "QUL-en traduit « midst » (le milieu)."
     },
     {
       "lemme": "حَتْم",
@@ -938,7 +949,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 38:36 : le vent تَجْرِي بِأَمْرِهِ رُخَاءً « soufflait doucement, sur son ordre » (Soulaymân). Kazimirski : « souffle léger du vent ». Même racine que رَخْو « mou, lâche »."
+      "note": "Seulement en 38:36 : le vent تَجْرِي بِأَمْرِهِ رُخَاءً « soufflait doucement, sur son ordre » (Soulaymân). Même racine que رَخْو « mou, lâche ».",
+      "note_interne": "Kazimirski : « souffle léger du vent »."
     },
     {
       "lemme": "زَرابِيّ",
@@ -1160,7 +1172,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 38:15 : صَيْحَةً وَاحِدَةً مَّا لَهَا مِن فَوَاقٍ « un seul Cri, sans répit ». Litt. l'intervalle entre deux traites d'une chamelle (Kazimirski). D'autres comprennent « sans retour » (QUL-fr) ou « sans répétition » (Hamidullah)."
+      "note": "Seulement en 38:15 : صَيْحَةً وَاحِدَةً مَّا لَهَا مِن فَوَاقٍ « un seul Cri, sans répit ». Litt. l'intervalle entre deux traites d'une chamelle. D'autres comprennent « sans retour » ou « sans répétition ».",
+      "note_interne": "Kazimirski … QUL-fr … Hamidullah"
     },
     {
       "lemme": "قَبُول",
@@ -1262,7 +1275,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 11:99 : بِئْسَ الرِّفْدُ الْمَرْفُودُ « quel détestable don leur est offert ! » (la malédiction qui poursuit le peuple de Pharaon). Participe passif de رَفَدَ « donner, aider ». QUL-fr (« donné régulièrement aux pauvres ») est inexact."
+      "note": "Seulement en 11:99 : بِئْسَ الرِّفْدُ الْمَرْفُودُ « quel détestable don leur est offert ! » (la malédiction qui poursuit le peuple de Pharaon). Participe passif de رَفَدَ « donner, aider ».",
+      "note_interne": "QUL-fr (« donné régulièrement aux pauvres ») est inexact."
     },
     {
       "lemme": "مَعَرَّة",
@@ -1534,7 +1548,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme VI. Seulement en 83:26 : وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ « que ceux qui rivalisent rivalisent pour cela » (le vin scellé de musc du Paradis). QUL-fr (« envier ») est inexact."
+      "note": "Forme VI. Seulement en 83:26 : وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ « que ceux qui rivalisent rivalisent pour cela » (le vin scellé de musc du Paradis).",
+      "note_interne": "QUL-fr (« envier ») est inexact."
     },
     {
       "lemme": "يَسْتَنۢبِطُ",

@@ -215,7 +215,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "QUL traduit « disgrâce ». Le corpus écrit le ي final sans points, à la manière du texte othmanien ; forme de dictionnaire خِزْي."
+   "note": "Forme de dictionnaire خِزْي.",
+   "note_interne": "QUL traduit « disgrâce ». … Le corpus écrit le ي final sans points, à la manière du texte othmanien"
   },
   {
    "lemme": "مَعْلُوم",
@@ -287,7 +288,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Forme VIII de la racine ج ن ب (« côté ») : se tenir à l’écart (وَاجْتَنِبُوا الطَّاغُوتَ, 16:36). Le corpus donne une voyelle finale fausse (اجْتَنَبُ)."
+   "note": "Forme VIII de la racine ج ن ب (« côté ») : se tenir à l’écart (وَاجْتَنِبُوا الطَّاغُوتَ, 16:36).",
+   "note_interne": "Le corpus donne une voyelle finale fausse (اجْتَنَبُ)."
   },
   {
    "lemme": "ظَلَّ",
@@ -379,7 +381,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Sens premier : fente, ouverture. يَحْفَظُونَ فُرُوجَهُمْ / أَحْصَنَتْ فَرْجَهَا : préserver sa chasteté (Hamidullah traduit « chasteté »). En 50:6, le ciel n’a aucune fissure."
+   "note": "Sens premier : fente, ouverture. يَحْفَظُونَ فُرُوجَهُمْ / أَحْصَنَتْ فَرْجَهَا : préserver sa chasteté. En 50:6, le ciel n’a aucune fissure.",
+   "note_interne": "Hamidullah traduit « chasteté »"
   },
   {
    "lemme": "يَنتَظِرُ",
@@ -513,7 +516,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "أَضْغَاثُ أَحْلَامٍ : rêves confus (12:44) ; بَلَغَ الْحُلُمَ : atteindre la puberté (24:58-59). En 52:32, أَحْلَامُهُمْ est le pluriel de حِلْم « raison », regroupé ici par le corpus. QUL traduit « cauchemars »."
+   "note": "أَضْغَاثُ أَحْلَامٍ : rêves confus (12:44) ; بَلَغَ الْحُلُمَ : atteindre la puberté (24:58-59). En 52:32, أَحْلَامُهُمْ est le pluriel de حِلْم « raison ».",
+   "note_interne": "regroupé ici par le corpus. … QUL traduit « cauchemars »."
   },
   {
    "lemme": "ظَهِير",
@@ -531,7 +535,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Celui qui prête main-forte : بَعْضُهُمْ لِبَعْضٍ ظَهِيرًا (17:88) « se soutenant les uns les autres ». QUL traduit « souteneur », à éviter."
+   "note": "Celui qui prête main-forte : بَعْضُهُمْ لِبَعْضٍ ظَهِيرًا (17:88) « se soutenant les uns les autres ».",
+   "note_interne": "QUL traduit « souteneur », à éviter."
   },
   {
    "lemme": "كَأْس",
@@ -549,7 +554,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "La coupe de boisson servie au Paradis (37:45). QUL traduit « gobelet »."
+   "note": "La coupe de boisson servie au Paradis (37:45).",
+   "note_interne": "QUL traduit « gobelet »."
   },
   {
    "lemme": "واقِع",
@@ -639,7 +645,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Forme intensive de صَادِق : d’une sincérité parfaite en paroles et en foi. Dit de Youssouf (12:46) et d’Ibrahim (19:41). QUL traduit « affirmateur »."
+   "note": "Forme intensive de صَادِق : d’une sincérité parfaite en paroles et en foi. Dit de Youssouf (12:46) et d’Ibrahim (19:41).",
+   "note_interne": "QUL traduit « affirmateur »."
   },
   {
    "lemme": "قائِل|قول",
@@ -657,7 +664,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Participe de قَالَ « dire » : قَالَ قَائِلٌ مِّنْهُمْ « l’un d’eux dit » (12:10). Le lemme porte l’étiquette « |قول » qui le distingue de قَائِلُونَ « faisant la sieste » (7:4, racine ق ي ل)."
+   "note": "Participe de قَالَ « dire » : قَالَ قَائِلٌ مِّنْهُمْ « l’un d’eux dit » (12:10).",
+   "note_interne": "Le lemme porte l’étiquette « |قول » qui le distingue de قَائِلُونَ « faisant la sieste » (7:4, racine ق ي ل)."
   },
   {
    "lemme": "مُكْرَم",
@@ -693,7 +701,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Forme VIII de la racine م ر ي, employée seulement au présent ; même famille que مِرْيَة « doute » et مُمْتَرِين « ceux qui doutent ». Le corpus donne une forme tronquée (يَمْتَرُ)."
+   "note": "Forme VIII de la racine م ر ي, employée seulement au présent ; même famille que مِرْيَة « doute » et مُمْتَرِين « ceux qui doutent ».",
+   "note_interne": "Le corpus donne une forme tronquée (يَمْتَرُ)."
   },
   {
    "lemme": "أَنقَذَ",
@@ -730,7 +739,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Employé seulement au présent : فَلَا تَأْسَ (5:26) « ne t’afflige pas ». QUL traduit « être en deuil », trop fort."
+   "note": "Employé seulement au présent : فَلَا تَأْسَ (5:26) « ne t’afflige pas ».",
+   "note_interne": "QUL traduit « être en deuil », trop fort."
   },
   {
    "lemme": "خَرَقَ",
@@ -931,7 +941,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Seulement pour le bâton de Moussa qui engloutit les artifices des magiciens (7:117, 20:69, 26:45). QUL traduit « attraper par la bouche »."
+   "note": "Seulement pour le bâton de Moussa qui engloutit les artifices des magiciens (7:117, 20:69, 26:45).",
+   "note_interne": "QUL traduit « attraper par la bouche »."
   },
   {
    "lemme": "حَدائِق",
@@ -968,7 +979,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "فَصْلَ الْخِطَابِ (38:20) : l’art de trancher dans le discours ; لَا يَمْلِكُونَ مِنْهُ خِطَابًا (78:37) : ils ne pourront Lui adresser la parole. QUL traduit « discussion »."
+   "note": "فَصْلَ الْخِطَابِ (38:20) : l’art de trancher dans le discours ; لَا يَمْلِكُونَ مِنْهُ خِطَابًا (78:37) : ils ne pourront Lui adresser la parole.",
+   "note_interne": "QUL traduit « discussion »."
   },
   {
    "lemme": "زَفِير",
@@ -987,7 +999,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Expiration bruyante : soupirs des damnés en Enfer (11:106, 21:100) ; en 25:12, le grondement du Feu lui-même. QUL traduit « sanglot »."
+   "note": "Expiration bruyante : soupirs des damnés en Enfer (11:106, 21:100) ; en 25:12, le grondement du Feu lui-même.",
+   "note_interne": "QUL traduit « sanglot »."
   },
   {
    "lemme": "صافَّة",
@@ -1041,7 +1054,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Racine غ د و, comme غَدًا « demain ». Le corpus donne غَدَ, sans le alif final."
+   "note": "Racine غ د و, comme غَدًا « demain ».",
+   "note_interne": "Le corpus donne غَدَ, sans le alif final."
   },
   {
    "lemme": "قاهِر",

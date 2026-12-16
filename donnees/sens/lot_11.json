@@ -90,7 +90,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Nom d’Allah (al-Ḥamîd), souvent dans غَنِيٌّ حَمِيدٌ « Il se suffit à Lui-même, digne de louange ». Le mot à mot QUL (« qui reçoit les compliments ») est interprétatif."
+      "note": "Nom d’Allah (al-Ḥamîd), souvent dans غَنِيٌّ حَمِيدٌ « Il se suffit à Lui-même, digne de louange ».",
+      "note_interne": "Le mot à mot QUL (« qui reçoit les compliments ») est interprétatif."
     },
     {
       "lemme": "فَتَحَ",
@@ -522,7 +523,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Exclamatif, toujours en tête de phrase : وَكَأَيِّن مِّن نَّبِيٍّ « que de prophètes… ! » (3:146). Catégorie corrigée en mot outil (sens de كَمْ)."
+      "note": "Exclamatif, toujours en tête de phrase : وَكَأَيِّن مِّن نَّبِيٍّ « que de prophètes… ! » (3:146).",
+      "note_interne": "Catégorie corrigée en mot outil (sens de كَمْ)."
     },
     {
       "lemme": "أَسْرَفَ",
@@ -866,7 +868,7 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Le corpus réunit deux mots de même graphie : سُوق « marché » (pl. أَسْوَاق, 25:7, 25:20) et سُوق, pluriel de سَاق « jambe, tige » (38:33, 48:29)."
+      "note": "On regroupe ici deux mots de même graphie : سُوق « marché » (pl. أَسْوَاق, 25:7, 25:20) et سُوق, pluriel de سَاق « jambe, tige » (38:33, 48:29)."
     },
     {
       "lemme": "عَجُوز",
@@ -902,7 +904,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme intensive de قَتَلَ « tuer » : tuer en grand nombre. Le corpus donne un passif à voyelle finale fausse."
+      "note": "Forme intensive de قَتَلَ « tuer » : tuer en grand nombre.",
+      "note_interne": "Le corpus donne un passif à voyelle finale fausse."
     },
     {
       "lemme": "مَمْنُون",
@@ -939,7 +942,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours dans مَا نَقَمُوا ... إِلَّا أَن « ils n’avaient rien à reprocher, sinon que… » (85:8) ; en 7:126, Hamidullah traduit « se venger »."
+      "note": "Toujours dans مَا نَقَمُوا ... إِلَّا أَن « ils n’avaient rien à reprocher, sinon que… » (85:8).",
+      "note_interne": "en 7:126, Hamidullah traduit « se venger »."
     },
     {
       "lemme": "يُصَلَّبُ",

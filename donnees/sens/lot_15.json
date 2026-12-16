@@ -125,7 +125,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Au passif : être vaincu (غُلِبَتِ ٱلرُّومُ « les Romains ont été vaincus », 30:2). QUL-fr traduit « surpasser »."
+      "note": "Au passif : être vaincu (غُلِبَتِ ٱلرُّومُ « les Romains ont été vaincus », 30:2).",
+      "note_interne": "QUL-fr traduit « surpasser »."
     },
     {
       "lemme": "عَدَلَ",
@@ -269,7 +270,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout au pluriel : وَمَا لَهُم مِّن نَّاصِرِينَ « ils n’auront pas de secoureurs » (3:22). Le « aideur contre les ennemis » de QUL-fr est une paraphrase."
+      "note": "Surtout au pluriel : وَمَا لَهُم مِّن نَّاصِرِينَ « ils n’auront pas de secoureurs » (3:22).",
+      "note_interne": "Le « aideur contre les ennemis » de QUL-fr est une paraphrase."
     },
     {
       "lemme": "رَواسِي",
@@ -377,7 +379,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme employée devant un nom féminin (ثَلَاثَ لَيَالٍ « trois nuits », 19:10) ; ثَلَاثَة est compté à part. Le pluriel ثَلَاثُونَ veut dire « trente » (2 fois)."
+      "note": "Forme employée devant un nom féminin (ثَلَاثَ لَيَالٍ « trois nuits », 19:10). Le pluriel ثَلَاثُونَ veut dire « trente » (2 fois).",
+      "note_interne": "ثَلَاثَة est compté à part."
     },
     {
       "lemme": "قَدَم",
@@ -449,7 +452,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel سِنِين, compté à part. Ne pas confondre avec سِنَة (assoupissement, 2:255)."
+      "note": "Pluriel سِنِين. Ne pas confondre avec سِنَة (assoupissement, 2:255)."
     },
     {
       "lemme": "مَطَر",
@@ -611,7 +614,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel de أَخْضَر (vert), compté à part : سُنبُلَاتٍ خُضْرٍ « des épis verts » (12:43), ثِيَابًا خُضْرًا « des vêtements verts » (18:31)."
+      "note": "Pluriel de أَخْضَر (vert) : سُنبُلَاتٍ خُضْرٍ « des épis verts » (12:43), ثِيَابًا خُضْرًا « des vêtements verts » (18:31)."
     },
     {
       "lemme": "طائِر",
@@ -740,7 +743,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Adjectif : وَكَانَ تَقِيًّا « et il était pieux » (19:13). En 3:102, حَقَّ تُقَاتِهِ : « comme Il doit être craint » (le corpus range تُقَاة sous ce mot)."
+      "note": "Adjectif : وَكَانَ تَقِيًّا « et il était pieux » (19:13). En 3:102, حَقَّ تُقَاتِهِ : « comme Il doit être craint ».",
+      "note_interne": "le corpus range تُقَاة sous ce mot"
     },
     {
       "lemme": "خَلِيل",
@@ -830,7 +834,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Féminin de مُبَارَك (béni), compté à part : شَجَرَة مُبَارَكَة « un arbre béni » (24:35), لَيْلَة مُبَارَكَة « une nuit bénie » (44:3)."
+      "note": "Féminin de مُبَارَك (béni) : شَجَرَة مُبَارَكَة « un arbre béni » (24:35), لَيْلَة مُبَارَكَة « une nuit bénie » (44:3)."
     },
     {
       "lemme": "هُون",
@@ -956,7 +960,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ : « Je réponds à l’appel de celui qui M’invoque » (2:186). En 54:6-8 : celui qui appellera les hommes au Jour dernier. Même mot que دَاعِي, compté à part."
+      "note": "أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ : « Je réponds à l’appel de celui qui M’invoque » (2:186). En 54:6-8 : celui qui appellera les hommes au Jour dernier. Même mot que دَاعِي."
     },
     {
       "lemme": "زَهَقَ",

@@ -33,7 +33,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de اعْتَدَى (transgresser), toujours dans une liste de défauts : مُعْتَدٍ أَثِيمٍ « transgresseur, pécheur » (68:12, 83:12). QUL-fr ajoute « contre la vérité »."
+      "note": "Participe de اعْتَدَى (transgresser), toujours dans une liste de défauts : مُعْتَدٍ أَثِيمٍ « transgresseur, pécheur » (68:12, 83:12).",
+      "note_interne": "QUL-fr ajoute « contre la vérité »."
     },
     {
       "lemme": "واق",
@@ -50,7 +51,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours مِن وَاقٍ « (nul) protecteur » contre Allah (13:34, 13:37, 40:21). Participe de وَقَى (préserver). La glose anglaise « not » en 13:37 est un décalage d'alignement."
+      "note": "Toujours مِن وَاقٍ « (nul) protecteur » contre Allah (13:34, 13:37, 40:21). Participe de وَقَى (préserver).",
+      "note_interne": "La glose anglaise « not » en 13:37 est un décalage d'alignement."
     },
     {
       "lemme": "يَكْفُلُ",
@@ -254,7 +256,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Deux fois en 51:59 : ذَنُوبًا مِّثْلَ ذَنُوبِ أَصْحَٰبِهِمْ « une part (de châtiment) pareille à celle de leurs compagnons ». Litt. « grand seau plein », d'où « part, lot ». QUL-fr « crime » confond avec ذَنْب (péché)."
+      "note": "Deux fois en 51:59 : ذَنُوبًا مِّثْلَ ذَنُوبِ أَصْحَٰبِهِمْ « une part (de châtiment) pareille à celle de leurs compagnons ». Litt. « grand seau plein », d'où « part, lot ».",
+      "note_interne": "QUL-fr « crime » confond avec ذَنْب (péché)."
     },
     {
       "lemme": "زَعِيم",
@@ -272,7 +275,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "وَأَنَا۠ بِهِۦ زَعِيمٌ « et j'en suis garant » (12:72) ; أَيُّهُم بِذَٰلِكَ زَعِيمٌ « lequel d'entre eux en est garant ? » (68:40). QUL-fr « affirmateur » est erroné ; Kazimirski donne « garant, caution »."
+      "note": "وَأَنَا۠ بِهِۦ زَعِيمٌ « et j'en suis garant » (12:72) ; أَيُّهُم بِذَٰلِكَ زَعِيمٌ « lequel d'entre eux en est garant ? » (68:40).",
+      "note_interne": "QUL-fr « affirmateur » est erroné … Kazimirski donne « garant, caution »."
     },
     {
       "lemme": "سِجِّين",
@@ -290,7 +294,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 83:7-8 : كِتَٰبَ ٱلْفُجَّارِ لَفِى سِجِّينٍ « le livre des pervers est dans le Sijjîn », expliqué par كِتَٰبٌ مَّرْقُومٌ « un livre marqué » (83:9). Kazimirski : vallée de l'Enfer, lieu où est gardé le registre des réprouvés. Catégorie corrigée en nom propre."
+      "note": "Seulement en 83:7-8 : كِتَٰبَ ٱلْفُجَّارِ لَفِى سِجِّينٍ « le livre des pervers est dans le Sijjîn », expliqué par كِتَٰبٌ مَّرْقُومٌ « un livre marqué » (83:9).",
+      "note_interne": "Kazimirski : vallée de l'Enfer, lieu où est gardé le registre des réprouvés. … Catégorie corrigée en nom propre."
     },
     {
       "lemme": "صُلْح",
@@ -341,7 +346,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de عَصًا (bâton) : حِبَالُهُمْ وَعِصِيُّهُمْ « leurs cordes et leurs bâtons », ceux des magiciens de Pharaon (20:66, 26:44). QUL-fr ajoute « de berger », inutile ici."
+      "note": "Pluriel de عَصًا (bâton) : حِبَالُهُمْ وَعِصِيُّهُمْ « leurs cordes et leurs bâtons », ceux des magiciens de Pharaon (20:66, 26:44).",
+      "note_interne": "QUL-fr ajoute « de berger », inutile ici."
     },
     {
       "lemme": "قَبِيل",
@@ -376,7 +382,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "إِنَّهُۥ يَرَىٰكُمْ هُوَ وَقَبِيلُهُۥ « lui et sa troupe vous voient » (7:27), Iblîs et les siens ; أَوْ تَأْتِىَ بِٱللَّهِ وَٱلْمَلَٰٓئِكَةِ قَبِيلًا « ou que tu fasses venir Allah et les anges face à face » (17:92). En 17:92, certains comprennent « comme garants » (sens aussi donné par Kazimirski)."
+      "note": "إِنَّهُۥ يَرَىٰكُمْ هُوَ وَقَبِيلُهُۥ « lui et sa troupe vous voient » (7:27), Iblîs et les siens ; أَوْ تَأْتِىَ بِٱللَّهِ وَٱلْمَلَٰٓئِكَةِ قَبِيلًا « ou que tu fasses venir Allah et les anges face à face » (17:92). En 17:92, certains comprennent « comme garants ».",
+      "note_interne": "sens aussi donné par Kazimirski"
     },
     {
       "lemme": "كِسْوَت",
@@ -393,7 +400,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne la forme annexée كِسْوَتُ : رِزْقُهُنَّ وَكِسْوَتُهُنَّ « leur nourriture et leur habillement » (2:233) ; en 5:89, habiller dix pauvres en expiation d'un serment."
+      "note": "En 5:89, habiller dix pauvres en expiation d'un serment.",
+      "note_interne": "Le corpus donne la forme annexée كِسْوَتُ : رِزْقُهُنَّ وَكِسْوَتُهُنَّ « leur nourriture et leur habillement » (2:233)"
     },
     {
       "lemme": "مَرْقُوم",
@@ -410,7 +418,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours كِتَٰبٌ مَّرْقُومٌ « un livre écrit, marqué » (83:9, 83:20), registre des pervers puis des pieux. Hamidullah traduit « cacheté »."
+      "note": "Toujours كِتَٰبٌ مَّرْقُومٌ « un livre écrit, marqué » (83:9, 83:20), registre des pervers puis des pieux.",
+      "note_interne": "Hamidullah traduit « cacheté »."
     },
     {
       "lemme": "مُبْتَلِي",
@@ -597,7 +606,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Une seule occurrence : لَا يَسْـَٔلُونَ ٱلنَّاسَ إِلْحَافًا « ils ne demandent pas aux gens avec insistance » (2:273). QUL-fr « gêne » est imprécis."
+      "note": "Une seule occurrence : لَا يَسْـَٔلُونَ ٱلنَّاسَ إِلْحَافًا « ils ne demandent pas aux gens avec insistance » (2:273).",
+      "note_interne": "QUL-fr « gêne » est imprécis."
     },
     {
       "lemme": "اسْتَعْصَمَ",
@@ -905,7 +915,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Une seule occurrence : وَٱتْرُكِ ٱلْبَحْرَ رَهْوًا « laisse la mer calme » (44:24), dit à Moussa (Moïse) après la traversée. Kazimirski : être calme (mer), s'écarter ; d'où l'autre lecture « laisse la mer ouverte », le passage encore sec."
+      "note": "Une seule occurrence : وَٱتْرُكِ ٱلْبَحْرَ رَهْوًا « laisse la mer calme » (44:24), dit à Moussa (Moïse) après la traversée. D'où l'autre lecture « laisse la mer ouverte », le passage encore sec.",
+      "note_interne": "Kazimirski : être calme (mer), s'écarter"
     },
     {
       "lemme": "رِيش",
@@ -923,7 +934,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Une seule occurrence : لِبَاسًا يُوَٰرِى سَوْءَٰتِكُمْ وَرِيشًا « un vêtement pour cacher vos nudités, et une parure » (7:26). Sens premier « plumes » ; Kazimirski donne au figuré « biens, vêtement riche »."
+      "note": "Une seule occurrence : لِبَاسًا يُوَٰرِى سَوْءَٰتِكُمْ وَرِيشًا « un vêtement pour cacher vos nudités, et une parure » (7:26). Sens premier « plumes ».",
+      "note_interne": "Kazimirski donne au figuré « biens, vêtement riche »."
     },
     {
       "lemme": "زِنَى",
@@ -1127,7 +1139,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Une seule occurrence : فَٱلْفَٰرِقَٰتِ فَرْقًا « par celles qui séparent nettement » (77:4), les anges qui distinguent le vrai du faux. QUL-en « Criterion » est une interprétation."
+      "note": "Une seule occurrence : فَٱلْفَٰرِقَٰتِ فَرْقًا « par celles qui séparent nettement » (77:4), les anges qui distinguent le vrai du faux.",
+      "note_interne": "QUL-en « Criterion » est une interprétation."
     },
     {
       "lemme": "قاصِد",
@@ -1230,7 +1243,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Une seule occurrence : فَكُلُوهُ هَنِيٓـًٔا مَّرِيٓـًٔا « mangez-en en toute aise et sans dommage » (4:4), la part de dot que l'épouse abandonne de bon gré. Kazimirski : aliment sain, facile à digérer, qui profite."
+      "note": "Une seule occurrence : فَكُلُوهُ هَنِيٓـًٔا مَّرِيٓـًٔا « mangez-en en toute aise et sans dommage » (4:4), la part de dot que l'épouse abandonne de bon gré.",
+      "note_interne": "Kazimirski : aliment sain, facile à digérer, qui profite."
     },
     {
       "lemme": "مَصْرُوف",
@@ -1281,7 +1295,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de مَوْطِن, seule forme ici : لَقَدْ نَصَرَكُمُ ٱللَّهُ فِى مَوَاطِنَ كَثِيرَةٍ « Allah vous a secourus en maints endroits » (9:25), c'est-à-dire en maintes batailles. QUL-fr « endroits où se persuader » est erroné."
+      "note": "Pluriel de مَوْطِن, seule forme ici : لَقَدْ نَصَرَكُمُ ٱللَّهُ فِى مَوَاطِنَ كَثِيرَةٍ « Allah vous a secourus en maints endroits » (9:25), c'est-à-dire en maintes batailles.",
+      "note_interne": "QUL-fr « endroits où se persuader » est erroné."
     },
     {
       "lemme": "مُتَجانِف",
@@ -1417,7 +1432,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Une seule occurrence : أَدْعُوكُمْ إِلَى ٱلنَّجَوٰةِ « je vous appelle au salut » (40:41), opposé au Feu. QUL-fr « secours » est approximatif. Même racine que نَجَّى (sauver)."
+      "note": "Une seule occurrence : أَدْعُوكُمْ إِلَى ٱلنَّجَوٰةِ « je vous appelle au salut » (40:41), opposé au Feu. Même racine que نَجَّى (sauver).",
+      "note_interne": "QUL-fr « secours » est approximatif."
     },
     {
       "lemme": "نَعَّمَ",
@@ -1486,7 +1502,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Une seule occurrence : مَّا لَكُمْ لَا تَرْجُونَ لِلَّهِ وَقَارًا « qu'avez-vous à ne pas reconnaître la grandeur d'Allah ? » (71:13). Kazimirski : gravité, dignité, d'où respect. QUL-fr « lourdeur » est le sens premier."
+      "note": "Une seule occurrence : مَّا لَكُمْ لَا تَرْجُونَ لِلَّهِ وَقَارًا « qu'avez-vous à ne pas reconnaître la grandeur d'Allah ? » (71:13).",
+      "note_interne": "Kazimirski : gravité, dignité, d'où respect. … QUL-fr « lourdeur » est le sens premier."
     },
     {
       "lemme": "يَتَسَنَّهْ",

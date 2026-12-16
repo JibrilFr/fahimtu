@@ -76,7 +76,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout يَبْدَأُ الْخَلْقَ ثُمَّ يُعِيدُهُ « Il commence la création puis la refait » (10:34), c.-à-d. la résurrection. Aussi « ramener » : وَفِيهَا نُعِيدُكُمْ « et en elle (la terre) Nous vous ferons retourner » (20:55). Forme IV de la racine de عَادَ (revenir) ; le corpus donne une forme conjuguée (أُعِيدُ)."
+      "note": "Surtout يَبْدَأُ الْخَلْقَ ثُمَّ يُعِيدُهُ « Il commence la création puis la refait » (10:34), c.-à-d. la résurrection. Aussi « ramener » : وَفِيهَا نُعِيدُكُمْ « et en elle (la terre) Nous vous ferons retourner » (20:55). Forme IV de la racine de عَادَ (revenir).",
+      "note_interne": "le corpus donne une forme conjuguée (أُعِيدُ)."
     },
     {
       "lemme": "تَأْوِيل",
@@ -117,7 +118,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "L'interprétation des rêves (تَأْوِيلِ الْأَحَادِيثِ, 12:6) ou des versets équivoques (3:7). Aussi ce à quoi une chose aboutit : هَٰذَا تَأْوِيلُ رُؤْيَايَ « voici la réalisation de mon rêve » (12:100) ; وَأَحْسَنُ تَأْوِيلًا « et de meilleure issue » (4:59). Le « explication » de QUL-fr est trop étroit."
+      "note": "L'interprétation des rêves (تَأْوِيلِ الْأَحَادِيثِ, 12:6) ou des versets équivoques (3:7). Aussi ce à quoi une chose aboutit : هَٰذَا تَأْوِيلُ رُؤْيَايَ « voici la réalisation de mon rêve » (12:100) ; وَأَحْسَنُ تَأْوِيلًا « et de meilleure issue » (4:59).",
+      "note_interne": "Le « explication » de QUL-fr est trop étroit."
     },
     {
       "lemme": "سارَ",
@@ -231,7 +233,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "لَا يَحِلُّ لَكُمْ « il ne vous est pas permis » (2:228, 4:19). Le châtiment ou la colère « s'abat » : فَيَحِلَّ عَلَيْكُمْ غَضَبِي (20:81). وَإِذَا حَلَلْتُمْ (5:2) : « quand vous avez quitté l'état de pèlerin ». وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي « dénoue un nœud de ma langue » (20:27). Même famille que حَلَال (licite). Le corpus donne une forme conjuguée (حَلَلْ)."
+      "note": "لَا يَحِلُّ لَكُمْ « il ne vous est pas permis » (2:228, 4:19). Le châtiment ou la colère « s'abat » : فَيَحِلَّ عَلَيْكُمْ غَضَبِي (20:81). وَإِذَا حَلَلْتُمْ (5:2) : « quand vous avez quitté l'état de pèlerin ». وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي « dénoue un nœud de ma langue » (20:27). Même famille que حَلَال (licite).",
+      "note_interne": "Le corpus donne une forme conjuguée (حَلَلْ)."
     },
     {
       "lemme": "ثَلاثَة",
@@ -249,7 +252,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme employée devant un nom masculin : ثَلَاثَةِ أَيَّامٍ « trois jours » (2:196) ; ثَلَاث (devant un féminin) est compté à part. وَلَا تَقُولُوا ثَلَاثَةٌ « ne dites pas : Trois » (4:171)."
+      "note": "Forme employée devant un nom masculin : ثَلَاثَةِ أَيَّامٍ « trois jours » (2:196). وَلَا تَقُولُوا ثَلَاثَةٌ « ne dites pas : Trois » (4:171).",
+      "note_interne": "ثَلَاث (devant un féminin) est compté à part."
     },
     {
       "lemme": "أَرْحام",
@@ -348,7 +352,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout بَدَا لَهُمْ « il leur apparut » : leurs nudités (7:22), leurs mauvaises actions (39:48). En 12:35, ثُمَّ بَدَا لَهُم : « puis il leur parut bon » (d'emprisonner Youssouf). Le corpus range ici تُبْدَ (5:101), passif de أَبْدَى (montrer)."
+      "note": "Surtout بَدَا لَهُمْ « il leur apparut » : leurs nudités (7:22), leurs mauvaises actions (39:48). En 12:35, ثُمَّ بَدَا لَهُم : « puis il leur parut bon » (d'emprisonner Youssouf).",
+      "note_interne": "Le corpus range ici تُبْدَ (5:101), passif de أَبْدَى (montrer)."
     },
     {
       "lemme": "كَثِيرَة",
@@ -366,7 +371,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Féminin de كَثِير, compté à part : أَضْعَافًا كَثِيرَةً « de nombreuses fois » (2:245) ; مَغَانِمُ كَثِيرَةٌ « un butin abondant » (4:94) ; فِئَةً كَثِيرَةً « une troupe nombreuse » (2:249)."
+      "note": "Féminin de كَثِير : أَضْعَافًا كَثِيرَةً « de nombreuses fois » (2:245) ; مَغَانِمُ كَثِيرَةٌ « un butin abondant » (4:94) ; فِئَةً كَثِيرَةً « une troupe nombreuse » (2:249)."
     },
     {
       "lemme": "جاهِل",
@@ -425,7 +430,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Faire exister pour la première fois : لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ « vers Celui qui a créé les cieux et la terre » (6:79). Le corpus range ici يَتَفَطَّرْنَ « (les cieux) se fendent » (19:90, 42:5), sens premier de la racine. Même famille que فَاطِر (Créateur) et فِطْرَة (nature originelle, 30:30)."
+      "note": "Faire exister pour la première fois : لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ « vers Celui qui a créé les cieux et la terre » (6:79). Même famille que فَاطِر (Créateur) et فِطْرَة (nature originelle, 30:30).",
+      "note_interne": "Le corpus range ici يَتَفَطَّرْنَ « (les cieux) se fendent » (19:90, 42:5), sens premier de la racine."
     },
     {
       "lemme": "أَضَلّ",
@@ -497,7 +503,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout au passif : الَّذِينَ اسْتُضْعِفُوا « ceux qu'on tenait pour faibles, les opprimés » (7:75, 7:137). Actif : Pharaon « opprimait » une partie de son peuple (28:4) ; Haroun : « le peuple m'a jugé faible » (7:150). Forme X de la racine de ضَعِيف (faible). Le corpus donne une voyelle finale fausse."
+      "note": "Surtout au passif : الَّذِينَ اسْتُضْعِفُوا « ceux qu'on tenait pour faibles, les opprimés » (7:75, 7:137). Actif : Pharaon « opprimait » une partie de son peuple (28:4) ; Haroun : « le peuple m'a jugé faible » (7:150). Forme X de la racine de ضَعِيف (faible).",
+      "note_interne": "Le corpus donne une voyelle finale fausse."
     },
     {
       "lemme": "طاغُوت",
@@ -515,7 +522,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Tout ce qui est adoré ou obéi en dehors d'Allah : idoles, Satan, tyrans ; Hamidullah traduit « le Rebelle ». فَمَن يَكْفُرْ بِالطَّاغُوتِ وَيُؤْمِن بِاللَّهِ « quiconque renie le Tâghoût et croit en Allah » (2:256). De طَغَى (dépasser les limites)."
+      "note": "Tout ce qui est adoré ou obéi en dehors d'Allah : idoles, Satan, tyrans. فَمَن يَكْفُرْ بِالطَّاغُوتِ وَيُؤْمِن بِاللَّهِ « quiconque renie le Tâghoût et croit en Allah » (2:256). De طَغَى (dépasser les limites).",
+      "note_interne": "Hamidullah traduit « le Rebelle »."
     },
     {
       "lemme": "هَوَى",
@@ -555,7 +563,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus réunit deux verbes : هَوِيَ يَهْوَى « désirer » (بِمَا لَا تَهْوَىٰ أَنفُسُكُمْ « ce que vos âmes ne désirent pas », 2:87) et هَوَى يَهْوِي « tomber » (وَالنَّجْمِ إِذَا هَوَىٰ « par l'étoile quand elle s'abaisse », 53:1 ; فَقَدْ هَوَىٰ « il a péri », 20:81). En 14:37, des cœurs « qui se portent vers eux ». Même famille que هَوًى (passion)."
+      "note": "On regroupe ici deux verbes : هَوِيَ يَهْوَى « désirer » (بِمَا لَا تَهْوَىٰ أَنفُسُكُمْ « ce que vos âmes ne désirent pas », 2:87) et هَوَى يَهْوِي « tomber » (وَالنَّجْمِ إِذَا هَوَىٰ « par l'étoile quand elle s'abaisse », 53:1 ; فَقَدْ هَوَىٰ « il a péri », 20:81). En 14:37, des cœurs « qui se portent vers eux ». Même famille que هَوًى (passion)."
     },
     {
       "lemme": "بَصِيرَة",
@@ -646,7 +654,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "وَلَا تَنقُصُوا الْمِكْيَالَ وَالْمِيزَانَ « ne diminuez pas la mesure et le poids » (11:84). En 9:4, لَمْ يَنقُصُوكُمْ شَيْئًا : « ils n'ont manqué en rien (à leur pacte) envers vous ». Le corpus donne le passif يُنقَصُ « être diminué » (35:11)."
+      "note": "وَلَا تَنقُصُوا الْمِكْيَالَ وَالْمِيزَانَ « ne diminuez pas la mesure et le poids » (11:84). En 9:4, لَمْ يَنقُصُوكُمْ شَيْئًا : « ils n'ont manqué en rien (à leur pacte) envers vous ».",
+      "note_interne": "Le corpus donne le passif يُنقَصُ « être diminué » (35:11)."
     },
     {
       "lemme": "ثَقَل",
@@ -772,7 +781,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "لَا تَخُونُوا اللَّهَ وَالرَّسُولَ « ne trahissez pas Allah et le Messager » (8:27). En 66:10, les épouses de Nouh et de Lout « trahirent » leurs maris (par leur mécréance). Le corpus donne une voyelle finale fausse."
+      "note": "لَا تَخُونُوا اللَّهَ وَالرَّسُولَ « ne trahissez pas Allah et le Messager » (8:27). En 66:10, les épouses de Nouh et de Lout « trahirent » leurs maris (par leur mécréance).",
+      "note_interne": "Le corpus donne une voyelle finale fausse."
     },
     {
       "lemme": "شَطْر",
@@ -864,7 +874,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Prophète, fils de Zakariyyâ (Zacharie), dont la naissance fut annoncée à son père âgé (3:39, 19:7). Hamidullah et Maach : « Jean-Baptiste » ; QUL-fr : « Jean »."
+      "note": "Prophète, fils de Zakariyyâ (Zacharie), dont la naissance fut annoncée à son père âgé (3:39, 19:7).",
+      "note_interne": "Hamidullah et Maach : « Jean-Baptiste » … QUL-fr : « Jean »."
     },
     {
       "lemme": "أَكْواب",
@@ -882,7 +893,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "N'apparaît qu'au pluriel أَكْوَاب (singulier كُوب) : les coupes que l'on fait circuler au Paradis (43:71, 56:18, 76:15, 88:14). Le « bocaux » de QUL-fr ne convient pas : Hamidullah et Maach traduisent « coupes »."
+      "note": "N'apparaît qu'au pluriel أَكْوَاب (singulier كُوب) : les coupes que l'on fait circuler au Paradis (43:71, 56:18, 76:15, 88:14).",
+      "note_interne": "Le « bocaux » de QUL-fr ne convient pas : Hamidullah et Maach traduisent « coupes »."
     },
     {
       "lemme": "باقِيَة",
@@ -900,7 +912,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Féminin de بَاقٍ, compté à part. وَالْبَاقِيَاتُ الصَّالِحَاتُ « les bonnes œuvres durables » (18:46, 19:76) ; كَلِمَةً بَاقِيَةً « une parole qui demeure » (43:28) ; en 69:8, مِن بَاقِيَةٍ : « le moindre reste, un seul survivant »."
+      "note": "Féminin de بَاقٍ. وَالْبَاقِيَاتُ الصَّالِحَاتُ « les bonnes œuvres durables » (18:46, 19:76) ; كَلِمَةً بَاقِيَةً « une parole qui demeure » (43:28) ; en 69:8, مِن بَاقِيَةٍ : « le moindre reste, un seul survivant »."
     },
     {
       "lemme": "حَصِيد",
@@ -1063,7 +1075,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Forme VI de la racine د ر ك (atteindre) ; اِدَّارَكَ en est la forme contractée (7:38, 27:66). حَتَّىٰ إِذَا ادَّارَكُوا فِيهَا جَمِيعًا « quand ils s'y seront tous rejoints » (en Enfer, 7:38) ; لَوْلَا أَن تَدَارَكَهُ نِعْمَةٌ « si un bienfait ne l'avait atteint » (68:49). En 27:66, sens discuté : leur science « s'est rejointe » (Hamidullah) ou « a atteint ses limites » au sujet de l'au-delà."
+      "note": "Forme VI de la racine د ر ك (atteindre) ; اِدَّارَكَ en est la forme contractée (7:38, 27:66). حَتَّىٰ إِذَا ادَّارَكُوا فِيهَا جَمِيعًا « quand ils s'y seront tous rejoints » (en Enfer, 7:38) ; لَوْلَا أَن تَدَارَكَهُ نِعْمَةٌ « si un bienfait ne l'avait atteint » (68:49). En 27:66, sens discuté : leur science « s'est rejointe » ou « a atteint ses limites » au sujet de l'au-delà.",
+      "note_interne": "Hamidullah"
     },
     {
       "lemme": "تابِع",
@@ -1171,7 +1184,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours عَنِتُّمْ « vous êtes dans la peine » : وَدُّوا مَا عَنِتُّمْ « ils aimeraient vous voir en difficulté » (3:118) ; عَزِيزٌ عَلَيْهِ مَا عَنِتُّمْ « il lui pèse que vous souffriez » (le Prophète, 9:128). En 49:7, Maach comprend « tomber dans le péché ». Le lemme du corpus est tronqué (عَنِ)."
+      "note": "Toujours عَنِتُّمْ « vous êtes dans la peine » : وَدُّوا مَا عَنِتُّمْ « ils aimeraient vous voir en difficulté » (3:118) ; عَزِيزٌ عَلَيْهِ مَا عَنِتُّمْ « il lui pèse que vous souffriez » (le Prophète, 9:128).",
+      "note_interne": "En 49:7, Maach comprend « tomber dans le péché ». … Le lemme du corpus est tronqué (عَنِ)."
     },
     {
       "lemme": "فِراش",

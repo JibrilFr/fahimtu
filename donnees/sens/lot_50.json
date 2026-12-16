@@ -16,7 +16,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne une forme conjuguée (لُمْتُنَّ) ; forme de dictionnaire لَامَ, présent يَلُومُ. Femme d'al-'Azîz : فَذَٰلِكُنَّ ٱلَّذِى لُمْتُنَّنِى فِيهِ « voilà celui à propos duquel vous me blâmiez » (12:32) ; Satan : فَلَا تَلُومُونِى وَلُومُوٓا۟ أَنفُسَكُم « ne me blâmez pas, blâmez-vous vous-mêmes » (14:22)."
+      "note": "Forme de dictionnaire لَامَ, présent يَلُومُ. Femme d'al-'Azîz : فَذَٰلِكُنَّ ٱلَّذِى لُمْتُنَّنِى فِيهِ « voilà celui à propos duquel vous me blâmiez » (12:32) ; Satan : فَلَا تَلُومُونِى وَلُومُوٓا۟ أَنفُسَكُم « ne me blâmez pas, blâmez-vous vous-mêmes » (14:22).",
+      "note_interne": "Le corpus donne une forme conjuguée (لُمْتُنَّ)"
     },
     {
       "lemme": "مُبَدِّل",
@@ -67,7 +68,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent apocopé (يَتَعَدَّ) ; forme de dictionnaire تَعَدَّى (forme V). Toujours وَمَن يَتَعَدَّ حُدُودَ ٱللَّهِ « quiconque transgresse les limites d'Allah » (2:229, 4:14, 65:1)."
+      "note": "Forme de dictionnaire تَعَدَّى (forme V). Toujours وَمَن يَتَعَدَّ حُدُودَ ٱللَّهِ « quiconque transgresse les limites d'Allah » (2:229, 4:14, 65:1).",
+      "note_interne": "Le corpus donne le présent apocopé (يَتَعَدَّ)"
     },
     {
       "lemme": "يُلْحِدُ",
@@ -102,7 +104,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire أَلْحَدَ (forme IV). « Dévier » au sujet des Noms d'Allah (7:180) et de Ses versets (41:40). En 16:103, avec إِلَىٰ : لِّسَانُ ٱلَّذِى يُلْحِدُونَ إِلَيْهِ أَعْجَمِىٌّ « la langue de celui à qui ils l'attribuent est étrangère » (litt. vers qui ils penchent)."
+      "note": "Forme de dictionnaire أَلْحَدَ (forme IV). « Dévier » au sujet des Noms d'Allah (7:180) et de Ses versets (41:40). En 16:103, avec إِلَىٰ : لِّسَانُ ٱلَّذِى يُلْحِدُونَ إِلَيْهِ أَعْجَمِىٌّ « la langue de celui à qui ils l'attribuent est étrangère » (litt. vers qui ils penchent).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "أَشِر",
@@ -153,7 +156,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne la forme de l'impératif ; forme de dictionnaire اسْتَشْهَدَ (forme X). وَٱسْتَشْهِدُوا۟ شَهِيدَيْنِ مِن رِّجَالِكُمْ « faites témoigner deux témoins parmi vos hommes » (2:282) ; aussi 4:15."
+      "note": "Forme de dictionnaire اسْتَشْهَدَ (forme X). وَٱسْتَشْهِدُوا۟ شَهِيدَيْنِ مِن رِّجَالِكُمْ « faites témoigner deux témoins parmi vos hommes » (2:282) ; aussi 4:15.",
+      "note_interne": "Le corpus donne la forme de l'impératif"
     },
     {
       "lemme": "بَطْشَة",
@@ -187,7 +191,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; le présent يَرْكَنُ (avec a) correspond au passé رَكِنَ. وَلَا تَرْكَنُوٓا۟ إِلَى ٱلَّذِينَ ظَلَمُوا۟ « ne penchez pas vers les injustes » (11:113) ; لَقَدْ كِدتَّ تَرْكَنُ إِلَيْهِمْ شَيْـًٔا قَلِيلًا « tu aurais failli pencher quelque peu vers eux » (17:74)."
+      "note": "Le présent يَرْكَنُ (avec a) correspond au passé رَكِنَ. وَلَا تَرْكَنُوٓا۟ إِلَى ٱلَّذِينَ ظَلَمُوا۟ « ne penchez pas vers les injustes » (11:113) ; لَقَدْ كِدتَّ تَرْكَنُ إِلَيْهِمْ شَيْـًٔا قَلِيلًا « tu aurais failli pencher quelque peu vers eux » (17:74).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "ثانِي",
@@ -272,7 +277,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne la forme « elle » ; forme de dictionnaire رَحُبَ. Toujours وَضَاقَتْ عَلَيْكُمُ ٱلْأَرْضُ بِمَا رَحُبَتْ « la terre, malgré son étendue, vous devint étroite » (9:25, 9:118)."
+      "note": "Forme de dictionnaire رَحُبَ. Toujours وَضَاقَتْ عَلَيْكُمُ ٱلْأَرْضُ بِمَا رَحُبَتْ « la terre, malgré son étendue, vous devint étroite » (9:25, 9:118).",
+      "note_interne": "Le corpus donne la forme « elle »"
     },
     {
       "lemme": "سَدِيد",
@@ -493,7 +499,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire تَخَيَّرَ (forme V). وَفَٰكِهَةٍ مِّمَّا يَتَخَيَّرُونَ « des fruits de leur choix » (56:20) ; لَمَا تَخَيَّرُونَ « ce que vous choisissez » (68:38)."
+      "note": "Forme de dictionnaire تَخَيَّرَ (forme V). وَفَٰكِهَةٍ مِّمَّا يَتَخَيَّرُونَ « des fruits de leur choix » (56:20) ; لَمَا تَخَيَّرُونَ « ce que vous choisissez » (68:38).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "يَمْحَقُ",
@@ -510,7 +517,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire مَحَقَ. يَمْحَقُ ٱللَّهُ ٱلرِّبَوٰا۟ « Allah anéantit l'usure » (2:276) ; وَيَمْحَقَ ٱلْكَٰفِرِينَ « et qu'Il anéantisse les mécréants » (3:141)."
+      "note": "Forme de dictionnaire مَحَقَ. يَمْحَقُ ٱللَّهُ ٱلرِّبَوٰا۟ « Allah anéantit l'usure » (2:276) ; وَيَمْحَقَ ٱلْكَٰفِرِينَ « et qu'Il anéantisse les mécréants » (3:141).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "آزَرَ",
@@ -578,7 +586,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne une forme tronquée (أَلَتْنَا) ; forme de dictionnaire أَلَتَ. Seulement en 52:21 : وَمَآ أَلَتْنَٰهُم مِّنْ عَمَلِهِم مِّن شَىْءٍ « Nous ne les priverons en rien (de la récompense) de leurs œuvres »."
+      "note": "Forme de dictionnaire أَلَتَ. Seulement en 52:21 : وَمَآ أَلَتْنَٰهُم مِّنْ عَمَلِهِم مِّن شَىْءٍ « Nous ne les priverons en rien (de la récompense) de leurs œuvres ».",
+      "note_interne": "Le corpus donne une forme tronquée (أَلَتْنَا)"
     },
     {
       "lemme": "أَيامَى",
@@ -612,7 +621,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne une forme conjuguée ; forme de dictionnaire اثَّاقَلَ (forme VI assimilée, de ثَقُلَ « être lourd »). Seulement en 9:38 : ٱثَّاقَلْتُمْ إِلَى ٱلْأَرْضِ « vous vous êtes appesantis vers la terre » au lieu de partir combattre."
+      "note": "Forme de dictionnaire اثَّاقَلَ (forme VI assimilée, de ثَقُلَ « être lourd »). Seulement en 9:38 : ٱثَّاقَلْتُمْ إِلَى ٱلْأَرْضِ « vous vous êtes appesantis vers la terre » au lieu de partir combattre.",
+      "note_interne": "Le corpus donne une forme conjuguée"
     },
     {
       "lemme": "اشْمَأَزَّتْ",
@@ -629,7 +639,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne la forme « elle » ; forme de dictionnaire اشْمَأَزَّ. Seulement en 39:45 : quand Allah seul est mentionné, ٱشْمَأَزَّتْ قُلُوبُ ٱلَّذِينَ لَا يُؤْمِنُونَ « les cœurs des mécréants se crispent (de répulsion) »."
+      "note": "Forme de dictionnaire اشْمَأَزَّ. Seulement en 39:45 : quand Allah seul est mentionné, ٱشْمَأَزَّتْ قُلُوبُ ٱلَّذِينَ لَا يُؤْمِنُونَ « les cœurs des mécréants se crispent (de répulsion) ».",
+      "note_interne": "Le corpus donne la forme « elle »"
     },
     {
       "lemme": "انفَلَقَ",
@@ -698,7 +709,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 16:47 : أَوْ يَأْخُذَهُمْ عَلَىٰ تَخَوُّفٍ. Deux lectures classiques : « en les diminuant peu à peu » (QUL-fr, QUL-en ; Kazimirski, forme V : « amoindrir une chose en en ôtant une partie ») ou « alors qu'ils sont dans l'effroi » (Hamidullah). Sens courant de la racine : peur."
+      "note": "Seulement en 16:47 : أَوْ يَأْخُذَهُمْ عَلَىٰ تَخَوُّفٍ. Deux lectures classiques : « en les diminuant peu à peu » (forme V : « amoindrir une chose en en ôtant une partie ») ou « alors qu'ils sont dans l'effroi ». Sens courant de la racine : peur.",
+      "note_interne": "QUL-fr … QUL-en … Kazimirski … Hamidullah"
     },
     {
       "lemme": "تَسْرَحُ",
@@ -715,7 +727,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire سَرَحَ. Seulement en 16:6, les troupeaux : حِينَ تُرِيحُونَ وَحِينَ تَسْرَحُونَ « quand vous les ramenez le soir et quand vous les menez paître le matin »."
+      "note": "Forme de dictionnaire سَرَحَ. Seulement en 16:6, les troupeaux : حِينَ تُرِيحُونَ وَحِينَ تَسْرَحُونَ « quand vous les ramenez le soir et quand vous les menez paître le matin ».",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "تَغَيُّظ",
@@ -834,7 +847,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le lemme du corpus est mal vocalisé : singulier حُجْرَة, pluriel حُجُرَات. Seulement en 49:4 : مِن وَرَآءِ ٱلْحُجُرَٰتِ « de derrière les appartements » (du Prophète). Nom de la sourate 49, Al-Hujurât."
+      "note": "Seulement en 49:4 : مِن وَرَآءِ ٱلْحُجُرَٰتِ « de derrière les appartements » (du Prophète). Nom de la sourate 49, Al-Hujurât.",
+      "note_interne": "Le lemme du corpus est mal vocalisé : singulier حُجْرَة, pluriel حُجُرَات."
     },
     {
       "lemme": "خَبَتْ",
@@ -851,7 +865,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne la forme « elle » ; forme de dictionnaire خَبَا. Seulement en 17:97, l'Enfer : كُلَّمَا خَبَتْ زِدْنَٰهُمْ سَعِيرًا « chaque fois qu'il s'apaise, Nous en augmentons la flamme »."
+      "note": "Forme de dictionnaire خَبَا. Seulement en 17:97, l'Enfer : كُلَّمَا خَبَتْ زِدْنَٰهُمْ سَعِيرًا « chaque fois qu'il s'apaise, Nous en augmentons la flamme ».",
+      "note_interne": "Le corpus donne la forme « elle »"
     },
     {
       "lemme": "خِلْفَة",
@@ -885,7 +900,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 3:75 : certains gens du Livre, إِن تَأْمَنْهُ بِدِينَارٍ لَّا يُؤَدِّهِۦٓ إِلَيْكَ « si tu lui confies un dinar, il ne te le rend pas ». QUL-en « a single coin »."
+      "note": "Seulement en 3:75 : certains gens du Livre, إِن تَأْمَنْهُ بِدِينَارٍ لَّا يُؤَدِّهِۦٓ إِلَيْكَ « si tu lui confies un dinar, il ne te le rend pas ».",
+      "note_interne": "QUL-en « a single coin »."
     },
     {
       "lemme": "رَغَب",
@@ -902,7 +918,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 21:90 : وَيَدْعُونَنَا رَغَبًا وَرَهَبًا « ils Nous invoquaient avec désir et crainte ». Le mot à mot QUL-fr « abondance » est erroné ; QUL-en « hope », Hamidullah « par amour »."
+      "note": "Seulement en 21:90 : وَيَدْعُونَنَا رَغَبًا وَرَهَبًا « ils Nous invoquaient avec désir et crainte ».",
+      "note_interne": "Le mot à mot QUL-fr « abondance » est erroné … QUL-en « hope », Hamidullah « par amour »."
     },
     {
       "lemme": "رُكام",
@@ -987,7 +1004,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne l'impératif ; forme de dictionnaire شَارَكَ (forme III). Seulement en 17:64, Allah à Iblis : وَشَارِكْهُمْ فِى ٱلْأَمْوَٰلِ وَٱلْأَوْلَٰدِ « associe-toi à eux dans leurs biens et leurs enfants »."
+      "note": "Forme de dictionnaire شَارَكَ (forme III). Seulement en 17:64, Allah à Iblis : وَشَارِكْهُمْ فِى ٱلْأَمْوَٰلِ وَٱلْأَوْلَٰدِ « associe-toi à eux dans leurs biens et leurs enfants ».",
+      "note_interne": "Le corpus donne l'impératif"
     },
     {
       "lemme": "شُقَّة",
@@ -1022,7 +1040,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 68:20 : le jardin détruit فَأَصْبَحَتْ كَٱلصَّرِيمِ « devint comme (un champ) moissonné », tout rasé (QUL, Hamidullah). Kazimirski donne aussi « nuit très sombre » : autre lecture classique, « (noir) comme la nuit »."
+      "note": "Seulement en 68:20 : le jardin détruit فَأَصْبَحَتْ كَٱلصَّرِيمِ « devint comme (un champ) moissonné », tout rasé.",
+      "note_interne": "QUL … Hamidullah … Kazimirski donne aussi « nuit très sombre » : autre lecture classique, « (noir) comme la nuit »."
     },
     {
       "lemme": "صِرّ",
@@ -1091,7 +1110,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Pluriel de عَرُوب, « femme qui aime son mari avec passion » (Kazimirski). Seulement en 56:37, les épouses du Paradis : عُرُبًا أَتْرَابًا « aimantes, toutes du même âge ». Hamidullah traduit « gracieuses »."
+      "note": "Pluriel de عَرُوب, « femme qui aime son mari avec passion ». Seulement en 56:37, les épouses du Paradis : عُرُبًا أَتْرَابًا « aimantes, toutes du même âge ».",
+      "note_interne": "Kazimirski … Hamidullah traduit « gracieuses »."
     },
     {
       "lemme": "غَرام",
@@ -1193,7 +1213,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le lemme du corpus inclut le pronom ـِى « mon » : il s'agit de كِتَاب. Seulement en 27:28, Soulaymân (Salomon) à la huppe : ٱذْهَب بِّكِتَٰبِى هَٰذَا « pars avec ma lettre que voici »."
+      "note": "Seulement en 27:28, Soulaymân (Salomon) à la huppe : ٱذْهَب بِّكِتَٰبِى هَٰذَا « pars avec ma lettre que voici ».",
+      "note_interne": "Le lemme du corpus inclut le pronom ـِى « mon » : il s'agit de كِتَاب."
     },
     {
       "lemme": "لُدّ",
@@ -1397,7 +1418,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de أَنكَرَ. Seulement en 16:22 : قُلُوبُهُم مُّنكِرَةٌ « leurs cœurs nient » (l'unicité d'Allah). QUL-fr « renonciateurs » est inexact."
+      "note": "Participe de أَنكَرَ. Seulement en 16:22 : قُلُوبُهُم مُّنكِرَةٌ « leurs cœurs nient » (l'unicité d'Allah).",
+      "note_interne": "QUL-fr « renonciateurs » est inexact."
     },
     {
       "lemme": "ناج",
@@ -1516,7 +1538,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire اتَّكَأَ (forme VIII). Seulement en 43:34 : وَسُرُرًا عَلَيْهَا يَتَّكِـُٔونَ « des divans sur lesquels ils s'accouderaient »."
+      "note": "Forme de dictionnaire اتَّكَأَ (forme VIII). Seulement en 43:34 : وَسُرُرًا عَلَيْهَا يَتَّكِـُٔونَ « des divans sur lesquels ils s'accouderaient ».",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "يَسْطُرُ",
@@ -1533,7 +1556,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire سَطَرَ. Seulement en 68:1 : نٓ ۚ وَٱلْقَلَمِ وَمَا يَسْطُرُونَ « Noun. Par la plume et ce qu'ils écrivent ! »."
+      "note": "Forme de dictionnaire سَطَرَ. Seulement en 68:1 : نٓ ۚ وَٱلْقَلَمِ وَمَا يَسْطُرُونَ « Noun. Par la plume et ce qu'ils écrivent ! ».",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "يَنْع",

@@ -28,7 +28,7 @@ Un fichier `build/verification/lot_XX.json` qui contient :
    - lis la page de Kazimirski : la commande indiquée (`python pipeline/racines.py <racine>`), lancée depuis la racine du projet, affiche son texte numérisé. Le français y est lisible, l'arabe mal reconnu ;
    - au besoin, fais une recherche web.
    
-   La méthode devient alors « vérifié par recherche ». Si le doute reste, mets la confiance « basse » et explique-le dans `note`.
+   La méthode devient alors « vérifié par recherche ». Si le doute reste, mets la confiance « basse » et explique-le dans `note_interne`.
 4. **Le mot à mot français de QUL est souvent interprétatif** (« Tous les compliments » pour الحمد). Ne le recopie pas : retiens le sens de base que confirment les autres sources.
 
 ## Comment rédiger le sens (`sens`)
@@ -85,7 +85,8 @@ Pour les mots qui apparaissent 1 à 3 fois, tous les versets sont fournis. Le se
 - `confiance` : « haute », « moyenne » ou « basse ».
 - `methode` : « sources concordantes » ou « vérifié par recherche ».
 - `sources` : les sources utilisées, parmi « QUL-fr », « QUL-en », « Hamidullah », « Maach », « Wiktionnaire », « Kazimirski », « recherche web : <site> ».
-- `note` : court, seulement si utile (doute, nuance importante, correction de catégorie).
+- `note` : **affichée dans l'appli**, sous le mot : une astuce courte pour l'utilisateur, seulement si utile (nuance importante, pluriel, emploi typique avec un verset). Jamais de remarque sur les sources ou la méthode.
+- `note_interne` : pour nous seulement, jamais dans l'appli : doutes, comparaison des sources (QUL, Hamidullah, Kazimirski…), défauts du corpus (lemme tronqué, forme de base), correction de catégorie, « à séparer ». `python pipeline/notes.py` signale toute note qui ressemble à une remarque interne, et `construire.py` la filtre.
 
 ## Racines
 
@@ -110,7 +111,8 @@ Le fichier `donnees/sens/lot_XX.json` (même numéro que le lot reçu), en JSON 
       "confiance": "haute",
       "methode": "sources concordantes",
       "sources": ["QUL-fr", "QUL-en", "Hamidullah", "Maach"],
-      "note": ""
+      "note": "",
+      "note_interne": ""
     }
   ],
   "racines": [

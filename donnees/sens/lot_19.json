@@ -178,7 +178,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "بَرِيءٌ مِن : qui n'a rien à voir avec, qui désavoue : إِنِّي بَرِيءٌ مِمَّا تُشْرِكُون « je désavoue ce que vous associez ». En 4:112 : un innocent. Le « désavoué » de QUL-fr est à écarter."
+      "note": "بَرِيءٌ مِن : qui n'a rien à voir avec, qui désavoue : إِنِّي بَرِيءٌ مِمَّا تُشْرِكُون « je désavoue ce que vous associez ». En 4:112 : un innocent.",
+      "note_interne": "Le « désavoué » de QUL-fr est à écarter."
     },
     {
       "lemme": "مَنَعَ",
@@ -431,7 +432,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout شَاقَّ ٱللَّهَ وَرَسُولَهُ : s'opposer à Allah et à Son Messager. Le « agir avec aversion » de QUL-fr est à écarter."
+      "note": "Surtout شَاقَّ ٱللَّهَ وَرَسُولَهُ : s'opposer à Allah et à Son Messager.",
+      "note_interne": "Le « agir avec aversion » de QUL-fr est à écarter."
     },
     {
       "lemme": "مُنِيب",
@@ -468,7 +470,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Surtout au pluriel أَمَانِيّ : vains souhaits, chimères. En 22:52 (أُمْنِيَّتِهِ), et selon Maach en 2:78, compris aussi « récitation »."
+      "note": "Surtout au pluriel أَمَانِيّ : vains souhaits, chimères. En 22:52 (أُمْنِيَّتِهِ).",
+      "note_interne": "et selon Maach en 2:78, compris aussi « récitation »."
     },
     {
       "lemme": "خِيفَة",
@@ -540,7 +543,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Même verbe que تَمَنَّى, compté à part dans le corpus. Souvent : souhaiter la mort (2:94, 62:6)."
+      "note": "Souvent : souhaiter la mort (2:94, 62:6).",
+      "note_interne": "Même verbe que تَمَنَّى dans le corpus."
     },
     {
       "lemme": "اعْتَصَمُ",
@@ -649,7 +653,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom dans le corpus) : quantificateur, comme جَمِيع. Toujours كَافَّةً : tous ensemble, sans exception."
+      "note": "Toujours كَافَّةً : tous ensemble, sans exception.",
+      "note_interne": "nom dans le corpus … Catégorie corrigée : quantificateur, comme جَمِيع."
     },
     {
       "lemme": "مِرْيَة",
@@ -666,7 +671,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours فِي مِرْيَةٍ : dans le doute (au sujet de la Révélation, de la rencontre d'Allah). QUL-fr ajoute « causé par soi-même » : interprétation."
+      "note": "Toujours فِي مِرْيَةٍ : dans le doute (au sujet de la Révélation, de la rencontre d'Allah).",
+      "note_interne": "QUL-fr ajoute « causé par soi-même » : interprétation."
     },
     {
       "lemme": "أَحْبَطَ",
@@ -773,7 +779,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Qui s'oppose obstinément à la vérité. Le « très déviant » de QUL-fr est à écarter."
+      "note": "Qui s'oppose obstinément à la vérité.",
+      "note_interne": "Le « très déviant » de QUL-fr est à écarter."
     },
     {
       "lemme": "كَرْب",
@@ -881,7 +888,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Al-Bâri', un des noms d'Allah (59:24) : Celui qui crée et donne l'existence. QUL-fr développe : « qui crée avec forme distincte et mesure »."
+      "note": "Al-Bâri', un des noms d'Allah (59:24) : Celui qui crée et donne l'existence.",
+      "note_interne": "QUL-fr développe : « qui crée avec forme distincte et mesure »."
     },
     {
       "lemme": "تُحَدِّثُ",
@@ -916,7 +924,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "QUL-fr développe : « vouloir que quelqu'un perde une faveur » (définition de l'envie). Le nom حَسَد : l'envie."
+      "note": "Le nom حَسَد : l'envie.",
+      "note_interne": "QUL-fr développe : « vouloir que quelqu'un perde une faveur » (définition de l'envie)."
     },
     {
       "lemme": "ذَرْع",
@@ -970,7 +979,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "L'homme qui fabriqua le Veau d'or et égara les Enfants d'Israël (sourate 20). « Le Samaritain » est la traduction de Hamidullah."
+      "note": "L'homme qui fabriqua le Veau d'or et égara les Enfants d'Israël (sourate 20).",
+      "note_interne": "« Le Samaritain » est la traduction de Hamidullah."
     },
     {
       "lemme": "ضِياء",

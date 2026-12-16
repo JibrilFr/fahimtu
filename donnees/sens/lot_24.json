@@ -60,7 +60,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout au passif : أُحِلَّ لَكُمْ « il vous est permis » (2:187, 5:1). En 5:2, لَا تُحِلُّوا شَعَائِرَ ٱللَّه : « ne profanez pas les rites d'Allah ». En 14:28 et 35:35 : installer, établir (أَحَلَّنَا دَارَ ٱلْمُقَامَة « Il nous a installés dans la Demeure de la stabilité ») ; le « autoriser » de QUL-fr en 35:35 est à écarter."
+      "note": "Surtout au passif : أُحِلَّ لَكُمْ « il vous est permis » (2:187, 5:1). En 5:2, لَا تُحِلُّوا شَعَائِرَ ٱللَّه : « ne profanez pas les rites d'Allah ». En 14:28 et 35:35 : installer, établir (أَحَلَّنَا دَارَ ٱلْمُقَامَة « Il nous a installés dans la Demeure de la stabilité »).",
+      "note_interne": "le « autoriser » de QUL-fr en 35:35 est à écarter."
     },
     {
       "lemme": "فَوْز",
@@ -241,7 +242,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Catégorie corrigée (nom propre → nom) : Kazimirski y voit le nom d'action de عَدَنَ « demeurer », d'où « séjour ». Toujours جَنَّاتُ عَدْن : « les jardins d'Éden » (Maach) ou « du séjour éternel » (QUL-fr, Hamidullah)."
+      "note": "Toujours جَنَّاتُ عَدْن : « les jardins d'Éden » ou « du séjour éternel ».",
+      "note_interne": "Catégorie corrigée (nom propre → nom) : Kazimirski y voit le nom d'action de عَدَنَ « demeurer », d'où « séjour ». … Maach … QUL-fr … Hamidullah"
     },
     {
       "lemme": "يَقْرَبُ",
@@ -295,7 +297,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Jeter loin de soi : نَبَذُوهُ وَرَاءَ ظُهُورِهِمْ « ils l'ont jeté derrière leur dos » (3:187) ; rejeter un pacte (2:100, 8:58) ; jeter à la mer ou sur le rivage (28:40, 37:145). Le « sans valeur » de QUL-fr est une interprétation."
+      "note": "Jeter loin de soi : نَبَذُوهُ وَرَاءَ ظُهُورِهِمْ « ils l'ont jeté derrière leur dos » (3:187) ; rejeter un pacte (2:100, 8:58) ; jeter à la mer ou sur le rivage (28:40, 37:145).",
+      "note_interne": "Le « sans valeur » de QUL-fr est une interprétation."
     },
     {
       "lemme": "حَجّ",
@@ -421,7 +424,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "يَوْمَ ٱلْحَسْرَة : « le Jour du Regret » (19:39) ; يَا حَسْرَةً عَلَى ٱلْعِبَاد « hélas pour les serviteurs ! » (36:30). Pluriel حَسَرَات (2:167, 35:8). QUL-fr : « regret extrême »."
+      "note": "يَوْمَ ٱلْحَسْرَة : « le Jour du Regret » (19:39) ; يَا حَسْرَةً عَلَى ٱلْعِبَاد « hélas pour les serviteurs ! » (36:30). Pluriel حَسَرَات (2:167, 35:8).",
+      "note_interne": "QUL-fr : « regret extrême »."
     },
     {
       "lemme": "ضَحِكَتْ",
@@ -493,7 +497,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours au pluriel. Surtout خَيْرُ ٱلرَّازِقِين : « le meilleur des pourvoyeurs » (Allah, 5:114, 62:11). QUL-fr traduit « approvisionneurs »."
+      "note": "Toujours au pluriel. Surtout خَيْرُ ٱلرَّازِقِين : « le meilleur des pourvoyeurs » (Allah, 5:114, 62:11).",
+      "note_interne": "QUL-fr traduit « approvisionneurs »."
     },
     {
       "lemme": "غَضِبَ",
@@ -565,7 +570,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours après كُلّ : كُلُّ ٱمْرِئٍ « chaque homme, chacun » (80:37). Forme au génitif de ٱمْرُؤ ; le corpus compte à part ٱمْرُؤٌ (4:176) et ٱمْرَأَ (19:28). Féminin : ٱمْرَأَة (femme)."
+      "note": "Toujours après كُلّ : كُلُّ ٱمْرِئٍ « chaque homme, chacun » (80:37). Forme au génitif de ٱمْرُؤ. Féminin : ٱمْرَأَة (femme).",
+      "note_interne": "le corpus compte à part ٱمْرُؤٌ (4:176) et ٱمْرَأَ (19:28)."
     },
     {
       "lemme": "حاكِم",
@@ -601,7 +607,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Ar-Raqîb, nom d'Allah : إِنَّ ٱللَّهَ كَانَ عَلَيْكُمْ رَقِيبًا « Allah vous observe parfaitement » (4:1). En 11:93 : celui qui attend, qui guette ; en 50:18 : l'ange qui observe et note. QUL-fr ajoute « en attendant » : interprétation."
+      "note": "Ar-Raqîb, nom d'Allah : إِنَّ ٱللَّهَ كَانَ عَلَيْكُمْ رَقِيبًا « Allah vous observe parfaitement » (4:1). En 11:93 : celui qui attend, qui guette ; en 50:18 : l'ange qui observe et note.",
+      "note_interne": "QUL-fr ajoute « en attendant » : interprétation."
     },
     {
       "lemme": "عَجَّلَ",
@@ -637,7 +644,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel كَوَاكِب. Les onze astres du songe de Youssouf (12:4) ; l'astre qu'Ibrahim vit à la tombée de la nuit (6:76). En arabe moderne : planète. QUL-fr : « grand astre »."
+      "note": "Pluriel كَوَاكِب. Les onze astres du songe de Youssouf (12:4) ; l'astre qu'Ibrahim vit à la tombée de la nuit (6:76). En arabe moderne : planète.",
+      "note_interne": "QUL-fr : « grand astre »."
     },
     {
       "lemme": "نَكِير",
@@ -655,7 +663,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Surtout فَكَيْفَ كَانَ نَكِيرِ : « et quelle fut Ma réprobation ! », c'est-à-dire Mon châtiment (22:44, 67:18). En 42:47 : vous ne pourrez rien nier. L'« altération (des bienfaits) » de QUL-fr est à écarter."
+      "note": "Surtout فَكَيْفَ كَانَ نَكِيرِ : « et quelle fut Ma réprobation ! », c'est-à-dire Mon châtiment (22:44, 67:18). En 42:47 : vous ne pourrez rien nier.",
+      "note_interne": "L'« altération (des bienfaits) » de QUL-fr est à écarter."
     },
     {
       "lemme": "أَرْذَل",
@@ -709,7 +718,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom propre → nom) : de جَاهِل (ignorant). Les mœurs du temps de l'ignorance, avant l'islam : حُكْمَ ٱلْجَاهِلِيَّة « le jugement du temps de l'ignorance » (5:50), تَبَرُّجَ ٱلْجَاهِلِيَّةِ ٱلْأُولَىٰ (33:33)."
+      "note": "Les mœurs du temps de l'ignorance, avant l'islam : حُكْمَ ٱلْجَاهِلِيَّة « le jugement du temps de l'ignorance » (5:50), تَبَرُّجَ ٱلْجَاهِلِيَّةِ ٱلْأُولَىٰ (33:33).",
+      "note_interne": "Catégorie corrigée (nom propre → nom) : de جَاهِل (ignorant)."
     },
     {
       "lemme": "رَجْفَة",
@@ -727,7 +737,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours أَخَذَتْهُمُ ٱلرَّجْفَة : « le tremblement de terre les saisit » : châtiment de Thamoud (7:78) et de Madyan (7:91, 29:37) ; en 7:155, les soixante-dix hommes choisis par Moussa. Hamidullah et Maach : « le cataclysme »."
+      "note": "Toujours أَخَذَتْهُمُ ٱلرَّجْفَة : « le tremblement de terre les saisit » : châtiment de Thamoud (7:78) et de Madyan (7:91, 29:37) ; en 7:155, les soixante-dix hommes choisis par Moussa.",
+      "note_interne": "Hamidullah et Maach : « le cataclysme »."
     },
     {
       "lemme": "صَدَفَ",
@@ -889,7 +900,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Ce qui sépare deux choses : l'eau douce et l'eau salée (25:53, 55:20) ; en 23:100, ce qui sépare les morts du Jour de la résurrection, d'où le « barzakh » (monde intermédiaire). L'« obstruction » de QUL-fr est approximative."
+      "note": "Ce qui sépare deux choses : l'eau douce et l'eau salée (25:53, 55:20) ; en 23:100, ce qui sépare les morts du Jour de la résurrection, d'où le « barzakh » (monde intermédiaire).",
+      "note_interne": "L'« obstruction » de QUL-fr est approximative."
     },
     {
       "lemme": "تِلْقاء",
@@ -907,7 +919,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom → mot outil) : s'emploie comme une préposition, comme قَبْل ou بَيْن. تِلْقَاءَ مَدْيَن « en direction de Madyan » (28:22) ; مِن تِلْقَاءِ نَفْسِي « de mon propre chef » (10:15)."
+      "note": "تِلْقَاءَ مَدْيَن « en direction de Madyan » (28:22) ; مِن تِلْقَاءِ نَفْسِي « de mon propre chef » (10:15).",
+      "note_interne": "Catégorie corrigée (nom → mot outil) : s'emploie comme une préposition, comme قَبْل ou بَيْن."
     },
     {
       "lemme": "حُطام",

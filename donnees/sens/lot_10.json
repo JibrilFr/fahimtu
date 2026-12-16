@@ -101,7 +101,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le Livre révélé à Moussa (Moïse). QUL et Hamidullah écrivent « Thora »."
+      "note": "Le Livre révélé à Moussa (Moïse).",
+      "note_interne": "QUL et Hamidullah écrivent « Thora »."
     },
     {
       "lemme": "ثَمَرَة",
@@ -487,7 +488,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Pluriel de زَبُور (écrit) ; الزَّبُور désigne aussi les Psaumes (Hamidullah traduit ainsi en 3:184). En 23:53, زُبُرًا : « en sectes, en morceaux »."
+      "note": "Pluriel de زَبُور (écrit) ; الزَّبُور désigne aussi les Psaumes. En 23:53, زُبُرًا : « en sectes, en morceaux ».",
+      "note_interne": "Hamidullah traduit ainsi en 3:184"
     },
     {
       "lemme": "كارِه",
@@ -559,7 +561,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Celui qui dépasse les limites (même racine que طَغَى et طَاغُوت). Toujours au pluriel : طَاغُونَ, طَاغِينَ. Le lemme du corpus n’est pas vocalisé."
+      "note": "Celui qui dépasse les limites (même racine que طَغَى et طَاغُوت). Toujours au pluriel : طَاغُونَ, طَاغِينَ.",
+      "note_interne": "Le lemme du corpus n’est pas vocalisé."
     },
     {
       "lemme": "قَمِيص",
@@ -669,7 +672,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus y range aussi الْخِصَام (2:204, 43:18) : la dispute. En 4:105 : « ne te fais pas l’avocat des traîtres »."
+      "note": "En 4:105 : « ne te fais pas l’avocat des traîtres ».",
+      "note_interne": "Le corpus y range aussi الْخِصَام (2:204, 43:18) : la dispute."
     },
     {
       "lemme": "صاغِر",
@@ -795,7 +799,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel, seule forme de ce mot dans le Coran : les épouses du Paradis. حَوَر : le contraste marqué du blanc et du noir de l’œil. حُورٌ عِينٌ : houris aux grands yeux (56:22). QUL traduit « femmes aux yeux blancs »."
+      "note": "Pluriel, seule forme de ce mot dans le Coran : les épouses du Paradis. حَوَر : le contraste marqué du blanc et du noir de l’œil. حُورٌ عِينٌ : houris aux grands yeux (56:22).",
+      "note_interne": "QUL traduit « femmes aux yeux blancs »."
     },
     {
       "lemme": "سُنبُلَة",
@@ -1049,7 +1054,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours au pluriel الشَّهَوَات : les passions, les choses désirées (3:14). Le lemme du corpus (شَهَوَة) est mal formé ; le corpus range à part le singulier شَهْوَة (7:81, 27:55)."
+      "note": "Toujours au pluriel الشَّهَوَات : les passions, les choses désirées (3:14).",
+      "note_interne": "Le lemme du corpus (شَهَوَة) est mal formé … le corpus range à part le singulier شَهْوَة (7:81, 27:55)."
     },
     {
       "lemme": "عِير",

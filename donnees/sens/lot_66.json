@@ -101,7 +101,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "فَأَغْرَيْنَا بَيْنَهُمُ الْعَدَاوَةَ « Nous avons suscité entre eux l'inimitié » (5:14) ; لَنُغْرِيَنَّكَ بِهِمْ « Nous t'inciterons contre eux » (33:60). QUL-en « overpower » en 33:60 est interprétatif."
+      "note": "فَأَغْرَيْنَا بَيْنَهُمُ الْعَدَاوَةَ « Nous avons suscité entre eux l'inimitié » (5:14) ; لَنُغْرِيَنَّكَ بِهِمْ « Nous t'inciterons contre eux » (33:60).",
+      "note_interne": "QUL-en « overpower » en 33:60 est interprétatif."
     },
     {
       "lemme": "إِسْراف",
@@ -135,7 +136,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Allah a éprouvé leurs cœurs pour la piété (49:3) ; فَامْتَحِنُوهُنَّ « examinez-les » (les émigrées croyantes, 60:10). QUL-fr ajoute « d'une belle manière », interprétatif."
+      "note": "Allah a éprouvé leurs cœurs pour la piété (49:3) ; فَامْتَحِنُوهُنَّ « examinez-les » (les émigrées croyantes, 60:10).",
+      "note_interne": "QUL-fr ajoute « d'une belle manière », interprétatif."
     },
     {
       "lemme": "تَأَذَّنَ",
@@ -271,7 +273,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme corrigé : passé صَمَّ. Seulement en 5:71 : فَعَمُوا وَصَمُّوا « ils devinrent aveugles et sourds » (deux fois). Même racine que أَصَمّ (sourd)."
+      "note": "Seulement en 5:71 : فَعَمُوا وَصَمُّوا « ils devinrent aveugles et sourds » (deux fois). Même racine que أَصَمّ (sourd).",
+      "note_interne": "Lemme corrigé : passé صَمَّ."
     },
     {
       "lemme": "عالي",
@@ -322,7 +325,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "QUL-fr « gens justes » est un contresens. قَاسِط (de قَسَطَ, dévier) = injuste, à l'opposé de مُقْسِط (équitable). Les djinns : مِنَّا الْمُسْلِمُونَ وَمِنَّا الْقَاسِطُونَ « parmi nous les soumis et les injustes » (72:14) ; les injustes seront le combustible de l'Enfer (72:15)."
+      "note": "قَاسِط (de قَسَطَ, dévier) = injuste, à l'opposé de مُقْسِط (équitable). Les djinns : مِنَّا الْمُسْلِمُونَ وَمِنَّا الْقَاسِطُونَ « parmi nous les soumis et les injustes » (72:14) ; les injustes seront le combustible de l'Enfer (72:15).",
+      "note_interne": "QUL-fr « gens justes » est un contresens."
     },
     {
       "lemme": "كِبْرِياء",
@@ -475,7 +479,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 68:9 : وَدُّوا لَوْ تُدْهِنُ فَيُدْهِنُونَ « ils aimeraient que tu transiges afin qu'ils transigent ». Litt. « oindre d'huile » (دُهْن), d'où flatter, faire des concessions. QUL-fr « prendre à la légère » est imprécis."
+      "note": "Seulement en 68:9 : وَدُّوا لَوْ تُدْهِنُ فَيُدْهِنُونَ « ils aimeraient que tu transiges afin qu'ils transigent ». Litt. « oindre d'huile » (دُهْن), d'où flatter, faire des concessions.",
+      "note_interne": "QUL-fr « prendre à la légère » est imprécis."
     },
     {
       "lemme": "أَبْكَى",
@@ -509,7 +514,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme corrigé : passé أَسَالَ. Seulement en 34:12 : وَأَسَلْنَا لَهُ عَيْنَ الْقِطْرِ « Nous fîmes couler pour lui (Soulaymân) la source de cuivre fondu »."
+      "note": "Seulement en 34:12 : وَأَسَلْنَا لَهُ عَيْنَ الْقِطْرِ « Nous fîmes couler pour lui (Soulaymân) la source de cuivre fondu ».",
+      "note_interne": "Lemme corrigé : passé أَسَالَ."
     },
     {
       "lemme": "أَفْنان",
@@ -526,7 +532,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de فَنَن. Seulement en 55:48 : ذَوَاتَا أَفْنَانٍ « aux branches touffues » (les deux jardins du Paradis). QUL-fr « types » suit une autre interprétation (variétés)."
+      "note": "Pluriel de فَنَن. Seulement en 55:48 : ذَوَاتَا أَفْنَانٍ « aux branches touffues » (les deux jardins du Paradis).",
+      "note_interne": "QUL-fr « types » suit une autre interprétation (variétés)."
     },
     {
       "lemme": "أَنتُمَا",
@@ -594,7 +601,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au féminin ; passé masculin الْتَفَّ. Seulement en 75:29 : وَالْتَفَّتِ السَّاقُ بِالسَّاقِ « et que la jambe s'enlace à la jambe » (à l'agonie). QUL-fr « sera reliée » est approximatif."
+      "note": "Passé masculin الْتَفَّ. Seulement en 75:29 : وَالْتَفَّتِ السَّاقُ بِالسَّاقِ « et que la jambe s'enlace à la jambe » (à l'agonie).",
+      "note_interne": "Lemme au féminin … QUL-fr « sera reliée » est approximatif."
     },
     {
       "lemme": "باسِرَة",
@@ -628,7 +636,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au passif féminin ; actif بَسَّ. Seulement en 56:5 : وَبُسَّتِ الْجِبَالُ بَسًّا « et les montagnes seront réduites en miettes »."
+      "note": "Actif بَسَّ. Seulement en 56:5 : وَبُسَّتِ الْجِبَالُ بَسًّا « et les montagnes seront réduites en miettes ».",
+      "note_interne": "Lemme au passif féminin"
     },
     {
       "lemme": "تَثْرِيب",
@@ -713,7 +722,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme sans voyelle finale ; passé تَوَاعَدَ. Seulement en 8:42 : وَلَوْ تَوَاعَدتُّمْ لَاخْتَلَفْتُمْ فِي الْمِيعَادِ « si vous vous étiez donné rendez-vous, vous ne seriez pas tombés d'accord sur la date » (Badr)."
+      "note": "Passé تَوَاعَدَ. Seulement en 8:42 : وَلَوْ تَوَاعَدتُّمْ لَاخْتَلَفْتُمْ فِي الْمِيعَادِ « si vous vous étiez donné rendez-vous, vous ne seriez pas tombés d'accord sur la date » (Badr).",
+      "note_interne": "Lemme sans voyelle finale"
     },
     {
       "lemme": "تُمْسُ",
@@ -730,7 +740,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué ; passé أَمْسَى. Seulement en 30:17 : حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ « quand vous arrivez au soir et quand vous arrivez au matin ». QUL-fr « après-midi » est inexact ; voir مَسَاء (soir)."
+      "note": "Passé أَمْسَى. Seulement en 30:17 : حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ « quand vous arrivez au soir et quand vous arrivez au matin ». Voir مَسَاء (soir).",
+      "note_interne": "Lemme tronqué … QUL-fr « après-midi » est inexact"
     },
     {
       "lemme": "جَلاء",
@@ -816,7 +827,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 34:16 : ذَوَاتَيْ أُكُلٍ خَمْطٍ « [deux jardins] aux fruits amers » (Saba après l'inondation). Les commentateurs hésitent entre « amer » en général et l'arbuste arak (QUL-fr) ; Hamidullah et QUL-en : amer."
+      "note": "Seulement en 34:16 : ذَوَاتَيْ أُكُلٍ خَمْطٍ « [deux jardins] aux fruits amers » (Saba après l'inondation). Les commentateurs hésitent entre « amer » en général et l'arbuste arak.",
+      "note_interne": "QUL-fr … Hamidullah et QUL-en : amer."
     },
     {
       "lemme": "دَكَّة",
@@ -901,7 +913,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué ; passé زَارَ. Seulement en 102:2 : حَتَّىٰ زُرْتُمُ الْمَقَابِرَ « jusqu'à ce que vous visitiez les tombes » (c'est-à-dire jusqu'à la mort)."
+      "note": "Passé زَارَ. Seulement en 102:2 : حَتَّىٰ زُرْتُمُ الْمَقَابِرَ « jusqu'à ce que vous visitiez les tombes » (c'est-à-dire jusqu'à la mort).",
+      "note_interne": "Lemme tronqué"
     },
     {
       "lemme": "سَرَب",
@@ -919,7 +932,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 18:61 : فَاتَّخَذَ سَبِيلَهُ فِي الْبَحْرِ سَرَبًا « [le poisson] prit son chemin dans la mer comme par un tunnel ». QUL-fr « tunnel » ; QUL-en « slipping away » et Hamidullah « librement » suivent l'autre sens de la racine (aller librement). Kazimirski donne les deux."
+      "note": "Seulement en 18:61 : فَاتَّخَذَ سَبِيلَهُ فِي الْبَحْرِ سَرَبًا « [le poisson] prit son chemin dans la mer comme par un tunnel ».",
+      "note_interne": "QUL-fr « tunnel » … QUL-en « slipping away » et Hamidullah « librement » suivent l'autre sens de la racine (aller librement). … Kazimirski donne les deux."
     },
     {
       "lemme": "سُهُول",
@@ -953,7 +967,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "La lueur rouge après le coucher du soleil. Seulement en 84:16 : فَلَا أُقْسِمُ بِالشَّفَقِ « Je jure par le crépuscule ». QUL-fr « le jour » est une erreur."
+      "note": "La lueur rouge après le coucher du soleil. Seulement en 84:16 : فَلَا أُقْسِمُ بِالشَّفَقِ « Je jure par le crépuscule ».",
+      "note_interne": "QUL-fr « le jour » est une erreur."
     },
     {
       "lemme": "صاخَّة",
@@ -1090,7 +1105,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 6:142 : وَمِنَ الْأَنْعَامِ حَمُولَةً وَفَرْشًا « parmi les bestiaux, des bêtes de somme et du petit bétail ». Selon les commentateurs : bêtes trop petites pour porter (moutons, chèvres), proches du sol, ou dont la laine sert de tapis (فَرَشَ : étendre). Hamidullah reste vague (« diverses utilités »)."
+      "note": "Seulement en 6:142 : وَمِنَ الْأَنْعَامِ حَمُولَةً وَفَرْشًا « parmi les bestiaux, des bêtes de somme et du petit bétail ». Selon les commentateurs : bêtes trop petites pour porter (moutons, chèvres), proches du sol, ou dont la laine sert de tapis (فَرَشَ : étendre).",
+      "note_interne": "Hamidullah reste vague (« diverses utilités »)."
     },
     {
       "lemme": "قابِل",
@@ -1192,7 +1208,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme corrigé : passé مَرَدَ. Seulement en 9:101 : مَرَدُوا عَلَى النِّفَاقِ « ils s'obstinent dans l'hypocrisie ». Même racine que مَارِد/مَرِيد (rebelle)."
+      "note": "Seulement en 9:101 : مَرَدُوا عَلَى النِّفَاقِ « ils s'obstinent dans l'hypocrisie ». Même racine que مَارِد/مَرِيد (rebelle).",
+      "note_interne": "Lemme corrigé : passé مَرَدَ."
     },
     {
       "lemme": "مَشْي",
@@ -1430,7 +1447,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif féminin ; passé هَزَّ. Seulement en 19:25, à Maryam : وَهُزِّي إِلَيْكِ بِجِذْعِ النَّخْلَةِ « secoue vers toi le tronc du palmier »."
+      "note": "Passé هَزَّ. Seulement en 19:25, à Maryam : وَهُزِّي إِلَيْكِ بِجِذْعِ النَّخْلَةِ « secoue vers toi le tronc du palmier ».",
+      "note_interne": "Lemme à l'impératif féminin"
     },
     {
       "lemme": "وَطْء",
@@ -1448,7 +1466,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 73:6 : إِنَّ نَاشِئَةَ اللَّيْلِ هِيَ أَشَدُّ وَطْئًا « la prière de la nuit a plus d'emprise » (Hamidullah : « plus efficace »). Sens propre « foulée » (وَطِئَ, fouler) ; les commentateurs comprennent : plus forte impression sur le cœur, plus pénible, ou meilleur accord du cœur et de la langue. QUL-fr « convenable » ; QUL-en « most potent ». Sens précis incertain."
+      "note": "Seulement en 73:6 : إِنَّ نَاشِئَةَ اللَّيْلِ هِيَ أَشَدُّ وَطْئًا « la prière de la nuit a plus d'emprise ». Sens propre « foulée » (وَطِئَ, fouler) ; les commentateurs comprennent : plus forte impression sur le cœur, plus pénible, ou meilleur accord du cœur et de la langue. Sens précis incertain.",
+      "note_interne": "Hamidullah : « plus efficace » … QUL-fr « convenable » … QUL-en « most potent »."
     },
     {
       "lemme": "يَتَرَدَّدُ",
@@ -1516,7 +1535,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au passif présent ; actif أَحْمَى. Seulement en 9:35 : يَوْمَ يُحْمَىٰ عَلَيْهَا فِي نَارِ جَهَنَّمَ « le jour où [l'or et l'argent thésaurisés] seront portés à l'incandescence dans le feu de l'Enfer »."
+      "note": "Actif أَحْمَى. Seulement en 9:35 : يَوْمَ يُحْمَىٰ عَلَيْهَا فِي نَارِ جَهَنَّمَ « le jour où [l'or et l'argent thésaurisés] seront portés à l'incandescence dans le feu de l'Enfer ».",
+      "note_interne": "Lemme au passif présent"
     },
     {
       "lemme": "يُوثِقُ",

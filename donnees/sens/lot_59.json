@@ -67,7 +67,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au passif ; forme de dictionnaire نَسَفَ. يَنسِفُهَا رَبِّي نَسْفًا « mon Seigneur les dispersera comme poussière » (les montagnes, 20:105) ; الْجِبَالُ نُسِفَتْ « les montagnes seront pulvérisées » (77:10) ; le veau dispersé dans les flots (20:97)."
+      "note": "Forme de dictionnaire نَسَفَ. يَنسِفُهَا رَبِّي نَسْفًا « mon Seigneur les dispersera comme poussière » (les montagnes, 20:105) ; الْجِبَالُ نُسِفَتْ « les montagnes seront pulvérisées » (77:10) ; le veau dispersé dans les flots (20:97).",
+      "note_interne": "Lemme au passif"
     },
     {
       "lemme": "يَسْتَبْدِلْ",
@@ -136,7 +137,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Forme de dictionnaire أَبْسَلَ (Kazimirski : « livrer sa vie à la mort »). Seulement au passif, en 6:70 : أَن تُبْسَلَ نَفْسٌ « qu'une âme ne soit livrée à sa perte » ; أُبْسِلُوا « ils ont été livrés à leur perte »."
+      "note": "Forme de dictionnaire أَبْسَلَ. Seulement au passif, en 6:70 : أَن تُبْسَلَ نَفْسٌ « qu'une âme ne soit livrée à sa perte » ; أُبْسِلُوا « ils ont été livrés à leur perte ».",
+      "note_interne": "Kazimirski : « livrer sa vie à la mort »"
     },
     {
       "lemme": "اشْتَمَلَتْ",
@@ -153,7 +155,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au féminin ; forme de dictionnaire اشْتَمَلَ. أَمَّا اشْتَمَلَتْ عَلَيْهِ أَرْحَامُ الْأُنثَيَيْنِ « ce que renferment les matrices des deux femelles » (6:143, 6:144). QUL-fr « enveloppent » est trop littéral."
+      "note": "Forme de dictionnaire اشْتَمَلَ. أَمَّا اشْتَمَلَتْ عَلَيْهِ أَرْحَامُ الْأُنثَيَيْنِ « ce que renferment les matrices des deux femelles » (6:143, 6:144).",
+      "note_interne": "Lemme au féminin … QUL-fr « enveloppent » est trop littéral."
     },
     {
       "lemme": "بُهِتَ",
@@ -170,7 +173,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au passif ; forme de dictionnaire بَهَتَ. فَبُهِتَ الَّذِي كَفَرَ « le mécréant resta confondu » (2:258) ; فَتَبْهَتُهُمْ « elle (l'Heure) les stupéfiera » (21:40)."
+      "note": "Forme de dictionnaire بَهَتَ. فَبُهِتَ الَّذِي كَفَرَ « le mécréant resta confondu » (2:258) ; فَتَبْهَتُهُمْ « elle (l'Heure) les stupéfiera » (21:40).",
+      "note_interne": "Lemme au passif"
     },
     {
       "lemme": "تَعْضُلُ",
@@ -510,7 +514,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "N'existe qu'au pluriel, sans singulier usité : طَيْرًا أَبَابِيلَ « des oiseaux par volées » (105:3). QUL-fr « groupes séparés » est approximatif."
+      "note": "N'existe qu'au pluriel, sans singulier usité : طَيْرًا أَبَابِيلَ « des oiseaux par volées » (105:3).",
+      "note_interne": "QUL-fr « groupes séparés » est approximatif."
     },
     {
       "lemme": "أَذان",
@@ -544,7 +549,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "فَأَعْقَبَهُمْ نِفَاقًا فِي قُلُوبِهِمْ « Il a, en conséquence, mis l'hypocrisie dans leurs cœurs » (9:77). QUL-en « penalized » et QUL-fr « puni » interprètent."
+      "note": "فَأَعْقَبَهُمْ نِفَاقًا فِي قُلُوبِهِمْ « Il a, en conséquence, mis l'hypocrisie dans leurs cœurs » (9:77).",
+      "note_interne": "QUL-en « penalized » et QUL-fr « puni » interprètent."
     },
     {
       "lemme": "أَمْثَل",
@@ -578,7 +584,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom d'action de أَدْبَرَ « tourner le dos » : وَإِدْبَارَ النُّجُومِ « et au déclin des étoiles » (avant l'aube, 52:49). QUL-en « after » paraphrase. À ne pas confondre avec أَدْبَار « dos », pluriel de دُبُر."
+      "note": "Nom d'action de أَدْبَرَ « tourner le dos » : وَإِدْبَارَ النُّجُومِ « et au déclin des étoiles » (avant l'aube, 52:49). À ne pas confondre avec أَدْبَار « dos », pluriel de دُبُر.",
+      "note_interne": "QUL-en « after » paraphrase."
     },
     {
       "lemme": "ادّارَأَ",
@@ -595,7 +602,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme VI assimilée (تَدَارَأَ) : فَادَّارَأْتُمْ فِيهَا « vous vous êtes rejeté (le meurtre) les uns sur les autres » (2:72) ; Hamidullah : « chacun cherchait à se disculper ». QUL « disputés » est approximatif."
+      "note": "Forme VI assimilée (تَدَارَأَ) : فَادَّارَأْتُمْ فِيهَا « vous vous êtes rejeté (le meurtre) les uns sur les autres » (2:72).",
+      "note_interne": "Hamidullah : « chacun cherchait à se disculper ». … QUL « disputés » est approximatif."
     },
     {
       "lemme": "اغْتَرَفَ",
@@ -612,7 +620,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "إِلَّا مَنِ اغْتَرَفَ غُرْفَةً بِيَدِهِ « sauf celui qui puisera un creux de main » (2:249). QUL « prend » est trop vague."
+      "note": "إِلَّا مَنِ اغْتَرَفَ غُرْفَةً بِيَدِهِ « sauf celui qui puisera un creux de main » (2:249).",
+      "note_interne": "QUL « prend » est trop vague."
     },
     {
       "lemme": "باد",
@@ -629,7 +638,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de بَدَا (au sens « venir du désert ») : سَوَاءً الْعَاكِفُ فِيهِ وَالْبَادِ « le résident comme celui qui vient du dehors » (Mosquée sacrée, 22:25). QUL-fr « celui qui se révèle » est un contresens."
+      "note": "Participe de بَدَا (au sens « venir du désert ») : سَوَاءً الْعَاكِفُ فِيهِ وَالْبَادِ « le résident comme celui qui vient du dehors » (Mosquée sacrée, 22:25).",
+      "note_interne": "QUL-fr « celui qui se révèle » est un contresens."
     },
     {
       "lemme": "بَلِيغ",
@@ -783,7 +793,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Un seul emploi : يُؤْمِنُونَ بِالْجِبْتِ وَالطَّاغُوتِ « ils croient au Jibt et au Tâghout » (4:51). Sens discuté par les exégètes : magie (Hamidullah), idole, superstition (QUL-en) ; en tout cas un faux objet de culte."
+      "note": "Un seul emploi : يُؤْمِنُونَ بِالْجِبْتِ وَالطَّاغُوتِ « ils croient au Jibt et au Tâghout » (4:51). Sens discuté par les exégètes : magie, idole, superstition ; en tout cas un faux objet de culte.",
+      "note_interne": "Hamidullah … QUL-en"
     },
     {
       "lemme": "حَسْرَت",
@@ -851,7 +862,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de دِرْهَم, seule forme ici : دَرَاهِمَ مَعْدُودَةٍ « quelques dirhams comptés » (12:20). QUL-fr « dinars » est une erreur."
+      "note": "Pluriel de دِرْهَم, seule forme ici : دَرَاهِمَ مَعْدُودَةٍ « quelques dirhams comptés » (12:20).",
+      "note_interne": "QUL-fr « dinars » est une erreur."
     },
     {
       "lemme": "رابِطُ",
@@ -953,7 +965,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au passif ; forme de dictionnaire سَطَحَ. وَإِلَى الْأَرْضِ كَيْفَ سُطِحَتْ « et la terre, comment elle a été étendue » (88:20)."
+      "note": "Forme de dictionnaire سَطَحَ. وَإِلَى الْأَرْضِ كَيْفَ سُطِحَتْ « et la terre, comment elle a été étendue » (88:20).",
+      "note_interne": "Lemme au passif"
     },
     {
       "lemme": "شَرِّدْ",
@@ -970,7 +983,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif ; forme de dictionnaire شَرَّدَ. فَشَرِّدْ بِهِم مَّنْ خَلْفَهُمْ « par leur exemple, fais fuir ceux qui sont derrière eux » (8:57)."
+      "note": "Forme de dictionnaire شَرَّدَ. فَشَرِّدْ بِهِم مَّنْ خَلْفَهُمْ « par leur exemple, fais fuir ceux qui sont derrière eux » (8:57).",
+      "note_interne": "Lemme à l'impératif"
     },
     {
       "lemme": "شِقّ",
@@ -1089,7 +1103,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au féminin ; forme de dictionnaire غَلَّقَ (intensif). وَغَلَّقَتِ الْأَبْوَابَ « elle ferma bien les portes » (12:23)."
+      "note": "Forme de dictionnaire غَلَّقَ (intensif). وَغَلَّقَتِ الْأَبْوَابَ « elle ferma bien les portes » (12:23).",
+      "note_interne": "Lemme au féminin"
     },
     {
       "lemme": "فَجْوَة",
@@ -1191,7 +1206,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَيَمْنَعُونَ الْمَاعُونَ « et refusent l'ustensile » (107:7) : les objets d'usage courant qu'on prête (Hamidullah), ou toute petite aide (QUL-en) ; certains exégètes y voient la zakât."
+      "note": "وَيَمْنَعُونَ الْمَاعُونَ « et refusent l'ustensile » (107:7) : les objets d'usage courant qu'on prête, ou toute petite aide ; certains exégètes y voient la zakât.",
+      "note_interne": "Hamidullah … QUL-en"
     },
     {
       "lemme": "مَخْرَج",
@@ -1361,7 +1377,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "أَفَمَن يَمْشِي مُكِبًّا عَلَىٰ وَجْهِهِ « celui qui marche face contre terre » (67:22). QUL-fr « quelqu'un qui tombe » paraphrase."
+      "note": "أَفَمَن يَمْشِي مُكِبًّا عَلَىٰ وَجْهِهِ « celui qui marche face contre terre » (67:22).",
+      "note_interne": "QUL-fr « quelqu'un qui tombe » paraphrase."
     },
     {
       "lemme": "مُهْلَك",
@@ -1463,7 +1480,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme mal vocalisé ; forme de dictionnaire وَسَطَ. فَوَسَطْنَ بِهِ جَمْعًا « et pénètrent au centre de la troupe » (les coursiers, 100:5)."
+      "note": "Forme de dictionnaire وَسَطَ. فَوَسَطْنَ بِهِ جَمْعًا « et pénètrent au centre de la troupe » (les coursiers, 100:5).",
+      "note_interne": "Lemme mal vocalisé"
     },
     {
       "lemme": "يَتَجَرَّعُ",
