@@ -90,3 +90,27 @@ def ecrire_pack(dossier, nom_pack, version, zip_path, extra=None):
         for p in fichiers:
             z.write(p, p.relative_to(dossier.parent).as_posix())
     return manifeste
+
+
+def normaliser_encoder(src, coupe, dest, duree_s, cible=-18, fondu=0.015, debit="64k", sr=44100):
+    """Coupe (filtre ffmpeg `coupe`), normalise et encode en MP3 mono.
+
+    Normalisation : loudnorm en deux passes (cible en LUFS) ; pour les extraits trop courts
+    pour la mesure de loudnorm (< 0,4 s), volume moyen ramené à cible - 1 dB, crête ≤ -2 dB.
+    Fondus d'entrée et de sortie de `fondu` secondes."""
+    sortie = ffmpeg("-i", src, "-af", f"{coupe},volumedetect,loudnorm=I={cible}:TP=-2:LRA=11:print_format=json",
+                    "-f", "null", "-")
+    mesure = json.loads(sortie[sortie.rindex("{"):sortie.rindex("}") + 1])
+    if float(mesure["input_i"]) > -70:
+        norme = (f"loudnorm=I={cible}:TP=-2:LRA=11:linear=true:"
+                 f"measured_I={mesure['input_i']}:measured_TP={mesure['input_tp']}:"
+                 f"measured_LRA={mesure['input_lra']}:measured_thresh={mesure['input_thresh']}:"
+                 f"offset={mesure['target_offset']}")
+    else:
+        moyen = float(sortie.split("mean_volume:")[1].split("dB")[0])
+        crete = float(sortie.split("max_volume:")[1].split("dB")[0])
+        norme = f"volume={min(cible - 1 - moyen, -2 - crete):.1f}dB"
+    fondus = f"afade=t=in:d={fondu},afade=t=out:st={max(0.0, duree_s - fondu):.3f}:d={fondu}"
+    Path(dest).parent.mkdir(parents=True, exist_ok=True)
+    ffmpeg("-i", src, "-af", f"{coupe},{norme},aresample={sr},{fondus}",
+           "-ac", "1", "-c:a", "libmp3lame", "-b:a", debit, "-map_metadata", "-1", dest)

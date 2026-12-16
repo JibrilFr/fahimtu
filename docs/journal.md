@@ -2,6 +2,20 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Phase 3 : l'onglet Coran
+
+- **Lecture par sourate**, verset par verset, la traduction choisie dessous (Hamidullah par défaut) ; un bouton cache les traductions. Basmala en tête des sourates (sauf 1 et 9).
+- **Chaque mot se touche** : sa fiche s'ouvre en **aperçu** (moitié basse de l'écran, le verset reste visible) ; on tire vers le haut pour la fiche complète, vers le bas pour fermer.
+  - En haut de la fiche : le mot tel qu'il est écrit, **coloré par morceaux** (préfixes, mot de base, suffixes), son **sens dans ce verset** (mot à mot QUL), la référence, Garder et Écouter ;
+  - « Le mot dans ce verset » : une phrase par morceau (explications de `donnees/morceaux.json`), lien vers la leçon ;
+  - **mot précédent / mot suivant** sans fermer la fiche (on lit le verset mot par mot, et on passe au verset suivant).
+- **Mots connus surlignés** (interrupteur « surligner »), « Tu comprends X % des mots » pour la sourate.
+- **Liste des 114 sourates** : recherche (nom, sens, numéro), % compris, dernière lue.
+- **L'appli rouvre là où on s'était arrêté** (sourate et verset).
+- **Récitation** (en ligne pour l'instant) : sourate entière, ou depuis le menu du numéro de verset (écouter ce verset, lire depuis ici, copier). Le verset suivant est préparé pendant que l'actuel est récité ; le verset récité est surligné et l'écran le suit. Avec Alafasy, chaque mot s'allume quand il est prononcé (minutage mot par mot).
+- **Pipeline** : table `minutage_verset` (minutage Alafasy, préparé par `pipeline/audio/minutage.py`), ajoutée à la base si le fichier existe.
+- Permission Internet ajoutée (récitation en ligne, téléchargements).
+
 ## 16/12/2026 — Phase 2 : les jeux
 
 - **Onglet Jeux** : « Avec : Mes mots ▾ » (Mes mots, Ma liste, paliers 80/90/95 %, une nature, un thème), 10 ou 20 questions, une tuile par jeu. Un jeu indisponible est grisé avec sa raison (pack son absent, module désactivé). Il faut au moins 5 mots.
