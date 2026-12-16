@@ -2,7 +2,6 @@ package io.github.jibrilfr.fahimtu.ui
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -47,13 +46,15 @@ class Navigateur {
     var onglet by mutableStateOf(Onglet.ACCUEIL)
     val pile = mutableStateListOf<Ecran>()
 
-    /** Incrémenté à chaque « Garder » : l'icône Mots affiche « +1 ». */
-    var gardesRecents by mutableIntStateOf(0)
-
     fun ouvrir(e: Ecran) {
-        // Une fiche ouverte depuis une fiche (famille de la racine) remplace l'aperçu au lieu de s'empiler à l'infini.
         pile.add(e)
     }
+
+    /** La barre du bas est-elle visible ? Seulement quand aucun écran n'est ouvert par-dessus les onglets. */
+    val barreVisible: Boolean get() = pile.isEmpty()
+
+    /** Une séance ou une partie est-elle en cours (même sous une fiche) ? Les effets y restent discrets. */
+    val enSeanceOuJeu: Boolean get() = pile.any { it is Ecran.Seance || it is Ecran.Jeu }
 
     fun fermer() {
         if (pile.isNotEmpty()) pile.removeAt(pile.lastIndex)
