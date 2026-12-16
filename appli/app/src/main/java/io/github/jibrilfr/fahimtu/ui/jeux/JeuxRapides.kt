@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.jibrilfr.fahimtu.donnees.Mot
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
@@ -54,6 +55,7 @@ import kotlin.random.Random
 
 @Composable
 fun JeuCartes(mots: List<Mot>, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
+    val ctx = LocalContexte.current
     var index by remember { mutableIntStateOf(0) }
     val resultats = remember { mutableStateListOf<Resultat>() }
     if (mots.isEmpty()) { quitter(); return }
@@ -75,27 +77,25 @@ fun JeuCartes(mots: List<Mot>, terminer: (FinPartie) -> Unit, quitter: () -> Uni
         Box(
             Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp)
                 .graphicsLayer { rotationY = rotation; cameraDistance = 14f * density }
-                .clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .clip(io.github.jibrilfr.fahimtu.ui.composants.FormeCarte).background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(remember { MutableInteractionSource() }, null, enabled = !retournee) { retournee = true },
             contentAlignment = Alignment.Center,
         ) {
+            val pastille = ctx.progression.carte(mot.id).statut.libelle
             if (rotation <= 90f) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                    if (versArabe) Text(mot.sens, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                    else TexteArabe(mot.arabe, taille = 60f)
-                    Spacer(Modifier.height(20.dp))
-                    Text(if (versArabe) "Quel est le mot arabe ?" else "Que veut dire ce mot ?",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                io.github.jibrilfr.fahimtu.ui.composants.RectoCarte(
+                    {
+                        if (versArabe) Text(mot.sens, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        else TexteArabe(mot.arabe, taille = 72f, interligne = 1.4f)
+                    },
+                    if (versArabe) "Quel est le mot arabe ? Touche pour voir" else "Que veut dire ce mot ? Touche pour voir",
+                    mot.id, pastille,
+                )
             } else {
-                Column(
-                    Modifier.graphicsLayer { rotationY = 180f }.verticalScroll(rememberScrollState()).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    TexteArabe(mot.arabe, taille = 52f, couleur = couleurs.nature(mot.categorie))
-                    io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot, auto = true)
-                    Spacer(Modifier.height(8.dp))
-                    Text(mot.sens, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
+                    io.github.jibrilfr.fahimtu.ui.composants.ContenuCarteMot(mot, pastille, connuDeja = {
+                        ctx.connaitreDeja(mot.id); repondre(true)
+                    })
                 }
             }
         }
@@ -104,10 +104,9 @@ fun JeuCartes(mots: List<Mot>, terminer: (FinPartie) -> Unit, quitter: () -> Uni
                 Text("Voir la réponse", style = MaterialTheme.typography.titleMedium)
             }
         } else {
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                GrosBouton("Pas su", MaterialTheme.colorScheme.errorContainer, Modifier.weight(1f)) { repondre(false) }
-                GrosBouton("Su", couleurs.succes.copy(alpha = 0.22f), Modifier.weight(1f)) { repondre(true) }
-            }
+            // Dans les jeux, seuls les ratés comptent : pas de « revient dans… ».
+            io.github.jibrilfr.fahimtu.ui.composants.BoutonsSuPasSu(null, null, pasSu = { repondre(false) }, su = { repondre(true) },
+                modifier = Modifier.padding(bottom = 8.dp))
         }
     }
 }

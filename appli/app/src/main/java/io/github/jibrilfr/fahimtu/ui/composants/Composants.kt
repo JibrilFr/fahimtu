@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -130,7 +132,7 @@ private fun economieEnergie(): Boolean {
  * Sans flou (réglage, économie d'énergie, Android 11 et moins), un aplat translucide.
  */
 @Composable
-fun Modifier.verre(etat: HazeState?, forme: Shape, opacite: Float = 0.72f): Modifier {
+fun Modifier.verre(etat: HazeState?, forme: Shape, opacite: Float = 0.48f): Modifier {
     val surface = MaterialTheme.colorScheme.surfaceContainer
     val flou = flouActif() && etat != null
     val style = remember(surface, opacite) {
@@ -177,7 +179,10 @@ fun JaugeMaitrise(maitrise: Float, modifier: Modifier = Modifier.width(40.dp)) {
 
 // --------------------------------------------------------------------- groupes arrondis (comme Essentials)
 
-/** Un groupe de lignes aux coins arrondis, séparées par un trait fin. */
+/**
+ * Un groupe de lignes, comme les réglages du Pixel : chaque ligne est une tuile, séparée de la suivante par
+ * un fin espace ; le groupe a de grands coins arrondis, les tuiles du milieu de petits coins.
+ */
 @Composable
 fun Groupe(modifier: Modifier = Modifier, titre: String? = null, contenu: @Composable GroupeScope.() -> Unit) {
     Column(modifier) {
@@ -190,19 +195,27 @@ fun Groupe(modifier: Modifier = Modifier, titre: String? = null, contenu: @Compo
             )
         }
         Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
+            verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES),
         ) {
-            GroupeScope().contenu()
+            GroupeScope.contenu()
         }
     }
 }
 
-class GroupeScope {
-    private var premier = true
+val ESPACE_TUILES = 3.dp
 
+/** La forme d'une tuile au milieu d'un groupe (le groupe arrondit lui-même ses coins extérieurs). */
+val FormeTuile = RoundedCornerShape(6.dp)
+
+object GroupeScope {
+    /** Une tuile libre, pour un contenu qui n'est pas une ligne (graphique, texte…). */
+    @Composable
+    fun Tuile(modifier: Modifier = Modifier, contenu: @Composable ColumnScope.() -> Unit) {
+        Column(modifier.fillMaxWidth().clip(FormeTuile).background(MaterialTheme.colorScheme.surfaceContainerLow), content = contenu)
+    }
+
+    /** Une ligne : icône, titre, sous-titre, contrôle à droite, et [dessous] un contrôle dans la même tuile. */
     @Composable
     fun Ligne(
         titre: String,
@@ -210,33 +223,97 @@ class GroupeScope {
         icone: ImageVector? = null,
         couleurIcone: Color = MaterialTheme.colorScheme.primary,
         onClick: (() -> Unit)? = null,
+        enAvant: Boolean = false,
+        dessous: (@Composable ColumnScope.() -> Unit)? = null,
         fin: @Composable RowScope.() -> Unit = {},
     ) {
-        if (!premier) HorizontalDivider(Modifier.padding(start = if (icone != null) 68.dp else 20.dp), thickness = 0.5.dp,
-            color = MaterialTheme.colorScheme.outlineVariant)
-        premier = false
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (icone != null) {
-                Box(
-                    Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(couleurIcone.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(icone, null, tint = couleurIcone, modifier = Modifier.size(20.dp)) }
-                Spacer(Modifier.width(16.dp))
-            } else {
-                Spacer(Modifier.width(4.dp))
+        val fond by androidx.compose.animation.animateColorAsState(
+            if (enAvant) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, label = "tuile",
+        )
+        Column(Modifier.fillMaxWidth().clip(FormeTuile).background(fond)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (icone != null) {
+                    Box(
+                        Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(couleurIcone.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(icone, null, tint = couleurIcone, modifier = Modifier.size(20.dp)) }
+                    Spacer(Modifier.width(16.dp))
+                } else {
+                    Spacer(Modifier.width(4.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(titre, style = MaterialTheme.typography.bodyLarge)
+                    if (sousTitre != null) Text(sousTitre, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = fin)
             }
-            Column(Modifier.weight(1f)) {
-                Text(titre, style = MaterialTheme.typography.bodyLarge)
-                if (sousTitre != null) Text(sousTitre, style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (dessous != null) dessous()
+        }
+    }
+}
+
+/**
+ * Un choix parmi plusieurs, en tuiles espacées : la tuile choisie a une coche à gauche et la couleur d'accent,
+ * les autres rien. Remplace les boutons radio.
+ */
+@Composable
+fun ListeChoix(
+    options: List<Pair<String, String?>>,
+    choisi: Int,
+    modifier: Modifier = Modifier,
+    pastilles: List<Color?>? = null,
+    choisir: (Int) -> Unit,
+) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES)) {
+        options.forEachIndexed { i, (titre, detail) ->
+            val actif = i == choisi
+            val c = MaterialTheme.colorScheme
+            Row(
+                Modifier.fillMaxWidth().clip(FormeTuile).background(if (actif) c.primaryContainer else c.surfaceContainerLow)
+                    .clickable { choisir(i) }.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                    if (actif) Icon(androidx.compose.material.icons.Icons.Rounded.Done, "Choisi", tint = c.onPrimaryContainer)
+                }
+                Spacer(Modifier.width(12.dp))
+                pastilles?.getOrNull(i)?.let { p ->
+                    Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p))
+                    Spacer(Modifier.width(10.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(titre, style = MaterialTheme.typography.bodyLarge, color = if (actif) c.onPrimaryContainer else c.onSurface,
+                        fontWeight = if (actif) FontWeight.SemiBold else FontWeight.Normal)
+                    if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium,
+                        color = if (actif) c.onPrimaryContainer else c.onSurfaceVariant)
+                }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = fin)
+        }
+    }
+}
+
+/** Un choix ouvert en panneau depuis le bas de l'écran, avec la liste à coche. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun PanneauChoix(
+    titre: String,
+    options: List<Pair<String, String?>>,
+    choisi: Int,
+    fermer: () -> Unit,
+    pastilles: List<Color?>? = null,
+    choisir: (Int) -> Unit,
+) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = fermer) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
+            Text(titre, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, bottom = 16.dp))
+            ListeChoix(options, choisi, pastilles = pastilles) { choisir(it); fermer() }
         }
     }
 }

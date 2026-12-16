@@ -99,6 +99,7 @@ fun EcranMaProgression() {
                     cartes.values.count { c -> !c.connu && c.vuLe != null && c.vuLe in debut..(debut + 6) }
                 }
                 val max = (semaines.maxOrNull() ?: 0).coerceAtLeast(1)
+                Tuile {
                 Row(
                     Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -119,6 +120,7 @@ fun EcranMaProgression() {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
                 )
+                }
             }
 
             // ---------------------------------------------------------------- les mots les plus ratés

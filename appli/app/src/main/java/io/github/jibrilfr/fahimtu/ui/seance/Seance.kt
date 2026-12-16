@@ -80,6 +80,14 @@ import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 @Composable
 fun EcranSeance(type: TypeSeance) {
     val ctx = LocalContexte.current
+    // La toute première séance commence par la leçon « Les petits mots collés » (cahier des charges, §6).
+    var leconAFaire by remember {
+        mutableStateOf(type != TypeSeance.REVISER && io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS !in ctx.progression.lecons.value)
+    }
+    if (leconAFaire) {
+        io.github.jibrilfr.fahimtu.ui.mots.EcranLeconPetitsMots(surFin = { leconAFaire = false })
+        return
+    }
     val etat = remember {
         val aujourdhui = ctx.aujourdhui()
         val parcours = Parcours(ctx.base.mots, ctx.base.totalOccurrences, ctx.progression.cartes.value, aujourdhui)
@@ -146,29 +154,26 @@ private fun CarteRevision(motId: Int, etat: EtatSeance) {
     val rotation by animateFloatAsState(if (retournee) 180f else 0f, tween(420), label = "retournement")
     val carte = ctx.progression.carte(motId)
     val aujourdhui = ctx.aujourdhui()
+    val pastille = carte.statut.libelle
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Box(
             Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp)
                 .graphicsLayer { rotationY = rotation; cameraDistance = 14f * density }
-                .clip(RoundedCornerShape(32.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .clip(io.github.jibrilfr.fahimtu.ui.composants.FormeCarte)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = !retournee) {
                     retournee = true
                 },
             contentAlignment = Alignment.Center,
         ) {
             if (rotation <= 90f) {
-                // Recto : l'arabe seul. La phonétique n'apparaît jamais du côté question.
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    TexteArabe(mot.arabe, taille = 60f)
-                    Spacer(Modifier.height(24.dp))
-                    Text("Touche la carte pour voir la réponse", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium)
-                }
+                io.github.jibrilfr.fahimtu.ui.composants.RectoCarte(
+                    { TexteArabe(mot.arabe, taille = 72f, interligne = 1.4f) }, "Touche la carte pour voir la réponse", motId, pastille,
+                )
             } else {
-                Column(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
-                    Verso(mot)
+                Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
+                    io.github.jibrilfr.fahimtu.ui.composants.ContenuCarteMot(mot, pastille, connuDeja = { etat.connuPendantCarte() })
                 }
             }
         }
@@ -177,60 +182,12 @@ private fun CarteRevision(motId: Int, etat: EtatSeance) {
                 Text("Voir la réponse", style = MaterialTheme.typography.titleMedium)
             }
         } else {
-            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BoutonReponse("Pas su", "tout à l'heure", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer,
-                    Modifier.weight(1f)) { etat.repondreCarte(false) }
-                val jours = carte.joursSiSu(aujourdhui)
-                BoutonReponse("Su", if (jours <= 1) "demain" else "dans $jours jours",
-                    LocalCouleurs.current.succes.copy(alpha = 0.22f), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f)) {
-                    etat.repondreCarte(true)
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                val garde = ctx.progression.cartes.collectAsStateWithLifecycle().value[motId]?.garde == true
-                TextButton(onClick = { ctx.garder(motId) }) {
-                    Icon(if (garde) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp)); Text(if (garde) "Gardé" else "Garder")
-                }
-                TextButton(onClick = { etat.connuPendantCarte() }) { Text("Je le connais déjà") }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BoutonReponse(titre: String, detail: String, fond: Color, texte: Color, modifier: Modifier, onClick: () -> Unit) {
-    Column(
-        modifier.clip(RoundedCornerShape(24.dp)).background(fond).clickable(onClick = onClick).padding(vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(titre, style = MaterialTheme.typography.titleMedium, color = texte, fontWeight = FontWeight.SemiBold)
-        Text(detail, style = MaterialTheme.typography.bodySmall, color = texte)
-    }
-}
-
-/** Le dos d'une carte, et le cœur de la présentation d'un nouveau mot. */
-@Composable
-private fun ColumnScope.Verso(mot: Mot, enTete: String? = null) {
-    val ctx = LocalContexte.current
-    Column(
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (enTete != null) Text(enTete, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        TexteArabe(mot.arabe, taille = 52f, couleur = LocalCouleurs.current.nature(mot.categorie))
-        // La prononciation et le son, qui se joue tout seul quand la réponse apparaît.
-        io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot, auto = true)
-        Spacer(Modifier.height(8.dp))
-        Text(mot.sens, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        Text("${mot.occurrences} fois dans le Coran", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        mot.dejaConnuFr?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
-        FormesDesModules(mot)
-        Reference.lire(mot.exemple)?.let { ref ->
-            Spacer(Modifier.height(16.dp))
-            BlocVerset(ref, tailleArabe = 20f)
-            // Ouvre le mot dans son verset (fiche en aperçu), sans quitter la séance.
-            TextButton(onClick = { ctx.nav.ouvrir(io.github.jibrilfr.fahimtu.ui.Ecran.Fiche(mot.id, ref)) }) { Text("Voir le mot dans son verset") }
+            val jours = carte.joursSiSu(aujourdhui)
+            io.github.jibrilfr.fahimtu.ui.composants.BoutonsSuPasSu(
+                "Revient tout à l'heure", if (jours <= 1) "Revient demain" else "Revient dans $jours jours",
+                pasSu = { etat.repondreCarte(false) }, su = { etat.repondreCarte(true) },
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
         }
     }
 }
@@ -241,26 +198,14 @@ private fun ColumnScope.Verso(mot: Mot, enTete: String? = null) {
 private fun Presentation(e: Etape.Presentation, etat: EtatSeance) {
     val ctx = LocalContexte.current
     val mot = ctx.base.mot(e.motId) ?: return
-    val garde = ctx.progression.cartes.collectAsStateWithLifecycle().value[e.motId]?.garde == true
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Column(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(32.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-            Verso(mot, enTete = "Nouveau mot · ${e.rangDansGroupe + 1} / ${e.tailleGroupe}")
-        }
-        // « Suivant » est l'action principale ; « Je le connais » et « Garder » restent discrets
-        // (sauf pour les mots déjà connus en français, où « Je le connais » est mis en avant).
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            if (mot.dejaConnuFr != null) {
-                FilledTonalButton(onClick = { etat.connuPendantPresentation() }) {
-                    Icon(Icons.Outlined.CheckCircle, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Je le connais déjà", maxLines = 1)
-                }
-            } else {
-                TextButton(onClick = { etat.connuPendantPresentation() }) { Text("Je le connais déjà", maxLines = 1) }
-            }
-            TextButton(onClick = { ctx.garder(e.motId) }) {
-                Icon(if (garde) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp)); Text(if (garde) "Gardé" else "Garder")
-            }
+        Box(
+            Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp).clip(io.github.jibrilfr.fahimtu.ui.composants.FormeCarte)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        ) {
+            io.github.jibrilfr.fahimtu.ui.composants.ContenuCarteMot(
+                mot, "Nouveau mot · ${e.rangDansGroupe + 1} / ${e.tailleGroupe}", connuDeja = { etat.connuPendantPresentation() },
+            )
         }
         Button(onClick = { etat.suivantPresentation() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
             Text(if (e.rangDansGroupe + 1 < e.tailleGroupe) "Suivant" else "Petit quiz", style = MaterialTheme.typography.titleMedium)

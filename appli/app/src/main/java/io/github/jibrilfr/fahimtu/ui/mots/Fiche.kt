@@ -179,7 +179,7 @@ fun PanneauFiche(motId: Int, depuis: Reference?, etatFlou: HazeState?, surFermer
                 .offset { IntOffset(0, decalage.value.roundToInt()) }
                 .fillMaxWidth()
                 .height(with(densite) { (hauteur - haut).toDp() })
-                .verre(etatFlou, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), opacite = 0.86f)
+                .verre(etatFlou, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), opacite = 0.7f)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
                 .nestedScroll(defilementImbrique)
         ) {

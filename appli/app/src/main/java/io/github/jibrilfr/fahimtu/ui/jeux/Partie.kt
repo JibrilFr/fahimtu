@@ -23,29 +23,48 @@ enum class TypeJeu(val titre: String, val description: String) {
 }
 
 /**
- * Avec quels mots jouer : « Mes mots », « Ma liste », un palier, un thème ou une nature.
- * Codé en texte pour survivre aux rotations d'écran (« mes », « liste », « p80 », « t:Animaux », « c:NOM »).
+ * Avec quels mots jouer : d'abord un ensemble (mes mots, mots gardés, tous les mots), puis un filtre en option
+ * (palier, nature, thème). Codé en texte « base|filtre » pour survivre aux rotations d'écran :
+ * « mes », « garde|p80 », « tous|t:Animaux », « mes|c:NOM ».
  */
 object SourceMots {
-    fun libelle(cle: String): String = when {
-        cle == "mes" -> "Mes mots"
-        cle == "liste" -> "Ma liste"
-        cle.startsWith("p") -> "Les mots du palier ${cle.drop(1)} %"
-        cle.startsWith("t:") -> cle.drop(2)
-        cle.startsWith("c:") -> Categorie.valueOf(cle.drop(2)).pluriel
-        else -> cle
+    /** Les trois ensembles, avec leur explication. */
+    val BASES = listOf(
+        Triple("mes", "Mes mots", "Les mots déjà vus : appris en séance, ou que tu as marqués « je le connais déjà »"),
+        Triple("garde", "Mots gardés", "Les mots que tu as gardés avec le marque-page, même pas encore appris"),
+        Triple("tous", "Tous les mots", "Y compris ceux que tu n'as pas encore appris"),
+    )
+
+    fun base(cle: String) = cle.substringBefore('|').let { if (it == "liste") "garde" else it }
+    fun filtre(cle: String): String? = cle.substringAfter('|', "").ifEmpty { null }
+
+    fun libelleFiltre(f: String): String = when {
+        f.startsWith("p") -> "Palier ${f.drop(1)} %"
+        f.startsWith("t:") -> f.drop(2)
+        f.startsWith("c:") -> Categorie.valueOf(f.drop(2)).pluriel
+        else -> f
     }
+
+    fun libelle(cle: String): String =
+        (BASES.firstOrNull { it.first == base(cle) }?.second ?: "Mes mots") + (filtre(cle)?.let { " · " + libelleFiltre(it) } ?: "")
 
     fun mots(cle: String, base: BaseMots, cartes: Map<Int, Carte>): List<Mot> {
         fun c(id: Int) = cartes[id] ?: Carte(id)
-        return when {
-            cle == "mes" -> base.mots.filter { c(it.id).vu }
-            cle == "liste" -> base.mots.filter { c(it.id).garde }
-            cle.startsWith("p") -> cle.drop(1).toIntOrNull()?.let { p -> base.mots.filter { (it.palier ?: 999) <= p } } ?: emptyList()
-            cle.startsWith("t:") -> base.mots.filter { it.theme == cle.drop(2) && (c(it.id).vu || c(it.id).garde) }
-            cle.startsWith("c:") -> base.mots.filter { it.categorie.name == cle.drop(2) && (c(it.id).vu || c(it.id).garde) }
-            else -> emptyList()
-        }.filter { it.sens.isNotBlank() }
+        val ensemble = when (base(cle)) {
+            "garde" -> base.mots.filter { c(it.id).garde }
+            "tous" -> base.mots
+            else -> base.mots.filter { c(it.id).vu }
+        }
+        val f = filtre(cle)
+        return ensemble.filter { m ->
+            m.sens.isNotBlank() && when {
+                f == null -> true
+                f.startsWith("p") -> (m.palier ?: 999) <= (f.drop(1).toIntOrNull() ?: 95)
+                f.startsWith("t:") -> m.theme == f.drop(2)
+                f.startsWith("c:") -> m.categorie.name == f.drop(2)
+                else -> true
+            }
+        }
     }
 }
 
