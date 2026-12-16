@@ -2,6 +2,12 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Audit de tous les écrans
+
+À la demande de l'utilisateur, audit détaillé de l'appli, écran par écran (13 écrans). Pour chaque écran, un agent a lu tout le code, puis un autre l'a vérifié sur l'émulateur (mode sombre et clair, grande police). L'état de l'appli sur l'émulateur a été sauvegardé avant et remis après chaque vérification.
+- Résultat dans `docs/audit-ecrans.md` : notes par écran, 302 remarques (2 bloquantes, 52 importantes, 104 moyennes, 144 mineures), 35 corrections prioritaires dédoublonnées, et 13 questions pour l'utilisateur avec une recommandation chacune.
+- Aucun code modifié : les corrections viendront dans les étapes suivantes.
+
 ## 17/12/2026 — Ergonomie, deuxième passe
 
 Retours de l'utilisateur après essai, tous faits :
