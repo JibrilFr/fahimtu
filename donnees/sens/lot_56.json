@@ -33,7 +33,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom de lieu de أَدْخَلَ « faire entrer ». مُدْخَلًا كَرِيمًا « une entrée honorable » (au Paradis, 4:31) ; مُدْخَلَ صِدْقٍ « une entrée de vérité » (17:80). QUL-fr « endroit où on fait entrer » paraphrase."
+      "note": "Nom de lieu de أَدْخَلَ « faire entrer ». مُدْخَلًا كَرِيمًا « une entrée honorable » (au Paradis, 4:31) ; مُدْخَلَ صِدْقٍ « une entrée de vérité » (17:80).",
+      "note_interne": "QUL-fr « endroit où on fait entrer » paraphrase."
     },
     {
       "lemme": "نَفَقَة",
@@ -221,7 +222,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "لَا يُجَلِّيهَا لِوَقْتِهَا إِلَّا هُوَ « Lui seul la fera paraître en son temps » (l'Heure, 7:187) ; وَالنَّهَارِ إِذَا جَلَّاهَا « par le jour quand il l'éclaire » (le soleil, 91:3). QUL-fr « avec sa beauté » ajoute une nuance."
+      "note": "لَا يُجَلِّيهَا لِوَقْتِهَا إِلَّا هُوَ « Lui seul la fera paraître en son temps » (l'Heure, 7:187) ; وَالنَّهَارِ إِذَا جَلَّاهَا « par le jour quand il l'éclaire » (le soleil, 91:3).",
+      "note_interne": "QUL-fr « avec sa beauté » ajoute une nuance."
     },
     {
       "lemme": "حُزْن",
@@ -289,7 +291,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme du corpus tronqué : le verbe est رَعَى. كُلُوا وَارْعَوْا أَنْعَامَكُمْ « mangez et faites paître vos bestiaux » (20:54) ; فَمَا رَعَوْهَا حَقَّ رِعَايَتِهَا « ils ne l'ont pas observée (la vie monacale) comme il se devait » (57:27)."
+      "note": "كُلُوا وَارْعَوْا أَنْعَامَكُمْ « mangez et faites paître vos bestiaux » (20:54) ; فَمَا رَعَوْهَا حَقَّ رِعَايَتِهَا « ils ne l'ont pas observée (la vie monacale) comme il se devait » (57:27).",
+      "note_interne": "Lemme du corpus tronqué : le verbe est رَعَى."
     },
     {
       "lemme": "سَقِيم",
@@ -443,7 +446,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "يَوْمِ نَحْسٍ مُّسْتَمِرٍّ « un jour néfaste et interminable » (54:19). En 54:2, سِحْرٌ مُّسْتَمِرٌّ se comprend « magie persistante » ou, selon d'autres, « magie passagère » (Hamidullah « éphémère », QUL-fr « passante »)."
+      "note": "يَوْمِ نَحْسٍ مُّسْتَمِرٍّ « un jour néfaste et interminable » (54:19). En 54:2, سِحْرٌ مُّسْتَمِرٌّ se comprend « magie persistante » ou, selon d'autres, « magie passagère ».",
+      "note_interne": "Hamidullah « éphémère » … QUL-fr « passante »"
     },
     {
       "lemme": "نادِي",
@@ -494,7 +498,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ « et il n'incite pas à nourrir le pauvre » (69:34, 107:3). QUL-en « feel the urge » est inexact."
+      "note": "وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ « et il n'incite pas à nourrir le pauvre » (69:34, 107:3).",
+      "note_interne": "QUL-en « feel the urge » est inexact."
     },
     {
       "lemme": "يُثْبِتُ",
@@ -647,7 +652,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 11:54 : اعْتَرَاكَ بَعْضُ آلِهَتِنَا بِسُوءٍ « une de nos divinités t'a frappé d'un mal » (le peuple de Hoûd). QUL-fr « t'ont rendu fou » interprète."
+      "note": "Seulement en 11:54 : اعْتَرَاكَ بَعْضُ آلِهَتِنَا بِسُوءٍ « une de nos divinités t'a frappé d'un mal » (le peuple de Hoûd).",
+      "note_interne": "QUL-fr « t'ont rendu fou » interprète."
     },
     {
       "lemme": "انۢبَعَثَ",
@@ -664,7 +670,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 91:12 : إِذِ انبَعَثَ أَشْقَاهَا « quand le plus misérable d'entre eux se leva » (pour tuer la chamelle des Thamoûd). Forme VII de بَعَثَ « envoyer » ; QUL-fr « ils ont envoyé » est inexact."
+      "note": "Seulement en 91:12 : إِذِ انبَعَثَ أَشْقَاهَا « quand le plus misérable d'entre eux se leva » (pour tuer la chamelle des Thamoûd). Forme VII de بَعَثَ « envoyer ».",
+      "note_interne": "QUL-fr « ils ont envoyé » est inexact."
     },
     {
       "lemme": "بَعُوضَة",
@@ -817,7 +824,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 9:79 : وَالَّذِينَ لَا يَجِدُونَ إِلَّا جُهْدَهُمْ « ceux qui ne trouvent (à donner) que le fruit de leur effort », leurs faibles moyens (Hamidullah). QUL-fr « lutte » est inexact."
+      "note": "Seulement en 9:79 : وَالَّذِينَ لَا يَجِدُونَ إِلَّا جُهْدَهُمْ « ceux qui ne trouvent (à donner) que le fruit de leur effort », leurs faibles moyens.",
+      "note_interne": "Hamidullah … QUL-fr « lutte » est inexact."
     },
     {
       "lemme": "حَسَد",
@@ -834,7 +842,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 2:109 : حَسَدًا مِّنْ عِندِ أَنفُسِهِم « par jalousie de leur part » (des gens du Livre). Le mot désigne l'envie qui souhaite la perte du bien d'autrui (sens précisé par QUL-fr)."
+      "note": "Seulement en 2:109 : حَسَدًا مِّنْ عِندِ أَنفُسِهِم « par jalousie de leur part » (des gens du Livre). Le mot désigne l'envie qui souhaite la perte du bien d'autrui.",
+      "note_interne": "sens précisé par QUL-fr"
     },
     {
       "lemme": "حُفْرَة",
@@ -936,7 +945,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 8:60 : وَمِن رِّبَاطِ الْخَيْلِ « et des chevaux tenus attachés (prêts au combat) », « cavalerie équipée » (Hamidullah). De رَبَطَ « attacher »."
+      "note": "Seulement en 8:60 : وَمِن رِّبَاطِ الْخَيْلِ « et des chevaux tenus attachés (prêts au combat) », « cavalerie équipée ». De رَبَطَ « attacher ».",
+      "note_interne": "Hamidullah"
     },
     {
       "lemme": "زَهْرَة",
@@ -1089,7 +1099,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 41:51 : فَذُو دُعَاءٍ عَرِيضٍ « il se répand en longues prières » (l'homme touché par un malheur). Sens propre « large » ; QUL-en « lengthy » rend le contexte."
+      "note": "Seulement en 41:51 : فَذُو دُعَاءٍ عَرِيضٍ « il se répand en longues prières » (l'homme touché par un malheur). Sens propre « large ».",
+      "note_interne": "QUL-en « lengthy » rend le contexte."
     },
     {
       "lemme": "عُقُود",
@@ -1140,7 +1151,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Duel de فَتًى, seulement en 12:36 : وَدَخَلَ مَعَهُ السِّجْنَ فَتَيَانِ « deux jeunes hommes entrèrent en prison avec lui » (Yousouf), « deux valets » (Hamidullah). QUL-fr « esclaves » force le sens."
+      "note": "Duel de فَتًى, seulement en 12:36 : وَدَخَلَ مَعَهُ السِّجْنَ فَتَيَانِ « deux jeunes hommes entrèrent en prison avec lui » (Yousouf), « deux valets ».",
+      "note_interne": "Hamidullah … QUL-fr « esclaves » force le sens."
     },
     {
       "lemme": "فُوم",
@@ -1158,7 +1170,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 2:61, parmi les produits réclamés par les Israélites à Moussa : وَفُومِهَا وَعَدَسِهَا وَبَصَلِهَا « son ail, ses lentilles et ses oignons ». Une partie des anciens commentateurs comprend « blé » ; Hamidullah note « ail (ou blé) »."
+      "note": "Seulement en 2:61, parmi les produits réclamés par les Israélites à Moussa : وَفُومِهَا وَعَدَسِهَا وَبَصَلِهَا « son ail, ses lentilles et ses oignons ». Une partie des anciens commentateurs comprend « blé ».",
+      "note_interne": "Hamidullah note « ail (ou blé) »."
     },
     {
       "lemme": "قَصِيّ",
@@ -1447,7 +1460,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 19:23 : وَكُنتُ نَسْيًا مَّنسِيًّا « et que je sois une chose totalement oubliée » (Maryam). QUL-fr paraphrase."
+      "note": "Seulement en 19:23 : وَكُنتُ نَسْيًا مَّنسِيًّا « et que je sois une chose totalement oubliée » (Maryam).",
+      "note_interne": "QUL-fr paraphrase."
     },
     {
       "lemme": "نَمِيم",
@@ -1482,7 +1496,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 26:148 : وَنَخْلٍ طَلْعُهَا هَضِيمٌ « des palmiers aux spathes tendres » (au peuple de Thamoûd). Les commentateurs donnent « tendre, mûr » ou « serré » ; Hamidullah « digestes »."
+      "note": "Seulement en 26:148 : وَنَخْلٍ طَلْعُهَا هَضِيمٌ « des palmiers aux spathes tendres » (au peuple de Thamoûd). Les commentateurs donnent « tendre, mûr » ou « serré ».",
+      "note_interne": "Hamidullah « digestes »."
     },
     {
       "lemme": "وَرْدَة",
@@ -1499,7 +1514,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 55:37 : فَكَانَتْ وَرْدَةً كَالدِّهَانِ « (le ciel) deviendra rouge comme le cuir (ou l'huile) », Hamidullah « écarlate ». Sens propre « rose » (la fleur) ; ici la couleur, que QUL-fr rend « rouge jaunâtre »."
+      "note": "Seulement en 55:37 : فَكَانَتْ وَرْدَةً كَالدِّهَانِ « (le ciel) deviendra rouge comme le cuir (ou l'huile) ». Sens propre « rose » (la fleur) ; ici la couleur.",
+      "note_interne": "Hamidullah « écarlate ». … que QUL-fr rend « rouge jaunâtre »."
     },
     {
       "lemme": "يَبَس",
@@ -1584,7 +1600,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 43:75 : لَا يُفَتَّرُ عَنْهُمْ « (le châtiment) ne sera pas allégé pour eux », « jamais interrompu » (Hamidullah). Passif de فَتَّرَ « affaiblir, relâcher »."
+      "note": "Seulement en 43:75 : لَا يُفَتَّرُ عَنْهُمْ « (le châtiment) ne sera pas allégé pour eux », « jamais interrompu ». Passif de فَتَّرَ « affaiblir, relâcher ».",
+      "note_interne": "Hamidullah"
     }
   ],
   "racines": [

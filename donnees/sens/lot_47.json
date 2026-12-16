@@ -16,7 +16,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "يُكَوِّرُ اللَّيْلَ عَلَى النَّهَارِ « Il enroule la nuit sur le jour » (39:5) ; إِذَا الشَّمْسُ كُوِّرَتْ « quand le soleil sera enroulé (obscurci) » (81:1). Le corpus donne une forme passive « elle » comme forme de base."
+      "note": "يُكَوِّرُ اللَّيْلَ عَلَى النَّهَارِ « Il enroule la nuit sur le jour » (39:5) ; إِذَا الشَّمْسُ كُوِّرَتْ « quand le soleil sera enroulé (obscurci) » (81:1).",
+      "note_interne": "Le corpus donne une forme passive « elle » comme forme de base."
     },
     {
       "lemme": "مَيْسِر",
@@ -52,7 +53,8 @@
         "recherche web : surahquran.com",
         "recherche web : quran.com"
       ],
-      "note": "Toujours كَالْمُهْلِ « comme du métal en fusion » : la boisson des damnés (18:29), le fruit de Zaqqoum dans les ventres (44:45), le ciel au Jour dernier (70:8). Les exégètes hésitent entre métal fondu et lie d'huile bouillante ; QUL-fr retient l'huile, Hamidullah le métal."
+      "note": "Toujours كَالْمُهْلِ « comme du métal en fusion » : la boisson des damnés (18:29), le fruit de Zaqqoum dans les ventres (44:45), le ciel au Jour dernier (70:8). Les exégètes hésitent entre métal fondu et lie d'huile bouillante.",
+      "note_interne": "QUL-fr retient l'huile, Hamidullah le métal."
     },
     {
       "lemme": "يَتَبَدَّلِ",
@@ -69,7 +71,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَمَن يَتَبَدَّلِ الْكُفْرَ بِالْإِيمَانِ « quiconque échange la foi contre la mécréance » (2:108) ; ne pas substituer le mauvais au bon (4:2) ; changer d'épouses (33:52). Le corpus donne une forme de présent comme forme de base."
+      "note": "وَمَن يَتَبَدَّلِ الْكُفْرَ بِالْإِيمَانِ « quiconque échange la foi contre la mécréance » (2:108) ; ne pas substituer le mauvais au bon (4:2) ; changer d'épouses (33:52).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "يُسْجَنَ",
@@ -86,7 +89,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement dans l'histoire de Youssouf : إِلَّا أَن يُسْجَنَ « sinon qu'il soit emprisonné » (12:25) ; لَيَسْجُنُنَّهُ « ils devaient l'emprisonner » (12:35). Même racine que سِجْن (prison). Le corpus donne une forme de présent passif comme forme de base."
+      "note": "Seulement dans l'histoire de Youssouf : إِلَّا أَن يُسْجَنَ « sinon qu'il soit emprisonné » (12:25) ; لَيَسْجُنُنَّهُ « ils devaient l'emprisonner » (12:35). Même racine que سِجْن (prison).",
+      "note_interne": "Le corpus donne une forme de présent passif comme forme de base."
     },
     {
       "lemme": "أَسْفار",
@@ -171,7 +175,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Deux fois en 5:107 (témoins d'un testament) : اسْتَحَقَّا إِثْمًا « ils se sont rendus coupables d'un péché » ; الَّذِينَ اسْتَحَقَّ عَلَيْهِمُ : les héritiers lésés, « ceux auxquels le tort a été fait » (Hamidullah). Passage difficile, mais le sens de base est sûr."
+      "note": "Deux fois en 5:107 (témoins d'un testament) : اسْتَحَقَّا إِثْمًا « ils se sont rendus coupables d'un péché » ; الَّذِينَ اسْتَحَقَّ عَلَيْهِمُ : les héritiers lésés, « ceux auxquels le tort a été fait ». Passage difficile, mais le sens de base est sûr.",
+      "note_interne": "Hamidullah"
     },
     {
       "lemme": "بَرْد",
@@ -205,7 +210,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "إِذَا تَرَاضَوْا بَيْنَهُم « s'ils s'agréent l'un l'autre » (2:232, remariage) ; فِيمَا تَرَاضَيْتُم بِهِ « ce dont vous convenez entre vous » (4:24, dot). Le corpus donne une forme tronquée comme forme de base."
+      "note": "إِذَا تَرَاضَوْا بَيْنَهُم « s'ils s'agréent l'un l'autre » (2:232, remariage) ; فِيمَا تَرَاضَيْتُم بِهِ « ce dont vous convenez entre vous » (4:24, dot).",
+      "note_interne": "Le corpus donne une forme tronquée comme forme de base."
     },
     {
       "lemme": "ثابِت",
@@ -239,7 +245,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours à l'impératif, adressé au Prophète : حَرِّضِ الْمُؤْمِنِينَ عَلَى الْقِتَالِ « incite les croyants au combat » (8:65, aussi 4:84). Le corpus donne l'impératif comme forme de base."
+      "note": "Toujours à l'impératif, adressé au Prophète : حَرِّضِ الْمُؤْمِنِينَ عَلَى الْقِتَالِ « incite les croyants au combat » (8:65, aussi 4:84).",
+      "note_interne": "Le corpus donne l'impératif comme forme de base."
     },
     {
       "lemme": "خُبْر",
@@ -256,7 +263,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours avec أَحَاطَ : مَا لَمْ تُحِطْ بِهِ خُبْرًا « ce que tu n'embrasses pas par ta connaissance » (18:68, aussi 18:91). « Information » de QUL-fr est trop faible. Même racine que خَبِير (parfaitement informé)."
+      "note": "Toujours avec أَحَاطَ : مَا لَمْ تُحِطْ بِهِ خُبْرًا « ce que tu n'embrasses pas par ta connaissance » (18:68, aussi 18:91). Même racine que خَبِير (parfaitement informé).",
+      "note_interne": "« Information » de QUL-fr est trop faible."
     },
     {
       "lemme": "رَبَّيَ",
@@ -273,7 +281,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "كَمَا رَبَّيَانِي صَغِيرًا « comme ils m'ont élevé tout petit » (17:24, invocation pour les parents) ; أَلَمْ نُرَبِّكَ فِينَا وَلِيدًا « ne t'avons-nous pas élevé chez nous, enfant ? » (26:18, Pharaon à Moussa). La forme de base du corpus a une fin mal écrite (ـيَ au lieu de ـى)."
+      "note": "كَمَا رَبَّيَانِي صَغِيرًا « comme ils m'ont élevé tout petit » (17:24, invocation pour les parents) ; أَلَمْ نُرَبِّكَ فِينَا وَلِيدًا « ne t'avons-nous pas élevé chez nous, enfant ? » (26:18, Pharaon à Moussa).",
+      "note_interne": "La forme de base du corpus a une fin mal écrite (ـيَ au lieu de ـى)."
     },
     {
       "lemme": "سَبَإ",
@@ -290,7 +299,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le royaume de la reine de Saba : وَجِئْتُكَ مِن سَبَإٍ بِنَبَإٍ يَقِينٍ « je t'apporte de Saba une nouvelle sûre » (27:22, la huppe) ; ses habitants et leurs deux jardins (34:15). La forme de base du corpus porte la voyelle de cas."
+      "note": "Le royaume de la reine de Saba : وَجِئْتُكَ مِن سَبَإٍ بِنَبَإٍ يَقِينٍ « je t'apporte de Saba une nouvelle sûre » (27:22, la huppe) ; ses habitants et leurs deux jardins (34:15).",
+      "note_interne": "La forme de base du corpus porte la voyelle de cas."
     },
     {
       "lemme": "شَقَقْ",
@@ -324,7 +334,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "شَقَقْنَا الْأَرْضَ شَقًّا « Nous avons fendu la terre » (80:26) ; وَمَا أُرِيدُ أَنْ أَشُقَّ عَلَيْكَ « je ne veux rien t'imposer de pénible » (28:27). Le corpus donne une forme tronquée comme forme de base."
+      "note": "شَقَقْنَا الْأَرْضَ شَقًّا « Nous avons fendu la terre » (80:26) ; وَمَا أُرِيدُ أَنْ أَشُقَّ عَلَيْكَ « je ne veux rien t'imposer de pénible » (28:27).",
+      "note_interne": "Le corpus donne une forme tronquée comme forme de base."
     },
     {
       "lemme": "طاقَة",
@@ -426,7 +437,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "جَنَّاتٍ مَّعْرُوشَاتٍ وَغَيْرَ مَعْرُوشَاتٍ « des jardins treillagés et non treillagés » (6:141) : plantes (comme la vigne) soutenues par des treilles ou non. Même racine que عَرْش (trône). Le corpus donne une forme féminine comme forme de base."
+      "note": "جَنَّاتٍ مَّعْرُوشَاتٍ وَغَيْرَ مَعْرُوشَاتٍ « des jardins treillagés et non treillagés » (6:141) : plantes (comme la vigne) soutenues par des treilles ou non. Même racine que عَرْش (trône).",
+      "note_interne": "Le corpus donne une forme féminine comme forme de base."
     },
     {
       "lemme": "مُحْى",
@@ -443,7 +455,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours إِنَّ ذَٰلِكَ لَمُحْيِي الْمَوْتَىٰ « c'est Lui qui fera revivre les morts » (30:50, aussi 41:39). Participe de أَحْيَا (faire vivre). La forme de base du corpus est incomplète."
+      "note": "Toujours إِنَّ ذَٰلِكَ لَمُحْيِي الْمَوْتَىٰ « c'est Lui qui fera revivre les morts » (30:50, aussi 41:39). Participe de أَحْيَا (faire vivre).",
+      "note_interne": "La forme de base du corpus est incomplète."
     },
     {
       "lemme": "مُنقَلَب",
@@ -511,7 +524,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours à la forme négative : لَمْ يَلْحَقُوا بِهِم « ils ne les ont pas encore rejoints » (3:170, 62:3). Le corpus donne une forme de présent comme forme de base."
+      "note": "Toujours à la forme négative : لَمْ يَلْحَقُوا بِهِم « ils ne les ont pas encore rejoints » (3:170, 62:3).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "يُهَيِّئْ",
@@ -528,7 +542,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا « prépare-nous, dans notre affaire, la droiture » (18:10, les gens de la Caverne) ; وَيُهَيِّئْ لَكُم مِّنْ أَمْرِكُم مِّرْفَقًا (18:16). Le corpus donne une forme de présent comme forme de base."
+      "note": "وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا « prépare-nous, dans notre affaire, la droiture » (18:10, les gens de la Caverne) ; وَيُهَيِّئْ لَكُم مِّنْ أَمْرِكُم مِّرْفَقًا (18:16).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "أَحْرَص",
@@ -562,7 +577,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "أَصْبُ إِلَيْهِنَّ « je pencherai vers elles » (12:33, Youssouf face aux femmes). QUL-fr ajoute « par sottise ». Le corpus donne une forme de présent tronquée comme forme de base."
+      "note": "أَصْبُ إِلَيْهِنَّ « je pencherai vers elles » (12:33, Youssouf face aux femmes).",
+      "note_interne": "QUL-fr ajoute « par sottise ». … Le corpus donne une forme de présent tronquée comme forme de base."
     },
     {
       "lemme": "أَكْفِلْ",
@@ -579,7 +595,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "أَكْفِلْنِيهَا « confie-la-moi » (38:23, la brebis, dans le litige soumis à Daoud). Même racine que كَفَّلَ (prendre en charge). Le corpus donne l'impératif comme forme de base."
+      "note": "أَكْفِلْنِيهَا « confie-la-moi » (38:23, la brebis, dans le litige soumis à Daoud). Même racine que كَفَّلَ (prendre en charge).",
+      "note_interne": "Le corpus donne l'impératif comme forme de base."
     },
     {
       "lemme": "أَوْضَعُ",
@@ -597,7 +614,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "وَلَأَوْضَعُوا خِلَالَكُمْ « ils se seraient empressés de courir parmi vous » pour semer la discorde (9:47). Kazimirski : faire marcher sa monture d'un pas rapide. « Would have been active » de QUL-en est vague. La forme de base du corpus a une voyelle finale fausse."
+      "note": "وَلَأَوْضَعُوا خِلَالَكُمْ « ils se seraient empressés de courir parmi vous » pour semer la discorde (9:47).",
+      "note_interne": "Kazimirski : faire marcher sa monture d'un pas rapide. … « Would have been active » de QUL-en est vague. … La forme de base du corpus a une voyelle finale fausse."
     },
     {
       "lemme": "ابْلَعِ",
@@ -614,7 +632,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "يَا أَرْضُ ابْلَعِي مَاءَكِ « ô terre, absorbe ton eau ! » (11:44, fin du Déluge). Le corpus donne l'impératif comme forme de base."
+      "note": "يَا أَرْضُ ابْلَعِي مَاءَكِ « ô terre, absorbe ton eau ! » (11:44, fin du Déluge).",
+      "note_interne": "Le corpus donne l'impératif comme forme de base."
     },
     {
       "lemme": "اسْتِغْفار",
@@ -648,7 +667,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "ثُمَّ انصَرَفُوا صَرَفَ اللَّهُ قُلُوبَهُم « puis ils s'en vont ; qu'Allah détourne leurs cœurs » (9:127, les hypocrites). La forme de base du corpus a une voyelle finale fausse."
+      "note": "ثُمَّ انصَرَفُوا صَرَفَ اللَّهُ قُلُوبَهُم « puis ils s'en vont ; qu'Allah détourne leurs cœurs » (9:127, les hypocrites).",
+      "note_interne": "La forme de base du corpus a une voyelle finale fausse."
     },
     {
       "lemme": "بَرَد",
@@ -682,7 +702,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "عَلَىٰ أَن تَأْجُرَنِي ثَمَانِيَ حِجَجٍ « à condition que tu travailles à mon service huit ans » (28:27, Moussa à Madyan). Même racine que أَجْر (salaire, récompense). Le corpus donne une forme de présent comme forme de base."
+      "note": "عَلَىٰ أَن تَأْجُرَنِي ثَمَانِيَ حِجَجٍ « à condition que tu travailles à mon service huit ans » (28:27, Moussa à Madyan). Même racine que أَجْر (salaire, récompense).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "تَحْنَثْ",
@@ -699,7 +720,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَلَا تَحْنَثْ « et ne viole pas ton serment » (38:44, à Ayyoub). Le corpus donne une forme de présent comme forme de base."
+      "note": "وَلَا تَحْنَثْ « et ne viole pas ton serment » (38:44, à Ayyoub).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "تَسْتَتِرُ",
@@ -716,7 +738,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَمَا كُنتُمْ تَسْتَتِرُونَ أَن يَشْهَدَ عَلَيْكُمْ سَمْعُكُمْ « vous ne pouviez vous cacher de votre ouïe… qui témoigne contre vous » (41:22). Le corpus donne une forme de présent comme forme de base."
+      "note": "وَمَا كُنتُمْ تَسْتَتِرُونَ أَن يَشْهَدَ عَلَيْكُمْ سَمْعُكُمْ « vous ne pouviez vous cacher de votre ouïe… qui témoigne contre vous » (41:22).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "تَعْس",
@@ -750,7 +773,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "تَلْفَحُ وُجُوهَهُمُ النَّارُ « le Feu brûlera leurs visages » (23:104). Le corpus donne une forme de présent comme forme de base."
+      "note": "تَلْفَحُ وُجُوهَهُمُ النَّارُ « le Feu brûlera leurs visages » (23:104).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "تُرِيحُ",
@@ -767,7 +791,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "حِينَ تُرِيحُونَ وَحِينَ تَسْرَحُونَ « quand vous les ramenez le soir et quand vous les menez paître le matin » (16:6). Le corpus donne une forme de présent comme forme de base."
+      "note": "حِينَ تُرِيحُونَ وَحِينَ تَسْرَحُونَ « quand vous les ramenez le soir et quand vous les menez paître le matin » (16:6).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "ثَمانِي",
@@ -784,7 +809,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme employée devant un nom féminin : ثَمَانِيَ حِجَجٍ « huit années » (28:27) ; ثَمَانِيَة est compté à part. La forme de base du corpus garde le ي du complément de nom."
+      "note": "Forme employée devant un nom féminin : ثَمَانِيَ حِجَجٍ « huit années » (28:27).",
+      "note_interne": "ثَمَانِيَة est compté à part. … La forme de base du corpus garde le ي du complément de nom."
     },
     {
       "lemme": "جَوْف",
@@ -871,7 +897,8 @@
         "recherche web : quran.ksu.edu.sa",
         "recherche web : quran.com"
       ],
-      "note": "خِتَامُهُ مِسْكٌ (83:26), le vin du Paradis : « sa fin (son arrière-goût) est de musc » (Hamidullah) ou « son cachet est de musc ». Les deux explications sont classiques ; même racine que خَاتَم (sceau)."
+      "note": "خِتَامُهُ مِسْكٌ (83:26), le vin du Paradis : « sa fin (son arrière-goût) est de musc » ou « son cachet est de musc ». Les deux explications sont classiques ; même racine que خَاتَم (sceau).",
+      "note_interne": "Hamidullah"
     },
     {
       "lemme": "دِفْء",
@@ -990,7 +1017,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "سَنُعِيدُهَا سِيرَتَهَا الْأُولَىٰ « Nous le ramènerons à son premier état » (20:21), le serpent redevenant bâton. سِيرَة désigne aussi la biographie du Prophète (la « sîra »), sens absent du Coran. La forme de base du corpus garde le ت du complément de nom."
+      "note": "سَنُعِيدُهَا سِيرَتَهَا الْأُولَىٰ « Nous le ramènerons à son premier état » (20:21), le serpent redevenant bâton. سِيرَة désigne aussi la biographie du Prophète (la « sîra »), sens absent du Coran.",
+      "note_interne": "La forme de base du corpus garde le ت du complément de nom."
     },
     {
       "lemme": "شُعَب",
@@ -1007,7 +1035,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "إِلَىٰ ظِلٍّ ذِي ثَلَاثِ شُعَبٍ « vers une ombre (de fumée) à trois branches » (77:30). Le corpus donne le pluriel comme forme de base."
+      "note": "إِلَىٰ ظِلٍّ ذِي ثَلَاثِ شُعَبٍ « vers une ombre (de fumée) à trois branches » (77:30).",
+      "note_interne": "Le corpus donne le pluriel comme forme de base."
     },
     {
       "lemme": "صَدِيد",
@@ -1075,7 +1104,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "أَنْ عَبَّدتَّ بَنِي إِسْرَائِيلَ « alors que tu as asservi les Enfants d'Israël » (26:22, Moussa à Pharaon). Même racine que عَبْد (serviteur, esclave). La forme de base du corpus n'a pas de voyelle finale."
+      "note": "أَنْ عَبَّدتَّ بَنِي إِسْرَائِيلَ « alors que tu as asservi les Enfants d'Israël » (26:22, Moussa à Pharaon). Même racine que عَبْد (serviteur, esclave).",
+      "note_interne": "La forme de base du corpus n'a pas de voyelle finale."
     },
     {
       "lemme": "عُثِرَ",
@@ -1092,7 +1122,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Au passif : فَإِنْ عُثِرَ عَلَىٰ أَنَّهُمَا اسْتَحَقَّا إِثْمًا « si l'on découvre que tous deux se sont rendus coupables » (5:107). Le corpus donne une forme passive comme forme de base."
+      "note": "Au passif : فَإِنْ عُثِرَ عَلَىٰ أَنَّهُمَا اسْتَحَقَّا إِثْمًا « si l'on découvre que tous deux se sont rendus coupables » (5:107).",
+      "note_interne": "Le corpus donne une forme passive comme forme de base."
     },
     {
       "lemme": "غَداء",
@@ -1109,7 +1140,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "آتِنَا غَدَاءَنَا « apporte-nous notre repas » (18:62), Moussa à son jeune serviteur. Hamidullah dit « déjeuner », au sens ancien de repas du matin."
+      "note": "آتِنَا غَدَاءَنَا « apporte-nous notre repas » (18:62), Moussa à son jeune serviteur.",
+      "note_interne": "Hamidullah dit « déjeuner », au sens ancien de repas du matin."
     },
     {
       "lemme": "فارِقَة",
@@ -1126,7 +1158,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Serment : فَالْفَارِقَاتِ فَرْقًا « par ceux qui séparent nettement (le vrai du faux) » (77:4), le plus souvent compris comme les anges porteurs de la révélation. Le corpus donne une forme féminine comme forme de base."
+      "note": "Serment : فَالْفَارِقَاتِ فَرْقًا « par ceux qui séparent nettement (le vrai du faux) » (77:4), le plus souvent compris comme les anges porteurs de la révélation.",
+      "note_interne": "Le corpus donne une forme féminine comme forme de base."
     },
     {
       "lemme": "فَوْت",
@@ -1330,7 +1363,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "مُدْهَامَّتَانِ « (deux jardins) d'un vert sombre » (55:64), verset d'un seul mot, au duel : un vert si dense qu'il paraît noirâtre. Le corpus donne le duel féminin comme forme de base."
+      "note": "مُدْهَامَّتَانِ « (deux jardins) d'un vert sombre » (55:64), verset d'un seul mot, au duel : un vert si dense qu'il paraît noirâtre.",
+      "note_interne": "Le corpus donne le duel féminin comme forme de base."
     },
     {
       "lemme": "مُسْتَسْلِم",
@@ -1399,7 +1433,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "لَمْ يَكُنِ الَّذِينَ كَفَرُوا … مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ الْبَيِّنَةُ « les mécréants ne devaient se départir (de leur mécréance) qu'à la venue de la preuve évidente » (98:1). Kazimirski : انْفَكَّ se séparer, se dégager ; avec négation, « ne pas cesser ». « To be abandoned » de QUL-en est trompeur."
+      "note": "لَمْ يَكُنِ الَّذِينَ كَفَرُوا … مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ الْبَيِّنَةُ « les mécréants ne devaient se départir (de leur mécréance) qu'à la venue de la preuve évidente » (98:1). Avec négation, « ne pas cesser ».",
+      "note_interne": "Kazimirski : انْفَكَّ se séparer, se dégager … « To be abandoned » de QUL-en est trompeur."
     },
     {
       "lemme": "مِنسَأَت",
@@ -1417,7 +1452,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "تَأْكُلُ مِنسَأَتَهُ « (la bête de la terre) rongeait sa canne » (34:14) : Soulaymân mort, resté appuyé sur son bâton. Kazimirski : bâton. La forme de base du corpus garde le ت du complément de nom."
+      "note": "تَأْكُلُ مِنسَأَتَهُ « (la bête de la terre) rongeait sa canne » (34:14) : Soulaymân mort, resté appuyé sur son bâton.",
+      "note_interne": "Kazimirski : bâton. … La forme de base du corpus garde le ت du complément de nom."
     },
     {
       "lemme": "نَزّاعَة",
@@ -1434,7 +1470,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "نَزَّاعَةً لِّلشَّوَىٰ « arrachant la peau du crâne » (70:16), dit du Feu (لَظَى). Forme intensive de نَازِع, au féminin car elle qualifie le Feu. Le corpus donne une forme féminine comme forme de base."
+      "note": "نَزَّاعَةً لِّلشَّوَىٰ « arrachant la peau du crâne » (70:16), dit du Feu (لَظَى). Forme intensive de نَازِع, au féminin car elle qualifie le Feu.",
+      "note_interne": "Le corpus donne une forme féminine comme forme de base."
     },
     {
       "lemme": "نَقَّبُ",
@@ -1451,7 +1488,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "فَنَقَّبُوا فِي الْبِلَادِ « ils parcoururent les contrées » en cherchant une issue (50:36). La forme de base du corpus a une voyelle finale fausse."
+      "note": "فَنَقَّبُوا فِي الْبِلَادِ « ils parcoururent les contrées » en cherchant une issue (50:36).",
+      "note_interne": "La forme de base du corpus a une voyelle finale fausse."
     },
     {
       "lemme": "هاؤُم",
@@ -1486,7 +1524,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "فَإِذَا وَجَبَتْ جُنُوبُهَا « lorsqu'elles sont tombées sur le flanc » (22:36), les bêtes sacrifiées. Le sens courant « être obligatoire » (d'où وَاجِب) n'apparaît pas dans le Coran. Le corpus donne une forme « elle » comme forme de base."
+      "note": "فَإِذَا وَجَبَتْ جُنُوبُهَا « lorsqu'elles sont tombées sur le flanc » (22:36), les bêtes sacrifiées. Le sens courant « être obligatoire » (d'où وَاجِب) n'apparaît pas dans le Coran.",
+      "note_interne": "Le corpus donne une forme « elle » comme forme de base."
     },
     {
       "lemme": "وِفاق",
@@ -1503,7 +1542,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "جَزَاءً وِفَاقًا « une rétribution conforme (à leurs actes) » (78:26). Hamidullah : « rétribution équitable »."
+      "note": "جَزَاءً وِفَاقًا « une rétribution conforme (à leurs actes) » (78:26).",
+      "note_interne": "Hamidullah : « rétribution équitable »."
     },
     {
       "lemme": "يَتَناهَ",
@@ -1520,7 +1560,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "كَانُوا لَا يَتَنَاهَوْنَ عَن مُّنكَرٍ فَعَلُوهُ « ils ne s'interdisaient pas les uns aux autres le mal qu'ils faisaient » (5:79). Même racine que نَهَى (interdire). Le corpus donne une forme de présent tronquée comme forme de base."
+      "note": "كَانُوا لَا يَتَنَاهَوْنَ عَن مُّنكَرٍ فَعَلُوهُ « ils ne s'interdisaient pas les uns aux autres le mal qu'ils faisaient » (5:79). Même racine que نَهَى (interdire).",
+      "note_interne": "Le corpus donne une forme de présent tronquée comme forme de base."
     },
     {
       "lemme": "يَسْتَوْفُ",
@@ -1537,7 +1578,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "إِذَا اكْتَالُوا عَلَى النَّاسِ يَسْتَوْفُونَ « quand ils font mesurer pour eux, ils exigent la pleine mesure » (83:2), les fraudeurs. Même racine que وَفَّى (s'acquitter pleinement). Le corpus donne une forme de présent tronquée comme forme de base."
+      "note": "إِذَا اكْتَالُوا عَلَى النَّاسِ يَسْتَوْفُونَ « quand ils font mesurer pour eux, ils exigent la pleine mesure » (83:2), les fraudeurs. Même racine que وَفَّى (s'acquitter pleinement).",
+      "note_interne": "Le corpus donne une forme de présent tronquée comme forme de base."
     },
     {
       "lemme": "يَمُوجُ",
@@ -1554,7 +1596,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَتَرَكْنَا بَعْضَهُمْ يَوْمَئِذٍ يَمُوجُ فِي بَعْضٍ « ce jour-là, Nous les laisserons déferler les uns sur les autres » (18:99). Même racine que مَوْج (vague). Le corpus donne une forme de présent comme forme de base."
+      "note": "وَتَرَكْنَا بَعْضَهُمْ يَوْمَئِذٍ يَمُوجُ فِي بَعْضٍ « ce jour-là, Nous les laisserons déferler les uns sur les autres » (18:99). Même racine que مَوْج (vague).",
+      "note_interne": "Le corpus donne une forme de présent comme forme de base."
     },
     {
       "lemme": "يُصْهَرُ",
@@ -1571,7 +1614,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Au passif : يُصْهَرُ بِهِ مَا فِي بُطُونِهِمْ وَالْجُلُودُ « par elle (l'eau bouillante) sera fondu ce qui est dans leurs ventres, et les peaux » (22:20). Le corpus donne une forme de présent passif comme forme de base."
+      "note": "Au passif : يُصْهَرُ بِهِ مَا فِي بُطُونِهِمْ وَالْجُلُودُ « par elle (l'eau bouillante) sera fondu ce qui est dans leurs ventres, et les peaux » (22:20).",
+      "note_interne": "Le corpus donne une forme de présent passif comme forme de base."
     }
   ],
   "racines": [

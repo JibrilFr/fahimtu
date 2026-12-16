@@ -67,7 +67,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 4:104 : إِن تَكُونُوا تَأْلَمُونَ فَإِنَّهُمْ يَأْلَمُونَ كَمَا تَأْلَمُونَ « si vous souffrez, eux aussi souffrent comme vous souffrez ». Même racine que أَلِيم (douloureux). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 4:104 : إِن تَكُونُوا تَأْلَمُونَ فَإِنَّهُمْ يَأْلَمُونَ كَمَا تَأْلَمُونَ « si vous souffrez, eux aussi souffrent comme vous souffrez ». Même racine que أَلِيم (douloureux).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يُرْضُ",
@@ -84,7 +85,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme IV de رَضِيَ (être satisfait). يُرْضُونَكُم بِأَفْوَاهِهِمْ « ils vous satisfont de leurs bouches » (9:8) ; وَاللَّهُ وَرَسُولُهُ أَحَقُّ أَن يُرْضُوهُ « Allah et Son Messager sont plus en droit qu'ils les satisfassent » (9:62). Le corpus donne un présent tronqué comme forme de base."
+      "note": "Forme IV de رَضِيَ (être satisfait). يُرْضُونَكُم بِأَفْوَاهِهِمْ « ils vous satisfont de leurs bouches » (9:8) ; وَاللَّهُ وَرَسُولُهُ أَحَقُّ أَن يُرْضُوهُ « Allah et Son Messager sont plus en droit qu'ils les satisfassent » (9:62).",
+      "note_interne": "Le corpus donne un présent tronqué comme forme de base."
     },
     {
       "lemme": "أَسِف",
@@ -135,7 +137,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement à l'impératif : فَاجْلِدُوا كُلَّ وَاحِدٍ مِّنْهُمَا مِائَةَ جَلْدَةٍ « fouettez chacun d'eux de cent coups de fouet » (24:2) ; فَاجْلِدُوهُمْ ثَمَانِينَ جَلْدَةً (24:4, faux accusateurs). Le corpus donne l'impératif comme forme de base."
+      "note": "Seulement à l'impératif : فَاجْلِدُوا كُلَّ وَاحِدٍ مِّنْهُمَا مِائَةَ جَلْدَةٍ « fouettez chacun d'eux de cent coups de fouet » (24:2) ; فَاجْلِدُوهُمْ ثَمَانِينَ جَلْدَةً (24:4, faux accusateurs).",
+      "note_interne": "Le corpus donne l'impératif comme forme de base."
     },
     {
       "lemme": "بَرِيَّة",
@@ -169,7 +172,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme VI de رَأَى (voir) : se voir mutuellement. فَلَمَّا تَرَاءَتِ الْفِئَتَانِ « lorsque les deux troupes furent en vue l'une de l'autre » (8:48, Badr) ; فَلَمَّا تَرَاءَى الْجَمْعَانِ « quand les deux groupes se virent » (26:61, Moussa et Pharaon). Le corpus donne une forme « elle » comme forme de base ; تَرَاءَى en 26:61 est un passé duel, pas un présent."
+      "note": "Forme VI de رَأَى (voir) : se voir mutuellement. فَلَمَّا تَرَاءَتِ الْفِئَتَانِ « lorsque les deux troupes furent en vue l'une de l'autre » (8:48, Badr) ; فَلَمَّا تَرَاءَى الْجَمْعَانِ « quand les deux groupes se virent » (26:61, Moussa et Pharaon). تَرَاءَى en 26:61 est un passé duel, pas un présent.",
+      "note_interne": "Le corpus donne une forme « elle » comme forme de base"
     },
     {
       "lemme": "تُصاحِبْ",
@@ -186,7 +190,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme III de صَحِبَ. فَلَا تُصَاحِبْنِي « alors ne m'accompagne plus » (18:76, Moussa à al-Khadir) ; وَصَاحِبْهُمَا فِي الدُّنْيَا مَعْرُوفًا « tiens-leur compagnie ici-bas de façon convenable » (31:15, les parents). Même racine que صَاحِب (compagnon). Le corpus donne un présent comme forme de base."
+      "note": "Forme III de صَحِبَ. فَلَا تُصَاحِبْنِي « alors ne m'accompagne plus » (18:76, Moussa à al-Khadir) ; وَصَاحِبْهُمَا فِي الدُّنْيَا مَعْرُوفًا « tiens-leur compagnie ici-bas de façon convenable » (31:15, les parents). Même racine que صَاحِب (compagnon).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "حَجَر",
@@ -220,7 +225,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "فِي خَوْضِهِمْ يَلْعَبُونَ « ils s'amusent dans leurs bavardages » (6:91) ; الَّذِينَ هُمْ فِي خَوْضٍ يَلْعَبُونَ « ceux qui s'ébattent dans des discours frivoles » (52:12). Le verbe خَاضَ signifie « s'enfoncer (dans l'eau) », d'où « se lancer dans des discussions vaines ». QUL traduit simplement « discussion »."
+      "note": "فِي خَوْضِهِمْ يَلْعَبُونَ « ils s'amusent dans leurs bavardages » (6:91) ; الَّذِينَ هُمْ فِي خَوْضٍ يَلْعَبُونَ « ceux qui s'ébattent dans des discours frivoles » (52:12). Le verbe خَاضَ signifie « s'enfoncer (dans l'eau) », d'où « se lancer dans des discussions vaines ».",
+      "note_interne": "QUL traduit simplement « discussion »."
     },
     {
       "lemme": "رَأْفَة",
@@ -424,7 +430,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Litt. « fait de se dresser contre ». De la femme envers son mari : وَاللَّاتِي تَخَافُونَ نُشُوزَهُنَّ « celles dont vous craignez la désobéissance » (4:34) ; du mari envers sa femme : نُشُوزًا أَوْ إِعْرَاضًا « abandon ou indifférence » (4:128, Hamidullah). Le sens couvre la rébellion, l'hostilité ou le délaissement dans le couple."
+      "note": "Litt. « fait de se dresser contre ». De la femme envers son mari : وَاللَّاتِي تَخَافُونَ نُشُوزَهُنَّ « celles dont vous craignez la désobéissance » (4:34) ; du mari envers sa femme : نُشُوزًا أَوْ إِعْرَاضًا « abandon ou indifférence » (4:128). Le sens couvre la rébellion, l'hostilité ou le délaissement dans le couple.",
+      "note_interne": "Hamidullah"
     },
     {
       "lemme": "يابِسَة",
@@ -441,7 +448,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement dans le rêve du roi d'Égypte : وَأُخَرَ يَابِسَاتٍ « et autant d'autres (épis) secs » (12:43, 12:46). Le lemme du corpus est au féminin ; masculin يَابِس (6:59)."
+      "note": "Seulement dans le rêve du roi d'Égypte : وَأُخَرَ يَابِسَاتٍ « et autant d'autres (épis) secs » (12:43, 12:46). Masculin يَابِس (6:59).",
+      "note_interne": "Le lemme du corpus est au féminin"
     },
     {
       "lemme": "يَقْنُتْ",
@@ -458,7 +466,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Être humblement et constamment soumis à Allah : يَا مَرْيَمُ اقْنُتِي لِرَبِّكِ « ô Marie, sois dévouée à ton Seigneur » (3:43) ; وَمَن يَقْنُتْ مِنكُنَّ لِلَّهِ وَرَسُولِهِ « celle d'entre vous qui est soumise à Allah et à Son Messager » (33:31). Même racine que قَانِت (dévot) et le qounoût de la prière. Le corpus donne un présent comme forme de base."
+      "note": "Être humblement et constamment soumis à Allah : يَا مَرْيَمُ اقْنُتِي لِرَبِّكِ « ô Marie, sois dévouée à ton Seigneur » (3:43) ; وَمَن يَقْنُتْ مِنكُنَّ لِلَّهِ وَرَسُولِهِ « celle d'entre vous qui est soumise à Allah et à Son Messager » (33:31). Même racine que قَانِت (dévot) et le qounoût de la prière.",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يُمَنِّي",
@@ -475,7 +484,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours le Diable : وَلَأُمَنِّيَنَّهُمْ « je leur donnerai de faux espoirs » (4:119) ; يَعِدُهُمْ وَيُمَنِّيهِمْ « il leur fait des promesses et leur donne de faux espoirs » (4:120). Forme II de la racine م ن ي (désir), comme أُمْنِيَّة (vœu, chimère). Le corpus donne un présent comme forme de base."
+      "note": "Toujours le Diable : وَلَأُمَنِّيَنَّهُمْ « je leur donnerai de faux espoirs » (4:119) ; يَعِدُهُمْ وَيُمَنِّيهِمْ « il leur fait des promesses et leur donne de faux espoirs » (4:120). Forme II de la racine م ن ي (désir), comme أُمْنِيَّة (vœu, chimère).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "أَحِبّاؤ",
@@ -509,7 +519,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 12:86, Ya'qoub : إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ « je ne me plains qu'à Allah de mon déchirement et de mon chagrin ». Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 12:86, Ya'qoub : إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ « je ne me plains qu'à Allah de mon déchirement et de mon chagrin ».",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "أَكْدَى",
@@ -526,7 +537,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 53:34 : وَأَعْطَىٰ قَلِيلًا وَأَكْدَىٰ « il a donné peu, puis a cessé de donner ». Image du puisatier qui tombe sur une roche dure (كُدْيَة) et arrête de creuser. QUL traduit « a retenu »."
+      "note": "Seulement en 53:34 : وَأَعْطَىٰ قَلِيلًا وَأَكْدَىٰ « il a donné peu, puis a cessé de donner ». Image du puisatier qui tombe sur une roche dure (كُدْيَة) et arrête de creuser.",
+      "note_interne": "QUL traduit « a retenu »."
     },
     {
       "lemme": "أَوْجَفْ",
@@ -543,7 +555,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 59:6 : فَمَا أَوْجَفْتُمْ عَلَيْهِ مِنْ خَيْلٍ وَلَا رِكَابٍ « vous n'y avez lancé ni chevaux ni chameaux » : le butin obtenu sans combat (fay'). Forme IV de وَجَفَ (trembler, courir vite). Le corpus donne une forme tronquée comme forme de base."
+      "note": "Seulement en 59:6 : فَمَا أَوْجَفْتُمْ عَلَيْهِ مِنْ خَيْلٍ وَلَا رِكَابٍ « vous n'y avez lancé ni chevaux ni chameaux » : le butin obtenu sans combat (fay'). Forme IV de وَجَفَ (trembler, courir vite).",
+      "note_interne": "Le corpus donne une forme tronquée comme forme de base."
     },
     {
       "lemme": "اؤْتُمِنَ",
@@ -560,7 +573,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au passif, en 2:283 : فَلْيُؤَدِّ الَّذِي اؤْتُمِنَ أَمَانَتَهُ « que celui à qui l'on a confié quelque chose restitue son dépôt ». Forme VIII de أَمِنَ ; même racine que أَمَانَة (dépôt). Le corpus donne le passif comme forme de base."
+      "note": "Seulement au passif, en 2:283 : فَلْيُؤَدِّ الَّذِي اؤْتُمِنَ أَمَانَتَهُ « que celui à qui l'on a confié quelque chose restitue son dépôt ». Forme VIII de أَمِنَ ; même racine que أَمَانَة (dépôt).",
+      "note_interne": "Le corpus donne le passif comme forme de base."
     },
     {
       "lemme": "اسْتِحْياء",
@@ -594,7 +608,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 9:46 : وَلَٰكِن كَرِهَ اللَّهُ انبِعَاثَهُمْ « mais Allah a répugné à leur départ » (pour l'expédition de Tabouk). Nom d'action de انْبَعَثَ (se lever, partir) ; QUL traduit « le fait de les envoyer »."
+      "note": "Seulement en 9:46 : وَلَٰكِن كَرِهَ اللَّهُ انبِعَاثَهُمْ « mais Allah a répugné à leur départ » (pour l'expédition de Tabouk). Nom d'action de انْبَعَثَ (se lever, partir).",
+      "note_interne": "QUL traduit « le fait de les envoyer »."
     },
     {
       "lemme": "بَدْو",
@@ -628,7 +643,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 66:5, parmi les qualités d'épouses meilleures : تَائِبَاتٍ عَابِدَاتٍ « repentantes, adoratrices ». Participe de تَابَ (se repentir), comme تَوْبَة (repentir). Le lemme du corpus est au féminin."
+      "note": "Seulement en 66:5, parmi les qualités d'épouses meilleures : تَائِبَاتٍ عَابِدَاتٍ « repentantes, adoratrices ». Participe de تَابَ (se repentir), comme تَوْبَة (repentir).",
+      "note_interne": "Le lemme du corpus est au féminin."
     },
     {
       "lemme": "تَحْرُثُ",
@@ -645,7 +661,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 56:63 : أَفَرَأَيْتُم مَّا تَحْرُثُونَ « voyez-vous donc ce que vous labourez ? ». Même racine que حَرْث (champ, culture). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 56:63 : أَفَرَأَيْتُم مَّا تَحْرُثُونَ « voyez-vous donc ce que vous labourez ? ». Même racine que حَرْث (champ, culture).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "تَسْتَأْنِسُ",
@@ -662,7 +679,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 24:27 : لَا تَدْخُلُوا بُيُوتًا غَيْرَ بُيُوتِكُمْ حَتَّىٰ تَسْتَأْنِسُوا « n'entrez pas dans des maisons autres que les vôtres avant de demander la permission ». Litt. « chercher à se faire accueillir », racine أ ن س (familiarité). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 24:27 : لَا تَدْخُلُوا بُيُوتًا غَيْرَ بُيُوتِكُمْ حَتَّىٰ تَسْتَأْنِسُوا « n'entrez pas dans des maisons autres que les vôtres avant de demander la permission ». Litt. « chercher à se faire accueillir », racine أ ن س (familiarité).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "تَعْتَدُّ",
@@ -679,7 +697,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 33:49 : فَمَا لَكُمْ عَلَيْهِنَّ مِنْ عِدَّةٍ تَعْتَدُّونَهَا « vous n'avez aucun délai d'attente à compter contre elles » (femme répudiée avant consommation du mariage). Forme VIII de عَدَّ (compter), comme عِدَّة (délai de viduité). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 33:49 : فَمَا لَكُمْ عَلَيْهِنَّ مِنْ عِدَّةٍ تَعْتَدُّونَهَا « vous n'avez aucun délai d'attente à compter contre elles » (femme répudiée avant consommation du mariage). Forme VIII de عَدَّ (compter), comme عِدَّة (délai de viduité).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "تَلَهَّى",
@@ -713,7 +732,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 3:26 : وَتُعِزُّ مَن تَشَاءُ وَتُذِلُّ مَن تَشَاءُ « Tu donnes la puissance à qui Tu veux et Tu humilies qui Tu veux ». Forme IV de ذَلَّ (être humble) ; même racine que ذِلَّة (humiliation). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 3:26 : وَتُعِزُّ مَن تَشَاءُ وَتُذِلُّ مَن تَشَاءُ « Tu donnes la puissance à qui Tu veux et Tu humilies qui Tu veux ». Forme IV de ذَلَّ (être humble) ; même racine que ذِلَّة (humiliation).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "ثَجّاج",
@@ -866,7 +886,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 18:81 : un autre fils خَيْرًا مِّنْهُ زَكَاةً وَأَقْرَبَ رُحْمًا « meilleur en pureté et plus affectueux » (envers ses parents). Racine ر ح م (miséricorde, liens du sang) ; QUL-fr traduit « miséricorde »."
+      "note": "Seulement en 18:81 : un autre fils خَيْرًا مِّنْهُ زَكَاةً وَأَقْرَبَ رُحْمًا « meilleur en pureté et plus affectueux » (envers ses parents). Racine ر ح م (miséricorde, liens du sang).",
+      "note_interne": "QUL-fr traduit « miséricorde »."
     },
     {
       "lemme": "زَحْف",
@@ -900,7 +921,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 37:177 : فَإِذَا نَزَلَ بِسَاحَتِهِمْ « quand il (le châtiment) descendra dans leur cour ». Le lemme du corpus est écrit avec un ت."
+      "note": "Seulement en 37:177 : فَإِذَا نَزَلَ بِسَاحَتِهِمْ « quand il (le châtiment) descendra dans leur cour ».",
+      "note_interne": "Le lemme du corpus est écrit avec un ت."
     },
     {
       "lemme": "سَلْسَبِيل",
@@ -968,7 +990,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au duel, en 18:96 : حَتَّىٰ إِذَا سَاوَىٰ بَيْنَ الصَّدَفَيْنِ « lorsqu'il eut comblé l'espace entre les deux flancs (de montagne) » (Dhou-l-Qarnayn). Hamidullah : « entre les deux montagnes »."
+      "note": "Seulement au duel, en 18:96 : حَتَّىٰ إِذَا سَاوَىٰ بَيْنَ الصَّدَفَيْنِ « lorsqu'il eut comblé l'espace entre les deux flancs (de montagne) » (Dhou-l-Qarnayn).",
+      "note_interne": "Hamidullah : « entre les deux montagnes »."
     },
     {
       "lemme": "صُفْر",
@@ -1002,7 +1025,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 9:12 : وَطَعَنُوا فِي دِينِكُمْ « et s'ils attaquent votre religion ». Sens premier : percer d'une lance ; même racine que طَعْن (dénigrement, 4:46). Le corpus donne une voyelle finale fausse."
+      "note": "Seulement en 9:12 : وَطَعَنُوا فِي دِينِكُمْ « et s'ils attaquent votre religion ». Sens premier : percer d'une lance ; même racine que طَعْن (dénigrement, 4:46).",
+      "note_interne": "Le corpus donne une voyelle finale fausse."
     },
     {
       "lemme": "عَبَث",
@@ -1019,7 +1043,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 23:115 : أَفَحَسِبْتُمْ أَنَّمَا خَلَقْنَاكُمْ عَبَثًا « pensiez-vous que Nous vous avions créés sans but ? ». Ce qu'on fait par jeu, sans finalité ; QUL traduit « amusement »."
+      "note": "Seulement en 23:115 : أَفَحَسِبْتُمْ أَنَّمَا خَلَقْنَاكُمْ عَبَثًا « pensiez-vous que Nous vous avions créés sans but ? ». Ce qu'on fait par jeu, sans finalité.",
+      "note_interne": "QUL traduit « amusement »."
     },
     {
       "lemme": "عَيْلَة",
@@ -1053,7 +1078,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 24:23 : الْمُحْصَنَاتِ الْغَافِلَاتِ الْمُؤْمِنَاتِ « les femmes chastes, insouciantes (qui ne pensent même pas au mal) et croyantes ». Ailleurs غَافِل signifie « inattentif, distrait ». Le lemme du corpus est au féminin."
+      "note": "Seulement en 24:23 : الْمُحْصَنَاتِ الْغَافِلَاتِ الْمُؤْمِنَاتِ « les femmes chastes, insouciantes (qui ne pensent même pas au mal) et croyantes ». Ailleurs غَافِل signifie « inattentif, distrait ».",
+      "note_interne": "Le lemme du corpus est au féminin."
     },
     {
       "lemme": "فارِض",
@@ -1087,7 +1113,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 21:79 : فَفَهَّمْنَاهَا سُلَيْمَانَ « Nous la fîmes comprendre à Soulaymân » (la bonne décision dans le litige du champ). Forme II de فَهِمَ (comprendre). Le corpus donne une forme tronquée comme forme de base."
+      "note": "Seulement en 21:79 : فَفَهَّمْنَاهَا سُلَيْمَانَ « Nous la fîmes comprendre à Soulaymân » (la bonne décision dans le litige du champ). Forme II de فَهِمَ (comprendre).",
+      "note_interne": "Le corpus donne une forme tronquée comme forme de base."
     },
     {
       "lemme": "قَبائِل",
@@ -1104,7 +1131,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 49:13 : وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا « Nous avons fait de vous des nations et des tribus pour que vous vous entreconnaissiez ». Pluriel de قَبِيلَة ; QUL-fr traduit « sous-tribus »."
+      "note": "Seulement en 49:13 : وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا « Nous avons fait de vous des nations et des tribus pour que vous vous entreconnaissiez ». Pluriel de قَبِيلَة.",
+      "note_interne": "QUL-fr traduit « sous-tribus »."
     },
     {
       "lemme": "قِسِّيس",
@@ -1138,7 +1166,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au passif, en 26:94 : فَكُبْكِبُوا فِيهَا هُمْ وَالْغَاوُونَ « ils y seront jetés pêle-mêle, eux et les égarés » (en Enfer). Forme redoublée de كَبَّ (renverser face contre terre). Le corpus donne le passif avec une voyelle finale fausse."
+      "note": "Seulement au passif, en 26:94 : فَكُبْكِبُوا فِيهَا هُمْ وَالْغَاوُونَ « ils y seront jetés pêle-mêle, eux et les égarés » (en Enfer). Forme redoublée de كَبَّ (renverser face contre terre).",
+      "note_interne": "Le corpus donne le passif avec une voyelle finale fausse."
     },
     {
       "lemme": "لَيّ",
@@ -1172,7 +1201,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 22:17, avec les Juifs, les Sabéens et les Chrétiens : وَالْمَجُوسَ « et les Mages » (Hamidullah). Les adeptes de la religion perse de Zoroastre (mazdéens)."
+      "note": "Seulement en 22:17, avec les Juifs, les Sabéens et les Chrétiens : وَالْمَجُوسَ « et les Mages ». Les adeptes de la religion perse de Zoroastre (mazdéens).",
+      "note_interne": "Hamidullah"
     },
     {
       "lemme": "مَرْضِيَّة",
@@ -1189,7 +1219,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 89:28 : ارْجِعِي إِلَىٰ رَبِّكِ رَاضِيَةً مَّرْضِيَّةً « retourne vers ton Seigneur, satisfaite et agréée » (l'âme apaisée). Participe passif de رَضِيَ : رَاضِيَة = « satisfaite », مَرْضِيَّة = « agréée » ; QUL-fr confond les deux. Le lemme du corpus est au féminin."
+      "note": "Seulement en 89:28 : ارْجِعِي إِلَىٰ رَبِّكِ رَاضِيَةً مَّرْضِيَّةً « retourne vers ton Seigneur, satisfaite et agréée » (l'âme apaisée). Participe passif de رَضِيَ : رَاضِيَة = « satisfaite », مَرْضِيَّة = « agréée ».",
+      "note_interne": "QUL-fr confond les deux. … Le lemme du corpus est au féminin."
     },
     {
       "lemme": "مَعاش",
@@ -1223,7 +1254,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 68:48, Younous (Jonas) dans le poisson : إِذْ نَادَىٰ وَهُوَ مَكْظُومٌ « quand il appela, plein d'angoisse ». Litt. « qui retient en lui son chagrin » (كَظَمَ : contenir) ; QUL-fr « restreint » ne rend pas le sens."
+      "note": "Seulement en 68:48, Younous (Jonas) dans le poisson : إِذْ نَادَىٰ وَهُوَ مَكْظُومٌ « quand il appela, plein d'angoisse ». Litt. « qui retient en lui son chagrin » (كَظَمَ : contenir).",
+      "note_interne": "QUL-fr « restreint » ne rend pas le sens."
     },
     {
       "lemme": "مَوْضُونَة",
@@ -1240,7 +1272,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 56:15 : عَلَىٰ سُرُرٍ مَّوْضُونَةٍ « sur des lits tressés (d'or et incrustés de pierreries) » au Paradis. Racine و ض ن (tresser, entrelacer). Le lemme du corpus est au féminin."
+      "note": "Seulement en 56:15 : عَلَىٰ سُرُرٍ مَّوْضُونَةٍ « sur des lits tressés (d'or et incrustés de pierreries) » au Paradis. Racine و ض ن (tresser, entrelacer).",
+      "note_interne": "Le lemme du corpus est au féminin."
     },
     {
       "lemme": "مُتَطَهِّر",
@@ -1291,7 +1324,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 13:10 : وَمَنْ هُوَ مُسْتَخْفٍ بِاللَّيْلِ « celui qui se cache la nuit ». Participe de اسْتَخْفَى (se cacher) ; racine خ ف ي. QUL-fr « quelqu'un qui cache » est inexact."
+      "note": "Seulement en 13:10 : وَمَنْ هُوَ مُسْتَخْفٍ بِاللَّيْلِ « celui qui se cache la nuit ». Participe de اسْتَخْفَى (se cacher) ; racine خ ف ي.",
+      "note_interne": "QUL-fr « quelqu'un qui cache » est inexact."
     },
     {
       "lemme": "مُطَهِّر",
@@ -1461,7 +1495,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 75:33 : ثُمَّ ذَهَبَ إِلَىٰ أَهْلِهِ يَتَمَطَّىٰ « puis il s'en est allé vers sa famille en se pavanant ». Litt. « s'étirer » (en marchant avec suffisance). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 75:33 : ثُمَّ ذَهَبَ إِلَىٰ أَهْلِهِ يَتَمَطَّىٰ « puis il s'en est allé vers sa famille en se pavanant ». Litt. « s'étirer » (en marchant avec suffisance).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يَسْتَنۢبِئُ",
@@ -1478,7 +1513,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 10:53 : وَيَسْتَنبِئُونَكَ أَحَقٌّ هُوَ « ils te demandent : est-ce vrai ? ». Forme X de نَبَأ (nouvelle). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 10:53 : وَيَسْتَنبِئُونَكَ أَحَقٌّ هُوَ « ils te demandent : est-ce vrai ? ». Forme X de نَبَأ (nouvelle).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يَلِتْ",
@@ -1495,7 +1531,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 49:14 : لَا يَلِتْكُم مِّنْ أَعْمَالِكُمْ شَيْئًا « Il ne vous fera rien perdre de vos œuvres ». Verbe لَاتَ يَلِيتُ ; voisin de أَلَتَ (52:21), même sens. Le corpus donne un présent tronqué comme forme de base."
+      "note": "Seulement en 49:14 : لَا يَلِتْكُم مِّنْ أَعْمَالِكُمْ شَيْئًا « Il ne vous fera rien perdre de vos œuvres ». Verbe لَاتَ يَلِيتُ ; voisin de أَلَتَ (52:21), même sens.",
+      "note_interne": "Le corpus donne un présent tronqué comme forme de base."
     },
     {
       "lemme": "يُصْحَبُ",
@@ -1512,7 +1549,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au passif, en 21:43 : وَلَا هُم مِّنَّا يُصْحَبُونَ « et ils ne seront pas secourus contre Nous » (les fausses divinités). Passif de صَحِبَ (accompagner) : litt. « ne seront pas accompagnés (d'un protecteur) ». Les commentateurs hésitent entre « protégés », « secourus » et « accompagnés » ; QUL-fr « recevront de compagnon ». Le corpus donne un présent passif comme forme de base."
+      "note": "Seulement au passif, en 21:43 : وَلَا هُم مِّنَّا يُصْحَبُونَ « et ils ne seront pas secourus contre Nous » (les fausses divinités). Passif de صَحِبَ (accompagner) : litt. « ne seront pas accompagnés (d'un protecteur) ». Les commentateurs hésitent entre « protégés », « secourus » et « accompagnés ».",
+      "note_interne": "QUL-fr « recevront de compagnon ». … Le corpus donne un présent passif comme forme de base."
     }
   ],
   "racines": [

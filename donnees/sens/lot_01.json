@@ -591,7 +591,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "بالغيب : en secret, sans voir. Le mot à mot français « inaperçu » n'est pas retenu."
+      "note": "بالغيب : en secret, sans voir.",
+      "note_interne": "Le mot à mot français « inaperçu » n'est pas retenu."
     },
     {
       "lemme": "ظَنَّ",
@@ -672,7 +673,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le mot à mot français « compliments » n'est pas retenu."
+      "note": null,
+      "note_interne": "Le mot à mot français « compliments » n'est pas retenu."
     },
     {
       "lemme": "كَلِمَة",
@@ -784,7 +786,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Ne signifie pas « sultan » (roi) dans le Coran. Le mot à mot anglais rend les deux sens par « authority »."
+      "note": "Ne signifie pas « sultan » (roi) dans le Coran.",
+      "note_interne": "Le mot à mot anglais rend les deux sens par « authority »."
     },
     {
       "lemme": "أَحْسَن",
@@ -920,7 +923,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Interrogatif ; aussi « comme, où » dans أنى شئتم (2:223). Catégorie corrigée : nom → mot outil."
+      "note": "Interrogatif ; aussi « comme, où » dans أنى شئتم (2:223).",
+      "note_interne": "Catégorie corrigée : nom → mot outil."
     },
     {
       "lemme": "مُؤْمِنَة",
@@ -1017,7 +1021,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Force redoutable : celle d'Allah qui punit, ou celle des combattants. Le mot à mot français « force de combat » ne convient qu'au second sens."
+      "note": "Force redoutable : celle d'Allah qui punit, ou celle des combattants.",
+      "note_interne": "Le mot à mot français « force de combat » ne convient qu'au second sens."
     },
     {
       "lemme": "مِيثاق",

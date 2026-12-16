@@ -40,7 +40,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom -> mot outil), comme وَرَاء. مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ (2:255) : ce qui est devant eux et ce qui est derrière eux (leur futur et leur passé). Nom خَلْفٌ « une génération qui leur succéda » en 7:169 et 19:59."
+      "note": "مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ (2:255) : ce qui est devant eux et ce qui est derrière eux (leur futur et leur passé). Nom خَلْفٌ « une génération qui leur succéda » en 7:169 et 19:59.",
+      "note_interne": "Catégorie corrigée (nom -> mot outil), comme وَرَاء."
     },
     {
       "lemme": "نَصِيب",
@@ -76,7 +77,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le mal qui frappe l'homme : maladie, misère, danger. Surtout كَشَفَ ٱلضُّرّ : ôter le mal. QUL-fr « dommage » est trop faible."
+      "note": "Le mal qui frappe l'homme : maladie, misère, danger. Surtout كَشَفَ ٱلضُّرّ : ôter le mal.",
+      "note_interne": "QUL-fr « dommage » est trop faible."
     },
     {
       "lemme": "مَوْلَى",
@@ -130,7 +132,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le prophète Jacob, fils d'Ishâq (Isaac) et père de Youssouf (Joseph). QUL-en écrit par erreur « Ayyub » en 38:45."
+      "note": "Le prophète Jacob, fils d'Ishâq (Isaac) et père de Youssouf (Joseph).",
+      "note_interne": "QUL-en écrit par erreur « Ayyub » en 38:45."
     },
     {
       "lemme": "نَصْرانِيّ",
@@ -148,7 +151,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout au pluriel : ٱلنَّصَارَىٰ « les chrétiens ». Une fois au singulier نَصْرَانِيًّا (3:67 : Abraham n'était ni juif ni chrétien). Hamidullah dit parfois « Nazaréens »."
+      "note": "Surtout au pluriel : ٱلنَّصَارَىٰ « les chrétiens ». Une fois au singulier نَصْرَانِيًّا (3:67 : Abraham n'était ni juif ni chrétien).",
+      "note_interne": "Hamidullah dit parfois « Nazaréens »."
     },
     {
       "lemme": "لَقُ",
@@ -166,7 +170,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Lemme tronqué : la forme de base est لَقِيَ. Rencontrer quelqu'un, l'ennemi (8:15), Allah au Jour dernier (9:77, 33:44). En 18:62, éprouver (de la fatigue)."
+      "note": "Rencontrer quelqu'un, l'ennemi (8:15), Allah au Jour dernier (9:77, 33:44). En 18:62, éprouver (de la fatigue).",
+      "note_interne": "Lemme tronqué : la forme de base est لَقِيَ."
     },
     {
       "lemme": "غُلام",
@@ -220,7 +225,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "La goutte dont l'homme est créé, première étape avant عَلَقَة (adhérence). QUL-fr « liquide pur » est une interprétation."
+      "note": "La goutte dont l'homme est créé, première étape avant عَلَقَة (adhérence).",
+      "note_interne": "QUL-fr « liquide pur » est une interprétation."
     },
     {
       "lemme": "عابِد",
@@ -368,7 +374,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours avec l'article : ٱلْآنَ « maintenant », aussi dans la question indignée آلْآنَ « Maintenant ?! » (10:51, 10:91). Le lemme du corpus contient la racine après la barre."
+      "note": "Toujours avec l'article : ٱلْآنَ « maintenant », aussi dans la question indignée آلْآنَ « Maintenant ?! » (10:51, 10:91).",
+      "note_interne": "Le lemme du corpus contient la racine après la barre."
     },
     {
       "lemme": "خَفَّفَ",
@@ -513,7 +520,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours مِثْقَالَ ذَرَّةٍ : le poids d'un atome, la plus petite quantité (99:7-8). Sens ancien : fourmi minuscule, grain de poussière. QUL-fr « la chose la plus petite »."
+      "note": "Toujours مِثْقَالَ ذَرَّةٍ : le poids d'un atome, la plus petite quantité (99:7-8). Sens ancien : fourmi minuscule, grain de poussière.",
+      "note_interne": "QUL-fr « la chose la plus petite »."
     },
     {
       "lemme": "عِبْرَة",
@@ -567,7 +575,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Lemme tronqué ; forme de base اسْتَفْتَى (forme X de la racine de فَتْوَى). يَسْتَفْتُونَكَ (4:127, 4:176) : ils te consultent. فَٱسْتَفْتِهِمْ (37:11) : demande-leur."
+      "note": "Forme de base اسْتَفْتَى (forme X de la racine de فَتْوَى). يَسْتَفْتُونَكَ (4:127, 4:176) : ils te consultent. فَٱسْتَفْتِهِمْ (37:11) : demande-leur.",
+      "note_interne": "Lemme tronqué"
     },
     {
       "lemme": "اللَّهُمَّ",
@@ -621,7 +630,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Menace de lapidation contre les prophètes et les croyants (11:91, 18:20, 36:18). En 19:46 et 44:20, QUL-fr propose aussi « insulter »."
+      "note": "Menace de lapidation contre les prophètes et les croyants (11:91, 18:20, 36:18). En 19:46 et 44:20.",
+      "note_interne": "QUL-fr propose aussi « insulter »."
     },
     {
       "lemme": "عَجَب",
@@ -747,7 +757,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Ne pas confondre avec ثُمَّ (thoumma) « puis ». فَثَمَّ وَجْهُ ٱللَّه (2:115) : là est la face d'Allah. QUL-en glose à tort « then » (76:20) et « and » (81:21)."
+      "note": "Ne pas confondre avec ثُمَّ (thoumma) « puis ». فَثَمَّ وَجْهُ ٱللَّه (2:115) : là est la face d'Allah.",
+      "note_interne": "QUL-en glose à tort « then » (76:20) et « and » (81:21)."
     },
     {
       "lemme": "راضِيَة",
@@ -964,7 +975,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Le hamza du lemme porte la marque du cas indirect. Toujours صَلْصَالٍ مِّنْ حَمَإٍ مَّسْنُونٍ : l'argile sonore, tirée d'une boue noire, dont l'homme est créé (15:26, 15:28, 15:33)."
+      "note": "Toujours صَلْصَالٍ مِّنْ حَمَإٍ مَّسْنُونٍ : l'argile sonore, tirée d'une boue noire, dont l'homme est créé (15:26, 15:28, 15:33).",
+      "note_interne": "Le hamza du lemme porte la marque du cas indirect."
     },
     {
       "lemme": "رادّ",
@@ -1054,7 +1066,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "وَفَارَ ٱلتَّنُّور (11:40, 23:27) : le four bouillonna (l'eau jaillit), signal du Déluge. L'Enfer qui bouillonne (67:7). QUL-fr « déborder » est une interprétation."
+      "note": "وَفَارَ ٱلتَّنُّور (11:40, 23:27) : le four bouillonna (l'eau jaillit), signal du Déluge. L'Enfer qui bouillonne (67:7).",
+      "note_interne": "QUL-fr « déborder » est une interprétation."
     },
     {
       "lemme": "قُرَّة",
@@ -1072,7 +1085,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours قُرَّةُ عَيْن / قُرَّةَ أَعْيُن : litt. « fraîcheur de l'œil », ce qui réjouit (25:74, 28:9, 32:17). QUL-fr « refroidissement » est trop littéral."
+      "note": "Toujours قُرَّةُ عَيْن / قُرَّةَ أَعْيُن : litt. « fraîcheur de l'œil », ce qui réjouit (25:74, 28:9, 32:17).",
+      "note_interne": "QUL-fr « refroidissement » est trop littéral."
     }
   ],
   "racines": [

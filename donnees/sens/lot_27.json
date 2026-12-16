@@ -130,7 +130,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus donne le passif أُوذِيَ « il a subi des torts » (فَأُوذُوا فِي سَبِيلِي, 3:195) ; l'actif : ceux qui offensent le Prophète (يُؤْذُونَ النَّبِيَّ, 9:61). En 4:16, فَآذُوهُمَا : « sévissez contre eux deux ». Même famille que أَذًى (tort, nuisance)."
+      "note": "L'actif : ceux qui offensent le Prophète (يُؤْذُونَ النَّبِيَّ, 9:61). En 4:16, فَآذُوهُمَا : « sévissez contre eux deux ». Même famille que أَذًى (tort, nuisance).",
+      "note_interne": "Le corpus donne le passif أُوذِيَ « il a subi des torts » (فَأُوذُوا فِي سَبِيلِي, 3:195)"
     },
     {
       "lemme": "أَخْلَفُ",
@@ -172,7 +173,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Presque toujours avec وَعْد ou مِيعَاد : إِنَّ اللَّهَ لَا يُخْلِفُ الْمِيعَادَ « Allah ne manque jamais à Sa promesse » (3:9). En 34:39, فَهُوَ يُخْلِفُهُ : « Il le remplace » (ce que vous dépensez). Le corpus donne une voyelle finale fausse."
+      "note": "Presque toujours avec وَعْد ou مِيعَاد : إِنَّ اللَّهَ لَا يُخْلِفُ الْمِيعَادَ « Allah ne manque jamais à Sa promesse » (3:9). En 34:39, فَهُوَ يُخْلِفُهُ : « Il le remplace » (ce que vous dépensez).",
+      "note_interne": "Le corpus donne une voyelle finale fausse."
     },
     {
       "lemme": "نَكَحَ",
@@ -208,7 +210,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme II de la racine م ك ن : مَكَّنَّاهُمْ فِي الْأَرْضِ « Nous les avions établis sur terre » (6:6) ; وَكَذَٰلِكَ مَكَّنَّا لِيُوسُفَ فِي الْأَرْضِ (12:21). Le lemme du corpus (مَكَّ) est tronqué."
+      "note": "Forme II de la racine م ك ن : مَكَّنَّاهُمْ فِي الْأَرْضِ « Nous les avions établis sur terre » (6:6) ; وَكَذَٰلِكَ مَكَّنَّا لِيُوسُفَ فِي الْأَرْضِ (12:21).",
+      "note_interne": "Le lemme du corpus (مَكَّ) est tronqué."
     },
     {
       "lemme": "حَنِيف",
@@ -281,7 +284,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ : « Allah ne laisse pas perdre la récompense des bienfaisants » (9:120). En 19:59, أَضَاعُوا الصَّلَاةَ : « ils ont délaissé la prière ». Le corpus donne une voyelle finale fausse."
+      "note": "Surtout إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ : « Allah ne laisse pas perdre la récompense des bienfaisants » (9:120). En 19:59, أَضَاعُوا الصَّلَاةَ : « ils ont délaissé la prière ».",
+      "note_interne": "Le corpus donne une voyelle finale fausse."
     },
     {
       "lemme": "ضَرّ",
@@ -317,7 +321,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Duel de وَالِد (père) : les deux parents. Le corpus donne la forme annexée (وَالِدَيْ), toujours suivie d'un pronom : وَبَرًّا بِوَالِدَيْهِ « bon envers ses parents » (19:14) ; وَلِوَالِدَيَّ « et à mes parents » (14:41)."
+      "note": "Duel de وَالِد (père) : les deux parents. وَلِوَالِدَيَّ « et à mes parents » (14:41).",
+      "note_interne": "Le corpus donne la forme annexée (وَالِدَيْ), toujours suivie d'un pronom : وَبَرًّا بِوَالِدَيْهِ « bon envers ses parents » (19:14)"
     },
     {
       "lemme": "خَبِيث",
@@ -390,7 +395,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Surtout dans l'histoire de Youssouf : رَاوَدَتْهُ … عَن نَّفْسِهِ « elle chercha à le séduire » (12:23). Idée de base : chercher à obtenir de quelqu'un par l'insistance ; en 12:61, « nous tâcherons de convaincre son père » ; en 54:37, « ils réclamèrent ses hôtes ». QUL-fr « essayer de détourner » est trop littéral."
+      "note": "Surtout dans l'histoire de Youssouf : رَاوَدَتْهُ … عَن نَّفْسِهِ « elle chercha à le séduire » (12:23). Idée de base : chercher à obtenir de quelqu'un par l'insistance ; en 12:61, « nous tâcherons de convaincre son père » ; en 54:37, « ils réclamèrent ses hôtes ».",
+      "note_interne": "QUL-fr « essayer de détourner » est trop littéral."
     },
     {
       "lemme": "مُدْبِر",
@@ -716,7 +722,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "N'apparaît qu'au pluriel أَسْلِحَة (armes), 4 fois en 4:102, la prière en temps de guerre : وَلْيَأْخُذُوا أَسْلِحَتَهُمْ « qu'ils gardent leurs armes ». Le lemme du corpus est écrit avec un ت."
+      "note": "N'apparaît qu'au pluriel أَسْلِحَة (armes), 4 fois en 4:102, la prière en temps de guerre : وَلْيَأْخُذُوا أَسْلِحَتَهُمْ « qu'ils gardent leurs armes ».",
+      "note_interne": "Le lemme du corpus est écrit avec un ت."
     },
     {
       "lemme": "اسْتَعِينُ",
@@ -1079,7 +1086,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Chemin large entre deux montagnes (Kazimirski). Pluriel فِجَاج : سُبُلًا فِجَاجًا « de larges chemins » (21:31, 71:20) ; مِن كُلِّ فَجٍّ عَمِيقٍ « de tout chemin lointain » (22:27)."
+      "note": "Chemin large entre deux montagnes. Pluriel فِجَاج : سُبُلًا فِجَاجًا « de larges chemins » (21:31, 71:20) ; مِن كُلِّ فَجٍّ عَمِيقٍ « de tout chemin lointain » (22:27).",
+      "note_interne": "Kazimirski"
     }
   ],
   "racines": [

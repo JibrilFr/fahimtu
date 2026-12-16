@@ -84,7 +84,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (يُلَاقُوا). Toujours حَتَّىٰ يُلَاقُوا يَوْمَهُمُ « jusqu'à ce qu'ils rencontrent leur jour » (43:83, 52:45, 70:42), le Jour du jugement. Forme III de لَقِيَ (rencontrer)."
+      "note": "Toujours حَتَّىٰ يُلَاقُوا يَوْمَهُمُ « jusqu'à ce qu'ils rencontrent leur jour » (43:83, 52:45, 70:42), le Jour du jugement. Forme III de لَقِيَ (rencontrer).",
+      "note_interne": "Lemme tronqué (يُلَاقُوا)."
     },
     {
       "lemme": "أَسْوَأ",
@@ -221,7 +222,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Le corpus réunit deux verbes voisins : حَصَرَ « cerner, assiéger » (وَاحْصُرُوهُمْ « assiégez-les », 9:5) et حَصِرَ « être serré, oppressé » (حَصِرَتْ صُدُورُهُمْ « le cœur serré » d'avoir à combattre, 4:90). Kazimirski donne les deux. Lemme du corpus au féminin (حَصِرَتْ)."
+      "note": "On regroupe ici deux verbes voisins : حَصَرَ « cerner, assiéger » (وَاحْصُرُوهُمْ « assiégez-les », 9:5) et حَصِرَ « être serré, oppressé » (حَصِرَتْ صُدُورُهُمْ « le cœur serré » d'avoir à combattre, 4:90).",
+      "note_interne": "Kazimirski donne les deux. … Lemme du corpus au féminin (حَصِرَتْ)."
     },
     {
       "lemme": "خُفْيَة",
@@ -255,7 +257,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué. Réciter le Coran lentement, en détachant bien les mots : وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا « et récite le Coran posément » (73:4). En 25:32, وَرَتَّلْنَاهُ تَرْتِيلًا « Nous l'avons récité (révélé) par parties distinctes ». D'où تَرْتِيل (tartîl), la récitation posée."
+      "note": "Réciter le Coran lentement, en détachant bien les mots : وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا « et récite le Coran posément » (73:4). En 25:32, وَرَتَّلْنَاهُ تَرْتِيلًا « Nous l'avons récité (révélé) par parties distinctes ». D'où تَرْتِيل (tartîl), la récitation posée.",
+      "note_interne": "Lemme tronqué."
     },
     {
       "lemme": "سَخِطَ",
@@ -272,7 +275,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "أَن سَخِطَ اللَّهُ عَلَيْهِمْ « qu'Allah S'est courroucé contre eux » (5:80) ; إِذَا هُمْ يَسْخَطُونَ « les voilà mécontents » (9:58). QUL-fr « s'énerver » est trop familier. Contraire de رَضِيَ (être satisfait)."
+      "note": "أَن سَخِطَ اللَّهُ عَلَيْهِمْ « qu'Allah S'est courroucé contre eux » (5:80) ; إِذَا هُمْ يَسْخَطُونَ « les voilà mécontents » (9:58). Contraire de رَضِيَ (être satisfait).",
+      "note_interne": "QUL-fr « s'énerver » est trop familier."
     },
     {
       "lemme": "شَنَآن",
@@ -323,7 +327,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme mal vocalisé (عَضُّ). Geste de rage ou de regret : عَضُّوا عَلَيْكُمُ الْأَنَامِلَ مِنَ الْغَيْظِ « ils se mordent les doigts de rage contre vous » (3:119) ; يَعَضُّ الظَّالِمُ عَلَىٰ يَدَيْهِ « l'injuste se mordra les mains » (25:27)."
+      "note": "Geste de rage ou de regret : عَضُّوا عَلَيْكُمُ الْأَنَامِلَ مِنَ الْغَيْظِ « ils se mordent les doigts de rage contre vous » (3:119) ; يَعَضُّ الظَّالِمُ عَلَىٰ يَدَيْهِ « l'injuste se mordra les mains » (25:27).",
+      "note_interne": "Lemme mal vocalisé (عَضُّ)."
     },
     {
       "lemme": "غُثاء",
@@ -340,7 +345,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Ce que charrie le torrent, ou l'herbe sèche : فَجَعَلْنَاهُمْ غُثَاءً « Nous en fîmes des débris (emportés par le torrent) » (23:41) ; فَجَعَلَهُ غُثَاءً أَحْوَىٰ « puis Il en fait un foin noirâtre » (87:5). QUL-fr paraphrase."
+      "note": "Ce que charrie le torrent, ou l'herbe sèche : فَجَعَلْنَاهُمْ غُثَاءً « Nous en fîmes des débris (emportés par le torrent) » (23:41) ; فَجَعَلَهُ غُثَاءً أَحْوَىٰ « puis Il en fait un foin noirâtre » (87:5).",
+      "note_interne": "QUL-fr paraphrase."
     },
     {
       "lemme": "قِطْر",
@@ -391,7 +397,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Féminin pluriel مَعْلُومَات, compté à part de مَعْلُوم : أَشْهُرٌ مَّعْلُومَاتٌ « des mois connus » (pèlerinage, 2:197) ; أَيَّامٍ مَّعْلُومَاتٍ « des jours déterminés » (22:28). Participe passif de عَلِمَ (savoir)."
+      "note": "Féminin pluriel مَعْلُومَات de مَعْلُوم : أَشْهُرٌ مَّعْلُومَاتٌ « des mois connus » (pèlerinage, 2:197) ; أَيَّامٍ مَّعْلُومَاتٍ « des jours déterminés » (22:28). Participe passif de عَلِمَ (savoir)."
     },
     {
       "lemme": "مُخَلَّقَة",
@@ -408,7 +414,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 22:5, deux fois : مُضْغَةٍ مُّخَلَّقَةٍ وَغَيْرِ مُخَلَّقَةٍ « un embryon formé et informe », étape de la création de l'homme. QUL-fr « créée » est trop vague."
+      "note": "Seulement en 22:5, deux fois : مُضْغَةٍ مُّخَلَّقَةٍ وَغَيْرِ مُخَلَّقَةٍ « un embryon formé et informe », étape de la création de l'homme.",
+      "note_interne": "QUL-fr « créée » est trop vague."
     },
     {
       "lemme": "مُهَيْمِن",
@@ -425,7 +432,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Al-Mouhaymin, nom d'Allah en 59:23 (« le Prédominant » chez Hamidullah). En 5:48, le Coran est مُهَيْمِنًا عَلَيْهِ : gardien des Écritures antérieures, qui prévaut sur elles."
+      "note": "Al-Mouhaymin, nom d'Allah en 59:23. En 5:48, le Coran est مُهَيْمِنًا عَلَيْهِ : gardien des Écritures antérieures, qui prévaut sur elles.",
+      "note_interne": "« le Prédominant » chez Hamidullah"
     },
     {
       "lemme": "نِداء",
@@ -544,7 +552,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué de أَلَنَّا. Forme IV de لَانَ (être souple), racine ل ي ن. Seulement en 34:10 : وَأَلَنَّا لَهُ الْحَدِيدَ « Nous avons amolli le fer pour lui » (Dâwoud)."
+      "note": "Forme IV de لَانَ (être souple), racine ل ي ن. Seulement en 34:10 : وَأَلَنَّا لَهُ الْحَدِيدَ « Nous avons amolli le fer pour lui » (Dâwoud).",
+      "note_interne": "Lemme tronqué de أَلَنَّا."
     },
     {
       "lemme": "أَوْهَن",
@@ -561,7 +570,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Élatif de وَاهِن (faible). Seulement en 29:41 : إِنَّ أَوْهَنَ الْبُيُوتِ لَبَيْتُ الْعَنكَبُوتِ « la plus fragile des maisons est celle de l'araignée ». QUL-fr ajoute un commentaire."
+      "note": "Élatif de وَاهِن (faible). Seulement en 29:41 : إِنَّ أَوْهَنَ الْبُيُوتِ لَبَيْتُ الْعَنكَبُوتِ « la plus fragile des maisons est celle de l'araignée ».",
+      "note_interne": "QUL-fr ajoute un commentaire."
     },
     {
       "lemme": "اتِّخاذ",
@@ -595,7 +605,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 19:4 : وَاشْتَعَلَ الرَّأْسُ شَيْبًا « et ma tête s'est embrasée de cheveux blancs » (Zakariyyâ âgé). QUL-fr « a brillé » est approximatif."
+      "note": "Seulement en 19:4 : وَاشْتَعَلَ الرَّأْسُ شَيْبًا « et ma tête s'est embrasée de cheveux blancs » (Zakariyyâ âgé).",
+      "note_interne": "QUL-fr « a brillé » est approximatif."
     },
     {
       "lemme": "انفَطَرَتْ",
@@ -612,7 +623,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au féminin. Seulement en 82:1 : إِذَا السَّمَاءُ انفَطَرَتْ « quand le ciel se rompra » ; d'où le nom de la sourate 82, Al-Infitâr. Forme VII de فَطَرَ (fendre, créer)."
+      "note": "Seulement en 82:1 : إِذَا السَّمَاءُ انفَطَرَتْ « quand le ciel se rompra » ; d'où le nom de la sourate 82, Al-Infitâr. Forme VII de فَطَرَ (fendre, créer).",
+      "note_interne": "Lemme au féminin."
     },
     {
       "lemme": "بَسَرَ",
@@ -681,7 +693,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 5:3 : وَأَنْ تَسْتَقْسِمُوا بِالْأَزْلَامِ « (il vous est interdit) de consulter le sort au moyen de flèches », divination préislamique. Kazimirski : forme X « demander le partage, son lot ». QUL « vous partagez » est trop littéral."
+      "note": "Seulement en 5:3 : وَأَنْ تَسْتَقْسِمُوا بِالْأَزْلَامِ « (il vous est interdit) de consulter le sort au moyen de flèches », divination préislamique.",
+      "note_interne": "Kazimirski : forme X « demander le partage, son lot ». … QUL « vous partagez » est trop littéral."
     },
     {
       "lemme": "تَغَشَّى",
@@ -698,7 +711,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 7:189 : فَلَمَّا تَغَشَّاهَا حَمَلَتْ « lorsqu'il se fut uni à elle, elle conçut ». Litt. « la couvrir » : euphémisme pour l'union conjugale. Forme V de غَشِيَ (couvrir). Verbe au passé, malgré l'étiquette « présent » du corpus."
+      "note": "Seulement en 7:189 : فَلَمَّا تَغَشَّاهَا حَمَلَتْ « lorsqu'il se fut uni à elle, elle conçut ». Litt. « la couvrir » : euphémisme pour l'union conjugale. Forme V de غَشِيَ (couvrir). Verbe au passé.",
+      "note_interne": "malgré l'étiquette « présent » du corpus."
     },
     {
       "lemme": "تَمام",
@@ -732,7 +746,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 19:25 : (le palmier) تُسَاقِطْ عَلَيْكِ رُطَبًا جَنِيًّا « fera tomber sur toi des dattes fraîches et mûres » (Maryam). Forme III, transitive ; QUL-fr « tomberont » rend l'idée, pas la forme."
+      "note": "Seulement en 19:25 : (le palmier) تُسَاقِطْ عَلَيْكِ رُطَبًا جَنِيًّا « fera tomber sur toi des dattes fraîches et mûres » (Maryam). Forme III, transitive.",
+      "note_interne": "QUL-fr « tomberont » rend l'idée, pas la forme."
     },
     {
       "lemme": "ثَيِّبَة",
@@ -766,7 +781,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au pluriel en 59:14 : أَوْ مِن وَرَاءِ جُدُرٍ « ou derrière des murailles ». Singulier جِدَار (le mur de 18:77), compté à part."
+      "note": "Seulement au pluriel en 59:14 : أَوْ مِن وَرَاءِ جُدُرٍ « ou derrière des murailles ». Singulier جِدَار (le mur de 18:77)."
     },
     {
       "lemme": "حَدَب",
@@ -801,7 +816,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 51:7 : وَالسَّمَاءِ ذَاتِ الْحُبُكِ « par le ciel aux voies (parfaitement tracées) ». Kazimirski : lignes, traînées d'étoiles ou de nuages sur le firmament (racine « tisser serré »). D'autres comprennent « à la belle structure » (QUL-fr « belles créations »)."
+      "note": "Seulement en 51:7 : وَالسَّمَاءِ ذَاتِ الْحُبُكِ « par le ciel aux voies (parfaitement tracées) ». D'autres comprennent « à la belle structure ».",
+      "note_interne": "Kazimirski : lignes, traînées d'étoiles ou de nuages sur le firmament (racine « tisser serré »). … QUL-fr « belles créations »"
     },
     {
       "lemme": "خالِيَة",
@@ -853,7 +869,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 55:37 : فَكَانَتْ وَرْدَةً كَالدِّهَانِ « (le ciel) deviendra rose comme... » : « l'huile (fondue) » selon QUL, « le cuir rouge » selon Hamidullah. Kazimirski donne les deux sens ; les exégètes sont partagés."
+      "note": "Les exégètes sont partagés.",
+      "note_interne": "Seulement en 55:37 : فَكَانَتْ وَرْدَةً كَالدِّهَانِ « (le ciel) deviendra rose comme... » : « l'huile (fondue) » selon QUL, « le cuir rouge » selon Hamidullah. … Kazimirski donne les deux sens"
     },
     {
       "lemme": "رَطْب",
@@ -904,7 +921,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 18:74 : أَقَتَلْتَ نَفْسًا زَكِيَّةً « as-tu tué une âme pure (innocente) ? », dit Moussa à son compagnon. Féminin de زَكِيّ, compté à part ; même racine que زَكَاة."
+      "note": "Seulement en 18:74 : أَقَتَلْتَ نَفْسًا زَكِيَّةً « as-tu tué une âme pure (innocente) ? », dit Moussa à son compagnon. Féminin de زَكِيّ ; même racine que زَكَاة."
     },
     {
       "lemme": "سارِقَة",
@@ -1040,7 +1057,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (عَجَزْتُ). Seulement en 5:31 : أَعَجَزْتُ أَنْ أَكُونَ مِثْلَ هَٰذَا الْغُرَابِ « suis-je incapable d'être comme ce corbeau ? » (le fils d'Adam meurtrier)."
+      "note": "Seulement en 5:31 : أَعَجَزْتُ أَنْ أَكُونَ مِثْلَ هَٰذَا الْغُرَابِ « suis-je incapable d'être comme ce corbeau ? » (le fils d'Adam meurtrier).",
+      "note_interne": "Lemme tronqué (عَجَزْتُ)."
     },
     {
       "lemme": "عُدَّة",
@@ -1075,7 +1093,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 35:27 : وَغَرَابِيبُ سُودٌ « et des (roches) d'un noir intense », dans les montagnes. Pluriel de غِرْبِيب ; de غُرَاب (corbeau) : noir comme le corbeau (Kazimirski)."
+      "note": "Seulement en 35:27 : وَغَرَابِيبُ سُودٌ « et des (roches) d'un noir intense », dans les montagnes. Pluriel de غِرْبِيب ; de غُرَاب (corbeau) : noir comme le corbeau.",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "فارِه",
@@ -1162,7 +1181,8 @@
         "Wiktionnaire",
         "Kazimirski"
       ],
-      "note": "Seulement en 81:16 : الْجَوَارِ الْكُنَّسِ « (les astres) qui courent et se cachent ». Kazimirski : se retirer dans son gîte, comme la gazelle. Pluriel de كَانِس."
+      "note": "Seulement en 81:16 : الْجَوَارِ الْكُنَّسِ « (les astres) qui courent et se cachent ». Pluriel de كَانِس.",
+      "note_interne": "Kazimirski : se retirer dans son gîte, comme la gazelle."
     },
     {
       "lemme": "لُجِّيّ",
@@ -1350,7 +1370,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 15:90 : كَمَا أَنزَلْنَا عَلَى الْمُقْتَسِمِينَ « comme Nous avons fait descendre (le châtiment) sur ceux qui se sont partagé... ». Selon 15:91, ceux qui ont mis le Coran en morceaux ; Hamidullah : « ceux qui ont juré (entre eux) ». Kazimirski : forme VIII « se partager »."
+      "note": "Seulement en 15:90 : كَمَا أَنزَلْنَا عَلَى الْمُقْتَسِمِينَ « comme Nous avons fait descendre (le châtiment) sur ceux qui se sont partagé... ». Selon 15:91, ceux qui ont mis le Coran en morceaux.",
+      "note_interne": "Hamidullah : « ceux qui ont juré (entre eux) ». … Kazimirski : forme VIII « se partager »."
     },
     {
       "lemme": "مُنقَعِر",
@@ -1384,7 +1405,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "L'archange Michel, cité avec Jibril (Gabriel) seulement en 2:98. QUL-fr et Hamidullah écrivent « Michaël »."
+      "note": "L'archange Michel, cité avec Jibril (Gabriel) seulement en 2:98.",
+      "note_interne": "QUL-fr et Hamidullah écrivent « Michaël »."
     },
     {
       "lemme": "نَسِمُ",
@@ -1401,7 +1423,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 68:16 : سَنَسِمُهُ عَلَى الْخُرْطُومِ « Nous le marquerons sur le museau », signe d'humiliation."
+      "note": "Seulement en 68:16 : سَنَسِمُهُ عَلَى الْخُرْطُومِ « Nous le marquerons sur le museau », signe d'humiliation.",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "نَقْتَبِسْ",
@@ -1503,7 +1526,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (يَسْطُونَ). Seulement en 22:72 : يَكَادُونَ يَسْطُونَ بِالَّذِينَ يَتْلُونَ « peu s'en faut qu'ils ne se jettent sur ceux qui récitent (Nos versets) »."
+      "note": "Seulement en 22:72 : يَكَادُونَ يَسْطُونَ بِالَّذِينَ يَتْلُونَ « peu s'en faut qu'ils ne se jettent sur ceux qui récitent (Nos versets) ».",
+      "note_interne": "Lemme tronqué (يَسْطُونَ)."
     },
     {
       "lemme": "يَنقَضَّ",

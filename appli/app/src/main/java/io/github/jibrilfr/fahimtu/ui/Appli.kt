@@ -404,19 +404,17 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                     .onSizeChanged { hauteurBarre = with(densite) { it.height.toDp() } },
             )
 
-            // Écrans ouverts par-dessus : seul le dernier d'une suite de fiches est affiché.
+            // Écrans ouverts par-dessus. Une fiche ouverte depuis une autre (famille de la racine) se pose dessus :
+            // celle d'en dessous reste en place, avec sa position, et réapparaît quand on ferme celle du dessus.
             nav.pile.forEachIndexed { i, ecran ->
                 val suivante = nav.pile.getOrNull(i + 1)
-                if (ecran is Ecran.Fiche && suivante is Ecran.Fiche) return@forEachIndexed
                 // Une fiche garde son panneau quand on passe au mot suivant du verset.
                 key(i, if (ecran is Ecran.Fiche) "fiche" else ecran) {
                     when (ecran) {
                         is Ecran.Fiche -> {
-                            val surOnglets = nav.pile.take(i).all { it is Ecran.Fiche }
-                            PanneauFiche(ecran.motId, ecran.depuis, etatFlou = if (surOnglets) haze else null, surFermer = {
-                                // Ferme toute la suite de fiches.
-                                while (nav.pile.lastOrNull() is Ecran.Fiche) nav.fermer()
-                            })
+                            // Seule la première fiche, posée sur les onglets, floute ce qui est derrière.
+                            PanneauFiche(ecran.motId, ecran.depuis, etatFlou = if (i == 0) haze else null,
+                                recouverte = suivante != null, surFermer = { nav.fermer() })
                         }
                         else -> PleinEcran {
                             when (ecran) {

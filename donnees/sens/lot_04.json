@@ -33,7 +33,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Désigne Allah dans presque tous ses emplois ; « maître » pour un homme (12:42). QUL-fr dit « maître »."
+      "note": "Désigne Allah dans presque tous ses emplois ; « maître » pour un homme (12:42).",
+      "note_interne": "QUL-fr dit « maître »."
     },
     {
       "lemme": "يَوْم",
@@ -382,7 +383,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "N'apparaît qu'au pluriel ٱلْعَالَمِين : les mondes, toutes les créatures. QUL-fr glose de façon interprétative."
+      "note": "N'apparaît qu'au pluriel ٱلْعَالَمِين : les mondes, toutes les créatures.",
+      "note_interne": "QUL-fr glose de façon interprétative."
     },
     {
       "lemme": "عَمَل",
@@ -665,7 +667,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Lemme au passif (oudkhila : être introduit) ; presque toutes les formes sont actives : يُدْخِلُ « il fait entrer »."
+      "note": "Presque toutes les formes sont actives : يُدْخِلُ « il fait entrer ».",
+      "note_interne": "Lemme au passif (oudkhila : être introduit)"
     },
     {
       "lemme": "سُبْحان",
@@ -682,7 +685,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours suivi de son complément : سُبْحَانَ ٱللَّه « gloire à Allah » (Allah est au-dessus de toute imperfection). QUL-fr : « perfection »."
+      "note": "Toujours suivi de son complément : سُبْحَانَ ٱللَّه « gloire à Allah » (Allah est au-dessus de toute imperfection).",
+      "note_interne": "QUL-fr : « perfection »."
     },
     {
       "lemme": "بِئْسَ",
@@ -751,7 +755,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Celui qui sort de l'obéissance à Allah (Kazimirski : « s'écarter des préceptes divins »). QUL-fr : « immoral »."
+      "note": "Celui qui sort de l'obéissance à Allah.",
+      "note_interne": "Kazimirski : « s'écarter des préceptes divins » … QUL-fr : « immoral »."
     },
     {
       "lemme": "إِثْم",
@@ -875,7 +880,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Nom collectif : les grands d'un peuple, leur conseil (Kazimirski : « assemblée délibérante »)."
+      "note": "Nom collectif : les grands d'un peuple, leur conseil.",
+      "note_interne": "Kazimirski : « assemblée délibérante »"
     },
     {
       "lemme": "كَأَنّ",

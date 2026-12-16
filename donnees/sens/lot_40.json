@@ -33,7 +33,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lieu où l'on se réfugie. لَا مَلْجَأَ مِنَ ٱللَّهِ إِلَّآ إِلَيْهِ « il n'y a de refuge contre Allah qu'auprès de Lui » (9:118) ; nul refuge au Jour dernier (42:47). Le hamza du lemme porte la marque du cas indirect."
+      "note": "Lieu où l'on se réfugie. لَا مَلْجَأَ مِنَ ٱللَّهِ إِلَّآ إِلَيْهِ « il n'y a de refuge contre Allah qu'auprès de Lui » (9:118) ; nul refuge au Jour dernier (42:47).",
+      "note_interne": "Le hamza du lemme porte la marque du cas indirect."
     },
     {
       "lemme": "مُلْقي",
@@ -67,7 +68,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَٱلْوَزْنُ يَوْمَئِذٍ ٱلْحَقُّ « la pesée, ce jour-là, sera équitable » (7:8) ; وَأَقِيمُوا۟ ٱلْوَزْنَ بِٱلْقِسْطِ « donnez le poids exact » (55:9). En 18:105, لَا نُقِيمُ لَهُمْ وَزْنًا : « Nous ne leur accorderons aucun poids » (aucune valeur). QUL-fr « mesure du poids », interprétatif."
+      "note": "وَٱلْوَزْنُ يَوْمَئِذٍ ٱلْحَقُّ « la pesée, ce jour-là, sera équitable » (7:8) ; وَأَقِيمُوا۟ ٱلْوَزْنَ بِٱلْقِسْطِ « donnez le poids exact » (55:9). En 18:105, لَا نُقِيمُ لَهُمْ وَزْنًا : « Nous ne leur accorderons aucun poids » (aucune valeur).",
+      "note_interne": "QUL-fr « mesure du poids », interprétatif."
     },
     {
       "lemme": "يَمِيلُ",
@@ -136,7 +138,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme IV de رَبَا (croître) : يَمْحَقُ ٱللَّهُ ٱلرِّبَوٰا۟ وَيُرْبِى ٱلصَّدَقَٰتِ « Allah anéantit l'usure et fait fructifier les aumônes » (2:276). En 16:92, أَرْبَىٰ مِنْ أُمَّةٍ est un comparatif (« plus nombreuse qu'une autre communauté »), que le corpus range sous ce verbe. Même racine que رِبًا (usure)."
+      "note": "Forme IV de رَبَا (croître) : يَمْحَقُ ٱللَّهُ ٱلرِّبَوٰا۟ وَيُرْبِى ٱلصَّدَقَٰتِ « Allah anéantit l'usure et fait fructifier les aumônes » (2:276). En 16:92, أَرْبَىٰ مِنْ أُمَّةٍ est un comparatif (« plus nombreuse qu'une autre communauté »). Même racine que رِبًا (usure).",
+      "note_interne": "que le corpus range sous ce verbe."
     },
     {
       "lemme": "أَكْرَم",
@@ -187,7 +190,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme III de la racine ب ش ر (la peau : contact de peau à peau). Deux emplois en 2:187, la nuit du jeûne : فَٱلْـَٰٔنَ بَٰشِرُوهُنَّ « cohabitez maintenant avec elles », mais pas pendant la retraite à la mosquée. Le corpus donne l'impératif sans voyelle finale."
+      "note": "Forme III de la racine ب ش ر (la peau : contact de peau à peau). Deux emplois en 2:187, la nuit du jeûne : فَٱلْـَٰٔنَ بَٰشِرُوهُنَّ « cohabitez maintenant avec elles », mais pas pendant la retraite à la mosquée.",
+      "note_interne": "Le corpus donne l'impératif sans voyelle finale."
     },
     {
       "lemme": "تَبْتَئِسْ",
@@ -204,7 +208,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme VIII de بَئِسَ. Toujours فَلَا تَبْتَئِسْ بِمَا كَانُوا۟ « ne t'afflige pas de ce qu'ils faisaient » : dit à Nouh (Noé) (11:36) et par Youssouf (Joseph) à son frère (12:69). QUL-fr « te sens mauvais » écarté."
+      "note": "Forme VIII de بَئِسَ. Toujours فَلَا تَبْتَئِسْ بِمَا كَانُوا۟ « ne t'afflige pas de ce qu'ils faisaient » : dit à Nouh (Noé) (11:36) et par Youssouf (Joseph) à son frère (12:69).",
+      "note_interne": "QUL-fr « te sens mauvais » écarté."
     },
     {
       "lemme": "تَوارَتْ",
@@ -221,7 +226,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme VI de la racine و ر ي. يَتَوَٰرَىٰ مِنَ ٱلْقَوْمِ « il se cache des gens » (16:59, honte de la naissance d'une fille) ; حَتَّىٰ تَوَارَتْ بِٱلْحِجَابِ « jusqu'à ce qu'il disparaisse derrière le voile » (le soleil, 38:32). Le corpus donne la forme « elle »."
+      "note": "Forme VI de la racine و ر ي. يَتَوَٰرَىٰ مِنَ ٱلْقَوْمِ « il se cache des gens » (16:59, honte de la naissance d'une fille) ; حَتَّىٰ تَوَارَتْ بِٱلْحِجَابِ « jusqu'à ce qu'il disparaisse derrière le voile » (le soleil, 38:32).",
+      "note_interne": "Le corpus donne la forme « elle »."
     },
     {
       "lemme": "حاسِب",
@@ -374,7 +380,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Sens premier : creux, dépression du terrain, où l'on se retirait. Toujours أَوْ جَآءَ أَحَدٌ مِّنكُم مِّنَ ٱلْغَآئِطِ « ou si l'un de vous revient du lieu d'aisances » (4:43, 5:6), cas où l'ablution est requise. QUL « toilette »."
+      "note": "Sens premier : creux, dépression du terrain, où l'on se retirait. Toujours أَوْ جَآءَ أَحَدٌ مِّنكُم مِّنَ ٱلْغَآئِطِ « ou si l'un de vous revient du lieu d'aisances » (4:43, 5:6), cas où l'ablution est requise.",
+      "note_interne": "QUL « toilette »."
     },
     {
       "lemme": "قَسَمْ",
@@ -391,7 +398,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Deux emplois en 43:32 : أَهُمْ يَقْسِمُونَ رَحْمَتَ رَبِّكَ نَحْنُ قَسَمْنَا بَيْنَهُم مَّعِيشَتَهُمْ « est-ce eux qui répartissent la miséricorde de ton Seigneur ? C'est Nous qui avons réparti entre eux leur subsistance ». Le lemme du corpus porte un soukoun final."
+      "note": "Deux emplois en 43:32 : أَهُمْ يَقْسِمُونَ رَحْمَتَ رَبِّكَ نَحْنُ قَسَمْنَا بَيْنَهُم مَّعِيشَتَهُمْ « est-ce eux qui répartissent la miséricorde de ton Seigneur ? C'est Nous qui avons réparti entre eux leur subsistance ».",
+      "note_interne": "Le lemme du corpus porte un soukoun final."
     },
     {
       "lemme": "لَمْح",
@@ -459,7 +467,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "بِٱلْوَادِ ٱلْمُقَدَّسِ طُوًى « dans la vallée sacrée de Touwâ » (20:12, 79:16), où Allah parla à Moussa (Moïse). Le féminin مُقَدَّسَة (la terre sainte, 5:21) est compté à part."
+      "note": "بِٱلْوَادِ ٱلْمُقَدَّسِ طُوًى « dans la vallée sacrée de Touwâ » (20:12, 79:16), où Allah parla à Moussa (Moïse).",
+      "note_interne": "Le féminin مُقَدَّسَة (la terre sainte, 5:21) est compté à part."
     },
     {
       "lemme": "نَقْص",
@@ -493,7 +502,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "حَمَلَتْهُ أُمُّهُۥ وَهْنًا عَلَىٰ وَهْنٍ « sa mère l'a porté, faiblesse sur faiblesse » (31:14). QUL-fr ajoute « accompagnée de paresse », interprétatif. Même racine que وَهَنَ (faiblir)."
+      "note": "حَمَلَتْهُ أُمُّهُۥ وَهْنًا عَلَىٰ وَهْنٍ « sa mère l'a porté, faiblesse sur faiblesse » (31:14). Même racine que وَهَنَ (faiblir).",
+      "note_interne": "QUL-fr ajoute « accompagnée de paresse », interprétatif."
     },
     {
       "lemme": "يَعْرِشُ",
@@ -527,7 +537,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif de أَطَاعَ (obéir), seule voix de ce lemme : إِلَّا لِيُطَاعَ بِإِذْنِ ٱللَّهِ « (Nous n'avons envoyé de messager) que pour qu'il soit obéi, par la permission d'Allah » (4:64) ; وَلَا شَفِيعٍ يُطَاعُ « ni intercesseur écouté » (40:18)."
+      "note": "Passif de أَطَاعَ (obéir) ; وَلَا شَفِيعٍ يُطَاعُ « ni intercesseur écouté » (40:18).",
+      "note_interne": "seule voix de ce lemme : إِلَّا لِيُطَاعَ بِإِذْنِ ٱللَّهِ « (Nous n'avons envoyé de messager) que pour qu'il soit obéi, par la permission d'Allah » (4:64)"
     },
     {
       "lemme": "أَثْل",
@@ -578,7 +589,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme IV de قَلَعَ (arracher). Seul emploi : وَيَٰسَمَآءُ أَقْلِعِى « et toi, ciel, cesse (de pleuvoir) ! » (11:44), à la fin du Déluge. Le corpus donne l'impératif « toi (femme) » sans sa voyelle longue."
+      "note": "Forme IV de قَلَعَ (arracher). Seul emploi : وَيَٰسَمَآءُ أَقْلِعِى « et toi, ciel, cesse (de pleuvoir) ! » (11:44), à la fin du Déluge.",
+      "note_interne": "Le corpus donne l'impératif « toi (femme) » sans sa voyelle longue."
     },
     {
       "lemme": "أَهُشُّ",
@@ -596,7 +608,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seul emploi : Moussa (Moïse) parle de son bâton, وَأَهُشُّ بِهَا عَلَىٰ غَنَمِى « avec lequel j'abats des feuilles pour mes moutons » (20:18). Kazimirski : « abattre avec un bâton du feuillage pour ses troupeaux »."
+      "note": "Seul emploi : Moussa (Moïse) parle de son bâton, وَأَهُشُّ بِهَا عَلَىٰ غَنَمِى « avec lequel j'abats des feuilles pour mes moutons » (20:18).",
+      "note_interne": "Kazimirski : « abattre avec un bâton du feuillage pour ses troupeaux »."
     },
     {
       "lemme": "إِنشاء",
@@ -698,7 +711,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme V de la racine ح س س (sentir, percevoir). Seul emploi : فَتَحَسَّسُوا۟ مِن يُوسُفَ وَأَخِيهِ « enquérez-vous de Youssouf (Joseph) et de son frère » (Yaqoub à ses fils, 12:87). Le corpus donne l'impératif sans sa terminaison."
+      "note": "Forme V de la racine ح س س (sentir, percevoir). Seul emploi : فَتَحَسَّسُوا۟ مِن يُوسُفَ وَأَخِيهِ « enquérez-vous de Youssouf (Joseph) et de son frère » (Yaqoub à ses fils, 12:87).",
+      "note_interne": "Le corpus donne l'impératif sans sa terminaison."
     },
     {
       "lemme": "تَزَوَّدُ",
@@ -732,7 +746,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme V de عَمَدَ. Seul emploi : وَلَٰكِن مَّا تَعَمَّدَتْ قُلُوبُكُمْ « mais (vous êtes responsables de) ce que vos cœurs font délibérément » (33:5). QUL-fr « ont conclu » écarté. Même famille que مُتَعَمِّد (délibérément, 4:93)."
+      "note": "Forme V de عَمَدَ. Seul emploi : وَلَٰكِن مَّا تَعَمَّدَتْ قُلُوبُكُمْ « mais (vous êtes responsables de) ce que vos cœurs font délibérément » (33:5). Même famille que مُتَعَمِّد (délibérément, 4:93).",
+      "note_interne": "QUL-fr « ont conclu » écarté."
     },
     {
       "lemme": "تَكْذِيب",
@@ -800,7 +815,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "De جَنَى (cueillir). Seul emploi : وَجَنَى ٱلْجَنَّتَيْنِ دَانٍ « les fruits des deux jardins seront à portée de main » (55:54). QUL-fr « mûres » est une faute pour « mûrs »."
+      "note": "De جَنَى (cueillir). Seul emploi : وَجَنَى ٱلْجَنَّتَيْنِ دَانٍ « les fruits des deux jardins seront à portée de main » (55:54).",
+      "note_interne": "QUL-fr « mûres » est une faute pour « mûrs »."
     },
     {
       "lemme": "حافّ",
@@ -919,7 +935,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Particule, seulement dans رُبَمَا (15:2) : رُّبَمَا يَوَدُّ ٱلَّذِينَ كَفَرُوا۟ لَوْ كَانُوا۟ مُسْلِمِينَ « peut-être les mécréants voudront-ils avoir été musulmans ». Selon les grammairiens, elle marque la rareté ou au contraire la fréquence (« souvent ») ; Hamidullah ne la traduit pas. Forme de dictionnaire رُبَّ ; la lecture Hafs a un ب sans chadda. Catégorie corrigée : mot outil."
+      "note": "Particule, seulement dans رُبَمَا (15:2) : رُّبَمَا يَوَدُّ ٱلَّذِينَ كَفَرُوا۟ لَوْ كَانُوا۟ مُسْلِمِينَ « peut-être les mécréants voudront-ils avoir été musulmans ». Selon les grammairiens, elle marque la rareté ou au contraire la fréquence (« souvent »). Forme de dictionnaire رُبَّ ; la lecture Hafs a un ب sans chadda.",
+      "note_interne": "Hamidullah ne la traduit pas. … Catégorie corrigée : mot outil."
     },
     {
       "lemme": "زارِع",
@@ -987,7 +1004,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seul emploi : فَإِطْعَامُ سِتِّينَ مِسْكِينًا « nourrir soixante pauvres » (58:4, expiation). Le corpus donne la forme du cas indirect ; forme de dictionnaire سِتُّون. De سِتّ (six)."
+      "note": "Seul emploi : فَإِطْعَامُ سِتِّينَ مِسْكِينًا « nourrir soixante pauvres » (58:4, expiation). Forme de dictionnaire سِتُّون. De سِتّ (six).",
+      "note_interne": "Le corpus donne la forme du cas indirect"
     },
     {
       "lemme": "شَوْكَة",
@@ -1038,7 +1056,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seul emploi : أَوْ كَصَيِّبٍ مِّنَ ٱلسَّمَآءِ فِيهِ ظُلُمَٰتٌ وَرَعْدٌ وَبَرْقٌ « ou comme une averse du ciel, chargée de ténèbres, de tonnerre et d'éclairs » (2:19), parabole des hypocrites. QUL « orage »."
+      "note": "Seul emploi : أَوْ كَصَيِّبٍ مِّنَ ٱلسَّمَآءِ فِيهِ ظُلُمَٰتٌ وَرَعْدٌ وَبَرْقٌ « ou comme une averse du ciel, chargée de ténèbres, de tonnerre et d'éclairs » (2:19), parabole des hypocrites.",
+      "note_interne": "QUL « orage »."
     },
     {
       "lemme": "طالِب",
@@ -1191,7 +1210,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de كَافِرَة, féminin de كَافِر. Seul emploi : وَلَا تُمْسِكُوا۟ بِعِصَمِ ٱلْكَوَافِرِ « ne retenez pas les liens (du mariage) avec les mécréantes » (60:10). QUL-fr « mécréants » : le mot est féminin."
+      "note": "Pluriel de كَافِرَة, féminin de كَافِر. Seul emploi : وَلَا تُمْسِكُوا۟ بِعِصَمِ ٱلْكَوَافِرِ « ne retenez pas les liens (du mariage) avec les mécréantes » (60:10).",
+      "note_interne": "QUL-fr « mécréants » : le mot est féminin."
     },
     {
       "lemme": "لَواقِح",
@@ -1209,7 +1229,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Pluriel de لَاقِح. Seul emploi : وَأَرْسَلْنَا ٱلرِّيَٰحَ لَوَٰقِحَ « Nous envoyons les vents fécondants » (15:22) : chargés de nuages de pluie, ou portant le pollen. Kazimirski : لَقِحَ « être fécondée », لَقَّحَ « féconder (un palmier) »."
+      "note": "Pluriel de لَاقِح. Seul emploi : وَأَرْسَلْنَا ٱلرِّيَٰحَ لَوَٰقِحَ « Nous envoyons les vents fécondants » (15:22) : chargés de nuages de pluie, ou portant le pollen.",
+      "note_interne": "Kazimirski : لَقِحَ « être fécondée », لَقَّحَ « féconder (un palmier) »."
     },
     {
       "lemme": "مَتْرَبَة",
@@ -1226,7 +1247,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "De تُرَاب (poussière) : si pauvre qu'on colle à la poussière. Seul emploi : أَوْ مِسْكِينًا ذَا مَتْرَبَةٍ « ou un pauvre dans le dénuement » (90:16). QUL-fr « poussière », sens littéral ; « dénouement » chez Hamidullah est une coquille pour « dénuement »."
+      "note": "De تُرَاب (poussière) : si pauvre qu'on colle à la poussière. Seul emploi : أَوْ مِسْكِينًا ذَا مَتْرَبَةٍ « ou un pauvre dans le dénuement » (90:16).",
+      "note_interne": "QUL-fr « poussière », sens littéral … « dénouement » chez Hamidullah est une coquille pour « dénuement »."
     },
     {
       "lemme": "مَرْجُوّ",
@@ -1295,7 +1317,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "De وَبَقَ (périr). Seul emploi : وَجَعَلْنَا بَيْنَهُم مَّوْبِقًا « Nous placerons entre eux un lieu de perdition » (18:52), entre les idolâtres et leurs faux dieux. Hamidullah « vallée de perdition », QUL-fr « destruction » ; QUL-en « barrière » suit l'autre sens (intervalle, séparation). Kazimirski donne les deux, et « vallée de l'enfer »."
+      "note": "De وَبَقَ (périr). Seul emploi : وَجَعَلْنَا بَيْنَهُم مَّوْبِقًا « Nous placerons entre eux un lieu de perdition » (18:52), entre les idolâtres et leurs faux dieux.",
+      "note_interne": "Hamidullah « vallée de perdition », QUL-fr « destruction » … QUL-en « barrière » suit l'autre sens (intervalle, séparation). … Kazimirski donne les deux, et « vallée de l'enfer »."
     },
     {
       "lemme": "مُتَراكِب",
@@ -1363,7 +1386,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de ٱضْطُرَّ (être contraint). Seul emploi : أَمَّن يُجِيبُ ٱلْمُضْطَرَّ إِذَا دَعَاهُ « qui donc répond à l'homme en détresse quand il L'invoque ? » (27:62). QUL-fr « nécessiteux »."
+      "note": "Participe de ٱضْطُرَّ (être contraint). Seul emploi : أَمَّن يُجِيبُ ٱلْمُضْطَرَّ إِذَا دَعَاهُ « qui donc répond à l'homme en détresse quand il L'invoque ? » (27:62).",
+      "note_interne": "QUL-fr « nécessiteux »."
     },
     {
       "lemme": "مُقَدَّسَة",
@@ -1415,7 +1439,8 @@
         "Hamidullah",
         "recherche web : surahquran.org (tafsir d'Ibn Kathir)"
       ],
-      "note": "Seul emploi : ذُو مِرَّةٍ فَٱسْتَوَىٰ (53:6), dit de Jibrîl (Gabriel). Ibn Kathir : « doué de force » ; d'autres : « de belle apparence » ou « d'esprit ferme ». QUL « bon état de santé », Hamidullah « sagacité »."
+      "note": "Seul emploi : ذُو مِرَّةٍ فَٱسْتَوَىٰ (53:6), dit de Jibrîl (Gabriel). Ibn Kathir : « doué de force » ; d'autres : « de belle apparence » ou « d'esprit ferme ».",
+      "note_interne": "QUL « bon état de santé », Hamidullah « sagacité »."
     },
     {
       "lemme": "نَحْب",
@@ -1433,7 +1458,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seul emploi : فَمِنْهُم مَّن قَضَىٰ نَحْبَهُۥ « certains ont accompli leur vœu » (33:23), c'est-à-dire sont morts (en martyrs) fidèles à leur engagement ; d'où le « ont atteint leur fin » de Hamidullah. Kazimirski : نَحَبَ « faire un vœu »."
+      "note": "Seul emploi : فَمِنْهُم مَّن قَضَىٰ نَحْبَهُۥ « certains ont accompli leur vœu » (33:23), c'est-à-dire sont morts (en martyrs) fidèles à leur engagement.",
+      "note_interne": "d'où le « ont atteint leur fin » de Hamidullah. … Kazimirski : نَحَبَ « faire un vœu »."
     },
     {
       "lemme": "نَفَشَتْ",
@@ -1450,7 +1476,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seul emploi : إِذْ نَفَشَتْ فِيهِ غَنَمُ ٱلْقَوْمِ « quand les moutons de ces gens y avaient pâturé la nuit » (21:78), le champ jugé par Dawoud (David) et Soulaymân (Salomon). Le corpus donne la forme « elle »."
+      "note": "Seul emploi : إِذْ نَفَشَتْ فِيهِ غَنَمُ ٱلْقَوْمِ « quand les moutons de ces gens y avaient pâturé la nuit » (21:78), le champ jugé par Dawoud (David) et Soulaymân (Salomon).",
+      "note_interne": "Le corpus donne la forme « elle »."
     },
     {
       "lemme": "نُكُر",
@@ -1553,7 +1580,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seul emploi : إِنَّنَا نَخَافُ أَن يَفْرُطَ عَلَيْنَآ أَوْ أَن يَطْغَىٰ « nous craignons qu'il ne s'emporte contre nous ou qu'il dépasse les limites » (Moussa (Moïse) et Haroun (Aaron) parlant de Pharaon, 20:45). Kazimirski : devancer, aller trop loin. À distinguer de فَرَّطَ (négliger)."
+      "note": "Seul emploi : إِنَّنَا نَخَافُ أَن يَفْرُطَ عَلَيْنَآ أَوْ أَن يَطْغَىٰ « nous craignons qu'il ne s'emporte contre nous ou qu'il dépasse les limites » (Moussa (Moïse) et Haroun (Aaron) parlant de Pharaon, 20:45). À distinguer de فَرَّطَ (négliger).",
+      "note_interne": "Kazimirski : devancer, aller trop loin."
     },
     {
       "lemme": "يُسِيغُ",

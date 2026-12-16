@@ -330,7 +330,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom dans le corpus) : adverbe interrogatif, comme أَيّ."
+      "note": null,
+      "note_interne": "nom dans le corpus … Catégorie corrigée : adverbe interrogatif, comme أَيّ."
     },
     {
       "lemme": "جَهَنَّم",
@@ -347,7 +348,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Nom propre de l'Enfer ; « Géhenne » chez Maach."
+      "note": "Nom propre de l'Enfer.",
+      "note_interne": "« Géhenne » chez Maach."
     },
     {
       "lemme": "أَحَد",
@@ -364,7 +366,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom dans le corpus) : pronom indéfini. « personne » après une négation ; « l'un d'eux » ; « Unique » en 112:1."
+      "note": "« personne » après une négation ; « l'un d'eux » ; « Unique » en 112:1.",
+      "note_interne": "nom dans le corpus … Catégorie corrigée : pronom indéfini."
     },
     {
       "lemme": "وَجْه",
@@ -529,7 +532,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom dans le corpus) : quantificateur, comme كُلّ. Surtout جَمِيعًا « tous ensemble »."
+      "note": "Surtout جَمِيعًا « tous ensemble ».",
+      "note_interne": "nom dans le corpus … Catégorie corrigée : quantificateur, comme كُلّ."
     },
     {
       "lemme": "بَصِير",
@@ -739,7 +743,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Lemme qui regroupe deux mots : نَعَم / أَنْعَام « bétail » (33 fois) et la particule نَعَمْ « oui » (4 fois). À séparer si possible."
+      "note": "On regroupe ici deux mots : نَعَم / أَنْعَام « bétail » (33 fois) et la particule نَعَمْ « oui » (4 fois).",
+      "note_interne": "À séparer si possible."
     },
     {
       "lemme": "حِين",
@@ -846,7 +851,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Peuple ancien auquel fut envoyé Hoûd. 6 occurrences (عَادٍ, ٱلْعَادُونَ « transgresseur(s) », racine ع د و : 2:173, 6:145, 16:115, 23:7, 26:166, 70:31) sont mal rattachées à ce lemme : à séparer."
+      "note": "Peuple ancien auquel fut envoyé Hoûd.",
+      "note_interne": "6 occurrences (عَادٍ, ٱلْعَادُونَ « transgresseur(s) », racine ع د و : 2:173, 6:145, 16:115, 23:7, 26:166, 70:31) sont mal rattachées à ce lemme : à séparer."
     },
     {
       "lemme": "جُند",
@@ -903,7 +909,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Idée de « rendre bon » ; parts calculées sur toutes les occurrences."
+      "note": "Idée de « rendre bon ».",
+      "note_interne": "parts calculées sur toutes les occurrences."
     },
     {
       "lemme": "مَصِير",
@@ -971,7 +978,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom dans le corpus) : pronom interrogatif, comme أَيّ."
+      "note": null,
+      "note_interne": "nom dans le corpus … Catégorie corrigée : pronom interrogatif, comme أَيّ."
     },
     {
       "lemme": "قَدَرَ",
@@ -1026,7 +1034,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Sens confirmés par Kazimirski (pouvoir ; estimer selon sa valeur ; décréter ; réduire). Parts calculées sur toutes les occurrences."
+      "note": null,
+      "note_interne": "Sens confirmés par Kazimirski (pouvoir ; estimer selon sa valeur ; décréter ; réduire). … Parts calculées sur toutes les occurrences."
     },
     {
       "lemme": "طائِفَة",

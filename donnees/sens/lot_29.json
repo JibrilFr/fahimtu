@@ -57,7 +57,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "أَوْفُوا بِالْعُقُودِ « honorez vos engagements » (5:1) ; أَوْفُوا الْكَيْلَ « donnez la pleine mesure » (6:152). Le corpus y range aussi le comparatif أَوْفَى « plus fidèle, plus complet » (9:111, 53:41)."
+      "note": "أَوْفُوا بِالْعُقُودِ « honorez vos engagements » (5:1) ; أَوْفُوا الْكَيْلَ « donnez la pleine mesure » (6:152).",
+      "note_interne": "Le corpus y range aussi le comparatif أَوْفَى « plus fidèle, plus complet » (9:111, 53:41)."
     },
     {
       "lemme": "يَضُرَّ",
@@ -75,7 +76,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Souvent avec نَفَعَ (être utile) : مَا لَا يَضُرُّهُمْ وَلَا يَنفَعُهُمْ « ce qui ne peut ni leur nuire ni leur profiter » (les idoles, 10:18). Le corpus donne un présent comme forme de base."
+      "note": "Souvent avec نَفَعَ (être utile) : مَا لَا يَضُرُّهُمْ وَلَا يَنفَعُهُمْ « ce qui ne peut ni leur nuire ni leur profiter » (les idoles, 10:18).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "أَهْواء",
@@ -112,7 +114,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Surtout au passif : فَأَنَّىٰ يُؤْفَكُونَ « comment peuvent-ils se détourner (de la vérité) ? » (29:61). En 7:117 et 26:45, مَا يَأْفِكُونَ : les illusions forgées par les magiciens. Même racine que إِفْك (mensonge). QUL traduit « être trompé »."
+      "note": "Surtout au passif : فَأَنَّىٰ يُؤْفَكُونَ « comment peuvent-ils se détourner (de la vérité) ? » (29:61). En 7:117 et 26:45, مَا يَأْفِكُونَ : les illusions forgées par les magiciens. Même racine que إِفْك (mensonge).",
+      "note_interne": "QUL traduit « être trompé »."
     },
     {
       "lemme": "بَلاغ",
@@ -256,7 +259,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Fournir en plus : des anges en renfort (3:124), des biens et des enfants (17:6, 71:12). À distinguer de مَدَّ (étendre). QUL-fr « étendre son aide » est littéral."
+      "note": "Fournir en plus : des anges en renfort (3:124), des biens et des enfants (17:6, 71:12). À distinguer de مَدَّ (étendre).",
+      "note_interne": "QUL-fr « étendre son aide » est littéral."
     },
     {
       "lemme": "طُور",
@@ -454,7 +458,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout au figuré : تَعْمَى الْقُلُوبُ الَّتِي فِي الصُّدُورِ « ce sont les cœurs dans les poitrines qui s'aveuglent » (22:46). Le corpus y range aussi أَعْمَى « rendre aveugle » (47:23)."
+      "note": "Surtout au figuré : تَعْمَى الْقُلُوبُ الَّتِي فِي الصُّدُورِ « ce sont les cœurs dans les poitrines qui s'aveuglent » (22:46).",
+      "note_interne": "Le corpus y range aussi أَعْمَى « rendre aveugle » (47:23)."
     },
     {
       "lemme": "وَلِيد",
@@ -490,7 +495,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "QUL-fr « épreuve sévère et visible » est interprétatif. En 8:17, بَلَاءً حَسَنًا : une belle épreuve, c.-à-d. un bienfait."
+      "note": "En 8:17, بَلَاءً حَسَنًا : une belle épreuve, c.-à-d. un bienfait.",
+      "note_interne": "QUL-fr « épreuve sévère et visible » est interprétatif."
     },
     {
       "lemme": "سَعَة",
@@ -652,7 +658,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Stade de l'embryon après la نُطْفَة (goutte de sperme) et avant la مُضْغَة (22:5, 23:14). Litt. « chose qui s'accroche » ; la tradition y voit un caillot de sang (aussi « sangsue »). Hamidullah : « adhérence »."
+      "note": "Stade de l'embryon après la نُطْفَة (goutte de sperme) et avant la مُضْغَة (22:5, 23:14). Litt. « chose qui s'accroche » ; la tradition y voit un caillot de sang (aussi « sangsue »).",
+      "note_interne": "Hamidullah : « adhérence »."
     },
     {
       "lemme": "مَكانَت",
@@ -815,7 +822,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Souvent avec مُخْتَال (présomptueux) : إِنَّ اللَّهَ لَا يُحِبُّ كُلَّ مُخْتَالٍ فَخُورٍ (31:18). QUL-fr traduit « orgueilleux »."
+      "note": "Souvent avec مُخْتَال (présomptueux) : إِنَّ اللَّهَ لَا يُحِبُّ كُلَّ مُخْتَالٍ فَخُورٍ (31:18).",
+      "note_interne": "QUL-fr traduit « orgueilleux »."
     },
     {
       "lemme": "مَرْء",
@@ -870,7 +878,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Surtout au passif : وَلَا هُمْ يُسْتَعْتَبُونَ « on ne leur demandera plus de se racheter », il sera trop tard (16:84, 30:57). En 41:24 : s'ils demandent à rentrer en grâce, ils ne seront pas agréés. QUL-fr « faire du bien » est inexact."
+      "note": "Surtout au passif : وَلَا هُمْ يُسْتَعْتَبُونَ « on ne leur demandera plus de se racheter », il sera trop tard (16:84, 30:57). En 41:24 : s'ils demandent à rentrer en grâce, ils ne seront pas agréés.",
+      "note_interne": "QUL-fr « faire du bien » est inexact."
     },
     {
       "lemme": "أَرْدَى",
@@ -960,7 +969,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours au pluriel : إِنَّ اللَّهَ لَا يُحِبُّ الْخَائِنِينَ « Allah n'aime pas les traîtres » (8:58). QUL-fr traduit « trompeurs »."
+      "note": "Toujours au pluriel : إِنَّ اللَّهَ لَا يُحِبُّ الْخَائِنِينَ « Allah n'aime pas les traîtres » (8:58).",
+      "note_interne": "QUL-fr traduit « trompeurs »."
     },
     {
       "lemme": "رَشِيد",

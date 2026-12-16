@@ -137,7 +137,7 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout au négatif : مَا أَغْنَى عَنْهُ مَالُهُ « sa fortune ne lui a servi à rien » (111:2). Le corpus range aussi ici كَأَن لَّمْ يَغْنَوْا فِيهَا « comme s'ils n'y avaient jamais prospéré » (7:92, 10:24, 11:68, 11:95), qui vient d'un autre verbe (غَنِيَ : habiter, prospérer)."
+      "note": "Surtout au négatif : مَا أَغْنَى عَنْهُ مَالُهُ « sa fortune ne lui a servi à rien » (111:2). On range aussi ici كَأَن لَّمْ يَغْنَوْا فِيهَا « comme s'ils n'y avaient jamais prospéré » (7:92, 10:24, 11:68, 11:95), qui vient d'un autre verbe (غَنِيَ : habiter, prospérer)."
     },
     {
       "lemme": "يُبْدِيَ",
@@ -304,7 +304,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours dit d'Allah : نُصَرِّفُ الْآيَاتِ « Nous exposons les signes sous diverses formes » (6:46). En 25:50 : répartir (la pluie) entre eux. QUL traduit « rendre distincts »."
+      "note": "Toujours dit d'Allah : نُصَرِّفُ الْآيَاتِ « Nous exposons les signes sous diverses formes » (6:46). En 25:50 : répartir (la pluie) entre eux.",
+      "note_interne": "QUL traduit « rendre distincts »."
     },
     {
       "lemme": "نَزَعَ",
@@ -412,7 +413,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours au pluriel, pour les élus au Paradis : مُتَّكِئِينَ فِيهَا عَلَى الْأَرَائِكِ « accoudés sur des lits d'apparat » (18:31). QUL traduit « allongés »."
+      "note": "Toujours au pluriel, pour les élus au Paradis : مُتَّكِئِينَ فِيهَا عَلَى الْأَرَائِكِ « accoudés sur des lits d'apparat » (18:31).",
+      "note_interne": "QUL traduit « allongés »."
     },
     {
       "lemme": "أُمْطِرَتْ",
@@ -467,7 +469,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours à la forme VIII (اِطَّلَعَ) : le lemme du corpus, طَلَعَ, veut dire « se lever » (soleil). لَعَلِّي أَطَّلِعُ إِلَىٰ إِلَٰهِ مُوسَىٰ « peut-être monterai-je voir le dieu de Moussa » (28:38). En 104:7, le Feu « qui monte jusqu'aux cœurs »."
+      "note": "لَعَلِّي أَطَّلِعُ إِلَىٰ إِلَٰهِ مُوسَىٰ « peut-être monterai-je voir le dieu de Moussa » (28:38). En 104:7, le Feu « qui monte jusqu'aux cœurs ».",
+      "note_interne": "Toujours à la forme VIII (اِطَّلَعَ) : le lemme du corpus, طَلَعَ, veut dire « se lever » (soleil)."
     },
     {
       "lemme": "هاد",
@@ -540,7 +543,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "En 21:88, Younous (Jonas) délivré de l'angoisse : وَنَجَّيْنَاهُ مِنَ الْغَمِّ. QUL traduit « tristesse », un peu faible."
+      "note": "En 21:88, Younous (Jonas) délivré de l'angoisse : وَنَجَّيْنَاهُ مِنَ الْغَمِّ.",
+      "note_interne": "QUL traduit « tristesse », un peu faible."
     },
     {
       "lemme": "مَيْتَة",

@@ -203,7 +203,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 48:26 : حَمِيَّةَ ٱلْجَٰهِلِيَّةِ « la fureur (orgueil partisan) de l'époque d'ignorance ». La glose QUL « mépris / disdain » est approximative ; Hamidullah : « fureur »."
+   "note": "Seulement en 48:26 : حَمِيَّةَ ٱلْجَٰهِلِيَّةِ « la fureur (orgueil partisan) de l'époque d'ignorance ».",
+   "note_interne": "La glose QUL « mépris / disdain » est approximative … Hamidullah : « fureur »."
   },
   {
    "lemme": "خِيانَة",
@@ -220,7 +221,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "8:58 (crainte d'une trahison d'un peuple) et 8:71 (« s'ils veulent te trahir »). QUL-fr « tromperie »."
+   "note": "8:58 (crainte d'une trahison d'un peuple) et 8:71 (« s'ils veulent te trahir »).",
+   "note_interne": "QUL-fr « tromperie »."
   },
   {
    "lemme": "رَسّ",
@@ -238,7 +240,8 @@
     "Hamidullah",
     "Kazimirski"
    ],
-   "note": "Toujours أَصْحَٰبَ ٱلرَّسِّ « les gens d'Ar-Rass » (25:38, 50:12), peuple ancien détruit. Le mot signifie « puits » (Kazimirski : puits comblé) ; le lieu exact reste discuté. Catégorie corrigée en nom propre."
+   "note": "Toujours أَصْحَٰبَ ٱلرَّسِّ « les gens d'Ar-Rass » (25:38, 50:12), peuple ancien détruit. Le mot signifie « puits » ; le lieu exact reste discuté.",
+   "note_interne": "Kazimirski : puits comblé … Catégorie corrigée en nom propre."
   },
   {
    "lemme": "سَراح",
@@ -391,7 +394,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Toujours نَصِيبًا مَّفْرُوضًا « une part fixée » : part d'héritage (4:7), part des serviteurs d'Allah que Satan veut prendre (4:118). Participe de فَرَضَ « imposer, fixer » ; QUL-fr « obligatoire »."
+   "note": "Toujours نَصِيبًا مَّفْرُوضًا « une part fixée » : part d'héritage (4:7), part des serviteurs d'Allah que Satan veut prendre (4:118). Participe de فَرَضَ « imposer, fixer ».",
+   "note_interne": "QUL-fr « obligatoire »."
   },
   {
    "lemme": "مُسافِح",
@@ -442,7 +446,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Le présent envoyé par la reine de Saba à Soulaymân (27:35-36). La glose QUL-fr « lettre » en 27:35 est erronée."
+   "note": "Le présent envoyé par la reine de Saba à Soulaymân (27:35-36).",
+   "note_interne": "La glose QUL-fr « lettre » en 27:35 est erronée."
   },
   {
    "lemme": "يَتَعارَفُ",
@@ -578,7 +583,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 45:21 : ٱجْتَرَحُوا۟ ٱلسَّيِّـَٔاتِ « ceux qui commettent des mauvaises actions ». QUL-fr « acquérir » : sens étymologique."
+   "note": "Seulement en 45:21 : ٱجْتَرَحُوا۟ ٱلسَّيِّـَٔاتِ « ceux qui commettent des mauvaises actions ».",
+   "note_interne": "QUL-fr « acquérir » : sens étymologique."
   },
   {
    "lemme": "اصْطادُ",
@@ -613,7 +619,8 @@
     "Hamidullah",
     "Kazimirski"
    ],
-   "note": "Seulement en 81:2 : وَإِذَا ٱلنُّجُومُ ٱنكَدَرَتْ. Deux lectures : « deviendront ternes » (Hamidullah ; racine « être trouble, terne », Kazimirski) ou « tomberont, se disperseront » (QUL-fr)."
+   "note": "Seulement en 81:2 : وَإِذَا ٱلنُّجُومُ ٱنكَدَرَتْ. Deux lectures : « deviendront ternes » (racine « être trouble, terne ») ou « tomberont, se disperseront ».",
+   "note_interne": "Hamidullah … Kazimirski … QUL-fr"
   },
   {
    "lemme": "بَصَل",
@@ -834,7 +841,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Pluriel de خَيْمَة. Seulement en 55:72 : les houris مَّقْصُورَٰتٌ فِى ٱلْخِيَامِ « cloîtrées dans les tentes ». QUL-fr « habitations »."
+   "note": "Pluriel de خَيْمَة. Seulement en 55:72 : les houris مَّقْصُورَٰتٌ فِى ٱلْخِيَامِ « cloîtrées dans les tentes ».",
+   "note_interne": "QUL-fr « habitations »."
   },
   {
    "lemme": "ذاكِرَة",
@@ -919,7 +927,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 13:17 : فَسَالَتْ أَوْدِيَةٌۢ بِقَدَرِهَا « des vallées coulèrent selon leur capacité ». QUL-fr très paraphrasé."
+   "note": "Seulement en 13:17 : فَسَالَتْ أَوْدِيَةٌۢ بِقَدَرِهَا « des vallées coulèrent selon leur capacité ».",
+   "note_interne": "QUL-fr très paraphrasé."
   },
   {
    "lemme": "سُؤْل",
@@ -1140,7 +1149,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 24:33 : فَكَاتِبُوهُمْ « concluez avec eux (vos esclaves) un contrat d'affranchissement » (moukâtaba). QUL-fr littéral « donnez-leur l'écrit »."
+   "note": "Seulement en 24:33 : فَكَاتِبُوهُمْ « concluez avec eux (vos esclaves) un contrat d'affranchissement » (moukâtaba).",
+   "note_interne": "QUL-fr littéral « donnez-leur l'écrit »."
   },
   {
    "lemme": "كِفات",
@@ -1191,7 +1201,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 17:29 : فَتَقْعُدَ مَلُومًا مَّحْسُورًا « tu te retrouverais blâmé et démuni » (après avoir trop dépensé). QUL « dépourvu / insolvent » ; Hamidullah « chagriné » (lien avec حَسْرَة « regret »)."
+   "note": "Seulement en 17:29 : فَتَقْعُدَ مَلُومًا مَّحْسُورًا « tu te retrouverais blâmé et démuni » (après avoir trop dépensé).",
+   "note_interne": "QUL « dépourvu / insolvent » … Hamidullah « chagriné » (lien avec حَسْرَة « regret »)."
   },
   {
    "lemme": "مَسَخْ",
@@ -1276,7 +1287,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 83:26 : وَفِى ذَٰلِكَ فَلْيَتَنَافَسِ ٱلْمُتَنَٰفِسُونَ « que ceux qui rivalisent rivalisent pour cela ». QUL-fr « ceux qui envient » : approximatif."
+   "note": "Seulement en 83:26 : وَفِى ذَٰلِكَ فَلْيَتَنَافَسِ ٱلْمُتَنَٰفِسُونَ « que ceux qui rivalisent rivalisent pour cela ».",
+   "note_interne": "QUL-fr « ceux qui envient » : approximatif."
   },
   {
    "lemme": "مُراغَم",

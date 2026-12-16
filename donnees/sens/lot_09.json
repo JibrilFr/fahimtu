@@ -158,7 +158,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "2e personne du masculin singulier (adressé à un homme, souvent au Prophète). Attention : ce regroupement mêle كَ après préposition (لَكَ, 80) et le pronom isolé أَنتَ « tu, toi » (81), sans lemme dans le corpus."
+      "note": "2e personne du masculin singulier (adressé à un homme, souvent au Prophète). Attention : ce regroupement mêle كَ après préposition (لَكَ, 80) et le pronom isolé أَنتَ « tu, toi » (81).",
+      "note_interne": "sans lemme dans le corpus."
     },
     {
       "lemme": "نار",
@@ -192,7 +193,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel عِبَاد : surtout « les serviteurs (d’Allah) », les humains ; QUL traduit partout « esclave »."
+      "note": "Pluriel عِبَاد : surtout « les serviteurs (d’Allah) », les humains.",
+      "note_interne": "QUL traduit partout « esclave »."
     },
     {
       "lemme": "يَد",
@@ -249,7 +251,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout la récompense d’Allah ; aussi le salaire (لَا أَسْأَلُكُمْ عَلَيْهِ أَجْرًا) et, pour les épouses, la dot (أُجُورَهُنَّ). QUL traduit « compensation »."
+      "note": "Surtout la récompense d’Allah ; aussi le salaire (لَا أَسْأَلُكُمْ عَلَيْهِ أَجْرًا) et, pour les épouses, la dot (أُجُورَهُنَّ).",
+      "note_interne": "QUL traduit « compensation »."
     },
     {
       "lemme": "قَوْل",
@@ -720,7 +723,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "En 2:191, 2:193 et 8:39 : la persécution des croyants (Maach) ou, selon d’autres, l’association (Hamidullah, QUL-fr). En 6:23 : leur excuse."
+      "note": "En 2:191, 2:193 et 8:39 : la persécution des croyants ou, selon d’autres, l’association. En 6:23 : leur excuse.",
+      "note_interne": "Maach … Hamidullah … QUL-fr"
     },
     {
       "lemme": "خاسِر",
@@ -771,7 +775,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (verbe → mot outil) : verbe figé, presque jamais conjugué, qui exprime l’espoir ou la possibilité."
+      "note": null,
+      "note_interne": "Catégorie corrigée (verbe → mot outil) : verbe figé, presque jamais conjugué, qui exprime l’espoir ou la possibilité."
     },
     {
       "lemme": "رَجُل",
@@ -788,7 +793,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel رِجَال (lemme à part)."
+      "note": "Pluriel رِجَال.",
+      "note_interne": "lemme à part"
     },
     {
       "lemme": "أَغْنَتْ",
