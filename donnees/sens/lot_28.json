@@ -107,7 +107,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Dépasser les limites fixées par Allah (2:190, 2:229). Avec عَلَى : « agresser » : فَمَنِ ٱعْتَدَىٰ عَلَيْكُمْ « quiconque vous agresse » (2:194). Le « la loi » ajouté par QUL-fr est une glose."
+      "note": "Dépasser les limites fixées par Allah (2:190, 2:229). Avec عَلَى : « agresser » : فَمَنِ ٱعْتَدَىٰ عَلَيْكُمْ « quiconque vous agresse » (2:194).",
+      "note_interne": "Le « la loi » ajouté par QUL-fr est une glose."
     },
     {
       "lemme": "أَعْتَدَتْ",
@@ -126,7 +127,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Le corpus donne أَعْتَدَتْ « elle a préparé » (12:31, la femme du ʿAzîz). Partout ailleurs أَعْتَدْنَا « Nous avons préparé », presque toujours un châtiment pour les injustes (4:18, 18:29)."
+      "note": "Partout ailleurs أَعْتَدْنَا « Nous avons préparé », presque toujours un châtiment pour les injustes (4:18, 18:29).",
+      "note_interne": "Le corpus donne أَعْتَدَتْ « elle a préparé » (12:31, la femme du ʿAzîz)."
     },
     {
       "lemme": "والِد",
@@ -162,7 +164,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Presque toujours أُولَٰئِكَ هُمُ ٱلْمُفْلِحُونَ « ce sont eux qui réussissent » : la réussite ici-bas et dans l’au-delà. Le « victorieux » de QUL-fr est à écarter."
+      "note": "Presque toujours أُولَٰئِكَ هُمُ ٱلْمُفْلِحُونَ « ce sont eux qui réussissent » : la réussite ici-bas et dans l’au-delà.",
+      "note_interne": "Le « victorieux » de QUL-fr est à écarter."
     },
     {
       "lemme": "خالِق",
@@ -423,7 +426,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Féminin de اثْنَانِ. Avec عَشْرَة : اثْنَتَا عَشْرَةَ « douze » (2:60 les douze sources, 7:160 les douze tribus) : d’où le « douze » de QUL-fr. أَمَتَّنَا ٱثْنَتَيْنِ « Tu nous as fait mourir deux fois » (40:11)."
+      "note": "Féminin de اثْنَانِ. أَمَتَّنَا ٱثْنَتَيْنِ « Tu nous as fait mourir deux fois » (40:11).",
+      "note_interne": "Avec عَشْرَة : اثْنَتَا عَشْرَةَ « douze » (2:60 les douze sources, 7:160 les douze tribus) : d’où le « douze » de QUL-fr."
     },
     {
       "lemme": "حَمْل",
@@ -550,7 +554,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Seulement dans le refrain de la sourate 54 : فَهَلْ مِن مُّدَّكِرٍ « Y a-t-il quelqu’un pour réfléchir ? ». Participe de ٱدَّكَرَ (forme VIII de ذَكَرَ, se rappeler). Le « personne rappelée » de QUL-fr est à écarter."
+      "note": "Seulement dans le refrain de la sourate 54 : فَهَلْ مِن مُّدَّكِرٍ « Y a-t-il quelqu’un pour réfléchir ? ». Participe de ٱدَّكَرَ (forme VIII de ذَكَرَ, se rappeler).",
+      "note_interne": "Le « personne rappelée » de QUL-fr est à écarter."
     },
     {
       "lemme": "أَبْلَغُ",
@@ -568,7 +573,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus donne أَبْلَغُ, qui ressemble à un comparatif : la forme est أَبْلَغَ. أَبْلَغْتُكُمْ رِسَالَةَ رَبِّي « je vous ai transmis le message de mon Seigneur » (7:79). En 9:6, ثُمَّ أَبْلِغْهُ مَأْمَنَهُ « puis fais-le parvenir en lieu sûr »."
+      "note": "أَبْلَغْتُكُمْ رِسَالَةَ رَبِّي « je vous ai transmis le message de mon Seigneur » (7:79). En 9:6, ثُمَّ أَبْلِغْهُ مَأْمَنَهُ « puis fais-le parvenir en lieu sûr ».",
+      "note_interne": "Le corpus donne أَبْلَغُ, qui ressemble à un comparatif : la forme est أَبْلَغَ."
     },
     {
       "lemme": "بَرَزَ",
@@ -604,7 +610,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme II de حَمَلَ (porter). Le corpus donne le passif حُمِّلَ « être chargé de » : حُمِّلُوا ٱلتَّوْرَاةَ « ceux qui ont été chargés de la Torah » (62:5). Actif : وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ « ne nous charge pas de ce que nous ne pouvons supporter » (2:286)."
+      "note": "Forme II de حَمَلَ (porter). Actif : وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ « ne nous charge pas de ce que nous ne pouvons supporter » (2:286).",
+      "note_interne": "Le corpus donne le passif حُمِّلَ « être chargé de » : حُمِّلُوا ٱلتَّوْرَاةَ « ceux qui ont été chargés de la Torah » (62:5)."
     },
     {
       "lemme": "سَلَفَ",
@@ -641,7 +648,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours la chamelle de Sâlih, que les Thamoud mutilèrent et tuèrent (7:77, 91:14). Hamidullah et Maach traduisent « tuer » ; le sens propre, confirmé par Kazimirski, est « couper les jarrets »."
+      "note": "Toujours la chamelle de Sâlih, que les Thamoud mutilèrent et tuèrent (7:77, 91:14). Le sens propre.",
+      "note_interne": "Hamidullah et Maach traduisent « tuer » … confirmé par Kazimirski, est « couper les jarrets »."
     },
     {
       "lemme": "مَسْئُول",
@@ -750,7 +758,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "En 27:44, la reine de Saba découvre ses jambes. يُكْشَفُ عَن سَاقٍ « une jambe sera découverte » (68:42) : selon Hamidullah, Maach et Kazimirski, image du moment terrible du Jugement ; QUL-fr y voit, d’après un hadith, la Jambe d’Allah. وَٱلْتَفَّتِ ٱلسَّاقُ بِٱلسَّاقِ (75:29) : l’agonie."
+      "note": "En 27:44, la reine de Saba découvre ses jambes. وَٱلْتَفَّتِ ٱلسَّاقُ بِٱلسَّاقِ (75:29) : l’agonie.",
+      "note_interne": "يُكْشَفُ عَن سَاقٍ « une jambe sera découverte » (68:42) : selon Hamidullah, Maach et Kazimirski, image du moment terrible du Jugement … QUL-fr y voit, d’après un hadith, la Jambe d’Allah."
     },
     {
       "lemme": "صَوَّرَ",
@@ -859,7 +868,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Pluriel أَذْقَان, seule forme du Coran (singulier ذَقَن). يَخِرُّونَ لِلْأَذْقَانِ سُجَّدًا « ils tombent prosternés, le menton contre terre » (17:107) : d’où le « visages » de QUL-fr. En 36:8, des carcans « jusqu’aux mentons »."
+      "note": "Pluriel أَذْقَان, seule forme du Coran (singulier ذَقَن). En 36:8, des carcans « jusqu’aux mentons ».",
+      "note_interne": "يَخِرُّونَ لِلْأَذْقَانِ سُجَّدًا « ils tombent prosternés, le menton contre terre » (17:107) : d’où le « visages » de QUL-fr."
     },
     {
       "lemme": "إِطْعام",

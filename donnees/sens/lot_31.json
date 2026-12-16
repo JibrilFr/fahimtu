@@ -17,7 +17,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout le secours d'Allah qui donne la victoire : إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ « quand vient le secours d'Allah et la victoire » (110:1). Le « aide contre les ennemis » de QUL-fr est une paraphrase."
+      "note": "Surtout le secours d'Allah qui donne la victoire : إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ « quand vient le secours d'Allah et la victoire » (110:1).",
+      "note_interne": "Le « aide contre les ennemis » de QUL-fr est une paraphrase."
     },
     {
       "lemme": "حَقَّ",
@@ -107,7 +108,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Nom d'action de نَزَّلَ (faire descendre) : تَنزِيلُ ٱلْكِتَٰبِ « la révélation du Livre » (32:2, 39:1). QUL-fr glose « descente en étapes » ; en 17:106 et 76:23, نَزَّلْنَٰهُ تَنزِيلًا : « Nous l'avons fait descendre progressivement »."
+      "note": "Nom d'action de نَزَّلَ (faire descendre) : تَنزِيلُ ٱلْكِتَٰبِ « la révélation du Livre » (32:2, 39:1). En 17:106 et 76:23, نَزَّلْنَٰهُ تَنزِيلًا : « Nous l'avons fait descendre progressivement ».",
+      "note_interne": "QUL-fr glose « descente en étapes »"
     },
     {
       "lemme": "أُخْت",
@@ -251,7 +253,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le moment de l'après-midi au coucher du soleil. Souvent avec le matin : بُكْرَةً وَعَشِيًّا « matin et soir » (19:11) ; بِٱلْعَشِىِّ وَٱلْإِبْكَٰرِ (3:41). QUL-fr : « soir avant le coucher du soleil »."
+      "note": "Le moment de l'après-midi au coucher du soleil. Souvent avec le matin : بُكْرَةً وَعَشِيًّا « matin et soir » (19:11) ; بِٱلْعَشِىِّ وَٱلْإِبْكَٰرِ (3:41).",
+      "note_interne": "QUL-fr : « soir avant le coucher du soleil »."
     },
     {
       "lemme": "آوَى",
@@ -344,7 +347,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme VIII de بَلَا (éprouver). وَإِذِ ٱبْتَلَىٰٓ إِبْرَٰهِـۧمَ رَبُّهُۥ بِكَلِمَٰتٍ « quand son Seigneur éprouva Ibrahim par des commandements » (2:124). En 4:6 : « éprouvez les orphelins » (vérifiez leur maturité). Le « sévèrement et visiblement » de QUL-fr est une paraphrase."
+      "note": "Forme VIII de بَلَا (éprouver). وَإِذِ ٱبْتَلَىٰٓ إِبْرَٰهِـۧمَ رَبُّهُۥ بِكَلِمَٰتٍ « quand son Seigneur éprouva Ibrahim par des commandements » (2:124). En 4:6 : « éprouvez les orphelins » (vérifiez leur maturité).",
+      "note_interne": "Le « sévèrement et visiblement » de QUL-fr est une paraphrase."
     },
     {
       "lemme": "صاعِقَة",
@@ -362,7 +366,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "فَأَخَذَتْكُمُ ٱلصَّٰعِقَةُ « la foudre vous saisit » (2:55). Aussi le châtiment foudroyant des peuples anciens : صَٰعِقَةً مِّثْلَ صَٰعِقَةِ عَادٍ وَثَمُودَ (41:13). Pluriel صَوَاعِق (2:19). QUL-fr : « coup de tonnerre »."
+      "note": "فَأَخَذَتْكُمُ ٱلصَّٰعِقَةُ « la foudre vous saisit » (2:55). Aussi le châtiment foudroyant des peuples anciens : صَٰعِقَةً مِّثْلَ صَٰعِقَةِ عَادٍ وَثَمُودَ (41:13). Pluriel صَوَاعِق (2:19).",
+      "note_interne": "QUL-fr : « coup de tonnerre »."
     },
     {
       "lemme": "مِيقات",
@@ -435,7 +440,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours au pluriel ٱلْغَٰبِرِينَ, pour la femme de Lout (Loth), restée en arrière avec ceux qui périrent (7:83, 15:60). Hamidullah et Maach traduisent d'après le contexte : « du nombre des exterminés ». Kazimirski : « rester en arrière »."
+      "note": "Toujours au pluriel ٱلْغَٰبِرِينَ, pour la femme de Lout (Loth), restée en arrière avec ceux qui périrent (7:83, 15:60).",
+      "note_interne": "Hamidullah et Maach traduisent d'après le contexte : « du nombre des exterminés ». … Kazimirski : « rester en arrière »."
     },
     {
       "lemme": "يَسْتَبْشِرُ",
@@ -542,7 +548,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le lemme du corpus est conjugué (« elle a fui », 74:51). فَفِرُّوٓا۟ إِلَى ٱللَّهِ « fuyez vers Allah » (51:50) ; يَوْمَ يَفِرُّ ٱلْمَرْءُ مِنْ أَخِيهِ « le Jour où l'homme fuira son frère » (80:34)."
+      "note": "فَفِرُّوٓا۟ إِلَى ٱللَّهِ « fuyez vers Allah » (51:50) ; يَوْمَ يَفِرُّ ٱلْمَرْءُ مِنْ أَخِيهِ « le Jour où l'homme fuira son frère » (80:34).",
+      "note_interne": "Le lemme du corpus est conjugué (« elle a fui », 74:51)."
     },
     {
       "lemme": "مُلِئَتْ",
@@ -560,7 +567,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le lemme du corpus est un passif conjugué (« elle a été remplie », 72:8). Surtout لَأَمْلَأَنَّ جَهَنَّمَ « Je remplirai l'Enfer » (7:18, 11:119, 32:13, 38:85)."
+      "note": "Surtout لَأَمْلَأَنَّ جَهَنَّمَ « Je remplirai l'Enfer » (7:18, 11:119, 32:13, 38:85).",
+      "note_interne": "Le lemme du corpus est un passif conjugué (« elle a été remplie », 72:8)."
     },
     {
       "lemme": "أَحْصَنَتْ",
@@ -604,7 +612,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Sens de base : mettre à l'abri (même racine que حِصْن, forteresse). أَحْصَنَتْ فَرْجَهَا : Maryam « préserva sa chasteté » (21:91, 66:12) ; la cotte de mailles « pour vous protéger » (21:80). Au passif أُحْصِنَّ : une fois mariées (4:25). Le lemme du corpus est conjugué (« elle »)."
+      "note": "Sens de base : mettre à l'abri (même racine que حِصْن, forteresse). أَحْصَنَتْ فَرْجَهَا : Maryam « préserva sa chasteté » (21:91, 66:12) ; la cotte de mailles « pour vous protéger » (21:80). Au passif أُحْصِنَّ : une fois mariées (4:25).",
+      "note_interne": "Le lemme du corpus est conjugué (« elle »)."
     },
     {
       "lemme": "بَغْضاء",
@@ -640,7 +649,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Même sens que حَلَال : وَطَعَامُ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ حِلٌّ لَّكُمْ « la nourriture des gens du Livre vous est permise » (5:5). En 90:2, sens discuté : « il t'est permis (d'agir) dans cette cité » (Maach) ou « tu y es résident » (Hamidullah)."
+      "note": "Même sens que حَلَال : وَطَعَامُ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ حِلٌّ لَّكُمْ « la nourriture des gens du Livre vous est permise » (5:5). En 90:2, sens discuté : « il t'est permis (d'agir) dans cette cité » ou « tu y es résident ».",
+      "note_interne": "Maach … Hamidullah"
     },
     {
       "lemme": "سُيِّرَتْ",
@@ -658,7 +668,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme II de سَارَ (marcher). هُوَ ٱلَّذِى يُسَيِّرُكُمْ فِى ٱلْبَرِّ وَٱلْبَحْرِ « c'est Lui qui vous fait voyager sur terre et sur mer » (10:22) ; au Jour dernier, les montagnes seront mises en marche (81:3, 78:20). Le lemme du corpus est un passif conjugué."
+      "note": "Forme II de سَارَ (marcher). هُوَ ٱلَّذِى يُسَيِّرُكُمْ فِى ٱلْبَرِّ وَٱلْبَحْرِ « c'est Lui qui vous fait voyager sur terre et sur mer » (10:22) ; au Jour dernier, les montagnes seront mises en marche (81:3, 78:20).",
+      "note_interne": "Le lemme du corpus est un passif conjugué."
     },
     {
       "lemme": "غَد",
@@ -676,7 +687,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "وَلْتَنظُرْ نَفْسٌ مَّا قَدَّمَتْ لِغَدٍ « que chacun regarde ce qu'il a préparé pour demain » (59:18), c'est-à-dire pour l'au-delà. En 12:12, QUL-fr glose « matinée », mais Hamidullah et Maach traduisent bien « demain »."
+      "note": "وَلْتَنظُرْ نَفْسٌ مَّا قَدَّمَتْ لِغَدٍ « que chacun regarde ce qu'il a préparé pour demain » (59:18), c'est-à-dire pour l'au-delà.",
+      "note_interne": "En 12:12, QUL-fr glose « matinée », mais Hamidullah et Maach traduisent bien « demain »."
     },
     {
       "lemme": "مَهْد",
@@ -712,7 +724,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout وَلَا تَهِنُوا۟ « ne faiblissez pas » (3:139, 4:104, 47:35). Zakariyyâ : وَهَنَ ٱلْعَظْمُ مِنِّى « mes os se sont affaiblis » (19:4). Le « avec paresse » de QUL-fr est une paraphrase."
+      "note": "Surtout وَلَا تَهِنُوا۟ « ne faiblissez pas » (3:139, 4:104, 47:35). Zakariyyâ : وَهَنَ ٱلْعَظْمُ مِنِّى « mes os se sont affaiblis » (19:4).",
+      "note_interne": "Le « avec paresse » de QUL-fr est une paraphrase."
     },
     {
       "lemme": "أَقْوَم",
@@ -749,7 +762,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Commettre (des péchés, 6:120) ou acquérir (des biens, 9:24 : أَمْوَٰلٌ ٱقْتَرَفْتُمُوهَا) ; en 42:23, accomplir une bonne action. Kazimirski (forme VIII) : « gagner ; commettre (un péché) ». Le lemme du corpus n'a pas de voyelle finale."
+      "note": "Commettre (des péchés, 6:120) ou acquérir (des biens, 9:24 : أَمْوَٰلٌ ٱقْتَرَفْتُمُوهَا) ; en 42:23, accomplir une bonne action.",
+      "note_interne": "Kazimirski (forme VIII) : « gagner ; commettre (un péché) ». … Le lemme du corpus n'a pas de voyelle finale."
     },
     {
       "lemme": "جِهاد",
@@ -839,7 +853,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel de فَاجِر (débauché, pervers), compté ici comme un mot à part ; autre pluriel فَجَرَة (80:42). Opposé à ٱلْأَبْرَار : إِنَّ ٱلْأَبْرَارَ لَفِى نَعِيمٍ وَإِنَّ ٱلْفُجَّارَ لَفِى جَحِيمٍ (82:13-14). QUL-fr : « gens très immoraux »."
+      "note": "Pluriel de فَاجِر (débauché, pervers), compté ici comme un mot à part ; autre pluriel فَجَرَة (80:42). Opposé à ٱلْأَبْرَار : إِنَّ ٱلْأَبْرَارَ لَفِى نَعِيمٍ وَإِنَّ ٱلْفُجَّارَ لَفِى جَحِيمٍ (82:13-14).",
+      "note_interne": "QUL-fr : « gens très immoraux »."
     },
     {
       "lemme": "مَضَى",
@@ -948,7 +963,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme IX de la racine ب ي ض (blanc). يَوْمَ تَبْيَضُّ وُجُوهٌ وَتَسْوَدُّ وُجُوهٌ « le Jour où des visages s'éclaireront et d'autres s'assombriront » (3:106-107). Les yeux de Ya‘qoub blanchirent de chagrin (12:84). Le lemme du corpus est conjugué (« elle »)."
+      "note": "Forme IX de la racine ب ي ض (blanc). يَوْمَ تَبْيَضُّ وُجُوهٌ وَتَسْوَدُّ وُجُوهٌ « le Jour où des visages s'éclaireront et d'autres s'assombriront » (3:106-107). Les yeux de Ya‘qoub blanchirent de chagrin (12:84).",
+      "note_interne": "Le lemme du corpus est conjugué (« elle »)."
     },
     {
       "lemme": "بَيات",
@@ -1001,7 +1017,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel de جَارِيَة (qui court), compté ici comme un mot à part : les navires qui voguent « tels des montagnes » (42:32, 55:24). En 81:16, ٱلْجَوَارِ ٱلْكُنَّسِ : les astres qui courent puis se cachent (Hamidullah : « qui courent et disparaissent »)."
+      "note": "Pluriel de جَارِيَة (qui court), compté ici comme un mot à part : les navires qui voguent « tels des montagnes » (42:32, 55:24). En 81:16, ٱلْجَوَارِ ٱلْكُنَّسِ : les astres qui courent puis se cachent.",
+      "note_interne": "Hamidullah : « qui courent et disparaissent »"
     },
     {
       "lemme": "خاسِئ",
@@ -1073,7 +1090,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Seulement dans ٱثْنَتَا عَشْرَةَ « douze », avec un nom féminin : douze sources (2:60, 7:160), douze tribus (7:160). Forme masculine : عَشَر (onze à dix-neuf). QUL-fr glose directement « douze »."
+      "note": "Seulement dans ٱثْنَتَا عَشْرَةَ « douze », avec un nom féminin : douze sources (2:60, 7:160), douze tribus (7:160). Forme masculine : عَشَر (onze à dix-neuf).",
+      "note_interne": "QUL-fr glose directement « douze »."
     },
     {
       "lemme": "فَواكِه",

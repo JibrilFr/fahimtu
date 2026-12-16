@@ -230,7 +230,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Pluriel أَئِمَّة. En 17:71 (بِإِمَامِهِمْ), « leur chef » selon Hamidullah, « leur livre » selon Maach."
+      "note": "Pluriel أَئِمَّة. En 17:71 (بِإِمَامِهِمْ).",
+      "note_interne": "« leur chef » selon Hamidullah, « leur livre » selon Maach."
     },
     {
       "lemme": "قَعَدَ",
@@ -266,7 +267,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Presque toujours dit d’Allah, souvent avec رَحِيم ; en 9:128, du Prophète. QUL-fr traduit « gentil »."
+      "note": "Presque toujours dit d’Allah, souvent avec رَحِيم ; en 9:128, du Prophète.",
+      "note_interne": "QUL-fr traduit « gentil »."
     },
     {
       "lemme": "مُخْلِص",
@@ -525,7 +527,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Nom d’Allah (اللَّطِيف) : Celui qui connaît les choses les plus cachées et agit avec douceur et bonté. QUL-fr et Hamidullah : « Doux » ; QUL-en : « Subtle »."
+      "note": "Nom d’Allah (اللَّطِيف) : Celui qui connaît les choses les plus cachées et agit avec douceur et bonté.",
+      "note_interne": "QUL-fr et Hamidullah : « Doux » … QUL-en : « Subtle »."
     },
     {
       "lemme": "أَقْرَضُ",
@@ -616,7 +619,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours avec un pronom : وَحْدَهُ « Lui seul » (Allah). Nom en grammaire arabe, mais s’apprend comme un mot outil (catégorie corrigée)."
+      "note": "Toujours avec un pronom : وَحْدَهُ « Lui seul » (Allah). Nom en grammaire arabe, mais s’apprend comme un mot outil.",
+      "note_interne": "catégorie corrigée"
     },
     {
       "lemme": "أَوْصا",
@@ -655,7 +659,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "QUL-fr traduit partout « ordonner » : dans l’héritage (4:11-12), il s’agit du testament (وَصِيَّة) laissé par le défunt."
+      "note": null,
+      "note_interne": "QUL-fr traduit partout « ordonner » : dans l’héritage (4:11-12), il s’agit du testament (وَصِيَّة) laissé par le défunt."
     },
     {
       "lemme": "تَقَلُّب",
@@ -763,7 +768,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "أَدَّى الْأَمَانَة : restituer le dépôt confié (2:283, 4:58). QUL-fr traduit « délivrer ». Pas de passé dans le Coran."
+      "note": "أَدَّى الْأَمَانَة : restituer le dépôt confié (2:283, 4:58). Pas de passé dans le Coran.",
+      "note_interne": "QUL-fr traduit « délivrer »."
     },
     {
       "lemme": "أَنۢبَأَ",
@@ -817,7 +823,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Seulement au pluriel خَزَنَة : les gardiens de l’Enfer (39:71, 40:49, 67:8) ou du Paradis (39:73). Le corpus en fait un lemme à part de خَازِن (15:22)."
+      "note": "Seulement au pluriel خَزَنَة : les gardiens de l’Enfer (39:71, 40:49, 67:8) ou du Paradis (39:73).",
+      "note_interne": "Le corpus en fait un lemme à part de خَازِن (15:22)."
     },
     {
       "lemme": "شَرَ",
@@ -889,7 +896,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "مَاءٍ مَهِينٍ : une eau vile (le sperme, 32:8, 77:20). QUL-fr : « abominable ». À ne pas confondre avec مُهِين (humiliant), racine ه و ن."
+      "note": "مَاءٍ مَهِينٍ : une eau vile (le sperme, 32:8, 77:20). À ne pas confondre avec مُهِين (humiliant), racine ه و ن.",
+      "note_interne": "QUL-fr : « abominable »."
     },
     {
       "lemme": "هُنا",
@@ -998,7 +1006,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "En 22:52, « réciter » selon Hamidullah, Maach et QUL (sens attesté chez Kazimirski) ; d’autres commentateurs y lisent « souhaiter »."
+      "note": "D’autres commentateurs y lisent « souhaiter ».",
+      "note_interne": "sens attesté chez Kazimirski … En 22:52, « réciter » selon Hamidullah, Maach et QUL"
     },
     {
       "lemme": "حَرَصْ",
@@ -1034,7 +1043,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "دَائِرَةُ السَّوْء : le mauvais sort (9:98, 48:6). QUL-fr : « tournure de fortune »."
+      "note": "دَائِرَةُ السَّوْء : le mauvais sort (9:98, 48:6).",
+      "note_interne": "QUL-fr : « tournure de fortune »."
     },
     {
       "lemme": "زَقُّوم",
@@ -1072,7 +1082,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours رِيحٌ صَرْصَرٌ, le vent qui anéantit les ‘Âd (41:16, 54:19, 69:6). Kazimirski : vent froid et violent, qui mugit."
+      "note": "Toujours رِيحٌ صَرْصَرٌ, le vent qui anéantit les ‘Âd (41:16, 54:19, 69:6).",
+      "note_interne": "Kazimirski : vent froid et violent, qui mugit."
     },
     {
       "lemme": "غَرُور",

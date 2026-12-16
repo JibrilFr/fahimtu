@@ -32,6 +32,7 @@ Les mots à mots de la Quranic Universal Library demandent un compte gratuit sur
 | `phonetique.py` | Phonétique française et académique (DIN 31635), avec ses tests |
 | `racines.py` | Page de Kazimirski de chaque racine (index de l'Arabic Almanac) et sens du Wiktionnaire. `python pipeline/racines.py كتب` affiche la page. |
 | `verification.py` | Prépare les dossiers de vérification des sens et fusionne les résultats |
+| `notes.py` | Sépare, dans les notes des mots, les remarques de travail (sources, corpus, « à vérifier »…) des astuces pour l'utilisateur : `python pipeline/notes.py separer` les range dans `note_interne`, jamais envoyé dans l'appli. `construire.py` filtre aussi et avertit s'il en reste. |
 | `consignes_verification.md` | La méthode et le format de vérification des sens |
 | `construire.py` | Construit la base SQLite de l'appli et un rapport de contrôle |
 

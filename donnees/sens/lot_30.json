@@ -59,7 +59,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Allah éprouve les hommes par le bien et le mal : وَنَبْلُوكُم بِٱلشَّرِّ وَٱلْخَيْرِ فِتْنَةً (21:35). QUL-fr ajoute « sévèrement et visiblement », interprétatif. En 20:120, مُلْكٍ لَّا يَبْلَىٰ « un royaume qui ne s'use pas » relève de بَلِيَ « s'user ». Forme de dictionnaire : بَلَا (présent يَبْلُو)."
+      "note": "Allah éprouve les hommes par le bien et le mal : وَنَبْلُوكُم بِٱلشَّرِّ وَٱلْخَيْرِ فِتْنَةً (21:35). En 20:120, مُلْكٍ لَّا يَبْلَىٰ « un royaume qui ne s'use pas » relève de بَلِيَ « s'user ». Forme de dictionnaire : بَلَا (présent يَبْلُو).",
+      "note_interne": "QUL-fr ajoute « sévèrement et visiblement », interprétatif."
     },
     {
       "lemme": "يَفْقَهُ",
@@ -95,7 +96,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout أَغْرَقْنَا « Nous avons noyé » : le peuple de Nouh (Noé), l'armée de Firaoun (Pharaon) (2:50, 7:64, 7:136). Le corpus donne un passif à voyelle finale fausse (أُغْرِقُ) ; un seul emploi au passif, أُغْرِقُوا « ils furent noyés » (71:25)."
+      "note": "Surtout أَغْرَقْنَا « Nous avons noyé » : le peuple de Nouh (Noé), l'armée de Firaoun (Pharaon) (2:50, 7:64, 7:136). Un seul emploi au passif, أُغْرِقُوا « ils furent noyés » (71:25).",
+      "note_interne": "Le corpus donne un passif à voyelle finale fausse (أُغْرِقُ)"
     },
     {
       "lemme": "اسْتَمَعَ",
@@ -425,7 +427,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le Coran nomme ainsi la religion : إِنَّ ٱلدِّينَ عِندَ ٱللَّهِ ٱلْإِسْلَٰمُ (3:19). Sens premier : soumission à Allah (de أَسْلَمَ). En 9:74 et 49:17, « leur, votre islam » : le fait de l'avoir embrassé. Catégorie corrigée (nom propre -> nom) : nom commun en français (l'islam) et dans le corpus."
+      "note": "Le Coran nomme ainsi la religion : إِنَّ ٱلدِّينَ عِندَ ٱللَّهِ ٱلْإِسْلَٰمُ (3:19). Sens premier : soumission à Allah (de أَسْلَمَ). En 9:74 et 49:17, « leur, votre islam » : le fait de l'avoir embrassé.",
+      "note_interne": "Catégorie corrigée (nom propre -> nom) : nom commun en français (l'islam) et dans le corpus."
     },
     {
       "lemme": "شِمال",
@@ -497,7 +500,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "فَلِلَّهِ ٱلْحُجَّةُ ٱلْبَٰلِغَةُ (6:149) : l'argument décisif appartient à Allah. QUL-fr « preuve fondée sur un accord commun » est interprétatif."
+      "note": "فَلِلَّهِ ٱلْحُجَّةُ ٱلْبَٰلِغَةُ (6:149) : l'argument décisif appartient à Allah.",
+      "note_interne": "QUL-fr « preuve fondée sur un accord commun » est interprétatif."
     },
     {
       "lemme": "عُمُر",
@@ -515,7 +519,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "أَرْذَلِ ٱلْعُمُرِ (16:70, 22:5) : l'âge le plus vil, la décrépitude. لَبِثْتُ فِيكُمْ عُمُرًا (10:16) : j'ai vécu parmi vous toute une vie. QUL-fr « période de vie »."
+      "note": "أَرْذَلِ ٱلْعُمُرِ (16:70, 22:5) : l'âge le plus vil, la décrépitude. لَبِثْتُ فِيكُمْ عُمُرًا (10:16) : j'ai vécu parmi vous toute une vie.",
+      "note_interne": "QUL-fr « période de vie »."
     },
     {
       "lemme": "يَزِرُ",
@@ -534,7 +539,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Surtout وَلَا تَزِرُ وَازِرَةٌ وِزْرَ أُخْرَىٰ « nul ne portera le fardeau d'autrui » (6:164, 17:15, 35:18) ; أَلَا سَآءَ مَا يَزِرُونَ « quel mauvais fardeau ils portent ! » (6:31). Le fardeau est celui des péchés. Employé seulement au présent ; passé وَزَرَ (Kazimirski)."
+      "note": "Surtout وَلَا تَزِرُ وَازِرَةٌ وِزْرَ أُخْرَىٰ « nul ne portera le fardeau d'autrui » (6:164, 17:15, 35:18) ; أَلَا سَآءَ مَا يَزِرُونَ « quel mauvais fardeau ils portent ! » (6:31). Le fardeau est celui des péchés. Employé seulement au présent ; passé وَزَرَ.",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "بَلَّغْ",
@@ -552,7 +558,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme II de بَلَغَ (atteindre) : faire parvenir. أُبَلِّغُكُمْ رِسَٰلَٰتِ رَبِّى « je vous transmets les messages de mon Seigneur » (7:62) ; بَلِّغْ مَآ أُنزِلَ إِلَيْكَ (5:67). Le corpus donne une forme tronquée (بَلَّغْ)."
+      "note": "Forme II de بَلَغَ (atteindre) : faire parvenir. أُبَلِّغُكُمْ رِسَٰلَٰتِ رَبِّى « je vous transmets les messages de mon Seigneur » (7:62) ; بَلِّغْ مَآ أُنزِلَ إِلَيْكَ (5:67).",
+      "note_interne": "Le corpus donne une forme tronquée (بَلَّغْ)."
     },
     {
       "lemme": "سَكِينَة",
@@ -570,7 +577,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Calme intérieur qu'Allah fait descendre sur le Prophète et les croyants (9:26, 9:40, 48:4). En 2:248, le Coffre (l'Arche) contient « une quiétude » venue d'Allah. QUL « tranquillité »."
+      "note": "Calme intérieur qu'Allah fait descendre sur le Prophète et les croyants (9:26, 9:40, 48:4). En 2:248, le Coffre (l'Arche) contient « une quiétude » venue d'Allah.",
+      "note_interne": "QUL « tranquillité »."
     },
     {
       "lemme": "فَرِيضَة",
@@ -606,7 +614,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Celui qui dépasse les limites : إِنَّ ٱللَّهَ لَا يُحِبُّ ٱلْمُعْتَدِينَ (2:190). Toujours au pluriel ici. QUL-fr ajoute « contre la loi, contre la vérité ». Le lemme du corpus n'est pas entièrement vocalisé."
+      "note": "Celui qui dépasse les limites : إِنَّ ٱللَّهَ لَا يُحِبُّ ٱلْمُعْتَدِينَ (2:190). Toujours au pluriel ici.",
+      "note_interne": "QUL-fr ajoute « contre la loi, contre la vérité ». … Le lemme du corpus n'est pas entièrement vocalisé."
     },
     {
       "lemme": "أَجْرَمُ",
@@ -624,7 +633,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme IV ; même famille que مُجْرِم « criminel ». ٱلَّذِينَ أَجْرَمُوا۟ : ceux qui ont commis des crimes (6:124, 83:29). Le corpus donne une voyelle finale fausse (أَجْرَمُ)."
+      "note": "Forme IV ; même famille que مُجْرِم « criminel ». ٱلَّذِينَ أَجْرَمُوا۟ : ceux qui ont commis des crimes (6:124, 83:29).",
+      "note_interne": "Le corpus donne une voyelle finale fausse (أَجْرَمُ)."
     },
     {
       "lemme": "بَطَشْ",
@@ -642,7 +652,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "يَوْمَ نَبْطِشُ ٱلْبَطْشَةَ ٱلْكُبْرَىٰٓ « le jour où Nous userons de la plus grande force » (44:16) ; des mains « pour saisir » (7:195) ; « quand vous sévissez » (26:130). Le corpus donne une forme sans voyelle finale (بَطَشْ)."
+      "note": "يَوْمَ نَبْطِشُ ٱلْبَطْشَةَ ٱلْكُبْرَىٰٓ « le jour où Nous userons de la plus grande force » (44:16) ; des mains « pour saisir » (7:195) ; « quand vous sévissez » (26:130).",
+      "note_interne": "Le corpus donne une forme sans voyelle finale (بَطَشْ)."
     },
     {
       "lemme": "حِجْر",
@@ -796,7 +807,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Reconnaître un engagement : ءَأَقْرَرْتُمْ ... قَالُوٓا۟ أَقْرَرْنَا « Consentez-vous ? – Nous consentons » (3:81 ; 2:84). En 22:5, وَنُقِرُّ فِى ٱلْأَرْحَامِ مَا نَشَآءُ « Nous faisons demeurer dans les matrices ce que Nous voulons ». Le corpus donne une forme sans voyelle finale (أَقْرَرْ)."
+      "note": "Reconnaître un engagement : ءَأَقْرَرْتُمْ ... قَالُوٓا۟ أَقْرَرْنَا « Consentez-vous ? – Nous consentons » (3:81 ; 2:84). En 22:5, وَنُقِرُّ فِى ٱلْأَرْحَامِ مَا نَشَآءُ « Nous faisons demeurer dans les matrices ce que Nous voulons ».",
+      "note_interne": "Le corpus donne une forme sans voyelle finale (أَقْرَرْ)."
     },
     {
       "lemme": "اقْتَتَلَ",
@@ -911,7 +923,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "En arabe moderne, فَشِلَ veut dire « échouer » ; dans le Coran, c'est perdre courage, faiblir devant l'ennemi : وَلَا تَنَٰزَعُوا۟ فَتَفْشَلُوا۟ « ne vous disputez pas, sinon vous fléchirez » (8:46 ; 3:122, 3:152). Le corpus donne une forme sans voyelle finale (فَشِلْ)."
+      "note": "En arabe moderne, فَشِلَ veut dire « échouer » ; dans le Coran, c'est perdre courage, faiblir devant l'ennemi : وَلَا تَنَٰزَعُوا۟ فَتَفْشَلُوا۟ « ne vous disputez pas, sinon vous fléchirez » (8:46 ; 3:122, 3:152).",
+      "note_interne": "Le corpus donne une forme sans voyelle finale (فَشِلْ)."
     },
     {
       "lemme": "مَسْحُور",
@@ -947,7 +960,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours فَلَا تَكُونَنَّ مِنَ ٱلْمُمْتَرِينَ « ne sois pas de ceux qui doutent » (2:147, 3:60, 6:114, 10:94). Participe de امْتَرَى (douter), même famille que مِرْيَة « doute ». Le lemme du corpus n'est pas entièrement vocalisé."
+      "note": "Toujours فَلَا تَكُونَنَّ مِنَ ٱلْمُمْتَرِينَ « ne sois pas de ceux qui doutent » (2:147, 3:60, 6:114, 10:94). Participe de امْتَرَى (douter), même famille que مِرْيَة « doute ».",
+      "note_interne": "Le lemme du corpus n'est pas entièrement vocalisé."
     },
     {
       "lemme": "يَسْتَقْدِمُ",
@@ -1091,7 +1105,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours avec « manger » : أَكَّٰلُونَ لِلسُّحْتِ « voraces de gains illicites » (5:42 ; 5:62-63). QUL-fr « interdit » est trop vague ; Hamidullah et Maach : « gains illicites »."
+      "note": "Toujours avec « manger » : أَكَّٰلُونَ لِلسُّحْتِ « voraces de gains illicites » (5:42 ; 5:62-63).",
+      "note_interne": "QUL-fr « interdit » est trop vague … Hamidullah et Maach : « gains illicites »."
     },
     {
       "lemme": "عَشِيرَت",
@@ -1109,7 +1124,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "وَأَنذِرْ عَشِيرَتَكَ ٱلْأَقْرَبِينَ (26:214) : « avertis les plus proches de ton clan ». Le corpus écrit le lemme avec ت ; forme de dictionnaire : عَشِيرَة."
+      "note": "وَأَنذِرْ عَشِيرَتَكَ ٱلْأَقْرَبِينَ (26:214) : « avertis les plus proches de ton clan ». Forme de dictionnaire : عَشِيرَة.",
+      "note_interne": "Le corpus écrit le lemme avec ت"
     },
     {
       "lemme": "فَسَدَتِ",
@@ -1127,7 +1143,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours après لَوْ / لَوْلَا : la terre, les cieux « seraient corrompus », livrés au désordre (2:251, 21:22, 23:71). Même racine que فَسَاد « corruption ». Le corpus donne la forme « elle » (فَسَدَتِ)."
+      "note": "Toujours après لَوْ / لَوْلَا : la terre, les cieux « seraient corrompus », livrés au désordre (2:251, 21:22, 23:71). Même racine que فَسَاد « corruption ».",
+      "note_interne": "Le corpus donne la forme « elle » (فَسَدَتِ)."
     }
   ],
   "racines": [
