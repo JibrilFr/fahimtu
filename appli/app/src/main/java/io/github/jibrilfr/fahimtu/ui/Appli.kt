@@ -102,9 +102,10 @@ class Contexte(
     fun aujourdhui() = Jour.aujourdhui()
 
     val lecteur get() = app.lecteur!!
+    val telechargements get() = app.telechargements
 
     /** Le pack son « Mots » est-il téléchargé ? */
-    fun audioMotsDisponible(): Boolean = java.io.File(app.filesDir, "packs/mots").list()?.isNotEmpty() == true
+    fun audioMotsDisponible(): Boolean = telechargements.installe("mots")
 
     /** Joue le mot récité, si le pack son est là. Sinon, un message dit où le télécharger. */
     fun jouerMot(motId: Int) {
@@ -199,7 +200,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                         Onglet.MOTS -> EcranMots()
                         Onglet.JEUX -> EcranJeux()
                         Onglet.CORAN -> EcranCoran()
-                        Onglet.ALPHABET -> EcranBientot(onglet, "Les leçons d'alphabet arrivent avec les sons des lettres.")
+                        Onglet.ALPHABET -> io.github.jibrilfr.fahimtu.ui.alphabet.EcranAlphabet()
                     }
                 }
             }
@@ -234,6 +235,8 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                                 is Ecran.Jeu -> EcranPartie(ecran.jeu, ecran.source, ecran.nombre)
                                 Ecran.Reglages -> EcranReglages()
                                 Ecran.Sourates -> EcranSourates()
+                                Ecran.Telechargements -> io.github.jibrilfr.fahimtu.ui.reglages.EcranTelechargements()
+                                is Ecran.LeconAlphabet -> io.github.jibrilfr.fahimtu.ui.alphabet.EcranLeconAlphabet(ecran.cle)
                                 Ecran.MaProgression -> EcranMaProgression()
                                 Ecran.LeconPetitsMots -> EcranLeconPetitsMots()
                                 Ecran.APropos -> EcranAPropos()

@@ -16,7 +16,8 @@ Deux minutages existent, chacun relatif à SON fichier audio :
    -> build/audio/minutage_alafasy_sourates.json (en réserve)
 
 Les réponses brutes de l'API sont gardées dans sources/audio/qurancom/ (pas retéléchargées).
---controle découpe trois mots avec ffmpeg et vérifie leur durée.
+--controle découpe trois mots avec ffmpeg et vérifie leur durée, puis contrôle les bords
+(silence après le dernier mot, son au début du premier) sur tous les versets déjà téléchargés.
 """
 import json
 import sqlite3
@@ -193,7 +194,34 @@ def controle_ecoute():
               f"{'OK' if fin <= d_verset * 1000 + 50 else 'FIN APRÈS LE FICHIER'}")
 
 
+def controle_bords():
+    """Contrôle automatique sur tous les versets déjà téléchargés (par pack_mots.py) :
+    juste après la fin du dernier mot, il doit y avoir du silence ; juste avant, du son."""
+    from pack_mots import energie, moyenne_db
+    m = json.loads((BUILD_AUDIO / "minutage_alafasy.json").read_text(encoding="utf-8"))
+    ok_fin = ok_debut = n = 0
+    mauvais = []
+    for f in sorted((SOURCES_AUDIO / "alafasy" / "versets").glob("*.mp3")):
+        s, v = int(f.stem[:3]), int(f.stem[3:])
+        debut, fin, segs = m["sourates"][str(s)]["versets"][v - 1]
+        db = energie(s, v)
+        niveau = moyenne_db(db, debut / 1000, fin / 1000)
+        n += 1
+        fin_ok = moyenne_db(db, fin / 1000 + 0.10, fin / 1000 + 0.35) < niveau - 12 \
+            and moyenne_db(db, fin / 1000 - 0.30, fin / 1000 - 0.05) > niveau - 10
+        debut_ok = moyenne_db(db, debut / 1000 + 0.02, debut / 1000 + 0.20) > niveau - 20
+        ok_fin += fin_ok
+        ok_debut += debut_ok
+        if not (fin_ok and debut_ok):
+            mauvais.append(f"{s}:{v}")
+    print(f"Bords contrôlés sur {n} versets : fin du dernier mot cohérente {ok_fin} ({100 * ok_fin / max(n, 1):.1f} %), "
+          f"son présent au début du premier mot {ok_debut} ({100 * ok_debut / max(n, 1):.1f} %)")
+    print("À vérifier :", ", ".join(mauvais[:30]))
+    return n, ok_fin, ok_debut, mauvais
+
+
 if __name__ == "__main__":
     construire()
     if "--controle" in sys.argv:
         controle_ecoute()
+        controle_bords()
