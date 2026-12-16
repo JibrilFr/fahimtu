@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -236,7 +238,20 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         }
         // ---------------------------------------------------------------- forme de base
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            TexteArabe(mot.arabe, taille = 52f, couleur = couleurNature)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TexteArabe(mot.arabe, taille = 52f, couleur = couleurNature)
+                // Écouter le mot ; sans pack son, une petite icône de téléchargement dit pourquoi ça ne joue pas.
+                val sonDispo = ctx.audioMotsDisponible()
+                androidx.compose.material3.IconButton(onClick = {
+                    if (sonDispo) ctx.jouerMot(motId) else ctx.nav.ouvrir(Ecran.Telechargements)
+                }) {
+                    Icon(
+                        if (sonDispo) Icons.Filled.VolumeUp else Icons.Outlined.CloudDownload,
+                        if (sonDispo) "Écouter" else "Télécharger les sons",
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
             if (affichage.phonetique) {
                 Text(
                     if (affichage.phonetiqueAcademique) mot.phonetiqueAcad else mot.phonetiqueFr,

@@ -144,7 +144,7 @@ fun EcranReglages() {
                         r.stylePhonetique.ordinal) { i -> modifier { it.copy(stylePhonetique = StylePhonetique.entries[i]) } }
                 }
                 Ligne("Traduction du Coran", r.traduction.libelle, Icons.Outlined.AutoStories, onClick = { dialogue = "traduction" })
-                Ligne("Récitateur", "Bientôt, avec l'audio", Icons.Outlined.RecordVoiceOver)
+                Ligne("Récitateur", r.recitateur.libelle, Icons.Outlined.RecordVoiceOver, onClick = { dialogue = "recitateur" })
                 Ligne("Taille de l'arabe", "${(r.tailleArabe * 100).roundToInt()} %", Icons.Outlined.Translate)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Slider(r.tailleArabe, { v -> modifier { it.copy(tailleArabe = (v * 20).roundToInt() / 20f) } }, valueRange = 0.8f..1.6f,
@@ -193,7 +193,7 @@ fun EcranReglages() {
             }
 
             Groupe(titre = "Sons") {
-                Ligne("Téléchargements", "Les packs de sons arrivent avec l'audio", Icons.Outlined.CloudDownload)
+                Ligne("Téléchargements", "Packs de sons, récitation hors ligne", Icons.Outlined.CloudDownload, onClick = { ctx.nav.ouvrir(Ecran.Telechargements) })
             }
 
             Groupe(titre = "Données") {
@@ -217,6 +217,11 @@ fun EcranReglages() {
         "traduction" -> ListeChoix("Traduction du Coran", Traduction.entries.map { it.libelle }, r.traduction.ordinal, { dialogue = null }) { i ->
             modifier { it.copy(traduction = Traduction.entries[i]) }
         }
+        "recitateur" -> ListeChoix(
+            "Récitateur",
+            io.github.jibrilfr.fahimtu.audio.Recitateur.entries.map { it.libelle + if (it.minutage != null) " (mots qui s'allument)" else "" },
+            r.recitateur.ordinal, { dialogue = null },
+        ) { i -> modifier { it.copy(recitateur = io.github.jibrilfr.fahimtu.audio.Recitateur.entries[i]) } }
         "palette" -> {
             val palettes = Palette.entries.filter { it != Palette.TELEPHONE || Build.VERSION.SDK_INT >= 31 }
             ListeChoix("Palette", palettes.map { it.libelle }, palettes.indexOf(r.palette), { dialogue = null },

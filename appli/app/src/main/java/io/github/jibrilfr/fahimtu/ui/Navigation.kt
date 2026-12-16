@@ -33,6 +33,8 @@ sealed interface Ecran {
     data class Jeu(val jeu: io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu, val source: String, val nombre: Int) : Ecran
     data object Reglages : Ecran
     data object Sourates : Ecran
+    data object Telechargements : Ecran
+    data class LeconAlphabet(val cle: String) : Ecran
     data object MaProgression : Ecran
     data object LeconPetitsMots : Ecran
     data object APropos : Ecran
