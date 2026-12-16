@@ -288,7 +288,9 @@ fun EcranCoran() {
     // Dès que la rangée de boutons du grand en-tête (retour, lecture) a défilé, l'en-tête compact prend le relais.
     // Sinon, rouvert au verset 1 (le haut de l'en-tête défile hors de l'écran mais il reste le premier élément),
     // il n'y avait plus ni retour, ni titre, ni bouton Lecture.
-    val seuilEntete = with(densite) { 48.dp.toPx() }
+    // Le seuil : la marge au-dessus de cette rangée. Au-delà, elle passerait sous la barre d'état (à moitié cachée,
+    // par exemple quand l'aperçu d'un mot fait défiler la page de quelques points) : l'en-tête compact la remplace.
+    val seuilEntete = with(densite) { (margeHaut - barreEtat).toPx() }
     val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 || liste.firstVisibleItemScrollOffset > seuilEntete } }
     // La fiche en aperçu demande quel mot est sous le doigt : un mot caché sous l'en-tête compact ne compte pas.
     val enteteCacheMaj by rememberUpdatedState(enteteCache)
