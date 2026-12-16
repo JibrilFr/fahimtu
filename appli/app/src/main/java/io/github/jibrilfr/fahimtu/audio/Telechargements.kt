@@ -41,7 +41,9 @@ data class Pack(val id: String, val titre: String, val description: String, val 
  * Ce qui se passe pour un téléchargement.
  * - [avancement] de 0 à 1 ; [enCours] tant qu'il n'est ni fini, ni arrêté, ni en erreur ;
  * - [erreur] : une phrase courte, en français simple, à afficher sous le nom ;
- * - [attenteWifi] : en pause, il attend le Wi-Fi (« Wi-Fi uniquement ») et reprendra tout seul ;
+ * - [attenteWifi] : en pause, il attend un réseau permis (le Wi-Fi avec « Wi-Fi uniquement ») et reprendra tout seul ;
+ * - [sansConnexion] : pendant cette pause, il n'y a aucun réseau (mode avion…) : on dit « Pas de connexion »,
+ *   et les données mobiles ne sont pas proposées ;
  * - [fait] / [total] : pour « Toute la récitation », le nombre de sourates sur le téléphone.
  */
 data class EtatTelechargement(
@@ -51,7 +53,14 @@ data class EtatTelechargement(
     val attenteWifi: Boolean = false,
     val fait: Int = 0,
     val total: Int = 0,
+    val sansConnexion: Boolean = false,
 )
+
+/**
+ * Ce que le dossier d'un récitateur contient (numéro de sourate → octets) : les sourates complètes, et celles
+ * commencées puis arrêtées, dont les versets déjà reçus sont gardés pour reprendre.
+ */
+class RecitationSurLeTelephone(val completes: Map<Int, Long>, val commencees: Map<Int, Long>)
 
 /** Le Wi-Fi a coupé (ou n'est pas là) alors que « Wi-Fi uniquement » est actif : on attend, puis on reprend. */
 private class PasDeWifi : Exception()
@@ -136,9 +145,18 @@ class Telechargements(private val context: Context) {
             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     }
 
-    /** Ce téléchargement a-t-il le droit d'utiliser le réseau actuel ? */
+    /** Vrai s'il y a un réseau, quel qu'il soit. Faux en mode avion ou sans aucune connexion. */
+    fun connecte(): Boolean = runCatching {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return@runCatching true
+        cm.activeNetwork?.let { cm.getNetworkCapabilities(it) } != null
+    }.getOrDefault(true)
+
+    /**
+     * Ce téléchargement a-t-il le droit d'utiliser le réseau actuel ? Sans aucun réseau, non : il se met en pause
+     * (« Pas de connexion ») et reprend tout seul, au lieu de s'arrêter sur une erreur.
+     */
     private fun reseauPermis(cleReseau: String): Boolean =
-        !context.appli.reglages.valeur.wifiSeulement || cleReseau in mobileAutorise || wifi()
+        connecte() && (!context.appli.reglages.valeur.wifiSeulement || cleReseau in mobileAutorise || wifi())
 
     /** « Télécharger quand même » : ce téléchargement peut passer par les données mobiles, cette fois seulement. */
     fun autoriserMobile(cle: String) {
@@ -149,23 +167,25 @@ class Telechargements(private val context: Context) {
     /** Réveille les téléchargements en pause (après un changement de réglage, par exemple). */
     fun reveiller() = relance.update { it + 1 }
 
-    private suspend fun attendreReseau(cleReseau: String) {
+    /**
+     * Attend un réseau permis. [enPause] est rappelé à chaque vérification, avec « aucun réseau » ou non :
+     * l'écran passe de « Pas de connexion » à « En attente du Wi-Fi » quand on quitte le mode avion.
+     */
+    private suspend fun attendreReseau(cleReseau: String, enPause: (sansConnexion: Boolean) -> Unit) {
         while (!reseauPermis(cleReseau)) {
+            enPause(!connecte())
             val avant = relance.value
             withTimeoutOrNull(3000) { relance.first { it != avant } }
         }
     }
 
     /**
-     * Fait [bloc] (un fichier) en respectant « Wi-Fi uniquement » : sans Wi-Fi, appelle [enPause] et attend son retour.
-     * Si le Wi-Fi coupe pendant le fichier, on attend, puis on recommence ce fichier.
+     * Fait [bloc] (un fichier) en respectant « Wi-Fi uniquement » : sans réseau permis, appelle [enPause] et attend
+     * son retour. Si le réseau coupe pendant le fichier, on attend, puis on recommence ce fichier.
      */
-    private suspend fun avecReprise(cleReseau: String, enPause: () -> Unit, bloc: suspend () -> Unit) {
+    private suspend fun avecReprise(cleReseau: String, enPause: (sansConnexion: Boolean) -> Unit, bloc: suspend () -> Unit) {
         while (true) {
-            if (!reseauPermis(cleReseau)) {
-                enPause()
-                attendreReseau(cleReseau)
-            }
+            if (!reseauPermis(cleReseau)) attendreReseau(cleReseau, enPause)
             try {
                 bloc()
                 return
@@ -233,7 +253,7 @@ class Telechargements(private val context: Context) {
         lancer(pack.id) {
             val zip = File(context.cacheDir, "${pack.id}.zip")
             try {
-                avecReprise(pack.id, enPause = { etat(pack.id, EtatTelechargement(enCours = true, attenteWifi = true)) }) {
+                avecReprise(pack.id, enPause = { sans -> etat(pack.id, EtatTelechargement(enCours = true, attenteWifi = true, sansConnexion = sans)) }) {
                     etat(pack.id, EtatTelechargement(enCours = true))
                     telechargerFichier(pack.url, zip, pack.id) { p -> etat(pack.id, EtatTelechargement(p * 0.9f, true)) }
                 }
@@ -296,21 +316,17 @@ class Telechargements(private val context: Context) {
      * Les sourates complètes sur le téléphone et la place qu'elle prennent (numéro → octets).
      * Une seule lecture du dossier : bien plus rapide que de tester 6 236 fichiers un par un. À appeler hors du fil principal.
      */
-    fun souratesSurLeTelephone(r: Recitateur, sourates: List<Pair<Int, Int>>): Map<Int, Long> {
-        val fichiers = dossierRecitation(r).listFiles()?.filter { it.isFile && it.extension == "mp3" }
-            ?.associate { it.name to it.length() } ?: return emptyMap()
-        val resultat = HashMap<Int, Long>()
-        for ((s, n) in sourates) {
-            var total = 0L
-            var complete = true
-            for (v in 1..n) {
-                val t = fichiers["%03d%03d.mp3".format(s, v)]
-                if (t == null || t <= 0L) { complete = false; break }
-                total += t
-            }
-            if (complete) resultat[s] = total
-        }
-        return resultat
+    fun souratesSurLeTelephone(r: Recitateur, sourates: List<Pair<Int, Int>>): Map<Int, Long> =
+        recitationSurLeTelephone(r, sourates).completes
+
+    /**
+     * Les sourates complètes et les sourates commencées (versets déjà reçus, et morceau d'un verset laissé par
+     * un arrêt brutal de l'appli). Une seule lecture du dossier. À appeler hors du fil principal.
+     */
+    fun recitationSurLeTelephone(r: Recitateur, sourates: List<Pair<Int, Int>>): RecitationSurLeTelephone {
+        val fichiers = dossierRecitation(r).listFiles()?.filter { it.isFile }?.associate { it.name to it.length() }
+            ?: return RecitationSurLeTelephone(emptyMap(), emptyMap())
+        return bilanRecitation(fichiers, sourates)
     }
 
     /** Télécharge une seule sourate. */
@@ -335,9 +351,13 @@ class Telechargements(private val context: Context) {
             // Les versets déjà là (y compris ceux d'une sourate commencée) comptent dans le pourcentage.
             val versets = AtomicInteger(sourates.sumOf { (s, n) -> (1..n).count { v -> r.fichier(context, s, v).let { it.exists() && it.length() > 0 } } })
             var pause = false
+            var sansConnexion = false
             fun maj() = etat(
                 cleTout,
-                EtatTelechargement(versets.get() / totalVersets.toFloat(), true, attenteWifi = pause, fait = faites.get(), total = sourates.size),
+                EtatTelechargement(
+                    versets.get() / totalVersets.toFloat(), true, attenteWifi = pause, fait = faites.get(), total = sourates.size,
+                    sansConnexion = pause && sansConnexion,
+                ),
             )
             maj()
             var erreur: String? = null
@@ -354,7 +374,7 @@ class Telechargements(private val context: Context) {
                             val enfant = launch {
                                 resultat = telechargerSourateMaintenant(
                                     r, s, n, cleReseau = cleTout,
-                                    enPause = { pause = true; maj() },
+                                    enPause = { sans -> pause = true; sansConnexion = sans; maj() },
                                     surVerset = { versets.incrementAndGet(); pause = false; maj() },
                                 )
                             }
@@ -390,7 +410,7 @@ class Telechargements(private val context: Context) {
         sourate: Int,
         nbVersets: Int,
         cleReseau: String,
-        enPause: () -> Unit = {},
+        enPause: (sansConnexion: Boolean) -> Unit = {},
         surVerset: () -> Unit = {},
     ): Boolean {
         val cle = cleRecitation(r, sourate)
@@ -401,7 +421,9 @@ class Telechargements(private val context: Context) {
                 val f = r.fichier(context, sourate, v)
                 if (!(f.exists() && f.length() > 0)) {
                     val avant = (v - 1) / nbVersets.toFloat()
-                    avecReprise(cleReseau, enPause = { etat(cle, EtatTelechargement(avant, true, attenteWifi = true)); enPause() }) {
+                    avecReprise(cleReseau, enPause = { sans ->
+                        etat(cle, EtatTelechargement(avant, true, attenteWifi = true, sansConnexion = sans)); enPause(sans)
+                    }) {
                         etat(cle, EtatTelechargement(avant, true))
                         telechargerFichier(r.url(sourate, v), f, cleReseau) {}
                     }
@@ -422,12 +444,19 @@ class Telechargements(private val context: Context) {
         }
     }
 
-    /** Supprime une sourate (et l'arrête si elle est en route). Pendant « Toute la récitation », elle est sautée. */
+    /**
+     * Supprime une sourate, entière ou seulement commencée (et l'arrête si elle est en route).
+     * Pendant « Toute la récitation », elle est sautée.
+     */
     fun supprimerSourate(r: Recitateur, sourate: Int, nbVersets: Int) {
         taches[cleRecitation(r, sourate)]?.cancel()
         retirees[cleTout(r)]?.add(sourate)
         etat(cleRecitation(r, sourate), null)
-        (1..nbVersets).forEach { r.fichier(context, sourate, it).delete() }
+        (1..nbVersets).forEach {
+            val f = r.fichier(context, sourate, it)
+            f.delete()
+            File(f.path + ".part").delete()
+        }
         disqueChange()
     }
 
@@ -581,6 +610,36 @@ class Telechargements(private val context: Context) {
             val (a, b) = coefficients(r)
             val lettres = LETTRES.getOrElse(sourate - 1) { 0 }
             return (a * nbVersets + b * lettres).toLong().coerceAtLeast(nbVersets * 20_000L)
+        }
+
+        /**
+         * Le bilan d'un dossier de récitation ([fichiers] : nom → octets ; [sourates] : numéro, nombre de versets).
+         * Une sourate est complète quand tous ses versets (SSSVVV.mp3) sont là ; sinon, si elle a des versets ou un
+         * morceau de verset (`.part`), elle est « commencée », avec la place que ces fichiers prennent.
+         */
+        fun bilanRecitation(fichiers: Map<String, Long>, sourates: List<Pair<Int, Int>>): RecitationSurLeTelephone {
+            // Ce que chaque sourate occupe, fichiers entiers et morceaux compris.
+            val occupe = HashMap<Int, Long>()
+            for ((nom, taille) in fichiers) {
+                if (nom.length < 10 || !nom.substring(0, 6).all { it.isDigit() }) continue
+                if (!nom.endsWith(".mp3") && !nom.endsWith(".mp3.part")) continue
+                val s = nom.substring(0, 3).toInt()
+                occupe[s] = (occupe[s] ?: 0L) + taille
+            }
+            val completes = HashMap<Int, Long>()
+            val commencees = HashMap<Int, Long>()
+            for ((s, n) in sourates) {
+                var total = 0L
+                var complete = true
+                for (v in 1..n) {
+                    val t = fichiers["%03d%03d.mp3".format(s, v)]
+                    if (t == null || t <= 0L) { complete = false; break }
+                    total += t
+                }
+                if (complete) completes[s] = total
+                else occupe[s]?.takeIf { it > 0 }?.let { commencees[s] = it }
+            }
+            return RecitationSurLeTelephone(completes, commencees)
         }
 
         fun formaterTaille(octets: Long): String = when {

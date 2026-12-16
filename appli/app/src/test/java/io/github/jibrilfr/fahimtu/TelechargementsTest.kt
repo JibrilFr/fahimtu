@@ -25,4 +25,20 @@ class TelechargementsTest {
         // Abdul Basit en 192 kb/s pèse plus lourd qu'Al-Husary en 64 kb/s.
         assertTrue(Telechargements.tailleSourate(Recitateur.ABDUL_BASIT, 2, 286) > Telechargements.tailleSourate(Recitateur.HUSARY, 2, 286))
     }
+
+    @Test
+    fun `une sourate arrêtée en route compte comme commencée, avec sa place`() {
+        val fichiers = mapOf(
+            // Al-Fâtiha complète.
+            "001001.mp3" to 10L, "001002.mp3" to 10L, "001003.mp3" to 10L, "001004.mp3" to 10L,
+            "001005.mp3" to 10L, "001006.mp3" to 10L, "001007.mp3" to 10L,
+            // Al-Ikhlâs : deux versets sur quatre, et un morceau du troisième.
+            "112001.mp3" to 5L, "112002.mp3" to 6L, "112003.mp3.part" to 2L,
+            // Un fichier étranger ne compte pas.
+            "notes.txt" to 100L,
+        )
+        val bilan = Telechargements.bilanRecitation(fichiers, listOf(1 to 7, 112 to 4, 114 to 6))
+        assertEquals(mapOf(1 to 70L), bilan.completes)
+        assertEquals(mapOf(112 to 13L), bilan.commencees)
+    }
 }
