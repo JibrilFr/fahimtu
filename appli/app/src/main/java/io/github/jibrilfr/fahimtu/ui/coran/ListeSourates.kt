@@ -194,10 +194,12 @@ fun EcranSourates() {
                 bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current,
             ),
         ) {
-            // Ce que veulent dire le % et la petite icône des sourates téléchargées.
+            // Ce que veulent dire le % et la petite icône des sourates téléchargées. La ligne est toujours là, vide
+            // au besoin : si elle n'apparaissait qu'une fois les % calculés (ou la liste des téléchargements lue),
+            // la liste garderait la sourate 1 en haut et la légende resterait cachée au-dessus.
             val legendeTelechargees = telechargees.isNotEmpty()
-            if ((montrerPourcentages || legendeTelechargees) && requete.isBlank()) {
-                item(key = "explication") {
+            item(key = "explication") {
+                if ((montrerPourcentages || legendeTelechargees) && requete.isBlank()) {
                     Column(Modifier.padding(start = 4.dp, bottom = 8.dp)) {
                         if (montrerPourcentages) {
                             Text(
