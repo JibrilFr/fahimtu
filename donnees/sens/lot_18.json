@@ -55,7 +55,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Lemme tronqué dans le corpus (مَشَ) : la forme de dictionnaire est مَشَى, présent يَمْشِي."
+      "note": null,
+      "note_interne": "Lemme tronqué dans le corpus (مَشَ) : la forme de dictionnaire est مَشَى, présent يَمْشِي."
     },
     {
       "lemme": "أَيْن",
@@ -73,7 +74,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom → mot outil) : adverbe de lieu. أَيْنَ… ? « où ? » (6:22) ; أَيْنَمَا « où que » (2:115)."
+      "note": "أَيْنَ… ? « où ? » (6:22) ; أَيْنَمَا « où que » (2:115).",
+      "note_interne": "Catégorie corrigée (nom → mot outil) : adverbe de lieu."
     },
     {
       "lemme": "عادَ",
@@ -391,7 +393,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Lemme sans soukoun dans le corpus (جَنب). Pluriel جُنُوب : عَلَىٰ جُنُوبِهِمْ « (couchés) sur le côté » (3:191). En 39:56, فِي جَنْبِ اللَّهِ : « envers Allah »."
+      "note": "Pluriel جُنُوب : عَلَىٰ جُنُوبِهِمْ « (couchés) sur le côté » (3:191). En 39:56, فِي جَنْبِ اللَّهِ : « envers Allah ».",
+      "note_interne": "Lemme sans soukoun dans le corpus (جَنب)."
     },
     {
       "lemme": "كَفَّ",
@@ -444,7 +447,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "أَرْبَعُونَ / أَرْبَعِينَ « quarante » est rangé sous ce lemme (2:51, 5:26, 7:142, 46:15)."
+      "note": null,
+      "note_interne": "أَرْبَعُونَ / أَرْبَعِينَ « quarante » est rangé sous ce lemme (2:51, 5:26, 7:142, 46:15)."
     },
     {
       "lemme": "جَمِيل",
@@ -480,7 +484,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus donne le passif سِيقَ « il a été conduit » (39:71) ; l’actif سَاقَ (présent يَسُوقُ) est aussi employé : سُقْنَاهُ « Nous l’avons conduit » (7:57)."
+      "note": "L’actif سَاقَ (présent يَسُوقُ) est aussi employé : سُقْنَاهُ « Nous l’avons conduit » (7:57).",
+      "note_interne": "Le corpus donne le passif سِيقَ « il a été conduit » (39:71)"
     },
     {
       "lemme": "مُرِيب",
@@ -753,7 +758,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus donne أُصْلِي « je ferai brûler » (74:26). Toujours au présent-futur : نُصْلِيهِ نَارًا « Nous le ferons brûler dans un feu » (4:30)."
+      "note": "Toujours au présent-futur : نُصْلِيهِ نَارًا « Nous le ferons brûler dans un feu » (4:30).",
+      "note_interne": "Le corpus donne أُصْلِي « je ferai brûler » (74:26)."
     },
     {
       "lemme": "تَمَّ",
@@ -844,7 +850,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corpus donne l’impératif كَبِّرْ « proclame la grandeur » (74:3, 17:111). D’où le takbîr : dire « Allâhu akbar »."
+      "note": "D’où le takbîr : dire « Allâhu akbar ».",
+      "note_interne": "Le corpus donne l’impératif كَبِّرْ « proclame la grandeur » (74:3, 17:111)."
     },
     {
       "lemme": "مُتَقابِل",

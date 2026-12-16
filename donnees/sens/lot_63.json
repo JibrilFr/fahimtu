@@ -1037,7 +1037,8 @@
     "Hamidullah",
     "Kazimirski"
    ],
-   "note": "Mot à double sens : « quand la nuit survient » ou « quand elle se retire » (81:17). Les exégètes et Kazimirski donnent les deux."
+   "note": "Mot à double sens : « quand la nuit survient » ou « quand elle se retire » (81:17).",
+   "note_interne": "Les exégètes et Kazimirski donnent les deux."
   },
   {
    "lemme": "عِصَم",
@@ -1428,7 +1429,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Interjection : هَيْتَ لَكَ « viens ! » (12:23). Catégorie corrigée : interjection, pas un nom."
+   "note": "Interjection : هَيْتَ لَكَ « viens ! » (12:23).",
+   "note_interne": "Catégorie corrigée : interjection, pas un nom."
   },
   {
    "lemme": "وَصِيلَة",

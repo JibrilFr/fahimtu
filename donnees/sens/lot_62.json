@@ -293,7 +293,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Sens premier : plante odorante (basilic, myrte). En 55:12, les plantes aromatiques. En 56:89 فَرَوْحٌ وَرَيْحَانٌ, les commentateurs hésitent : parfum, subsistance ou bien-être ; Hamidullah traduit « grâce »."
+      "note": "Sens premier : plante odorante (basilic, myrte). En 55:12, les plantes aromatiques. En 56:89 فَرَوْحٌ وَرَيْحَانٌ, les commentateurs hésitent : parfum, subsistance ou bien-être.",
+      "note_interne": "Hamidullah traduit « grâce »."
     },
     {
       "lemme": "سَيْر",
@@ -806,7 +807,8 @@
         "Hamidullah",
         "recherche web : lectures coraniques"
       ],
-      "note": "Seulement en 77:33 : كَأَنَّهُ جِمَالَتٌ صُفْرٌ « comme des chameaux jaunes » (les étincelles de l'Enfer). جِمَالَة, pluriel de جَمَل. Une autre lecture (جُمَالَات) a fait dire « grosses cordes », d'où la glose QUL-fr."
+      "note": "Seulement en 77:33 : كَأَنَّهُ جِمَالَتٌ صُفْرٌ « comme des chameaux jaunes » (les étincelles de l'Enfer). جِمَالَة, pluriel de جَمَل. Une autre lecture (جُمَالَات) a fait dire « grosses cordes ».",
+      "note_interne": "d'où la glose QUL-fr."
     },
     {
       "lemme": "حَصَب",
@@ -875,7 +877,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 91:10 : وَقَدْ خَابَ مَن دَسَّاهَا « est perdu celui qui l'enfouit » (l'âme, en l'étouffant sous le péché). Hamidullah traduit « corrompt ». Forme II de دَسَّ (cacher sous terre)."
+      "note": "Seulement en 91:10 : وَقَدْ خَابَ مَن دَسَّاهَا « est perdu celui qui l'enfouit » (l'âme, en l'étouffant sous le péché). Forme II de دَسَّ (cacher sous terre).",
+      "note_interne": "Hamidullah traduit « corrompt »."
     },
     {
       "lemme": "راجِفَة",
@@ -1012,7 +1015,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 2:71 : la vache est لَا شِيَةَ فِيهَا « sans aucune tache », d'une couleur uniforme. QUL-fr et Hamidullah disent « infirmité », mais le mot désigne une marque d'une autre couleur (Kazimirski : racine وشي, tacheter, bigarrer)."
+      "note": "Seulement en 2:71 : la vache est لَا شِيَةَ فِيهَا « sans aucune tache », d'une couleur uniforme.",
+      "note_interne": "Kazimirski : racine وشي … QUL-fr et Hamidullah disent « infirmité », mais le mot désigne une marque d'une autre couleur (tacheter, bigarrer)."
     },
     {
       "lemme": "صَكَّتْ",
@@ -1458,7 +1462,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 55:35 : شُوَاظٌ مِّن نَّارٍ وَنُحَاسٌ « un jet de feu et du nuḥâs ». Le mot signifie « cuivre » ; ici les commentateurs hésitent entre cuivre fondu et fumée (QUL et Hamidullah : fumée)."
+      "note": "Seulement en 55:35 : شُوَاظٌ مِّن نَّارٍ وَنُحَاسٌ « un jet de feu et du nuḥâs ». Le mot signifie « cuivre » ; ici les commentateurs hésitent entre cuivre fondu et fumée.",
+      "note_interne": "QUL et Hamidullah : fumée"
     },
     {
       "lemme": "هَوْن",

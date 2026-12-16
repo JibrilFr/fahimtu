@@ -391,7 +391,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Toujours وَمَا نَحْنُ بِمَسْبُوقِينَ « Nous ne serons pas devancés » (56:60, 70:41), c.-à-d. rien ne peut empêcher Allah d'accomplir ce qu'Il veut. QUL-fr reformule."
+   "note": "Toujours وَمَا نَحْنُ بِمَسْبُوقِينَ « Nous ne serons pas devancés » (56:60, 70:41), c.-à-d. rien ne peut empêcher Allah d'accomplir ce qu'Il veut.",
+   "note_interne": "QUL-fr reformule."
   },
   {
    "lemme": "مُتَعَمِّد",
@@ -595,7 +596,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 48:29 : la pousse فَاسْتَغْلَظَ فَاسْتَوَىٰ عَلَىٰ سُوقِهِ « s'épaissit et se dresse sur sa tige ». QUL-fr « devient grande » est approximatif."
+   "note": "Seulement en 48:29 : la pousse فَاسْتَغْلَظَ فَاسْتَوَىٰ عَلَىٰ سُوقِهِ « s'épaissit et se dresse sur sa tige ».",
+   "note_interne": "QUL-fr « devient grande » est approximatif."
   },
   {
    "lemme": "الٓمٓر",
@@ -663,7 +665,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Lemme tronqué. Seulement en 72:14 : فَأُولَٰئِكَ تَحَرَّوْا رَشَدًا « ceux-là ont recherché la droiture » (paroles des djinns)."
+   "note": "Seulement en 72:14 : فَأُولَٰئِكَ تَحَرَّوْا رَشَدًا « ceux-là ont recherché la droiture » (paroles des djinns).",
+   "note_interne": "Lemme tronqué."
   },
   {
    "lemme": "تَزاوَرُ",
@@ -697,7 +700,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 2:273 : les pauvres que l'ignorant croit riches مِنَ التَّعَفُّفِ « à cause de leur retenue » (ils ne mendient pas). QUL « abstinence » est approximatif."
+   "note": "Seulement en 2:273 : les pauvres que l'ignorant croit riches مِنَ التَّعَفُّفِ « à cause de leur retenue » (ils ne mendient pas).",
+   "note_interne": "QUL « abstinence » est approximatif."
   },
   {
    "lemme": "تَكْبِير",
@@ -1005,7 +1009,8 @@
     "Hamidullah",
     "Kazimirski"
    ],
-   "note": "Pluriel de صِيصِيَة (« corne », d'où « place forte »), seule forme du Coran. Seulement en 33:26 : Allah fit descendre de leurs forteresses les gens du Livre alliés aux coalisés (Banoû Qourayza). Le corpus le marque à tort « singulier »."
+   "note": "Pluriel de صِيصِيَة (« corne », d'où « place forte »), seule forme du Coran. Seulement en 33:26 : Allah fit descendre de leurs forteresses les gens du Livre alliés aux coalisés (Banoû Qourayza).",
+   "note_interne": "Le corpus le marque à tort « singulier »."
   },
   {
    "lemme": "طاغِيَة",
@@ -1142,7 +1147,8 @@
     "Hamidullah",
     "Kazimirski"
    ],
-   "note": "Pluriel de قَرْء, seulement en 2:228 : la divorcée attend ثَلَاثَةَ قُرُوءٍ « trois cycles » (son ‘idda). Le mot désigne soit les menstrues (Hamidullah, écoles hanafite et hanbalite), soit les périodes de pureté entre elles (écoles malikite et chafiite) ; Kazimirski donne les deux sens."
+   "note": "Pluriel de قَرْء, seulement en 2:228 : la divorcée attend ثَلَاثَةَ قُرُوءٍ « trois cycles » (son ‘idda). Le mot désigne soit les menstrues (écoles hanafite et hanbalite), soit les périodes de pureté entre elles (écoles malikite et chafiite).",
+   "note_interne": "Hamidullah … Kazimirski donne les deux sens."
   },
   {
    "lemme": "كَواعِب",
@@ -1159,7 +1165,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Pluriel de كَاعِب, seule forme du Coran. Seulement en 78:33 : وَكَوَاعِبَ أَتْرَابًا « des jeunes filles (aux seins arrondis), d'égale jeunesse », compagnes du Paradis. QUL-en « splendid companions » atténue."
+   "note": "Pluriel de كَاعِب, seule forme du Coran. Seulement en 78:33 : وَكَوَاعِبَ أَتْرَابًا « des jeunes filles (aux seins arrondis), d'égale jeunesse », compagnes du Paradis.",
+   "note_interne": "QUL-en « splendid companions » atténue."
   },
   {
    "lemme": "لَمّ",
@@ -1347,7 +1354,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 35:35 : دَارَ الْمُقَامَةِ « la Demeure du séjour permanent », le Paradis. QUL-fr « stabilité sans transfert » est une paraphrase."
+   "note": "Seulement en 35:35 : دَارَ الْمُقَامَةِ « la Demeure du séjour permanent », le Paradis.",
+   "note_interne": "QUL-fr « stabilité sans transfert » est une paraphrase."
   },
   {
    "lemme": "مُنادِي",
@@ -1398,7 +1406,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 41:16 : فِي أَيَّامٍ نَّحِسَاتٍ « en des jours néfastes » (le châtiment des ‘Âd). QUL traduit par un nom (« misères »). Même racine que نَحْس « malheur » (54:19)."
+   "note": "Seulement en 41:16 : فِي أَيَّامٍ نَّحِسَاتٍ « en des jours néfastes » (le châtiment des ‘Âd). Même racine que نَحْس « malheur » (54:19).",
+   "note_interne": "QUL traduit par un nom (« misères »)."
   },
   {
    "lemme": "نَفاد",
@@ -1449,7 +1458,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 9:121 : وَلَا يَقْطَعُونَ وَادِيًا « ils ne traversent aucune vallée » (sans que ce soit inscrit à leur actif). Même mot que وَادٍ, compté à part par le corpus."
+   "note": "Seulement en 9:121 : وَلَا يَقْطَعُونَ وَادِيًا « ils ne traversent aucune vallée » (sans que ce soit inscrit à leur actif).",
+   "note_interne": "Même mot que وَادٍ par le corpus."
   },
   {
    "lemme": "وَكَزَ",
@@ -1500,7 +1510,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Lemme tronqué. Seulement en 68:18 : وَلَا يَسْتَثْنُونَ « sans faire de réserve », c.-à-d. sans dire « si Allah le veut » (les gens du jardin)."
+   "note": "Seulement en 68:18 : وَلَا يَسْتَثْنُونَ « sans faire de réserve », c.-à-d. sans dire « si Allah le veut » (les gens du jardin).",
+   "note_interne": "Lemme tronqué."
   },
   {
    "lemme": "يَفْتُرُ",
@@ -1534,7 +1545,8 @@
     "QUL-en",
     "Hamidullah"
    ],
-   "note": "Seulement en 68:51 : لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ « (peu s'en faut qu'ils) te fassent trébucher par leurs regards » (regards haineux, ou mauvais œil). Hamidullah « transpercer » interprète."
+   "note": "Seulement en 68:51 : لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ « (peu s'en faut qu'ils) te fassent trébucher par leurs regards » (regards haineux, ou mauvais œil).",
+   "note_interne": "Hamidullah « transpercer » interprète."
   }
  ],
  "racines": [

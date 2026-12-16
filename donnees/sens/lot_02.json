@@ -217,7 +217,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom → mot outil) : toujours suivi d’un complément, comme كُلّ. Formes : ذُو, ذِي, ذَا ; fém. ذَات ; pl. أُولُو, أُولِي « doués de »."
+      "note": "Formes : ذُو, ذِي, ذَا ; fém. ذَات ; pl. أُولُو, أُولِي « doués de ».",
+      "note_interne": "Catégorie corrigée (nom → mot outil) : toujours suivi d’un complément, comme كُلّ."
     },
     {
       "lemme": "هَدَى",
@@ -362,7 +363,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout au pluriel (بَنُو, بَنِي, بَنِين) : بَنِيٓ إِسْرَٰٓءِيلَ « les Enfants d’Israël ». يَا بُنَيَّ : « ô mon fils ». Le singulier ابْن est compté à part."
+      "note": "Surtout au pluriel (بَنُو, بَنِي, بَنِين) : بَنِيٓ إِسْرَٰٓءِيلَ « les Enfants d’Israël ». يَا بُنَيَّ : « ô mon fils ».",
+      "note_interne": "Le singulier ابْن est compté à part."
     },
     {
       "lemme": "ذِكْر",
@@ -626,7 +628,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "يَا أَبَتِ : « ô mon père ». Le pluriel آبَاء (pères, ancêtres) est compté à part."
+      "note": "يَا أَبَتِ : « ô mon père ».",
+      "note_interne": "Le pluriel آبَاء (pères, ancêtres) est compté à part."
     },
     {
       "lemme": "أَنذَرَ",
@@ -711,7 +714,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Attire l’attention, souvent devant إِنَّ. Le « sans doute » de QUL-fr veut dire ici « sans aucun doute »."
+      "note": "Attire l’attention, souvent devant إِنَّ.",
+      "note_interne": "Le « sans doute » de QUL-fr veut dire ici « sans aucun doute »."
     },
     {
       "lemme": "رَضِيَ",
@@ -862,7 +866,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le « don charitable » de QUL-fr est approximatif : c’est l’aumône obligatoire."
+      "note": null,
+      "note_interne": "Le « don charitable » de QUL-fr est approximatif : c’est l’aumône obligatoire."
     },
     {
       "lemme": "نَفَعَ",
@@ -948,7 +953,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Réussir au sens du salut ; « être victorieux » (QUL-fr) est trop étroit."
+      "note": "Réussir au sens du salut.",
+      "note_interne": "QUL-fr … « être victorieux » est trop étroit."
     },
     {
       "lemme": "لُوط",
