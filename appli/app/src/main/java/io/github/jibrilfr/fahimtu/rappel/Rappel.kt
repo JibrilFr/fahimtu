@@ -8,7 +8,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -16,6 +18,7 @@ import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.appli
 import io.github.jibrilfr.fahimtu.revision.Jour
+import io.github.jibrilfr.fahimtu.ui.nombre
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -69,9 +72,35 @@ object Rappel {
         context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(canal)
     }
 
-    fun notificationsPermises(context: Context): Boolean =
-        Build.VERSION.SDK_INT < 33 ||
+    /**
+     * Le rappel peut-il vraiment s'afficher ? Permission accordée (Android 13 et plus), notifications de l'appli
+     * allumées, et canal « Rappel quotidien » pas coupé dans les réglages du téléphone.
+     */
+    fun notificationsPermises(context: Context): Boolean {
+        val permission = Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!permission || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        val canal = context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CANAL)
+        return canal == null || canal.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    /** Ouvre les réglages de notifications de l'appli, dans les réglages du téléphone. */
+    fun ouvrirReglages(context: Context) {
+        val notifications = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(notifications)
+        } catch (_: Exception) {
+            try {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            } catch (_: Exception) {
+            }
+        }
+    }
 
     internal fun notifier(context: Context) {
         val app = context.appli
@@ -82,11 +111,14 @@ object Rappel {
         if (aujourdhui in app.progression.joursActifs.value) return
         if (!notificationsPermises(context)) return
         val aReviser = app.progression.cartes.value.values.count { it.aReviser(aujourdhui) }
-        val texte = if (aReviser > 0) "$aReviser mots à revoir, et de nouveaux mots à découvrir."
+        val texte = if (aReviser > 0) "${nombre(aReviser, "mot")} à revoir, et de nouveaux mots à découvrir."
         else "De nouveaux mots t'attendent."
         creerCanal(context)
+        // Comme un toucher sur l'icône de l'appli : ramène l'appli déjà ouverte, sans en ouvrir une deuxième copie.
         val ouvrir = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            context, 0,
+            Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notif = NotificationCompat.Builder(context, CANAL)
