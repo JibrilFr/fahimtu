@@ -281,16 +281,37 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
     private var clip: ExoPlayer? = null
 
     /**
+     * Change à chaque arrêt des sons courts : un mot demandé juste avant qu'on quitte l'appli (minutage encore en
+     * cours de lecture) ne démarre pas une fois l'appli en arrière-plan.
+     */
+    private var generationSons = 0
+
+    /**
+     * Coupe tout de suite les sons courts (mot, mot découpé dans le verset, lettre de l'alphabet). Appelé quand on
+     * quitte l'appli : ce ne sont pas des médias, ils ne continuent pas en arrière-plan. La récitation, elle, continue
+     * (son service et sa notification la gardent en vie).
+     */
+    fun arreterSonsCourts() {
+        generationSons++
+        clip?.stop()
+        runCatching { motJoue?.release() }
+        motJoue = null
+    }
+
+    /**
      * Joue un seul mot du verset, découpé dans la récitation grâce au minutage mot par mot :
      * on entend le mot exactement comme dans le verset (et pas sa forme de base).
      */
     suspend fun jouerMotDuVerset(ref: Reference, recitateur: Recitateur): EcouteMot {
         val position = ref.position ?: return EcouteMot.SANS_MINUTAGE
         val cle = recitateur.minutage ?: return EcouteMot.SANS_MINUTAGE
+        val generation = generationSons
         val temps = withContext(Dispatchers.IO) { base.minutage(cle, ref.sourate)[ref.verset] }
             ?.mots?.firstOrNull { it.first == position } ?: return EcouteMot.SANS_MINUTAGE
         val f = recitateur.fichier(context, ref.sourate, ref.verset).takeIf { it.exists() && it.length() > 0 }
         if (f == null && !enLigne()) return EcouteMot.HORS_CONNEXION
+        // L'appli a été quittée pendant la lecture du minutage : on ne joue plus rien.
+        if (generation != generationSons) return EcouteMot.LANCEE
         if (_etat.value?.enLecture == true) pause()
         runCatching { motJoue?.release() }
         val j = clip ?: creerJoueur(focus = false).also { clip = it }

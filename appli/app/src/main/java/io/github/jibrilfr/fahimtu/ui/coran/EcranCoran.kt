@@ -59,6 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -67,15 +68,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -135,6 +141,16 @@ private class Bornes {
     var ecran: Rect? = null
     val versets = HashMap<Int, Rect>()
     val mots = HashMap<Pair<Int, Int>, Rect>()
+    /**
+     * Tous les mots affichés, avec leur place (suivie en direct par Compose, sans calcul pendant le défilement) :
+     * pour retrouver le mot touché à travers le voile de la fiche.
+     */
+    val placesMots = HashMap<Pair<Int, Int>, Pair<LayoutCoordinates, MotCoran>>()
+
+    /** Le mot affiché au point [p] (pixels de la fenêtre), s'il y en a un. */
+    fun motA(p: Offset): MotCoran? = placesMots.values.firstOrNull { (place, _) ->
+        place.isAttached && place.boundsInWindow().contains(p)
+    }?.second
 }
 
 /** Le verset qui est en haut de la zone de lecture (juste sous l'en-tête compact) ; 0 = en-tête de la sourate. */
@@ -274,6 +290,13 @@ fun EcranCoran() {
     // il n'y avait plus ni retour, ni titre, ni bouton Lecture.
     val seuilEntete = with(densite) { 48.dp.toPx() }
     val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 || liste.firstVisibleItemScrollOffset > seuilEntete } }
+    // La fiche en aperçu demande quel mot est sous le doigt : un mot caché sous l'en-tête compact ne compte pas.
+    val enteteCacheMaj by rememberUpdatedState(enteteCache)
+    DisposableEffect(bornes) {
+        val motSous: (Offset) -> MotCoran? = { p -> if (enteteCacheMaj && p.y < zoneHautFenetre()) null else bornes.motA(p) }
+        ZoneLecture.motSous = motSous
+        onDispose { if (ZoneLecture.motSous === motSous) ZoneLecture.motSous = null }
+    }
     val versetsLongs = infos.nbVersets > VERSETS_POUR_SAUT
     Box(Modifier.fillMaxSize().onGloballyPositioned { bornes.ecran = Rect(it.positionInWindow(), it.size.toSize()) }) {
     LazyColumn(
@@ -440,6 +463,10 @@ private fun Verset(
         textDirection = TextDirection.Rtl, color = c.onSurface)
     val forme = RoundedCornerShape(12.dp)
     val sourate = mots.firstOrNull()?.reference?.sourate ?: 0
+    // Le verset quitte l'écran : ses mots ne peuvent plus être touchés.
+    DisposableEffect(numero, mots) {
+        onDispose { mots.forEach { bornes.placesMots.remove(numero to (it.reference.position ?: 0)) } }
+    }
 
     @Composable
     fun Mot(m: MotCoran) {
@@ -460,6 +487,8 @@ private fun Verset(
             modifier = Modifier
                 // On ne suit la place que des mots qui comptent : le mot récité et le mot ouvert.
                 .then(if (enCours || estOuvert) Modifier.onGloballyPositioned { bornes.mots[numero to pos] = Rect(it.positionInWindow(), it.size.toSize()) } else Modifier)
+                // Pour tous les mots, une seule fois : la place reste à jour d'elle-même (le mot touché sous la fiche).
+                .onPlaced { bornes.placesMots[numero to pos] = it to m }
                 .clip(forme).background(fond)
                 .then(if (estOuvert) Modifier.border(2.dp, c.primary, forme) else Modifier)
                 .semantics {
