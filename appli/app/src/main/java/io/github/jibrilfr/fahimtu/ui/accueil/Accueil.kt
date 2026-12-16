@@ -270,7 +270,9 @@ private fun BandeauTelechargement() {
     ) {
         androidx.compose.material3.CircularProgressIndicator(progress = { avancement }, modifier = Modifier.size(20.dp), strokeWidth = 3.dp)
         Spacer(Modifier.width(12.dp))
-        Text("Téléchargement des sons… ${(avancement * 100).roundToInt()} %", style = MaterialTheme.typography.bodyMedium)
+        val texte = if (enCours.all { it.attenteWifi }) "Sons en attente du Wi-Fi"
+            else "Téléchargement des sons… ${(avancement * 100).roundToInt()} %"
+        Text(texte, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
