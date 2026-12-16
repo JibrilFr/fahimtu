@@ -161,7 +161,7 @@ Une barre en bas de l'écran, **5 onglets au maximum** (recommandation Android) 
 |---|---|
 | **Accueil** | Révision du jour, nouveaux mots du jour, progression vers l'objectif. Icône d'accès aux **Réglages**. |
 | **Jeux** | Tous les jeux (voir [§8](#8-onglet-jeux)) |
-| **Mots** | Le dictionnaire : liste, filtres, fiches, Ma liste (mots gardés) |
+| **Mots** | Le dictionnaire : liste, filtres, fiches, Mots gardés |
 | **Coran** | Lecture, traductions, audio, mots qu'on peut toucher |
 | **Alphabet** | Apprendre à lire. **Visible seulement si activé** dans l'onboarding ou les réglages. |
 
@@ -169,7 +169,7 @@ Ceux qui savent lire l'arabe ne voient que 4 onglets. **L'alphabet ne se mélang
 
 **Par rapport à Muzzlimin :** leur onglet Mots est coupé en « Mon carnet » et « Jouer ». Chez nous, c'est réparti sur 3 onglets :
 - **Accueil** : ce qu'il y a à faire aujourd'hui (révision du jour, nouveaux mots, progression) ;
-- **Mots** : le carnet et le dictionnaire (tous les mots, statuts, Ma liste, recherche) ;
+- **Mots** : le carnet et le dictionnaire (tous les mots, statuts, Mots gardés, recherche) ;
 - **Jeux** : jouer.
 
 Les jeux gardent leur propre onglet parce qu'ils sont le cœur de l'appli.
@@ -215,15 +215,15 @@ Ce sont deux activités différentes, avec chacune son bloc sur l'Accueil :
 | Si on ne le fait pas | Rien ne s'accumule : les mots non vus restent simplement en tête de la file | Les révisions restent à faire et **s'additionnent**, comme dans toute appli de révision espacée |
 | Ensuite | Le mot vu passe « En cours » et entre dans la révision | L'intervalle s'allonge si on a su, raccourcit si on n'a pas su |
 
-### Ma liste et la file des nouveaux mots (décidé le 15/12/2026)
+### Les Mots gardés et la file des nouveaux mots (décidé le 15/12/2026)
 
-- **« Garder »** (un marque-page, dans la fiche et dans l'aperçu du Coran) range le mot dans **Ma liste**.
-- **Ma liste ne se vide jamais.** On la retrouve dans l'onglet Mots (filtre « Ma liste »), avec la date où chaque mot a été gardé et son statut.
+- **« Garder »** (un marque-page, dans la fiche et dans l'aperçu du Coran) range le mot dans les **Mots gardés**.
+- **Les Mots gardés ne se vident jamais.** On les retrouve dans l'onglet Mots (filtre « Mots gardés »), avec la date où chaque mot a été gardé et son statut.
 - **Les mots gardés passent avant tous les autres** dans la file des nouveaux mots, dans l'ordre où on les a gardés. Ensuite, le parcours reprend par fréquence.
   - On les apprend à la prochaine séance de nouveaux mots : le soir même si on en lance une, sinon le lendemain.
-- **Il n'y a pas de liste du jour figée**, donc rien ne disparaît à minuit. L'Accueil montre simplement les prochains mots de la file, avec un marque-page sur ceux de Ma liste.
+- **Il n'y a pas de liste du jour figée**, donc rien ne disparaît à minuit. L'Accueil montre simplement les prochains mots de la file, avec un marque-page sur ceux des Mots gardés.
 - **La journée se termine à 4 h du matin** (comme Anki), pas à minuit : une séance tard le soir compte pour la même journée.
-- Sur un mot déjà en cours ou su, « Garder » le range juste dans Ma liste, sans changer sa révision.
+- Sur un mot déjà en cours ou su, « Garder » le range juste dans les Mots gardés, sans changer sa révision.
 - **« Garder » remplace l'étoile Favori** : un seul bouton, une seule liste.
 - Écartés :
   - **« Apprendre aujourd'hui »** : un mot ajouté le soir pour le lendemain se perdait dans la liste du jour, et rien ne gardait la trace des mots choisis.
@@ -248,7 +248,7 @@ Ce sont deux activités différentes, avec chacune son bloc sur l'Accueil :
 | **Nouveau** | Pas encore présenté |
 | **En cours** | En apprentissage, revient en révision |
 | **Su** | Attribué **automatiquement** après plusieurs bonnes réponses espacées dans le temps |
-| **Gardé** | Dans Ma liste (marque-page), indépendamment du statut |
+| **Gardé** | Dans les Mots gardés (marque-page), indépendamment du statut |
 
 Chaque mot affiche aussi une **petite jauge de maîtrise**.
 
@@ -256,7 +256,7 @@ Chaque mot affiche aussi une **petite jauge de maîtrise**.
 
 | Bouton | Effet | Où |
 |---|---|---|
-| **Garder** | Range le mot dans **Ma liste** (marque-page). Un mot nouveau passe en tête de la file des nouveaux mots. N'ouvre aucune page. Un second appui le retire. | Partout où le mot apparaît : fiche, aperçu dans le Coran, verso des cartes |
+| **Garder** | Range le mot dans les **Mots gardés** (marque-page). Un mot nouveau passe en tête de la file des nouveaux mots. N'ouvre aucune page. Un second appui le retire. | Partout où le mot apparaît : fiche, aperçu dans le Coran, verso des cartes |
 | **Je le connais déjà** | Retire le mot du parcours et le marque « Su » (utile pour salât, jannah…) | Fiche du mot, première présentation, verso des cartes |
 | **Su / Pas su** | Réponse pendant les cartes : décide quand le mot revient | Cartes, révision |
 
@@ -269,10 +269,10 @@ Validé le 15/12/2026, de haut en bas :
 | Élément | Contenu | Au toucher |
 |---|---|---|
 | En-tête | Titre « Accueil », **série discrète** (« 6 jours de suite »), icône Réglages | Icône : **Réglages** |
-| Progression | « Tu comprends 57 % des mots du Coran », indicateur ondulé, « Objectif 80 % : encore 364 mots » | Écran **« Ma progression »** : paliers 80/90/95 %, nombre de mots sus, en cours et à venir, Ma liste |
+| Progression | « Tu comprends 57 % des mots du Coran », indicateur ondulé, « Objectif 80 % : encore 364 mots » | Écran **« Ma progression »** : paliers 80/90/95 %, nombre de mots sus, en cours et à venir, Mots gardés |
 | **Séance du jour** (bouton principal) | « 18 à revoir · 10 nouveaux · environ 7 min » | Lance la séance : **d'abord les révisions, puis les nouveaux mots**. On peut s'arrêter à tout moment. |
 | Liens discrets sous le bouton | « Seulement réviser » · « Seulement apprendre » | Ne fait qu'une des deux parties |
-| Prochains nouveaux mots | Les prochains mots de la file, ceux de Ma liste d'abord (avec un marque-page), et l'objectif du jour (ex. 4 / 10) | Un mot : **sa fiche** |
+| Prochains nouveaux mots | Les prochains mots de la file, ceux des Mots gardés d'abord (avec un marque-page), et l'objectif du jour (ex. 4 / 10) | Un mot : **sa fiche** |
 
 **En fin de séance :** « Séance terminée · Encore 5 mots ? ». L'objectif du jour n'est pas une limite.
 
@@ -295,8 +295,8 @@ Validé le 15/12/2026, de haut en bas :
 | Élément | Contenu | Au toucher |
 |---|---|---|
 | Recherche | En arabe, en français ou en phonétique. **Cherche toujours dans tout le dictionnaire.** | Un résultat : sa fiche |
-| Sélecteur | **« Mes mots »** (par défaut : sus, en cours et gardés) · **« Ma liste »** (seulement les mots gardés) · **« Tous les mots »** (les ~2 000, y compris ceux pas encore vus, avec la pastille « Nouveau ») | Change la liste affichée |
-| Compteurs | « Sus 100 » · « En cours 40 » · « Ma liste 5 » | Filtre la liste sur ce statut |
+| Sélecteur | **« Mes mots »** (par défaut : sus, en cours et gardés) · **« Mots gardés »** (seulement les mots gardés) · **« Tous les mots »** (les ~2 000, y compris ceux pas encore vus, avec la pastille « Nouveau ») | Change la liste affichée |
+| Compteurs | « Sus 100 » · « En cours 40 » · « Mots gardés 5 » | Filtre la liste sur ce statut |
 | Leçon « Les petits mots collés » | Toujours accessible : و et, بِ par, ال le… et les pronoms collés | Ouvre la leçon |
 | Filtres | Catégorie (noms, verbes, mots outils, noms propres) · Thème (animaux, nature, corps, au-delà, objets…) · Statut | — |
 | Liste | Triée **par fréquence** par défaut. Chaque ligne : l'arabe, le sens, la pastille de statut, la jauge de maîtrise. | Un mot : **sa fiche complète**, la même que depuis le Coran |
@@ -343,7 +343,7 @@ Validé le 15/12/2026, de haut en bas :
 ## 8. Onglet Jeux
 
 **Écran (validé le 15/12/2026) :**
-- **En haut :** « Avec : Mes mots ▾ » (Mes mots, Ma liste, un thème ou une catégorie, comme le « Avec quels mots ? » de Muzzlimin), et le nombre de questions, 10 ou 20.
+- **En haut :** « Avec : Mes mots ▾ » (Mes mots, Mots gardés, un thème ou une catégorie, comme le « Avec quels mots ? » de Muzzlimin), et le nombre de questions, 10 ou 20.
 - **Puis une tuile par jeu.** Toucher une tuile lance la partie tout de suite.
 - Un jeu indisponible est **grisé avec sa raison** : pack son absent pour Écoute, module désactivé pour Pluriels et Formes.
 - **Fin de partie :** le score, les mots ratés (chacun ouvre sa fiche) et « Rejouer ».
@@ -491,7 +491,7 @@ Validé le 15/12/2026. Des groupes arrondis, comme dans Essentials :
 **Couche « verre » :** fonds translucides et flous plutôt qu'aplats de couleur. Les **formes** viennent de l'appli **Essentials** (Sameera W., open source, licence MIT : [github.com/sameerasw/essentials](https://github.com/sameerasw/essentials)), **pas son flou**.
 
 Comment Essentials fait (lu dans son code) :
-- La **barre du bas est une barre flottante** en forme de pilule, avec une **pastille qui glisse** sous l'onglet actif et un libellé qui apparaît en animation. Un bouton rond séparé (recherche) est posé à côté.
+- La **barre du bas est une barre flottante** en forme de pilule, avec une **pastille qui glisse** sous l'onglet actif et le nom sous chaque icône (décidé le 16/12/2026). Un bouton rond séparé (recherche) est posé à côté.
 - Son flou n'est pas un flou de la barre elle-même : c'est **le contenu de l'écran qui est flouté progressivement vers le bas** (`Modifier.blur` natif avec un rayon en dégradé), vu à travers une barre translucide à 60 %. Même principe en haut.
 - **Le flou est coupé** en mode économie d'énergie, sur les appareils où il pose problème, et via un réglage. La barre redevient alors opaque.
 
@@ -505,7 +505,7 @@ Ce qu'on reprend :
 
 | Élément | Choix |
 |---|---|
-| Barre du bas | **Barre flottante en pilule**, en **verre dépoli** (flou de ce qui passe derrière), pastille glissante sous l'onglet actif. Onglets uniquement, pas de bouton à part. |
+| Barre du bas | **Barre flottante en pilule**, en **verre dépoli** (flou de ce qui passe derrière), pastille glissante sous l'onglet actif, nom sous chaque icône (masquable dans les réglages, décidé le 16/12/2026). Onglets uniquement, pas de bouton à part. |
 | Bords de l'écran | **Nets.** Pas de flou progressif (rejeté). |
 | Listes et réglages | **Groupes arrondis** avec séparateurs fins (comme les réglages d'Essentials), icônes dans des carrés arrondis colorés |
 | Cartes et tuiles de jeux | Grands coins arrondis, formes Material 3 Expressive |
@@ -546,8 +546,8 @@ Palette par défaut : **Or** (recommandée, à confirmer).
 
 Principe : **chaque action montre son effet**, sans long texte d'explication.
 
-- **Animation de l'effet.** « Garder » : le marque-page se remplit et le mot glisse vers l'icône Mots, qui affiche **+1**.
-- **Message bref avec « Annuler ».** « Gardé dans ta liste · Annuler ». On annule au lieu de demander « Es-tu sûr ? ».
+- **Animation de l'effet** (revu le 16/12/2026). « Garder » : le marque-page se remplit avec un petit rebond et une légère vibration. Si la barre du bas est visible, le mot arabe s'envole vers l'onglet Mots ; si elle est cachée (fiche, Coran, liste), une mini-pilule en verre avec l'icône Mots apparaît à la place exacte de l'onglet, le mot y plonge, puis elle s'efface (elle ne bloque aucun toucher). En séance et en jeu : seulement le rebond et la vibration. Partout : une **pastille à chiffre** sur l'onglet Mots (nombre de mots gardés pas encore regardés), qui reste jusqu'à ce qu'on ouvre les Mots gardés.
+- **Message bref avec « Annuler ».** « Gardé · Voir » (et « Annuler » juste après). On annule au lieu de demander « Es-tu sûr ? ».
 - **Statut toujours visible.** Pastille (Nouveau / En cours / Su) et jauge de maîtrise sur chaque mot.
 - **Une seule astuce la première fois.** Une bulle pointe vers un bouton au premier usage, puis ne revient plus.
 - **L'arabe d'abord.** Grande police arabe, réglable, toujours vocalisée.
@@ -770,6 +770,26 @@ Toutes les phases sont codées, de 0 à 6. La phase 7 est préparée (README, cr
 - **APK pour l'ami (GitHub Actions, clé de signature) :** reporté à la phase 7.
 - **Récitateur par défaut : Alafasy** (décidé le 16/12/2026). **Dépôt des sons : `JibrilFr/fahimtu-audio`**, public, créé le 16/12/2026.
 - **GitHub :** une branche et une pull request par étape. Claude fusionne lui-même chaque PR, **sans supprimer la branche**. Les branches inutiles seront supprimées au moment de la publication.
+
+### Décisions après l'audit de tous les écrans (16/12/2026)
+
+L'audit complet est dans `docs/audit-ecrans.md`. L'utilisateur a tranché ces choix :
+
+- **Barre du bas :** le **nom est affiché sous chaque icône**, tout le temps ; la capsule glisse derrière l'onglet choisi, rien ne bouge. Un réglage (apparence, activé par défaut) permet de **masquer les noms** pour n'avoir que les icônes.
+- **Onglet Alphabet :** son réglage passe dans « Mon apprentissage » (plus dans « Avancé ») ; l'Accueil propose l'Alphabet par un petit message à ceux qui ont dit ne pas lire l'arabe.
+- **« Tu comprends X % » :** chaque mot compte selon sa **jauge de maîtrise** (stabilité / 21 jours), pondérée par sa fréquence dans le Coran : un mot tout juste su compte un peu, un mot « su » compte en entier, un mot raté retombe presque à zéro. Le chiffre bouge dès la première séance.
+- **Double barre de progression** sur l'Accueil : derrière, en couleur d'accent transparente (~35 %), les mots **vus** ; devant, pleine, ce que tu **comprends**. Petite légende « ● Compris X % · ● Vus Y % », repère de l'objectif sur la barre. La pastille « N mots sus » quitte l'Accueil (le détail reste dans Ma progression).
+- **Couleurs :** la troisième couleur (tertiaire) de la palette **Or** était un bleu-vert qui jurait ; elle devient un **cuivre / terre cuite**. L'Émeraude garde son or. Le vert des bonnes réponses reste vert partout.
+- **Première séance :** on **mélange** dès le premier groupe des mots courants qui ont un son avec 2 petits mots collés ; la leçon des petits mots peut être passée.
+- **Question « Quel mot arabe veut dire cela ? » :** la **phonétique sous chaque choix arabe** (selon le réglage Phonétique) et un **bouton son à droite** de chaque choix quand le pack est installé ; la question reste pour tous les mots.
+- **Couleurs de nature des mots :** gardées, mais accordées à chaque palette, **sans rouge**, expliquées par une pastille dans le menu Nature ; le mot reste en couleur neutre pendant la séance.
+- **Nom unique : « Mots gardés »** partout (plus « Ma liste »).
+- **Écran de choix des Jeux :** en haut, une **puce « Avec : Mes mots ▾ »** qui ouvre un panneau avec les trois choix et leurs descriptions ; titre « Choisis un jeu ».
+- **« Garder » :** voir l'animation décrite au §12 (mini-pilule, pastille à chiffre).
+- **Leçons d'alphabet :** validée toute seule à **6/6** ; en dessous, l'écran de fin propose « Recommencer » (principal), « Revoir la leçon » et « Valider quand même ». Sur le premier écran d'une leçon, « Je connais déjà ces lettres » la marque comme faite. **Appui long** sur une leçon dans la grille : le reste de l'écran devient flou, la leçon se soulève, un petit menu propose « Marquer comme faite » ou « Marquer à refaire ».
+- **Prononciation dans l'Alphabet :** suit le réglage Phonétique (écriture « française » par défaut : « dj », « h »).
+- **Fiche d'un mot :** presque opaque (90 à 95 %) ; le verre reste pour la barre du bas et la barre de lecture.
+- **Récitation :** comme une appli de musique : elle continue appli quittée, avec une notification Pause / Arrêter (et sur l'écran verrouillé), et se met en pause pendant un appel.
 
 ---
 
@@ -1150,7 +1170,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 - **Autre option :** ne compter que les mots « Su ». Le chiffre monterait beaucoup plus lentement.
 
 #### 3. La leçon « Les petits mots collés »
-- **Choix :** une leçon à lire, proposée en haut de l'Accueil tant qu'elle n'est pas faite. Elle présente 9 préfixes (وَ, فَ, بِ, لِ, كَ, سَ, ال, أَ, يَا) et 7 pronoms collés, avec les explications de `donnees/morceaux.json`. Le bouton « J'ai compris » la marque comme faite. Les 11 pronoms qui comptent comme des mots (ـهُ, ـهُمْ, ـكُمْ…) passent en tête de la file des nouveaux mots, juste après Ma liste.
+- **Choix :** une leçon à lire, proposée en haut de l'Accueil tant qu'elle n'est pas faite. Elle présente 9 préfixes (وَ, فَ, بِ, لِ, كَ, سَ, ال, أَ, يَا) et 7 pronoms collés, avec les explications de `donnees/morceaux.json`. Le bouton « J'ai compris » la marque comme faite. Les 11 pronoms qui comptent comme des mots (ـهُ, ـهُمْ, ـكُمْ…) passent en tête de la file des nouveaux mots, juste après les Mots gardés.
 - **Autre option :** des exercices sur les préfixes. Prévu avec les jeux (phase 2) si on le veut.
 
 #### 4. Le petit quiz des nouveaux mots

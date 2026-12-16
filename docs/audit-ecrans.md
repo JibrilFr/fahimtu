@@ -759,6 +759,8 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 
 ## Questions pour toi
 
+> **Toutes tranchées le 16/12/2026** : les décisions sont dans le cahier des charges (§16, « Décisions après l'audit »). En plus : la troisième couleur de la palette Or (bleu-vert) passe en cuivre.
+
 Seulement les vrais choix de goût ou de direction. Pour chacun, une recommandation claire ; si tu ne dis rien, on part sur la recommandation.
 
 1. **Barre du bas : comment garder les icônes à la même place ?** Aujourd'hui, l'onglet actif s'élargit pour afficher son nom et pousse les autres. Options : (a) tous les onglets ont la même largeur, le nom n'apparaît que dans la capsule active ; (b) le nom sous chaque icône, tout le temps ; (c) la capsule a toujours la largeur du nom le plus long. **Recommandation : (a)**, c'est le plus proche de ce que tu as aujourd'hui, en plus stable.
