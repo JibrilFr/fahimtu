@@ -94,6 +94,8 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
     private var minutage: Map<Int, MinutageVerset> = emptyMap()
     private var suivi: Job? = null
     private var demarrage: Job? = null
+    /** Pause touchée avant que le lecteur ait reçu ses versets. */
+    private var pauseAuDemarrage = false
 
     /** Le lecteur Media3, créé au premier usage sur le fil principal (le seul qui ait le droit d'y toucher). */
     private var _joueur: ExoPlayer? = null
@@ -168,6 +170,7 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
         this.sourate = sourate
         this.premier = depuis
         this.dernier = jusqua
+        pauseAuDemarrage = false
         val locaux = (depuis..jusqua).all { local(it) != null }
         // Sans réseau et sans téléchargement : on le dit tout de suite.
         if (!locaux && !enLigne()) {
@@ -196,18 +199,30 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
             val j = joueur
             j.setMediaItems(elements)
             j.prepare()
-            j.playWhenReady = true
+            j.playWhenReady = !pauseAuDemarrage
             // Le service garde la récitation en vie appli quittée et affiche la notification.
             runCatching { context.startService(Intent(context, ServiceLecture::class.java)) }
         }
     }
 
     fun pause() {
+        // Pause demandée pendant la préparation (minutage en cours de lecture) : le lecteur n'a pas encore ses
+        // versets, il démarrera en pause au lieu d'ignorer la demande.
+        if (demarrage?.isActive == true) {
+            pauseAuDemarrage = true
+            _etat.value = _etat.value?.copy(enLecture = false, chargement = false)
+            return
+        }
         _joueur?.pause()
         majEtat()
     }
 
     fun reprendre() {
+        if (demarrage?.isActive == true) {
+            pauseAuDemarrage = false
+            _etat.value = _etat.value?.copy(enLecture = true, chargement = true)
+            return
+        }
         val j = _joueur ?: return
         val e = _etat.value ?: return
         if (e.erreur != null) {

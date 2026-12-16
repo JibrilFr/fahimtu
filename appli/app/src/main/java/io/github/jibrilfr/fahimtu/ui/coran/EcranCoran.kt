@@ -231,7 +231,9 @@ fun EcranCoran() {
         if (liste.layoutInfo.visibleItemsInfo.none { it.index == l.verset }) liste.scrollToItem(l.verset)
         attendreAffichage()
         val b = bornes.versets[l.verset] ?: return@LaunchedEffect
-        val bas = ZoneLecture.hautBarre ?: ((bornes.ecran?.bottom ?: return@LaunchedEffect) - with(densite) { 200.dp.toPx() })
+        // Fiche ouverte en aperçu : le verset récité se cale au-dessus d'elle, pas dessous.
+        val bas = ZoneLecture.hautApercu ?: ZoneLecture.hautBarre
+            ?: ((bornes.ecran?.bottom ?: return@LaunchedEffect) - with(densite) { 200.dp.toPx() })
         liste.garderVisible(b, zoneHautFenetre(), bas - marge, enHaut = true)
     }
     // Dans un long verset, on suit aussi le mot récité quand il passe sous la barre de lecture.
@@ -240,21 +242,30 @@ fun EcranCoran() {
         val m = l.mot ?: return@LaunchedEffect
         if (liste.layoutInfo.visibleItemsInfo.none { it.index == l.verset }) return@LaunchedEffect
         val r = bornes.mots[l.verset to m] ?: return@LaunchedEffect
-        val bas = ZoneLecture.hautBarre ?: return@LaunchedEffect
+        val bas = ZoneLecture.hautApercu ?: ZoneLecture.hautBarre ?: return@LaunchedEffect
         if (r.bottom > bas - marge) liste.animateScrollBy(r.top - (zoneHautFenetre() + marge))
     }
     // Le mot ouvert reste visible entre l'en-tête et l'aperçu de la fiche (qui couvre la moitié basse de l'écran).
-    LaunchedEffect(ouvert) {
+    // L'aperçu remonte un peu pendant une récitation (place de la barre de lecture) : on suit son haut réel.
+    val hautApercu = ZoneLecture.hautApercu
+    LaunchedEffect(ouvert, hautApercu) {
         val r = ouvert ?: return@LaunchedEffect
+        // Fiche agrandie (plus d'aperçu) : rien à garder visible, la lecture ne bouge pas derrière.
+        if (hautApercu == null) return@LaunchedEffect
         positionLue.marquerAstuceVue()
         if (liste.layoutInfo.visibleItemsInfo.none { it.index == r.verset }) liste.scrollToItem(r.verset)
         attendreAffichage()
         val ecran = bornes.ecran ?: return@LaunchedEffect
         val cible = bornes.mots[r.verset to (r.position ?: 0)] ?: bornes.versets[r.verset] ?: return@LaunchedEffect
-        liste.garderVisible(cible, zoneHautFenetre() + marge, ecran.top + ecran.height * 0.5f - marge, enHaut = false)
+        val basVisible = hautApercu ?: (ecran.top + ecran.height * 0.5f)
+        liste.garderVisible(cible, zoneHautFenetre() + marge, basVisible - marge, enHaut = false)
     }
 
-    val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 } }
+    // Dès que la rangée de boutons du grand en-tête (retour, lecture) a défilé, l'en-tête compact prend le relais.
+    // Sinon, rouvert au verset 1 (le haut de l'en-tête défile hors de l'écran mais il reste le premier élément),
+    // il n'y avait plus ni retour, ni titre, ni bouton Lecture.
+    val seuilEntete = with(densite) { 48.dp.toPx() }
+    val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 || liste.firstVisibleItemScrollOffset > seuilEntete } }
     val versetsLongs = infos.nbVersets > VERSETS_POUR_SAUT
     Box(Modifier.fillMaxSize().onGloballyPositioned { bornes.ecran = Rect(it.positionInWindow(), it.size.toSize()) }) {
     LazyColumn(
