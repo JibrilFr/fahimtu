@@ -43,6 +43,11 @@ data class Reglages(
     val rappelPropose: Boolean = false,
     /** Heure fixe du rappel en minutes après minuit ; null = heure automatique. */
     val rappelHeureFixe: Int? = null,
+    val recitateur: io.github.jibrilfr.fahimtu.audio.Recitateur = io.github.jibrilfr.fahimtu.audio.Recitateur.ALAFASY,
+    val surlignerConnus: Boolean = true,
+    val traductionsVisibles: Boolean = true,
+    /** Téléchargements seulement en Wi-Fi. */
+    val wifiSeulement: Boolean = true,
 )
 
 class DepotReglages(context: Context) {
@@ -95,6 +100,10 @@ class DepotReglages(context: Context) {
         rappelActif = prefs.getBoolean("rappel_actif", false),
         rappelPropose = prefs.getBoolean("rappel_propose", false),
         rappelHeureFixe = prefs.getInt("rappel_heure_fixe", -1).takeIf { it >= 0 },
+        recitateur = enumOu("recitateur", io.github.jibrilfr.fahimtu.audio.Recitateur.ALAFASY),
+        surlignerConnus = prefs.getBoolean("surligner_connus", true),
+        traductionsVisibles = prefs.getBoolean("traductions_visibles", true),
+        wifiSeulement = prefs.getBoolean("wifi_seulement", true),
     )
 
     private fun ecrire(r: Reglages) = prefs.edit {
@@ -115,6 +124,10 @@ class DepotReglages(context: Context) {
         putBoolean("rappel_actif", r.rappelActif)
         putBoolean("rappel_propose", r.rappelPropose)
         putInt("rappel_heure_fixe", r.rappelHeureFixe ?: -1)
+        putString("recitateur", r.recitateur.name)
+        putBoolean("surligner_connus", r.surlignerConnus)
+        putBoolean("traductions_visibles", r.traductionsVisibles)
+        putBoolean("wifi_seulement", r.wifiSeulement)
     }
 
     private inline fun <reified E : Enum<E>> enumOu(cle: String, defaut: E): E =

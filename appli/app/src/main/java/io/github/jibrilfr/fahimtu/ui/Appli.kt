@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,6 +45,8 @@ import io.github.jibrilfr.fahimtu.ui.accueil.EcranAccueil
 import io.github.jibrilfr.fahimtu.ui.accueil.EcranMaProgression
 import io.github.jibrilfr.fahimtu.ui.composants.Affichage
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
+import io.github.jibrilfr.fahimtu.ui.coran.EcranCoran
+import io.github.jibrilfr.fahimtu.ui.coran.EcranSourates
 import io.github.jibrilfr.fahimtu.ui.jeux.EcranJeux
 import io.github.jibrilfr.fahimtu.ui.jeux.EcranPartie
 import io.github.jibrilfr.fahimtu.ui.mots.EcranLeconPetitsMots
@@ -98,11 +101,41 @@ class Contexte(
 
     fun aujourdhui() = Jour.aujourdhui()
 
-    /** Le pack son « Mots » est-il téléchargé ? (phase 4) */
-    fun audioMotsDisponible(): Boolean = false
+    val lecteur get() = app.lecteur!!
 
-    /** Joue le mot récité, si le pack son est là. (phase 4) */
-    fun jouerMot(motId: Int) = Unit
+    /** Le pack son « Mots » est-il téléchargé ? */
+    fun audioMotsDisponible(): Boolean = java.io.File(app.filesDir, "packs/mots").list()?.isNotEmpty() == true
+
+    /** Joue le mot récité, si le pack son est là. Sinon, un message dit où le télécharger. */
+    fun jouerMot(motId: Int) {
+        if (!lecteur.jouerMot(motId)) message("Télécharge le pack son « Mots » dans Réglages → Téléchargements")
+    }
+
+    // ------------------------------------------------------------------ Coran : où on en est
+
+    private val prefsCoran = app.getSharedPreferences("coran", android.content.Context.MODE_PRIVATE)
+
+    /** Sourate ouverte et premier verset visible (0 = en-tête) : l'appli rouvre là où on s'était arrêté. */
+    var positionCoran by androidx.compose.runtime.mutableStateOf(
+        io.github.jibrilfr.fahimtu.donnees.Reference(prefsCoran.getInt("sourate", 1), prefsCoran.getInt("verset", 0))
+    )
+        private set
+
+    fun memoriserPositionCoran(sourate: Int, verset: Int) {
+        if (positionCoran.sourate != sourate) return
+        positionCoran = io.github.jibrilfr.fahimtu.donnees.Reference(sourate, verset)
+        prefsCoran.edit().putInt("sourate", sourate).putInt("verset", verset).apply()
+    }
+
+    fun ouvrirSourate(sourate: Int, verset: Int) {
+        positionCoran = io.github.jibrilfr.fahimtu.donnees.Reference(sourate, verset)
+        prefsCoran.edit().putInt("sourate", sourate).putInt("verset", verset).apply()
+        nav.fermerTout()
+        nav.onglet = Onglet.CORAN
+    }
+
+    /** Récite de [depuis] à [jusqua] avec le récitateur choisi. */
+    fun reciter(sourate: Int, depuis: Int, jusqua: Int) = lecteur.jouer(sourate, depuis, jusqua, reglages.valeur.recitateur)
 }
 
 val LocalContexte = staticCompositionLocalOf<Contexte> { error("Contexte absent") }
@@ -165,7 +198,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                         Onglet.ACCUEIL -> EcranAccueil()
                         Onglet.MOTS -> EcranMots()
                         Onglet.JEUX -> EcranJeux()
-                        Onglet.CORAN -> EcranBientot(onglet, "La lecture du Coran, avec les mots qu'on peut toucher, arrive bientôt.")
+                        Onglet.CORAN -> EcranCoran()
                         Onglet.ALPHABET -> EcranBientot(onglet, "Les leçons d'alphabet arrivent avec les sons des lettres.")
                     }
                 }
@@ -184,11 +217,12 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             nav.pile.forEachIndexed { i, ecran ->
                 val suivante = nav.pile.getOrNull(i + 1)
                 if (ecran is Ecran.Fiche && suivante is Ecran.Fiche) return@forEachIndexed
-                key(i, ecran) {
+                // Une fiche garde son panneau quand on passe au mot suivant du verset.
+                key(i, if (ecran is Ecran.Fiche) "fiche" else ecran) {
                     when (ecran) {
                         is Ecran.Fiche -> {
                             val surOnglets = nav.pile.take(i).all { it is Ecran.Fiche }
-                            PanneauFiche(ecran.motId, etatFlou = if (surOnglets) haze else null, surFermer = {
+                            PanneauFiche(ecran.motId, ecran.depuis, etatFlou = if (surOnglets) haze else null, surFermer = {
                                 // Ferme toute la suite de fiches.
                                 while (nav.pile.lastOrNull() is Ecran.Fiche) nav.fermer()
                             })
@@ -199,6 +233,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                                 is Ecran.Versets -> EcranVersets(ecran.motId)
                                 is Ecran.Jeu -> EcranPartie(ecran.jeu, ecran.source, ecran.nombre)
                                 Ecran.Reglages -> EcranReglages()
+                                Ecran.Sourates -> EcranSourates()
                                 Ecran.MaProgression -> EcranMaProgression()
                                 Ecran.LeconPetitsMots -> EcranLeconPetitsMots()
                                 Ecran.APropos -> EcranAPropos()
