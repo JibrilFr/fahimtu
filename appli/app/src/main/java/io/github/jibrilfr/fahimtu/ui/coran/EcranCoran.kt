@@ -5,7 +5,10 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,56 +22,76 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SubtitlesOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.audio.EtatLecture
 import io.github.jibrilfr.fahimtu.donnees.MotCoran
@@ -78,12 +101,15 @@ import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
+import io.github.jibrilfr.fahimtu.ui.nombre
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.runtime.CompositionLocalProvider
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 const val BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
@@ -94,11 +120,48 @@ fun pourcentageCompris(lemmes: IntArray?, cartes: Map<Int, Carte>): Int {
     return (lemmes.count { cartes[it]?.vu == true } * 100.0 / lemmes.size).roundToInt()
 }
 
+/** Hauteur de l'en-tête compact (sous la barre d'état) : le haut de la zone de lecture. */
+private val HAUTEUR_COMPACTE = 56.dp
+
+/** Sourates assez longues pour proposer « Aller au verset ». */
+private const val VERSETS_POUR_SAUT = 20
+
+/** Positions à l'écran (pixels de la fenêtre) des versets et des mots suivis : pour les garder visibles. */
+private class Bornes {
+    var ecran: Rect? = null
+    val versets = HashMap<Int, Rect>()
+    val mots = HashMap<Pair<Int, Int>, Rect>()
+}
+
+/** Le verset qui est en haut de la zone de lecture (juste sous l'en-tête compact) ; 0 = en-tête de la sourate. */
+private fun LazyListState.versetEnHaut(hautZone: Float): Int {
+    val info = layoutInfo
+    return info.visibleItemsInfo.firstOrNull { it.offset - info.viewportStartOffset + it.size > hautZone + 2f }?.index
+        ?: firstVisibleItemIndex
+}
+
+private suspend fun attendreAffichage() = repeat(2) { withFrameNanos { } }
+
+/**
+ * Fait défiler pour que [cible] tienne entre [haut] et [bas] (pixels de la fenêtre).
+ * [enHaut] : si elle en sort, on la remonte tout en haut de la zone (verset récité) ; sinon le défilement est minimal.
+ */
+private suspend fun LazyListState.garderVisible(cible: Rect, haut: Float, bas: Float, enHaut: Boolean) {
+    val delta = when {
+        cible.top < haut -> cible.top - haut
+        cible.bottom > bas -> if (enHaut) cible.top - haut else minOf(cible.bottom - bas, cible.top - haut)
+        else -> 0f
+    }
+    if (abs(delta) > 1f) animateScrollBy(delta)
+}
+
 /** Onglet Coran (cahier des charges, §9) : lecture verset par verset, mots qu'on touche, récitation. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EcranCoran() {
     val ctx = LocalContexte.current
+    val context = LocalContext.current
+    val positionLue = remember { PositionLecture.de(context) }
     val reglages by ctx.reglages.reglages.collectAsStateWithLifecycle()
     val cartes by ctx.progression.cartes.collectAsStateWithLifecycle()
     val lecture by ctx.lecteur.etat.collectAsStateWithLifecycle()
@@ -121,30 +184,88 @@ fun EcranCoran() {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
         return
     }
+    val densite = LocalDensity.current
+    val barreEtat = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val margeHaut = barreEtat + 8.dp
+    // Le haut de la zone de lecture, sous l'en-tête compact (pixels, depuis le haut de l'écran).
+    val hautZone = with(densite) { (barreEtat + HAUTEUR_COMPACTE).toPx() }
+    val marge = with(densite) { 12.dp.toPx() }
+    val bornes = remember(sourate) { Bornes() }
+    // Le mot ouvert dans la fiche (il est entouré et reste visible au-dessus de l'aperçu).
+    val ouvert = (ctx.nav.pile.lastOrNull() as? Ecran.Fiche)?.depuis?.takeIf { it.sourate == sourate && it.position != null }
+    var allerAuVerset by remember { mutableStateOf(false) }
+
     // L'appli rouvre là où on s'était arrêté. Index 0 = en-tête ; le verset v est à l'index v.
     // La liste n'est créée qu'une fois les versets chargés (sinon la position serait ramenée au début),
     // et elle repart à zéro à chaque sourate ou verset demandé (depuis la liste des sourates, par exemple).
     key(sourate, ctx.demandesCoran) {
-    val liste = rememberLazyListState(initialFirstVisibleItemIndex = position.verset.coerceIn(0, v.size))
-    LaunchedEffect(liste, sourate) {
-        snapshotFlow { liste.firstVisibleItemIndex }.distinctUntilChanged().collect { i -> ctx.memoriserPositionCoran(sourate, i) }
+    val debut = position.verset.coerceIn(0, v.size)
+    val liste = rememberLazyListState(initialFirstVisibleItemIndex = debut)
+    val portee = rememberCoroutineScope()
+
+    fun zoneHautFenetre() = (bornes.ecran?.top ?: 0f) + hautZone
+
+    /** Amène le verset [n] en haut de la zone de lecture. */
+    suspend fun allerA(n: Int) {
+        liste.scrollToItem(n)
+        attendreAffichage()
+        // Le verset se cale pile sous l'en-tête : c'est lui qui sera retenu comme position de lecture.
+        if (n > 0) bornes.versets[n]?.let { liste.garderVisible(it, zoneHautFenetre(), Float.MAX_VALUE, enHaut = true) }
     }
-    // Pendant la récitation, l'écran suit le verset récité.
-    LaunchedEffect(l?.verset, l?.sourate) {
-        if (l != null && l.sourate == sourate && l.enLecture) {
-            val visible = liste.layoutInfo.visibleItemsInfo.map { it.index }
-            if (l.verset !in visible.drop(1).dropLast(1)) liste.animateScrollToItem(l.verset)
+
+    LaunchedEffect(liste) {
+        // Le verset repris s'affiche sous l'en-tête compact, pas caché dessous.
+        snapshotFlow { liste.layoutInfo.totalItemsCount }.first { it > 0 }
+        if (debut > 0) liste.scrollBy(-(hautZone - with(densite) { margeHaut.toPx() }))
+        // La position d'affichage suit le défilement ; la vraie position de lecture (« Reprendre ») ne change
+        // qu'une fois qu'on a vraiment fait défiler : ouvrir une sourate par erreur ne l'efface pas.
+        var premier = true
+        snapshotFlow { liste.versetEnHaut(hautZone) }.distinctUntilChanged().collect { i ->
+            ctx.memoriserPositionCoran(sourate, i)
+            if (!premier) positionLue.memoriser(sourate, i)
+            premier = false
         }
+    }
+    // Pendant la récitation, l'écran suit le verset récité et le garde entre l'en-tête et la barre de lecture.
+    LaunchedEffect(l?.verset, l?.sourate, l?.enLecture) {
+        if (l == null || l.sourate != sourate || !l.enLecture) return@LaunchedEffect
+        positionLue.memoriser(sourate, l.verset)
+        if (liste.layoutInfo.visibleItemsInfo.none { it.index == l.verset }) liste.scrollToItem(l.verset)
+        attendreAffichage()
+        val b = bornes.versets[l.verset] ?: return@LaunchedEffect
+        val bas = ZoneLecture.hautBarre ?: ((bornes.ecran?.bottom ?: return@LaunchedEffect) - with(densite) { 200.dp.toPx() })
+        liste.garderVisible(b, zoneHautFenetre(), bas - marge, enHaut = true)
+    }
+    // Dans un long verset, on suit aussi le mot récité quand il passe sous la barre de lecture.
+    LaunchedEffect(l?.mot) {
+        if (l == null || l.sourate != sourate || !l.enLecture || liste.isScrollInProgress) return@LaunchedEffect
+        val m = l.mot ?: return@LaunchedEffect
+        if (liste.layoutInfo.visibleItemsInfo.none { it.index == l.verset }) return@LaunchedEffect
+        val r = bornes.mots[l.verset to m] ?: return@LaunchedEffect
+        val bas = ZoneLecture.hautBarre ?: return@LaunchedEffect
+        if (r.bottom > bas - marge) liste.animateScrollBy(r.top - (zoneHautFenetre() + marge))
+    }
+    // Le mot ouvert reste visible entre l'en-tête et l'aperçu de la fiche (qui couvre la moitié basse de l'écran).
+    LaunchedEffect(ouvert) {
+        val r = ouvert ?: return@LaunchedEffect
+        positionLue.marquerAstuceVue()
+        if (liste.layoutInfo.visibleItemsInfo.none { it.index == r.verset }) liste.scrollToItem(r.verset)
+        attendreAffichage()
+        val ecran = bornes.ecran ?: return@LaunchedEffect
+        val cible = bornes.mots[r.verset to (r.position ?: 0)] ?: bornes.versets[r.verset] ?: return@LaunchedEffect
+        liste.garderVisible(cible, zoneHautFenetre() + marge, ecran.top + ecran.height * 0.5f - marge, enHaut = false)
     }
 
     val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 } }
-    Box(Modifier.fillMaxSize()) {
+    val versetsLongs = infos.nbVersets > VERSETS_POUR_SAUT
+    Box(Modifier.fillMaxSize().onGloballyPositioned { bornes.ecran = Rect(it.positionInWindow(), it.size.toSize()) }) {
     LazyColumn(
         state = liste,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            start = 16.dp, end = 16.dp,
-            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp, bottom = 200.dp,
+            start = 16.dp, end = 16.dp, top = margeHaut,
+            // Le bas reste lisible au-dessus de la barre de lecture et de la barre des onglets.
+            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 200.dp,
         ),
     ) {
         item(key = "entete") {
@@ -153,16 +274,20 @@ fun EcranCoran() {
                 lecture = l?.takeIf { it.sourate == sourate },
                 surligner = reglages.surlignerConnus,
                 traductions = reglages.traductionsVisibles,
+                nomTraduction = reglages.traduction.libelle,
+                astuce = !positionLue.astuceVue,
+                surAstuceVue = { positionLue.marquerAstuceVue() },
+                surAllerAuVerset = if (versetsLongs) ({ allerAuVerset = true }) else null,
             )
         }
-        run {
-            itemsIndexed(v, key = { i, _ -> "$sourate:${i + 1}" }) { i, mots ->
-                Verset(
-                    numero = i + 1, mots = mots, traduction = traductions[i + 1].takeIf { reglages.traductionsVisibles },
-                    cartes = cartes, surligner = reglages.surlignerConnus,
-                    recite = l?.takeIf { it.sourate == sourate && it.verset == i + 1 },
-                )
-            }
+        itemsIndexed(v, key = { i, _ -> "$sourate:${i + 1}" }) { i, mots ->
+            Verset(
+                numero = i + 1, mots = mots, traduction = traductions[i + 1].takeIf { reglages.traductionsVisibles },
+                cartes = cartes, surligner = reglages.surlignerConnus,
+                recite = l?.takeIf { it.sourate == sourate && it.verset == i + 1 },
+                ouvert = ouvert?.takeIf { it.verset == i + 1 }?.position,
+                bornes = bornes,
+            )
         }
         // Fin de la sourate : on passe à la suivante d'un geste.
         ctx.base.sourates.getOrNull(sourate)?.let { suivante ->
@@ -174,12 +299,19 @@ fun EcranCoran() {
             }
         }
     }
-    // L'en-tête a défilé : un en-tête compact reste en haut (nom de la sourate, lecture).
+    // L'en-tête a défilé : un en-tête compact (opaque) reste en haut : nom de la sourate, saut à un verset, lecture.
     androidx.compose.animation.AnimatedVisibility(
         enteteCache, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(),
     ) {
-        EnTeteCompact(sourate, infos.nom, infos.nbVersets, l?.takeIf { it.sourate == sourate })
+        EnTeteCompact(sourate, infos.nom, infos.nbVersets, l?.takeIf { it.sourate == sourate },
+            surAllerAuVerset = if (versetsLongs) ({ allerAuVerset = true }) else null)
     }
+    }
+    if (allerAuVerset) {
+        DialogueVerset(infos.nbVersets, surFermer = { allerAuVerset = false }) { n ->
+            allerAuVerset = false
+            portee.launch { allerA(n) }
+        }
     }
     }
 }
@@ -187,53 +319,74 @@ fun EcranCoran() {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EnTete(
-    numero: Int, nom: String, sens: String?, nbVersets: Int, compris: Int, lecture: EtatLecture?, surligner: Boolean, traductions: Boolean,
+    numero: Int, nom: String, sens: String?, nbVersets: Int, compris: Int, lecture: EtatLecture?, surligner: Boolean,
+    traductions: Boolean, nomTraduction: String, astuce: Boolean, surAstuceVue: () -> Unit, surAllerAuVerset: (() -> Unit)?,
 ) {
     val ctx = LocalContexte.current
+    val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        // Barre d'actions : toujours les mêmes boutons, à la même place (rien ne saute quand la lecture démarre).
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { ctx.fermerSourate() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
-            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(nom, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                }
-                Text("${sens ?: ""} · sourate $numero · $nbVersets versets", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (lecture != null) {
-                IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Rounded.Stop, "Arrêter la récitation") }
-            }
-            IconButton(onClick = { ctx.reglages.modifier { it.copy(traductionsVisibles = !it.traductionsVisibles) } }) {
-                Icon(if (traductions) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff,
-                    if (traductions) "Cacher les traductions" else "Afficher les traductions")
-            }
+            Spacer(Modifier.weight(1f))
+            surAllerAuVerset?.let { IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, "Aller au verset") } }
+            FilterChip(
+                selected = traductions,
+                onClick = { ctx.reglages.modifier { it.copy(traductionsVisibles = !it.traductionsVisibles) } },
+                label = { Text("Traduction") },
+                leadingIcon = { Icon(if (traductions) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff, null, Modifier.size(18.dp)) },
+            )
+            Spacer(Modifier.width(8.dp))
             FilledIconButton(
-                onClick = {
-                    when {
-                        lecture == null || lecture.erreur != null -> ctx.reciter(numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets)
-                        lecture.chargement -> Unit
-                        lecture.enLecture -> ctx.lecteur.pause()
-                        else -> ctx.lecteur.reprendre()
-                    }
-                },
+                onClick = { ctx.basculerLecture(lecture, numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) },
                 modifier = Modifier.size(52.dp),
-            ) {
-                if (lecture?.chargement == true) LoadingIndicator(Modifier.size(28.dp))
-                else Icon(if (lecture?.enLecture == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    if (lecture?.enLecture == true) "Pause" else "Écouter la sourate")
+            ) { IconeLecture(lecture, 28.dp, "Écouter la sourate") }
+        }
+        // Le titre tient sur une ligne (il rétrécit plutôt que de se couper au milieu d'un mot), le sous-titre dessous.
+        Text(
+            nom, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = MaterialTheme.typography.headlineMedium.fontSize),
+            modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+        )
+        Text(
+            listOfNotNull(sens, "sourate $numero", nombre(nbVersets, "verset")).joinToString(" · "),
+            style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp),
+        )
+        lecture?.erreur?.let { erreur ->
+            Row(Modifier.padding(start = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(erreur, color = c.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                if (lecture.horsConnexion) TextButton(onClick = { ctx.lecteur.arreter(); ctx.ouvrirSons() }) { Text("Télécharger") }
             }
         }
-        lecture?.erreur?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(start = 8.dp)) }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 16.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(20.dp))
+                .background(c.surfaceContainerLow).padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
         ) {
-            Text("Tu comprends $compris % des mots", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Text("surligner", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(8.dp))
-            Switch(surligner, { v -> ctx.reglages.modifier { it.copy(surlignerConnus = v) } })
+            Text("Tu comprends $compris % des mots", style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Surligner les mots que je connais", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                Switch(surligner, { v -> ctx.reglages.modifier { it.copy(surlignerConnus = v) } })
+            }
+        }
+        if (traductions) {
+            Text("Traduction : $nomTraduction", style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp, top = 6.dp))
+        }
+        // Une fois : rien ne montre que les mots et les numéros de verset se touchent.
+        if (astuce) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp)).background(c.secondaryContainer)
+                    .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Lightbulb, null, Modifier.size(20.dp), tint = c.onSecondaryContainer)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    "Touche un mot pour voir son sens, et le numéro d'un verset pour l'écouter ou le copier.",
+                    Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSecondaryContainer,
+                )
+                TextButton(onClick = surAstuceVue) { Text("OK") }
+            }
         }
         if (numero != 1 && numero != 9) {
             TexteArabe(BASMALA, taille = 26f, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
@@ -250,57 +403,89 @@ private fun Verset(
     cartes: Map<Int, Carte>,
     surligner: Boolean,
     recite: EtatLecture?,
+    /** Position du mot ouvert dans la fiche, s'il est dans ce verset. */
+    ouvert: Int?,
+    bornes: Bornes,
 ) {
     val ctx = LocalContexte.current
     val context = LocalContext.current
-    val echelle = LocalAffichage.current.tailleArabe
+    val affichage = LocalAffichage.current
+    val echelle = affichage.tailleArabe
     val couleurs = LocalCouleurs.current
     val c = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
     val fondVerset by animateColorAsState(if (recite != null) c.primaryContainer.copy(alpha = 0.35f) else Color.Transparent, label = "verset")
     val style = TextStyle(fontFamily = PoliceArabe, fontSize = (27 * echelle).sp, lineHeight = (27 * echelle * 1.9f).sp,
         textDirection = TextDirection.Rtl, color = c.onSurface)
+    val forme = RoundedCornerShape(12.dp)
+    val sourate = mots.firstOrNull()?.reference?.sourate ?: 0
 
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(fondVerset).padding(vertical = 10.dp, horizontal = 4.dp)) {
+    @Composable
+    fun Mot(m: MotCoran) {
+        val pos = m.reference.position ?: 0
+        val connu = cartes[m.motId]?.vu == true
+        val enCours = recite?.mot == pos
+        val estOuvert = ouvert == pos
+        val fond = when {
+            enCours -> c.primary.copy(alpha = 0.3f)
+            surligner && connu -> couleurs.succes.copy(alpha = 0.16f)
+            else -> Color.Transparent
+        }
+        Text(
+            m.forme,
+            style = style,
+            modifier = Modifier
+                // On ne suit la place que des mots qui comptent : le mot récité et le mot ouvert.
+                .then(if (enCours || estOuvert) Modifier.onGloballyPositioned { bornes.mots[numero to pos] = Rect(it.positionInWindow(), it.size.toSize()) } else Modifier)
+                .clip(forme).background(fond)
+                .then(if (estOuvert) Modifier.border(2.dp, c.primary, forme) else Modifier)
+                .semantics {
+                    val prononciation = PhonetiqueVerset.transcrire(m.forme, affichage.phonetiqueAcademique)
+                    contentDescription = listOfNotNull(prononciation, m.sensIci?.let { "« $it »" }).joinToString(", ")
+                }
+                .clickable(onClickLabel = "Voir le sens de ce mot") { ctx.nav.ouvrir(Ecran.Fiche(m.motId, m.reference)) }
+                .padding(horizontal = 5.dp),
+        )
+    }
+
+    Column(
+        Modifier.fillMaxWidth()
+            .onGloballyPositioned { bornes.versets[numero] = Rect(it.positionInWindow(), it.size.toSize()) }
+            .padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(fondVerset).padding(vertical = 10.dp, horizontal = 4.dp),
+    ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalArrangement = Arrangement.Center) {
-                mots.forEach { m ->
-                    val connu = cartes[m.motId]?.vu == true
-                    val enCours = recite?.mot == m.reference.position
-                    val fond = when {
-                        enCours -> c.primary.copy(alpha = 0.3f)
-                        surligner && connu -> couleurs.succes.copy(alpha = 0.16f)
-                        else -> Color.Transparent
-                    }
-                    Text(
-                        m.forme,
-                        style = style,
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(fond)
-                            .clickable { ctx.nav.ouvrir(Ecran.Fiche(m.motId, m.reference)) }
-                            .padding(horizontal = 3.dp),
-                    )
-                }
-                // Numéro du verset : petit menu (écouter, lire depuis ici, copier).
-                Box {
-                    Box(
-                        Modifier.padding(horizontal = 6.dp, vertical = 10.dp).size(34.dp).clip(CircleShape)
-                            .background(c.secondaryContainer).clickable { menu = true },
-                        contentAlignment = Alignment.Center,
-                    ) { Text("$numero", style = MaterialTheme.typography.labelMedium, color = c.onSecondaryContainer) }
-                    DropdownMenu(menu, { menu = false }) {
-                        val r = mots.firstOrNull()?.reference ?: Reference(0, numero)
-                        DropdownMenuItem({ Text("Écouter ce verset") }, { menu = false; ctx.reciter(r.sourate, numero, numero) })
-                        DropdownMenuItem({ Text("Lire depuis ici") }, {
-                            menu = false
-                            ctx.reciter(r.sourate, numero, ctx.base.sourates[r.sourate - 1].nbVersets)
-                        })
-                        DropdownMenuItem({ Text("Copier") }, {
-                            menu = false
-                            val texte = mots.joinToString(" ") { it.forme } + (traduction?.let { "\n$it" } ?: "") + "\n(${r.sourate}:$numero)"
-                            (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                .setPrimaryClip(ClipData.newPlainText("Verset ${r.sourate}:$numero", texte))
-                            ctx.message("Verset copié")
-                        })
+                mots.dropLast(1).forEach { Mot(it) }
+                // Le numéro du verset suit toujours le dernier mot : jamais seul sur une ligne.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    mots.lastOrNull()?.let { Mot(it) }
+                    Box {
+                        Box(
+                            Modifier.padding(horizontal = 4.dp).size(32.dp).clip(CircleShape)
+                                .background(c.secondaryContainer).clickable(onClickLabel = "Écouter ou copier ce verset") { menu = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("$numero", style = MaterialTheme.typography.labelMedium, color = c.onSecondaryContainer,
+                                maxLines = 1, softWrap = false,
+                                modifier = Modifier.semantics { contentDescription = "Verset $numero" })
+                        }
+                        // Le menu se lit de gauche à droite, comme le reste de l'appli.
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            DropdownMenu(menu, { menu = false }) {
+                                DropdownMenuItem({ Text("Écouter ce verset") }, { menu = false; ctx.reciter(sourate, numero, numero) })
+                                DropdownMenuItem({ Text("Écouter depuis ce verset") }, {
+                                    menu = false
+                                    ctx.reciter(sourate, numero, ctx.base.sourates[sourate - 1].nbVersets)
+                                })
+                                DropdownMenuItem({ Text("Copier le verset") }, {
+                                    menu = false
+                                    val texte = mots.joinToString(" ") { it.forme } + (traduction?.let { "\n$it" } ?: "") + "\n($sourate:$numero)"
+                                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                                        .setPrimaryClip(ClipData.newPlainText("Verset $sourate:$numero", texte))
+                                    ctx.message("Verset copié")
+                                })
+                            }
+                        }
                     }
                 }
             }
@@ -313,22 +498,44 @@ private fun Verset(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun EnTeteCompact(numero: Int, nom: String, nbVersets: Int, lecture: EtatLecture?) {
+private fun EnTeteCompact(numero: Int, nom: String, nbVersets: Int, lecture: EtatLecture?, surAllerAuVerset: (() -> Unit)?) {
     val ctx = LocalContexte.current
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background.copy(alpha = 0.96f))
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
             .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .height(HAUTEUR_COMPACTE)
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { ctx.fermerSourate() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
-        Text("$numero. $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-        if (lecture == null) {
-            IconButton(onClick = { ctx.reciter(numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) }) {
-                Icon(Icons.Rounded.PlayArrow, "Écouter depuis ici")
-            }
+        Text("$numero. $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        surAllerAuVerset?.let { IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, "Aller au verset") } }
+        // Même bouton que l'en-tête : lecture, pause, reprise (jamais un autre verset pendant une pause).
+        IconButton(onClick = { ctx.basculerLecture(lecture, numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) }) {
+            IconeLecture(lecture, 24.dp, "Écouter depuis ici")
         }
     }
+}
+
+/** « Aller au verset » : un numéro, et la lecture s'y place. */
+@Composable
+private fun DialogueVerset(nbVersets: Int, surFermer: () -> Unit, surChoix: (Int) -> Unit) {
+    var texte by remember { mutableStateOf("") }
+    val n = texte.toIntOrNull()?.takeIf { it in 1..nbVersets }
+    AlertDialog(
+        onDismissRequest = surFermer,
+        title = { Text("Aller au verset") },
+        text = {
+            OutlinedTextField(
+                texte, { t -> texte = t.filter(Char::isDigit).take(3) },
+                label = { Text("Numéro, de 1 à $nbVersets") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { n?.let(surChoix) }),
+            )
+        },
+        confirmButton = { TextButton(onClick = { n?.let(surChoix) }, enabled = n != null) { Text("Y aller") } },
+        dismissButton = { TextButton(onClick = surFermer) { Text("Annuler") } },
+    )
 }

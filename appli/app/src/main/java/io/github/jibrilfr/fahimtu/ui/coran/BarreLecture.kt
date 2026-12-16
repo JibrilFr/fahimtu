@@ -12,58 +12,100 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
+import io.github.jibrilfr.fahimtu.audio.EtatLecture
+import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.verre
+
+/** Où se trouve la barre de lecture à l'écran : le Coran garde le verset récité au-dessus d'elle. */
+object ZoneLecture {
+    /** Haut de la barre de lecture, en pixels dans la fenêtre ; null si elle n'est pas affichée. */
+    var hautBarre by mutableStateOf<Float?>(null)
+}
+
+/** Lecture / pause / reprise après une erreur : la même action pour tous les boutons Lecture du Coran. */
+fun Contexte.basculerLecture(l: EtatLecture?, sourate: Int, depuis: Int, jusqua: Int) {
+    when {
+        l == null || l.sourate != sourate -> reciter(sourate, depuis, jusqua)
+        l.erreur != null -> lecteur.reessayer()
+        l.enLecture -> lecteur.pause()
+        else -> lecteur.reprendre()
+    }
+}
+
+/** Le contenu du bouton Lecture : un indicateur de chargement bien visible, sinon Lecture ou Pause. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun IconeLecture(l: EtatLecture?, taille: androidx.compose.ui.unit.Dp, libelleLecture: String = "Écouter") {
+    when {
+        l?.chargement == true -> LoadingIndicator(Modifier.size(taille), color = LocalContentColor.current)
+        l?.erreur != null -> Icon(Icons.Rounded.Refresh, "Réessayer")
+        l?.enLecture == true -> Icon(Icons.Rounded.Pause, "Pause")
+        else -> Icon(Icons.Rounded.PlayArrow, if (l != null) "Reprendre" else libelleLecture)
+    }
+}
 
 /**
  * Petite barre de lecture flottante, au-dessus de la barre des onglets, tant qu'une récitation est en cours :
  * sourate et verset, pause / reprise, arrêt. La toucher ramène au verset récité.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BarreLecture(etatFlou: HazeState, modifier: Modifier = Modifier) {
     val ctx = LocalContexte.current
     val lecture by ctx.lecteur.etat.collectAsStateWithLifecycle()
-    val l = lecture ?: return
+    val l = lecture
+    DisposableEffect(l != null) { onDispose { ZoneLecture.hautBarre = null } }
+    if (l == null) return
     val sourate = ctx.base.sourates.getOrNull(l.sourate - 1)
     Row(
         modifier.widthIn(max = 420.dp)
+            .onGloballyPositioned { ZoneLecture.hautBarre = it.positionInWindow().y }
             .verre(etatFlou, CircleShape)
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), CircleShape)
-            .clickable { ctx.ouvrirSourate(l.sourate, l.verset) }
+            .clickable(onClickLabel = "Aller au verset récité") { ctx.ouvrirSourate(l.sourate, l.verset) }
             .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(sourate?.nom ?: "", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                l.erreur ?: "Verset ${l.verset} · ${ctx.reglages.valeur.recitateur.libelle}",
+                l.erreur ?: "Verset ${l.verset} · ${l.recitateur.libelle}",
                 style = MaterialTheme.typography.bodySmall,
                 color = if (l.erreur != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
-        FilledIconButton(
-            onClick = { if (l.erreur != null) ctx.reciter(l.sourate, l.verset, sourate?.nbVersets ?: l.verset) else if (l.enLecture) ctx.lecteur.pause() else ctx.lecteur.reprendre() },
-            modifier = Modifier.size(44.dp),
-        ) {
-            if (l.chargement) LoadingIndicator(Modifier.size(24.dp))
-            else Icon(if (l.enLecture) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (l.enLecture) "Pause" else "Reprendre")
+        if (l.horsConnexion) {
+            // Sans connexion : la solution est à un toucher.
+            TextButton(onClick = { ctx.lecteur.arreter(); ctx.ouvrirSons() }) { Text("Télécharger") }
+        } else {
+            FilledIconButton(
+                onClick = { ctx.basculerLecture(l, l.sourate, l.verset, sourate?.nbVersets ?: l.verset) },
+                modifier = Modifier.size(44.dp),
+            ) { IconeLecture(l, 24.dp) }
         }
         IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Rounded.Close, "Arrêter la récitation") }
     }
