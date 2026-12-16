@@ -241,8 +241,8 @@ fun EcranMots() {
                                 selected = selection == s,
                                 onClick = { choisirSelection(s) },
                                 shape = SegmentedButtonDefaults.itemShape(i, Selection.entries.size),
-                                // Sans coche : la place va au libellé, qui passe sur deux lignes avec une grande police.
-                                icon = {},
+                                // Coche sur le choix actif, comme les autres sélecteurs de l'appli ; avec une grande
+                                // police, le libellé passe sur deux lignes.
                             ) { Text(s.libelle, textAlign = TextAlign.Center, maxLines = 2) }
                         }
                     }
@@ -478,12 +478,16 @@ fun LigneMot(m: Mot, carte: Carte, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(8.dp))
+        // Le marque-page se met sous la pastille, à côté de la jauge : il n'élargit pas la colonne, et le sens
+        // garde toute sa place (sans passer à la ligne à cause de lui).
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (carte.garde) Icon(Icons.Rounded.Bookmark, "Dans les mots gardés", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                PastilleStatut(carte.statut)
+            PastilleStatut(carte.statut)
+            if (carte.garde || carte.statut != Statut.NOUVEAU) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (carte.garde) Icon(Icons.Rounded.Bookmark, "Dans les mots gardés", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                    if (carte.statut != Statut.NOUVEAU) JaugeMaitrise(carte.maitrise)
+                }
             }
-            if (carte.statut != Statut.NOUVEAU) JaugeMaitrise(carte.maitrise)
         }
     }
 }
