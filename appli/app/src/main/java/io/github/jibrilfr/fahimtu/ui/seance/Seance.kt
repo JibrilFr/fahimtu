@@ -224,6 +224,7 @@ private fun ColumnScope.Verso(mot: Mot, enTete: String? = null) {
         Text(mot.sens, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Text("${mot.occurrences} fois dans le Coran", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         mot.dejaConnuFr?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
+        FormesDesModules(mot)
         Reference.lire(mot.exemple)?.let { ref ->
             Spacer(Modifier.height(16.dp))
             BlocVerset(ref, tailleArabe = 20f)
@@ -381,5 +382,42 @@ private fun Fin(etat: EtatSeance) {
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { ctx.nav.fermer() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l'accueil") }
+    }
+}
+
+/**
+ * Modules Pluriels et Formes des verbes (cahier des charges, §8) : avec le mot, ses formes les plus fréquentes
+ * réellement présentes dans le Coran, pour les reconnaître en lisant.
+ */
+@Composable
+fun FormesDesModules(mot: Mot) {
+    val ctx = LocalContexte.current
+    val reglages = ctx.reglages.valeur
+    val formes = remember(mot.id, reglages.modulePluriels, reglages.moduleFormes) {
+        val toutes = ctx.base.formes(mot.id).filter {
+            io.github.jibrilfr.fahimtu.donnees.Recherche.normaliserArabe(it.forme) != io.github.jibrilfr.fahimtu.donnees.Recherche.normaliserArabe(mot.arabe)
+        }
+        when {
+            reglages.modulePluriels && mot.categorie == io.github.jibrilfr.fahimtu.donnees.Categorie.NOM ->
+                toutes.filter { it.description == "pluriel" }.take(2)
+            reglages.moduleFormes && mot.categorie == io.github.jibrilfr.fahimtu.donnees.Categorie.VERBE ->
+                toutes.distinctBy { it.description }.take(3)
+            else -> emptyList()
+        }
+    }
+    if (formes.isEmpty()) return
+    Spacer(Modifier.height(12.dp))
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        formes.forEach { f ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TexteArabe(f.forme, taille = 24f)
+                Spacer(Modifier.width(12.dp))
+                Text(io.github.jibrilfr.fahimtu.ui.jeux.etiquetteForme(f.description) + " · ${f.occurrences} fois",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        }
     }
 }
