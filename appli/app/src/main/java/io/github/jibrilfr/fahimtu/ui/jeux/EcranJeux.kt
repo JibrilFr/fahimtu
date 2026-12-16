@@ -76,6 +76,7 @@ import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
 import io.github.jibrilfr.fahimtu.ui.composants.ListeChoix
 import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
 import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.reglages.ouvrirReglage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -131,9 +132,13 @@ fun EcranJeux() {
     fun blocage(jeu: TypeJeu): Blocage? = when {
         jeu == TypeJeu.ECOUTE && !audio -> Blocage.AFaire("Télécharge le pack son « Mots » : touche ici") { ctx.ouvrirSons("mots") }
         jeu == TypeJeu.PLURIELS && !reglages.modulePluriels ->
-            Blocage.AFaire("Active le module Pluriels dans les Réglages : touche ici") { ctx.nav.ouvrir(Ecran.Reglages) }
+            Blocage.AFaire("Active le module Pluriels dans les Réglages : touche ici") {
+                ctx.ouvrirReglage(io.github.jibrilfr.fahimtu.ui.reglages.Reglage.PLURIELS)
+            }
         jeu == TypeJeu.FORMES && !reglages.moduleFormes ->
-            Blocage.AFaire("Active le module Formes des verbes dans les Réglages : touche ici") { ctx.nav.ouvrir(Ecran.Reglages) }
+            Blocage.AFaire("Active le module Formes des verbes dans les Réglages : touche ici") {
+                ctx.ouvrirReglage(io.github.jibrilfr.fahimtu.ui.reglages.Reglage.FORMES)
+            }
         mots.size < MOTS_MINIMUM -> Blocage.Mots("Il te faut au moins $MOTS_MINIMUM mots")
         else -> manques[jeu]?.let { Blocage.Mots(it) }
     }
