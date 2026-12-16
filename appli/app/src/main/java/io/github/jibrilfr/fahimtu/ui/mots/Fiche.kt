@@ -31,14 +31,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -199,7 +198,7 @@ fun PanneauFiche(motId: Int, depuis: Reference?, etatFlou: HazeState?, surFermer
                 androidx.compose.material3.IconButton(
                     onClick = { signalerErreur(contexteAndroid, ctxFiche.base.contact, ctxFiche.base.mot(motId), depuis) },
                     modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
-                ) { Icon(Icons.Outlined.Flag, "Signaler une erreur", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
+                ) { Icon(Icons.Rounded.Flag, "Signaler une erreur", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
             }
             // Mot suivant du verset : nouveau contenu, défilement remis en haut.
             androidx.compose.runtime.key(motId, depuis) { ContenuFiche(motId, depuis, Modifier.weight(1f)) }
@@ -273,12 +272,12 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Depuis le Coran, « Garder » est déjà en haut de la fiche : on ne le répète pas.
             if (depuis == null) FilledTonalButton(onClick = { ctx.garder(motId) }, modifier = Modifier.weight(1f)) {
-                Icon(if (carte.garde) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp))
+                Icon(if (carte.garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(if (carte.garde) "Gardé" else "Garder")
             }
             OutlinedButton(onClick = { ctx.connaitreDeja(motId) }, modifier = Modifier.weight(1f)) {
-                Icon(if (carte.connu) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle, null, Modifier.size(18.dp))
+                Icon(if (carte.connu) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircle, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(if (carte.connu) "Déjà connu" else "Je le connais", maxLines = 1)
             }
@@ -375,7 +374,7 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
 
         Spacer(Modifier.height(16.dp))
         TextButton(onClick = { signalerErreur(context, ctx.base.contact, mot) }) {
-            Icon(Icons.Outlined.Flag, null, Modifier.size(18.dp))
+            Icon(Icons.Rounded.Flag, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("Signaler une erreur")
         }
@@ -389,7 +388,7 @@ fun AideMemoire(texte: String) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Lightbulb, null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.Lightbulb, null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
         Text(texte, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
     }

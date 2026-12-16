@@ -91,13 +91,28 @@ class Contexte(
         }
     }
 
-    fun message(texte: String, annuler: (() -> Unit)? = null) {
+    fun message(texte: String, annuler: (() -> Unit)? = null) = message(texte, if (annuler != null) "Annuler" else null, annuler)
+
+    fun message(texte: String, libelleAction: String?, action: (() -> Unit)?) {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            val r = snackbar.showSnackbar(texte, actionLabel = if (annuler != null) "Annuler" else null, duration = SnackbarDuration.Short)
-            if (r == SnackbarResult.ActionPerformed) annuler?.invoke()
+            val r = snackbar.showSnackbar(texte, actionLabel = libelleAction, duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) action?.invoke()
         }
     }
+
+    /** Le pack à faire clignoter en arrivant sur Sons hors ligne (« alphabet », « mots »). */
+    var packEnAvant by androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    /** Ouvre Sons hors ligne et met le bon pack en évidence. */
+    fun ouvrirSons(pack: String? = null) {
+        packEnAvant = pack
+        nav.ouvrir(Ecran.Telechargements)
+    }
+
+    /** « Tu n'as pas ce pack » : un message avec un bouton qui y mène directement. */
+    fun packManquant(pack: String, nom: String) =
+        message("Le pack son « $nom » n'est pas téléchargé", "Ouvrir") { ouvrirSons(pack) }
 
     fun aujourdhui() = Jour.aujourdhui()
 
@@ -110,7 +125,7 @@ class Contexte(
     /** Joue le mot récité, si le pack son est là. Sinon, un message dit où le télécharger. */
     fun jouerMot(motId: Int) {
         if (lecteur.jouerMot(motId)) return
-        if (!audioMotsDisponible()) message("Télécharge le pack son « Mots » dans Réglages → Sons hors ligne")
+        if (!audioMotsDisponible()) packManquant("mots", "Mots")
         else message("Pas d'enregistrement pour ce petit mot collé : il n'est jamais prononcé seul")
     }
 
@@ -134,8 +149,15 @@ class Contexte(
     var demandesCoran by androidx.compose.runtime.mutableIntStateOf(0)
         private set
 
+    /** L'onglet Coran montre la liste des sourates ; une sourate s'ouvre par-dessus, avec une flèche de retour. */
+    var sourateOuverte by androidx.compose.runtime.mutableStateOf(false)
+        private set
+
+    fun fermerSourate() { sourateOuverte = false }
+
     fun ouvrirSourate(sourate: Int, verset: Int) {
         if (lecteur.etat.value?.sourate != sourate) lecteur.arreter()
+        sourateOuverte = true
         demandesCoran++
         positionCoran = io.github.jibrilfr.fahimtu.donnees.Reference(sourate, verset)
         prefsCoran.edit().putInt("sourate", sourate).putInt("verset", verset).apply()
@@ -193,7 +215,10 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     val reglages by app.reglages.reglages.collectAsStateWithLifecycle()
     val onglets = Onglet.entries.filter { it != Onglet.ALPHABET || reglages.ongletAlphabet }
 
-    BackHandler(enabled = nav.pile.isNotEmpty() || nav.onglet != Onglet.ACCUEIL) { nav.retour() }
+    BackHandler(enabled = nav.pile.isNotEmpty() || nav.onglet != Onglet.ACCUEIL) {
+        // Dans le Coran, le retour ramène d'abord de la sourate à la liste des sourates.
+        if (nav.pile.isEmpty() && nav.onglet == Onglet.CORAN && contexte.sourateOuverte) contexte.fermerSourate() else nav.retour()
+    }
 
     CompositionLocalProvider(LocalContexte provides contexte) {
         Box(Modifier.fillMaxSize()) {
@@ -207,7 +232,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                         Onglet.ACCUEIL -> EcranAccueil()
                         Onglet.MOTS -> EcranMots()
                         Onglet.JEUX -> EcranJeux()
-                        Onglet.CORAN -> EcranCoran()
+                        Onglet.CORAN -> if (contexte.sourateOuverte) EcranCoran() else EcranSourates(enOnglet = true)
                         Onglet.ALPHABET -> io.github.jibrilfr.fahimtu.ui.alphabet.EcranAlphabet()
                     }
                 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -112,10 +113,13 @@ fun ContenuCarteMot(
 /** Le recto d'une carte : le mot seul, en grand. La phonétique n'apparaît jamais du côté question. */
 @Composable
 fun RectoCarte(texte: @Composable () -> Unit, consigne: String, motId: Int, pastille: String?) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         EnTeteCarte(motId, pastille)
-        Box(Modifier.weight(1f, fill = false).padding(vertical = 48.dp), contentAlignment = Alignment.Center) { texte() }
-        Text(consigne, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.weight(1f))
+        texte()
+        Spacer(Modifier.weight(1f))
+        Text(consigne, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(bottom = 8.dp))
     }
 }
 

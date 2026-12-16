@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -63,8 +63,8 @@ fun BarreLecture(etatFlou: HazeState, modifier: Modifier = Modifier) {
             modifier = Modifier.size(44.dp),
         ) {
             if (l.chargement) LoadingIndicator(Modifier.size(24.dp))
-            else Icon(if (l.enLecture) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (l.enLecture) "Pause" else "Reprendre")
+            else Icon(if (l.enLecture) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (l.enLecture) "Pause" else "Reprendre")
         }
-        IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Filled.Close, "Arrêter la récitation") }
+        IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Rounded.Close, "Arrêter la récitation") }
     }
 }

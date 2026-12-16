@@ -16,7 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -115,7 +115,7 @@ private fun CarteLettre(l: Lettre) {
                     onClick = { ctx.jouerSyllabe(l, v) }, modifier = Modifier.weight(1f),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
                 ) {
-                    Icon(Icons.Filled.VolumeUp, null, Modifier.size(16.dp))
+                    Icon(Icons.Rounded.VolumeUp, null, Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
                     TexteArabe(l.syllabe(v), taille = 20f)
                     Spacer(Modifier.size(4.dp))
@@ -160,7 +160,7 @@ private fun PageVoyelles() {
                 }
             }
             if (sons.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                sons.forEach { v -> FilledTonalIconButton(onClick = { ctx.jouerSyllabe(b, v) }) { Icon(Icons.Filled.VolumeUp, "Écouter ${b.transcription(v)}") } }
+                sons.forEach { v -> FilledTonalIconButton(onClick = { ctx.jouerSyllabe(b, v) }) { Icon(Icons.Rounded.VolumeUp, "Écouter ${b.transcription(v)}") } }
             }
         }
     }
@@ -248,7 +248,7 @@ private fun Exercices(titre: String, questions: List<QAlphabet>, terminer: () ->
             Spacer(Modifier.height(16.dp))
             if (q.son != null) {
                 FilledTonalIconButton(onClick = { ctx.lecteur.jouerFichier(q.son) }, modifier = Modifier.size(88.dp)) {
-                    Icon(Icons.Filled.VolumeUp, "Réécouter", Modifier.size(40.dp))
+                    Icon(Icons.Rounded.VolumeUp, "Réécouter", Modifier.size(40.dp))
                 }
             }
             q.arabe?.let { TexteArabe(it, taille = 60f) }

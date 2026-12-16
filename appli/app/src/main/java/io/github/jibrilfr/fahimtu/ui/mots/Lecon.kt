@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,7 +57,7 @@ const val LECON_PETITS_MOTS = "petits_mots"
 @Composable
 fun BarreTitre(titre: String, surRetour: () -> Unit) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = surRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Retour") }
+        IconButton(onClick = surRetour) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
         Text(titre, style = MaterialTheme.typography.titleLarge)
     }
 }

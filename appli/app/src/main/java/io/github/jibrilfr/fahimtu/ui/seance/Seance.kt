@@ -32,13 +32,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -106,7 +106,7 @@ fun EcranSeance(type: TypeSeance) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         // ---------------------------------------------------------------- barre du haut : fermer + avancement
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { ctx.nav.fermer() }) { Icon(Icons.Filled.Close, "Arrêter la séance") }
+            IconButton(onClick = { ctx.nav.fermer() }) { Icon(Icons.Rounded.Close, "Arrêter la séance") }
             val total = etat.totalCartes + etat.nouveauxTotal
             val fait = etat.cartesFaites + etat.nouveauxFaits
             Avancement(if (total == 0) 1f else fait / total.toFloat(), Modifier.weight(1f).padding(horizontal = 8.dp))
@@ -301,7 +301,7 @@ private fun Fin(etat: EtatSeance) {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(20.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.NotificationsActive, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Icon(Icons.Rounded.NotificationsActive, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     Spacer(Modifier.width(12.dp))
                     Text("Un rappel chaque jour ?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
