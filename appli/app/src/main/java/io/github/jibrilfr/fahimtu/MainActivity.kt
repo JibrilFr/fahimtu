@@ -30,4 +30,13 @@ class MainActivity : ComponentActivity() {
         Rappel.programmer(this)
         setContent { Appli(appli) }
     }
+
+    /**
+     * L'appli passe en arrière-plan : le son d'un mot ou d'une lettre s'arrête tout de suite (ce n'est pas un média).
+     * Seule la récitation continue, avec sa notification. Une rotation de l'écran ne coupe rien.
+     */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) appli.lecteur?.arreterSonsCourts()
+    }
 }

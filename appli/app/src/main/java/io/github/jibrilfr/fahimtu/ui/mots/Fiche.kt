@@ -7,10 +7,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CheckCircleOutline
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material3.ButtonDefaults
@@ -73,12 +75,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -107,6 +114,7 @@ import io.github.jibrilfr.fahimtu.donnees.SensContexte
 import io.github.jibrilfr.fahimtu.donnees.Statut
 import io.github.jibrilfr.fahimtu.donnees.Verset
 import io.github.jibrilfr.fahimtu.revision.Carte
+import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.JaugeMaitrise
@@ -141,6 +149,7 @@ fun PanneauFiche(
     recouverte: Boolean = false,
     surFermer: () -> Unit,
 ) {
+    val ctx = LocalContexte.current
     val scope = rememberCoroutineScope()
     val densite = LocalDensity.current
     // Ouverte depuis le Coran : d'abord un aperçu réduit (le verset reste visible), on tire la poignée pour la fiche
@@ -192,9 +201,21 @@ fun PanneauFiche(
         }
 
         val ouverture = ((hauteur - decalage.value) / (hauteur - haut)).coerceIn(0f, 1f)
+        val voile = remember { PlaceVoile() }
         Box(
             Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * ouverture))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { fermer() }
+                .onPlaced { voile.place = it }
+                // Toucher à côté ferme la fiche. Depuis le Coran, en aperçu, toucher un autre mot du verset (visible
+                // au-dessus) ouvre directement sa fiche, d'un seul toucher.
+                .pointerInput(depuis) {
+                    detectTapGestures { point ->
+                        val mot = if (depuis != null && !complete && ctx.nav.pile.size == 1) {
+                            voile.place?.takeIf { it.isAttached }?.localToWindow(point)?.let { ZoneLecture.motSous?.invoke(it) }
+                        } else null
+                        if (mot != null && mot.reference != depuis) ctx.nav.remplacer(Ecran.Fiche(mot.motId, mot.reference))
+                        else fermer()
+                    }
+                }
                 // Le voile n'est pas un élément pour TalkBack : on ferme avec la poignée ou le geste retour.
                 .clearAndSetSemantics { }
         )
@@ -372,8 +393,9 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         // ---------------------------------------------------------------- forme de base
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             TexteArabe(mot.arabe, taille = 52f, couleur = couleurNature)
-            // La prononciation, et le bouton son à côté.
-            io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot)
+            // La prononciation, et le bouton son à côté (depuis le Coran : le son de la forme de base, différent du mot
+            // du verset). Ailleurs, le son est dans la rangée des actions, juste en dessous.
+            io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot, son = depuis != null)
             Spacer(Modifier.height(8.dp))
             Text(
                 mot.sens, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
@@ -413,20 +435,11 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         }
 
         // ---------------------------------------------------------------- actions
-        Spacer(Modifier.height(16.dp))
-        // Les deux boutons gardent la même hauteur, même quand un libellé passe sur deux lignes (grande police).
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Depuis le Coran, « Garder » est déjà en haut de la fiche : on ne le répète pas.
-            val repere = io.github.jibrilfr.fahimtu.ui.composants.rememberRepere()
-            if (depuis == null) FilledTonalButton(onClick = { ctx.garder(motId, repere.centre) }, modifier = Modifier.weight(1f).fillMaxHeight()) {
-                io.github.jibrilfr.fahimtu.ui.composants.IconeGarder(carte.garde, null, Modifier.size(18.dp), repere = repere)
-                Spacer(Modifier.width(6.dp))
-                Text(if (carte.garde) "Gardé" else "Garder")
+        // Depuis le Coran, la rangée des actions est en haut, sous le mot du verset (même rangée, même ordre).
+        if (depuis == null) {
+            ActionsFiche(motId, Modifier.padding(top = 16.dp)) {
+                io.github.jibrilfr.fahimtu.ui.composants.BoutonSon(motId, taille = 40.dp)
             }
-            BoutonConnu(carte.connu, Modifier.weight(1f).fillMaxHeight()) { ctx.connaitreDeja(motId) }
-        }
-        if (carte.connu) {
-            TexteAide("Tu as indiqué connaître ce mot : il est compté comme su et sort de ton parcours.", Modifier.padding(top = 6.dp))
         }
 
         // ---------------------------------------------------------------- aides-mémoire
@@ -434,6 +447,14 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         mot.note?.let { note ->
             Spacer(Modifier.height(12.dp))
             Text(note.arabeIsole(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        // ---------------------------------------------------------------- note personnelle
+        // Juste après le sens et les boutons, avant les versets ; repliée en une ligne tant qu'elle est vide.
+        BlocNote(carte, agrandir) { texte ->
+            val actuelle = ctx.progression.carte(motId)
+            val nouvelle = texte.ifBlank { null }
+            if (actuelle.notePerso != nouvelle) ctx.progression.enregistrer(actuelle.copy(notePerso = nouvelle))
         }
 
         val d = donnees ?: return@Column
@@ -485,10 +506,19 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
                 "La racine, ce sont 3 lettres (parfois 4) qui portent une idée de base. La plupart des mots arabes sont " +
                     "formés sur une racine : la connaître aide à deviner le sens des mots de la même famille.",
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TexteArabe(r.lettres, taille = 28f, couleur = MaterialTheme.colorScheme.primary, interligne = 1.4f)
-                Spacer(Modifier.width(16.dp))
-                Text((r.sens ?: "").arabeIsole(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            // Les lettres et leur idée, serrées dans une même tuile et centrées l'une sur l'autre : plus de grand vide
+            // (ni de texte vide quand la racine n'a pas de sens noté).
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(fondCarte)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .semantics(mergeDescendants = true) { },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TexteArabe(r.lettres, taille = 28f, couleur = MaterialTheme.colorScheme.primary, interligne = 1.3f)
+                r.sens?.takeIf { it.isNotBlank() }?.let { sens ->
+                    Spacer(Modifier.width(16.dp))
+                    Text(sens.arabeIsole(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                }
             }
             if (d.famille.isNotEmpty()) {
                 TitreAvecAide(
@@ -496,10 +526,14 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
                     "Les autres mots du Coran formés sur la même racine : ils partagent son idée de base. Touche un mot pour voir sa fiche.",
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val couleurs = LocalCouleurs.current
                     d.famille.take(24).forEach { m ->
-                        val c = LocalCouleurs.current.nature(m.categorie)
+                        val c = couleurs.nature(m.categorie)
+                        // En clair, la teinte de la nature (bleu, violet…) posée seule sur le crème donnait un gris froid :
+                        // on la pose sur le fond chaud des autres cartes de la fiche, comme une légère touche de couleur.
+                        val fondTuile = if (couleurs.sombre) c.copy(alpha = 0.12f) else c.copy(alpha = 0.10f).compositeOver(fondCarte)
                         Column(
-                            Modifier.widthIn(max = 168.dp).clip(RoundedCornerShape(16.dp)).background(c.copy(alpha = 0.12f))
+                            Modifier.widthIn(max = 168.dp).clip(RoundedCornerShape(16.dp)).background(fondTuile)
                                 .clickable(onClickLabel = "Voir la fiche") { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -530,15 +564,7 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
             }
         }
 
-        // ---------------------------------------------------------------- note personnelle
-        TitreBloc("Ma note", Modifier.semantics { heading() })
-        NotePerso(carte, surFocus = agrandir) { texte ->
-            val actuelle = ctx.progression.carte(motId)
-            val nouvelle = texte.ifBlank { null }
-            if (actuelle.notePerso != nouvelle) ctx.progression.enregistrer(actuelle.copy(notePerso = nouvelle))
-        }
-
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
         TextButton(onClick = { signalerErreur(context, ctx.base.contact, mot, depuis) }) {
             Icon(Icons.Rounded.Flag, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
@@ -547,17 +573,88 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
     }
 }
 
+/** Où se trouve le voile de la fiche (pour retrouver, en coordonnées de la fenêtre, l'endroit touché). */
+private class PlaceVoile {
+    var place: LayoutCoordinates? = null
+}
+
+/**
+ * Les actions sur le mot, dans la même rangée et le même ordre qu'on vienne du Coran ou de la liste des mots :
+ * Garder, Je le connais déjà, puis le bouton son [ecouter] (le mot tel qu'il est dans le verset depuis le Coran,
+ * sa forme de base ailleurs). Les boutons gardent la même hauteur, même quand un libellé passe sur deux lignes.
+ */
+@Composable
+fun ActionsFiche(motId: Int, modifier: Modifier = Modifier, ecouter: @Composable () -> Unit) {
+    val ctx = LocalContexte.current
+    val cartes by ctx.progression.cartes.collectAsStateWithLifecycle()
+    val carte = cartes[motId] ?: Carte(motId)
+    val marges = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val repere = io.github.jibrilfr.fahimtu.ui.composants.rememberRepere()
+            FilledTonalButton(
+                onClick = { ctx.garder(motId, repere.centre) }, modifier = Modifier.weight(1f).fillMaxHeight(), contentPadding = marges,
+            ) {
+                io.github.jibrilfr.fahimtu.ui.composants.IconeGarder(carte.garde, null, Modifier.size(18.dp), repere = repere)
+                Spacer(Modifier.width(6.dp))
+                Text(if (carte.garde) "Gardé" else "Garder", textAlign = TextAlign.Center)
+            }
+            BoutonConnu(carte.connu, Modifier.weight(1.5f).fillMaxHeight(), marges) { ctx.basculerConnu(motId) }
+            ecouter()
+        }
+        if (carte.connu) {
+            TexteAide("Tu as indiqué connaître ce mot : il est compté comme su et sort de ton parcours.", Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+/**
+ * « Je le connais déjà » (ou « Remettre à apprendre »), avec un message et « Annuler ». « Annuler » ne remet que
+ * ce choix : une note écrite entre-temps, ou un « Garder », restent tels quels.
+ */
+private fun Contexte.basculerConnu(motId: Int) {
+    val avant = progression.carte(motId).connu
+    progression.enregistrer(progression.carte(motId).copy(connu = !avant))
+    message(if (avant) "Remis dans le parcours" else "Marqué comme su") {
+        progression.enregistrer(progression.carte(motId).copy(connu = avant))
+    }
+}
+
+/**
+ * « Ma note » : repliée en une ligne « Ajouter une note » tant qu'elle est vide. La toucher ouvre le champ,
+ * prêt à écrire (la fiche s'ouvre alors en entier, voir [NotePerso]).
+ */
+@Composable
+private fun BlocNote(carte: Carte, agrandir: () -> Unit, enregistrer: (String) -> Unit) {
+    var ouverte by remember(carte.motId) { mutableStateOf(!carte.notePerso.isNullOrBlank()) }
+    var demandee by remember(carte.motId) { mutableStateOf(false) }
+    if (!ouverte) {
+        TextButton(onClick = { demandee = true; ouverte = true }, modifier = Modifier.padding(top = 8.dp)) {
+            Icon(Icons.Rounded.EditNote, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Ajouter une note")
+        }
+    } else {
+        TitreBloc("Ma note", Modifier.semantics { heading() })
+        NotePerso(carte, surFocus = agrandir, focusAuDepart = demandee, enregistrer = enregistrer)
+    }
+}
+
 /**
  * « Je le connais déjà » : un bouton qui bascule. Le libellé dit toujours ce que fait le bouton ; quand le mot est
  * marqué comme connu, le bouton se remplit (coche pleine) et une ligne en dessous le rappelle.
  */
 @Composable
-private fun BoutonConnu(connu: Boolean, modifier: Modifier, basculer: () -> Unit) {
+private fun BoutonConnu(connu: Boolean, modifier: Modifier, marges: PaddingValues, basculer: () -> Unit) {
     val etat = Modifier.semantics { stateDescription = if (connu) "Marqué comme connu" else "Pas marqué comme connu" }
     if (connu) {
         val succes = LocalCouleurs.current.succes
         FilledTonalButton(
-            onClick = basculer, modifier = modifier.then(etat),
+            onClick = basculer, modifier = modifier.then(etat), contentPadding = marges,
             colors = ButtonDefaults.filledTonalButtonColors(containerColor = succes.copy(alpha = 0.18f), contentColor = succes),
         ) {
             Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp))
@@ -565,7 +662,7 @@ private fun BoutonConnu(connu: Boolean, modifier: Modifier, basculer: () -> Unit
             Text("Remettre à apprendre", textAlign = TextAlign.Center)
         }
     } else {
-        OutlinedButton(onClick = basculer, modifier = modifier.then(etat)) {
+        OutlinedButton(onClick = basculer, modifier = modifier.then(etat), contentPadding = marges) {
             Icon(Icons.Rounded.CheckCircleOutline, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("Je le connais déjà", textAlign = TextAlign.Center)
@@ -623,10 +720,13 @@ fun AideMemoire(texte: String) {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NotePerso(carte: Carte, surFocus: () -> Unit, enregistrer: (String) -> Unit) {
+private fun NotePerso(carte: Carte, surFocus: () -> Unit, focusAuDepart: Boolean = false, enregistrer: (String) -> Unit) {
     var texte by remember(carte.motId) { mutableStateOf(carte.notePerso ?: "") }
     var focalise by remember { mutableStateOf(false) }
     val versLaVue = remember { BringIntoViewRequester() }
+    val demandeFocus = remember { FocusRequester() }
+    // Ouverte par « Ajouter une note » : on peut écrire tout de suite.
+    LaunchedEffect(Unit) { if (focusAuDepart) demandeFocus.requestFocus() }
     val enregistrerMaj by rememberUpdatedState(enregistrer)
     val texteMaj by rememberUpdatedState(texte)
     // Pendant que le clavier monte, on garde le champ visible.
@@ -645,7 +745,7 @@ private fun NotePerso(carte: Carte, surFocus: () -> Unit, enregistrer: (String) 
     OutlinedTextField(
         value = texte,
         onValueChange = { texte = it },
-        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(versLaVue).onFocusChanged {
+        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(versLaVue).focusRequester(demandeFocus).onFocusChanged {
             if (it.isFocused && !focalise) surFocus()
             if (!it.isFocused && focalise) enregistrerMaj(texte)
             focalise = it.isFocused

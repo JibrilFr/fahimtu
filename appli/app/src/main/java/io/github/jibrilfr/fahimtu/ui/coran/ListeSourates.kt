@@ -61,16 +61,42 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.audio.Recitateur
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 import io.github.jibrilfr.fahimtu.ui.nombre
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Les 114 sourates : recherche, % compris pour chacune, dernière lue. */
+/**
+ * Les sourates téléchargées, gardées en mémoire par récitateur et par état du disque (`revision` des téléchargements) :
+ * revenir sur la liste les montre tout de suite, sans attendre une nouvelle lecture du dossier.
+ */
+private object SouratesTelechargees {
+    private var cle: Pair<Recitateur, Int>? = null
+    private var derniere: Pair<Recitateur, Set<Int>>? = null
+
+    /** Ce qu'on sait déjà (même un peu ancien) pour ce récitateur ; null si rien. */
+    fun connues(r: Recitateur): Set<Int>? = derniere?.takeIf { it.first == r }?.second
+
+    fun aJour(r: Recitateur, revision: Int): Boolean = cle == (r to revision)
+
+    fun noter(r: Recitateur, revision: Int, sourates: Set<Int>) {
+        cle = r to revision
+        derniere = r to sourates
+    }
+}
+
+/**
+ * L'onglet Coran quand aucune sourate n'est ouverte : les 114 sourates, recherche, % compris pour chacune,
+ * dernière lue. (L'ancienne liste en plein écran, ouverte par-dessus les onglets, ne servait plus : retirée.)
+ *
+ * [enOnglet] ne sert plus (la liste est toujours dans l'onglet) : à retirer avec `Ecran.Sourates` (ui/Navigation.kt)
+ * et son appel dans ui/Appli.kt.
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun EcranSourates(enOnglet: Boolean = false) {
+fun EcranSourates(enOnglet: Boolean = true) {
     val ctx = LocalContexte.current
     val context = LocalContext.current
     val focus = LocalFocusManager.current
@@ -100,50 +126,52 @@ fun EcranSourates(enOnglet: Boolean = false) {
         etat.scrollToItem(if (requete.isBlank()) ((actuelle ?: 1) - 3).coerceAtLeast(0) else 0)
     }
     // Toucher l'onglet Coran quand on y est déjà : retour en haut de la liste.
-    if (enOnglet) io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etat.animateScrollToItem(0) }
+    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etat.animateScrollToItem(0) }
     // On ferme le clavier dès qu'on fait défiler la liste.
     LaunchedEffect(etat.isScrollInProgress) { if (etat.isScrollInProgress) focus.clearFocus() }
     // Les sourates déjà téléchargées pour le récitateur choisi (récitation hors ligne).
     val revision by ctx.telechargements.revision.collectAsStateWithLifecycle()
     val reglages by ctx.reglages.reglages.collectAsStateWithLifecycle()
     val recitateur = reglages.recitateur
-    val telechargees by produceState(emptySet<Int>(), revision, recitateur) {
-        value = withContext(Dispatchers.IO) {
-            ctx.base.sourates.filter { ctx.telechargements.sourateTelechargee(recitateur, it.numero, it.nbVersets) }.map { it.numero }.toSet()
+    // Lu une fois puis gardé en mémoire : l'icône « téléchargée » est là dès l'affichage, sans retard.
+    val telechargees by produceState(SouratesTelechargees.connues(recitateur) ?: emptySet(), revision, recitateur) {
+        SouratesTelechargees.connues(recitateur)?.let { value = it }
+        if (SouratesTelechargees.aJour(recitateur, revision)) return@produceState
+        val lues = withContext(Dispatchers.IO) {
+            // Une seule lecture du dossier, bien plus rapide que de tester chaque verset.
+            ctx.telechargements.souratesSurLeTelephone(recitateur, ctx.base.sourates.map { it.numero to it.nbVersets }).keys
         }
+        SouratesTelechargees.noter(recitateur, revision, lues)
+        value = lues
     }
     Column(Modifier.fillMaxSize()) {
-        if (enOnglet) {
-            // L'onglet Coran s'ouvre ici : le titre, puis « Reprendre » là où on s'était arrêté (caché pendant la recherche).
-            Column(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                io.github.jibrilfr.fahimtu.ui.composants.TitreEcran("Coran", Modifier.padding(start = 4.dp))
-                AnimatedVisibility(!rechercheActive) {
-                    val s = ctx.base.sourates.getOrNull((lue?.sourate ?: 1) - 1)
-                    if (s != null) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(24.dp))
-                                .background(MaterialTheme.colorScheme.primary)
-                                .clickable { ctx.ouvrirSourate(s.numero, lue?.verset ?: 0) }
-                                .padding(horizontal = 20.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(if (lue != null) "Reprendre" else "Commencer par", style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onPrimary)
-                                Text(
-                                    s.nom + if (lue != null && lue.verset > 0) ", verset ${lue.verset}" else "",
-                                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = MaterialTheme.colorScheme.onPrimary)
+        // L'onglet Coran s'ouvre ici : le titre, puis « Reprendre » là où on s'était arrêté (caché pendant la recherche).
+        Column(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+            io.github.jibrilfr.fahimtu.ui.composants.TitreEcran("Coran", Modifier.padding(start = 4.dp))
+            AnimatedVisibility(!rechercheActive) {
+                val s = ctx.base.sourates.getOrNull((lue?.sourate ?: 1) - 1)
+                if (s != null) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(24.dp))
+                            .background(MaterialTheme.colorScheme.primary)
+                            .clickable { ctx.ouvrirSourate(s.numero, lue?.verset ?: 0) }
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (lue != null) "Reprendre" else "Commencer par", style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimary)
+                            Text(
+                                s.nom + if (lue != null && lue.verset > 0) ", verset ${lue.verset}" else "",
+                                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
                         }
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
-                Spacer(Modifier.size(10.dp))
             }
-        } else {
-            BarreTitre("Sourates") { ctx.nav.fermer() }
+            Spacer(Modifier.size(10.dp))
         }
         TextField(
             requete, { requete = it },
@@ -167,16 +195,31 @@ fun EcranSourates(enOnglet: Boolean = false) {
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp, top = 12.dp,
                 // Le bas de la liste reste visible au-dessus de la barre de lecture et des onglets.
-                bottom = if (enOnglet) io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current else 16.dp,
+                bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current,
             ),
         ) {
-            if (montrerPourcentages && requete.isBlank()) {
+            // Ce que veulent dire le % et la petite icône des sourates téléchargées.
+            val legendeTelechargees = telechargees.isNotEmpty()
+            if ((montrerPourcentages || legendeTelechargees) && requete.isBlank()) {
                 item(key = "explication") {
-                    Text(
-                        "Le % montre la part des mots de chaque sourate que tu comprends déjà.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
-                    )
+                    Column(Modifier.padding(start = 4.dp, bottom = 8.dp)) {
+                        if (montrerPourcentages) {
+                            Text(
+                                "Le % montre la part des mots de chaque sourate que tu comprends déjà.",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (legendeTelechargees) {
+                            Row(Modifier.padding(top = if (montrerPourcentages) 4.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.DownloadDone, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    "Récitation téléchargée : elle s'écoute sans connexion.",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
                 }
             }
             if (sourates.isEmpty()) {
@@ -213,19 +256,27 @@ fun EcranSourates(enOnglet: Boolean = false) {
                         }
                         // La sourate en cours se rouvre là où on en était.
                         .clickable { ouvrir() }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        // Mêmes marges intérieures que les autres tuiles de l'appli (réglages, groupes).
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
                         Text("${s.numero}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
+                        // Le nom arabe est sur la ligne du nom français, posé sur la même ligne de base (avant, il était
+                        // centré sur toute la tuile, donc plus bas que le nom français).
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(s.nom, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false),
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (s.numero in telechargees) Icon(Icons.Rounded.DownloadDone, "Récitation téléchargée", Modifier.padding(start = 6.dp).size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary)
+                            Row(Modifier.weight(1f).alignByBaseline(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(s.nom, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false),
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (s.numero in telechargees) Icon(Icons.Rounded.DownloadDone, "Récitation téléchargée", Modifier.padding(start = 6.dp).size(16.dp),
+                                    tint = MaterialTheme.colorScheme.primary)
+                            }
+                            s.nomArabe?.let {
+                                TexteArabe(it, taille = 20f, interligne = 1.25f, modifier = Modifier.padding(start = 10.dp).alignByBaseline())
+                            }
                         }
                         Text(
                             listOfNotNull(s.sens, nombre(s.nbVersets, "verset"), "dernière lue".takeIf { enCours }).joinToString(" · "),
@@ -233,9 +284,8 @@ fun EcranSourates(enOnglet: Boolean = false) {
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    s.nomArabe?.let { TexteArabe(it, taille = 20f, interligne = 1.25f, modifier = Modifier.padding(horizontal = 10.dp)) }
                     if (montrerPourcentages) {
-                        Column(horizontalAlignment = Alignment.End) {
+                        Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
                             Text("$pct %", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             LinearProgressIndicator(
                                 progress = { pct / 100f }, modifier = Modifier.width(48.dp).padding(top = 4.dp),
