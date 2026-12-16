@@ -367,6 +367,16 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
         else -> navBas + 88.dp
     }
     val basMessageAnime by animateDpAsState(basMessage, label = "message")
+    // « Mot gardé » depuis une fiche : la mini-pilule apparaît à la place de l'onglet Mots. Le message se pose
+    // alors d'emblée au-dessus d'elle (sans glisser), et y reste jusqu'à ce qu'il disparaisse.
+    val pilulePresente = contexte.envols.any { it.versPilule }
+    var messageSurPilule by remember { mutableStateOf(false) }
+    if (pilulePresente) messageSurPilule = true
+    val messageAffiche = snackbar.currentSnackbarData != null
+    LaunchedEffect(pilulePresente, messageAffiche) {
+        if (!pilulePresente && !messageAffiche) messageSurPilule = false
+    }
+    val basMessageFinal = if (messageSurPilule) maxOf(basMessage, basLecture) else basMessageAnime
     var origine by remember { mutableStateOf(Offset.Zero) }
 
     CompositionLocalProvider(LocalContexte provides contexte, LocalMargeBas provides margeBas) {
@@ -446,7 +456,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             }
 
             // Les messages passent devant tout, fiche comprise.
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = basMessageAnime)) { donnees ->
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = basMessageFinal)) { donnees ->
                 Snackbar(donnees, Modifier.padding(horizontal = 16.dp), shape = RoundedCornerShape(20.dp))
             }
 

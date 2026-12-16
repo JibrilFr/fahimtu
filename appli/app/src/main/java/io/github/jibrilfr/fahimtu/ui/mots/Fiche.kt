@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -379,15 +381,16 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
 
         // ---------------------------------------------------------------- actions
         Spacer(Modifier.height(16.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Les deux boutons gardent la même hauteur, même quand un libellé passe sur deux lignes (grande police).
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Depuis le Coran, « Garder » est déjà en haut de la fiche : on ne le répète pas.
             val repere = io.github.jibrilfr.fahimtu.ui.composants.rememberRepere()
-            if (depuis == null) FilledTonalButton(onClick = { ctx.garder(motId, repere.centre) }, modifier = Modifier.weight(1f)) {
+            if (depuis == null) FilledTonalButton(onClick = { ctx.garder(motId, repere.centre) }, modifier = Modifier.weight(1f).fillMaxHeight()) {
                 io.github.jibrilfr.fahimtu.ui.composants.IconeGarder(carte.garde, null, Modifier.size(18.dp), repere = repere)
                 Spacer(Modifier.width(6.dp))
                 Text(if (carte.garde) "Gardé" else "Garder")
             }
-            BoutonConnu(carte.connu, Modifier.weight(1f)) { ctx.connaitreDeja(motId) }
+            BoutonConnu(carte.connu, Modifier.weight(1f).fillMaxHeight()) { ctx.connaitreDeja(motId) }
         }
         if (carte.connu) {
             TexteAide("Tu as indiqué connaître ce mot : il est compté comme su et sort de ton parcours.", Modifier.padding(top = 6.dp))
