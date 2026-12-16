@@ -186,7 +186,7 @@ Au premier lancement, quelques écrans courts aux **questions directes**. Tout e
 3. **Ton objectif :** 80 %, 90 % ou 95 %, avec le nombre de mots et l'effort expliqués (tableau du [§3](#3-les-chiffres-qui-fondent-lapp)).
 4. **Ton rythme :** 5, 10 ou 15 nouveaux mots par jour, avec la **durée estimée** pour atteindre l'objectif.
 5. **Apprendre aussi les pluriels et les formes des verbes ?** Deux modules en option. Le vocabulaire et les **mots outils sont toujours inclus**, sans case à cocher : les mots outils font 34 % du texte, et sans eux on ne comprend aucune phrase.
-6. **Télécharger les sons pour le hors ligne ?** Alphabet + mots, environ 20 Mo. Oui ou Plus tard. Si c'est plus tard : Réglages → Téléchargements, et un rappel discret sur le bouton audio.
+6. **Télécharger les sons pour le hors ligne ?** Alphabet (seulement pour qui ne lit pas l'arabe) + mots, avec la taille réelle affichée. Oui ou Plus tard ; avec « Wi-Fi uniquement », le téléchargement attend le Wi-Fi. Si c'est plus tard : Réglages → Sons hors ligne, et un rappel discret sur le bouton audio.
 
 Puis arrivée sur l'Accueil, avec la première leçon « Les petits mots collés ».
 
@@ -467,13 +467,13 @@ Validé le 15/12/2026. Des groupes arrondis, comme dans Essentials :
 
 ### Téléchargements (packs audio)
 
-Écran **Réglages → Téléchargements**. Chaque pack affiche sa taille, un bouton télécharger ou supprimer et une barre de progression.
+Écran **Réglages → Sons hors ligne**. Chaque pack affiche sa taille, un bouton télécharger ou supprimer et une barre de progression.
 
 | Pack | Contenu | Taille estimée | Téléchargé depuis |
 |---|---|---|---|
 | **Alphabet** | Sons des lettres et syllabes | < 2 Mo | Notre dépôt audio |
 | **Mots** | Un extrait récité par mot (~2 000) | ~15 à 25 Mo | Notre dépôt audio |
-| **Récitation : [récitateur]** | Les 6 236 versets, en entier ou **sourate par sourate** | ~300 Mo à 1 Go selon la qualité | **EveryAyah directement**, notre dépôt en secours |
+| **Récitation : [récitateur]** | Les 6 236 versets, en entier ou **sourate par sourate** | Mesuré le 16/12/2026 : Husary 1,24 Go, Minshawi 1,67 Go, Alafasy 1,71 Go, Abdul Basit 2,68 Go | **EveryAyah directement**, notre dépôt en secours |
 
 - Option **« Wi-Fi uniquement »**.
 - Affichage de l'espace utilisé.
