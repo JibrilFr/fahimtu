@@ -44,6 +44,8 @@ import io.github.jibrilfr.fahimtu.ui.accueil.EcranAccueil
 import io.github.jibrilfr.fahimtu.ui.accueil.EcranMaProgression
 import io.github.jibrilfr.fahimtu.ui.composants.Affichage
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
+import io.github.jibrilfr.fahimtu.ui.jeux.EcranJeux
+import io.github.jibrilfr.fahimtu.ui.jeux.EcranPartie
 import io.github.jibrilfr.fahimtu.ui.mots.EcranLeconPetitsMots
 import io.github.jibrilfr.fahimtu.ui.mots.EcranMots
 import io.github.jibrilfr.fahimtu.ui.mots.EcranVersets
@@ -95,6 +97,12 @@ class Contexte(
     }
 
     fun aujourdhui() = Jour.aujourdhui()
+
+    /** Le pack son « Mots » est-il téléchargé ? (phase 4) */
+    fun audioMotsDisponible(): Boolean = false
+
+    /** Joue le mot récité, si le pack son est là. (phase 4) */
+    fun jouerMot(motId: Int) = Unit
 }
 
 val LocalContexte = staticCompositionLocalOf<Contexte> { error("Contexte absent") }
@@ -156,7 +164,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                     when (onglet) {
                         Onglet.ACCUEIL -> EcranAccueil()
                         Onglet.MOTS -> EcranMots()
-                        Onglet.JEUX -> EcranBientot(onglet, "Quiz, Paires, Sprint, Mot en contexte, Racines : les jeux arrivent à la prochaine étape.")
+                        Onglet.JEUX -> EcranJeux()
                         Onglet.CORAN -> EcranBientot(onglet, "La lecture du Coran, avec les mots qu'on peut toucher, arrive bientôt.")
                         Onglet.ALPHABET -> EcranBientot(onglet, "Les leçons d'alphabet arrivent avec les sons des lettres.")
                     }
@@ -189,6 +197,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                             when (ecran) {
                                 is Ecran.Seance -> EcranSeance(ecran.type)
                                 is Ecran.Versets -> EcranVersets(ecran.motId)
+                                is Ecran.Jeu -> EcranPartie(ecran.jeu, ecran.source, ecran.nombre)
                                 Ecran.Reglages -> EcranReglages()
                                 Ecran.MaProgression -> EcranMaProgression()
                                 Ecran.LeconPetitsMots -> EcranLeconPetitsMots()
