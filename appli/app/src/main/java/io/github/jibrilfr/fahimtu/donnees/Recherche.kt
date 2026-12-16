@@ -41,13 +41,14 @@ object Recherche {
 
     fun estArabe(texte: String) = arabe.containsMatchIn(texte)
 
-    /** Arabe sans voyelles ni tatweel, alifs unifiés (أ إ آ ٱ → ا), ى → ي, ة → ه. */
+    /** Arabe sans voyelles ni tatweel (ni liant invisible des petits mots collés), alifs unifiés (أ إ آ ٱ → ا), ى → ي, ة → ه. */
     fun normaliserArabe(texte: String): String =
         texte.replace(diacritiquesArabes, "")
             .replace(alifs, "ا")
             .replace('ى', 'ي')
             .replace('ة', 'ه')
             .replace("ـ", "")
+            .replace("‍", "")
             .trim()
 
     /** Minuscules, ligatures défaites (« œ » → « oe », « æ » → « ae ») et accents retirés. */

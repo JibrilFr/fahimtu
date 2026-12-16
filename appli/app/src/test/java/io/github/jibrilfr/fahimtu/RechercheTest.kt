@@ -16,6 +16,7 @@ class RechercheTest {
 
     // Un petit dictionnaire tiré de la vraie base (sens et phonétiques identiques).
     private val mots = listOf(
+        mot(1, "اللَّه", "allâh", "allāh", "Allah (Dieu)"),
         mot(12, "رَبّ", "rabb", "rabb", "Seigneur, maître"),
         mot(24, "أَرْض", "ard", "arḍ", "terre, pays"),
         mot(50, "كِتَاب", "kitâb", "kitāb", "livre, écrit"),
@@ -59,6 +60,23 @@ class RechercheTest {
         assertEquals(listOf(50, 1071, 319), livre)
         // « cœur » seul, ou un des sens, avant « à contrecœur ».
         assertEquals(1392, ids("coeur").last())
+    }
+
+    @Test
+    fun `allah se trouve par allah et par dieu`() {
+        assertEquals(1, ids("allah").first())
+        assertEquals(1, ids("Allâh").first())
+        // « dieu » : la divinité (sens exact), puis Allah aussitôt après, avant les « miséricordieux ».
+        assertEquals(listOf(76, 1), ids("dieu").take(2))
+        assertEquals(listOf(76, 1), ids("Dieu").take(2))
+    }
+
+    @Test
+    fun `un petit mot colle se trouve avec ou sans son liant`() {
+        val pronom = mot(17, "\u200Dهُ", "hou", "hu", "lui, cela")
+        val i = Recherche.indexer(listOf(pronom))
+        assertEquals(listOf(17), Recherche.chercher(i, "ه").map { it.id })
+        assertEquals(listOf(17), Recherche.chercher(i, "ـهُ").map { it.id })
     }
 
     @Test
