@@ -2,6 +2,17 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Vérifications sur l'émulateur et bilan de l'audit
+
+Quatre passages de vérification sur l'émulateur, l'un après l'autre, chacun corrigeant ce qu'il trouvait (PR #24, #25, #27, #28), et un bilan remarque par remarque de l'audit (PR #26).
+- **Vérification 1** (barre, couleurs, Accueil, séance) : barre d'état illisible après un changement de mode, libellé « Mode » toujours sur « Auto ».
+- **Vérification 2** (Mots, fiche, Jeux) : « Mot gardé » qui chevauchait la mini-pilule, textes coupés en grande police, coche dans le sélecteur de Mots.
+- **Vérification 3** (fiche, Coran, Alphabet) : pause de la carte du verset, aperçu caché par la barre de lecture, « Revenir » à la même position, en-tête compact au verset 1, tuile soulevée en clair.
+- **Vérification 4** (réglages, sons, premier lancement, restes) : **surlignage à deux niveaux dans le Coran** (décision de l'utilisateur : mots vus en clair, mots retenus en plus foncé, comme la double barre de l'Accueil) ; exemple arabe dans le bon ordre ; TalkBack sur les sourates ; suivi de la récitation suspendu pendant l'aperçu d'un mot ; toucher l'onglet actif remonte en haut ; confirmation avant de supprimer un pack ou une sourate.
+- **Bilan de l'audit** (en tête de `docs/audit-ecrans.md`) : 261 remarques corrigées sur 302, 15 réglées par une décision ou sans objet, 5 à regarder à l'écran, 21 mineures restantes.
+- Nouveaux choix à valider : n° 8 (seuil « retenu ») et n° 9 (confirmation avant suppression).
+- Nouvelle version installée sur le téléphone de l'utilisateur, progression conservée.
+
 ## 16/12/2026 — Corrections de l'audit (8 lots)
 
 Toutes les corrections prioritaires de `docs/audit-ecrans.md` et les décisions du 16/12/2026 (cahier des charges §16), en 8 lots faits en parallèle par des agents (chacun dans sa copie du dépôt), puis relus et fusionnés un par un. Les tests unitaires passent (32) et l'appli compile à chaque fusion.
