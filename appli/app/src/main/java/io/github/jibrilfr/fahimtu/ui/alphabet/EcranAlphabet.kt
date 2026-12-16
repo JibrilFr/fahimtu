@@ -301,7 +301,7 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
         Modifier.aspectRatio(0.8f).clip(RoundedCornerShape(20.dp)).background(fond)
             .clickable(onClick = jouer)
             .clearAndSetSemantics {
-                contentDescription = "${l.nom(acad)}. Écouter « ${l.transcription(voyelleGrille, acad)} »"
+                contentDescription = "${l.nomPrecis(acad)}. Écouter « ${l.transcription(voyelleGrille, acad)} »"
                 role = Role.Button
                 onClick { jouer(); true }
             }
@@ -311,6 +311,10 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
     ) {
         TexteArabe(if (voyelleGrille == Voyelle.A && !allumee) l.arabe else l.syllabe(voyelleGrille), taille = 30f, interligne = 1.45f)
         Text(l.nom(acad), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        // Les lettres fortes qui s'écrivent comme une autre (ح et ه : « hâ' ») : un mot de précision.
+        l.precisionCourte(acad)?.let {
+            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+        }
     }
 }
 

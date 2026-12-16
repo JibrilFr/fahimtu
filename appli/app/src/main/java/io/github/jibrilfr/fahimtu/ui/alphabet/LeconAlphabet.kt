@@ -239,7 +239,8 @@ private fun CarteLettre(l: Lettre, acad: Boolean) {
         TexteArabe(l.arabe, taille = 72f, couleur = MaterialTheme.colorScheme.primary, interligne = 1.3f)
         Text(l.nom(acad), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
-            if (l.numero == 1) "Ne se prononce pas seul" else "Se prononce « ${l.son(acad)} »",
+            if (l.numero == 1) "Ne se prononce pas seul"
+            else "Se prononce « ${l.son(acad)} »" + (l.precision(acad)?.let { " : $it" } ?: ""),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(l.astuce(acad), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
@@ -428,18 +429,19 @@ private fun exercicesFamille(ctx: Contexte, f: Famille, h: Random, acad: Boolean
         val l = ici[i % ici.size]
         // Chaque lettre avec des voyelles différentes : jamais deux fois la même question.
         val v = Voyelle.entries[(i / ici.size + decalage) % 3]
-        val lu = l.transcription(v, acad)
-        // Jamais deux choix qui s'écrivent pareil (en écriture française, ح et ه donnent tous deux « h »).
+        // En écriture française, la lettre forte porte sa précision (« ta (t appuyé) ») : ت et ط restent distincts.
+        val lu = l.transcriptionPrecise(v, acad)
+        // Jamais deux choix qui s'écrivent pareil.
         val vus = mutableSetOf(lu)
         val leurres = (ici.filter { it != l }.shuffled(h) + avant.shuffled(h) + apres.shuffled(h))
-            .filter { vus.add(it.transcription(v, acad)) }.take(3)
+            .filter { vus.add(it.transcriptionPrecise(v, acad)) }.take(3)
         val choix = (leurres + l).shuffled(h)
         val bon = choix.indexOf(l)
         val son = ctx.sonSyllabe(l, v)
-        val explication = "${ar(l.syllabe(v))} = « $lu » : ${l.nom(acad)}, avec ${v.nom} (${v.indice()})."
+        val explication = "${ar(l.syllabe(v))} = « $lu » : ${l.nomPrecis(acad)}, avec ${v.nom} (${v.indice()})."
         when (if (types[i] == 0 && son == null) 2 else types[i]) {
             0 -> QAlphabet(son, null, "Quelle syllabe entends-tu ?", choix.map { it.syllabe(v) }, true, bon, explication)
-            1 -> QAlphabet(null, l.syllabe(v), "Comment se lit cette syllabe ?", choix.map { it.transcription(v, acad) }, false, bon, explication)
+            1 -> QAlphabet(null, l.syllabe(v), "Comment se lit cette syllabe ?", choix.map { it.transcriptionPrecise(v, acad) }, false, bon, explication)
             else -> QAlphabet(null, null, "Où lis-tu « $lu » ?", choix.map { it.syllabe(v) }, true, bon, explication)
         }
     }

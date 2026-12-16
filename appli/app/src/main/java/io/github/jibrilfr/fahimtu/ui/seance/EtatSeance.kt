@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.jibrilfr.fahimtu.donnees.Reference
 import io.github.jibrilfr.fahimtu.revision.ChoixQuiz
 import io.github.jibrilfr.fahimtu.revision.Fsrs
 import io.github.jibrilfr.fahimtu.revision.Parcours
@@ -71,6 +72,27 @@ class EtatSeance(
     private val presentes = ArrayList<Int>()
     private val revus = HashSet<Int>()
 
+    /** Versets d'exemple déjà montrés dans la séance (sourate, verset), et celui retenu pour chaque mot. */
+    private val versetsMontres = HashSet<Pair<Int, Int>>()
+    private val exemples = HashMap<Int, String?>()
+
+    /**
+     * Le verset d'exemple de ce mot pour cette séance : le sien, sauf s'il a déjà servi pour un autre mot de la séance
+     * (on en prend alors un autre, s'il y en a). Choisi une fois, quand le mot est montré pour la première fois.
+     */
+    fun exemple(motId: Int): String? = exemples[motId] ?: ctx.base.mot(motId)?.exemple
+
+    private fun retenirExemple(motId: Int) {
+        if (motId in exemples) return
+        val sien = ctx.base.mot(motId)?.exemple
+        val ref = Reference.lire(sien)
+        val choisi = if (ref != null && (ref.sourate to ref.verset) in versetsMontres) {
+            ctx.base.exempleHors(motId, versetsMontres) ?: sien
+        } else sien
+        Reference.lire(choisi)?.let { versetsMontres += it.sourate to it.verset }
+        exemples[motId] = choisi
+    }
+
     /** Les mots ratés pendant la séance (cartes « Pas su » et erreurs au quiz), pour l'écran de fin. */
     val rates = mutableStateListOf<Int>()
     private fun noterRate(id: Int) { if (id !in rates) rates.add(id) }
@@ -82,6 +104,11 @@ class EtatSeance(
     private var dernierChangement = 0L
 
     private fun montrer(e: Etape) {
+        when (e) {
+            is Etape.Carte -> retenirExemple(e.motId)
+            is Etape.Presentation -> retenirExemple(e.motId)
+            else -> Unit
+        }
         etape = e
         dernierChangement = SystemClock.uptimeMillis()
     }

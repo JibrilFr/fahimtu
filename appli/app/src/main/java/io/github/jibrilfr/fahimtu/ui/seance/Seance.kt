@@ -216,7 +216,7 @@ private fun IntroLecon(commencer: () -> Unit, plusTard: () -> Unit, dejaConnue: 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            TexteArabe("وَ · بِ · ـهُ", taille = 44f, couleur = MaterialTheme.colorScheme.primary)
+            TexteArabe(io.github.jibrilfr.fahimtu.donnees.BaseMots.formeCollee("وَ · بِ · ـهُ"), taille = 44f, couleur = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
             Text("Avant tes premiers mots", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center)
@@ -247,7 +247,8 @@ private fun IntroLecon(commencer: () -> Unit, plusTard: () -> Unit, dejaConnue: 
 private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
     val ctx = LocalContexte.current
     val motId = e.motId
-    val mot = ctx.base.mot(motId) ?: return
+    // Le verset d'exemple de la séance (pas deux fois le même verset pour deux mots).
+    val mot = ctx.base.mot(motId)?.let { it.copy(exemple = etat.exemple(motId)) } ?: return
     var retournee by remember(motId) { mutableStateOf(false) }
     // Un appui trop rapide après le changement de carte (double appui sur « Su ») ne retourne pas la carte.
     val retourner: () -> Unit = { if (etat.peutRetourner(e)) { retournee = true } }
@@ -301,7 +302,7 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
 @Composable
 private fun Presentation(e: Etape.Presentation, etat: EtatSeance) {
     val ctx = LocalContexte.current
-    val mot = ctx.base.mot(e.motId) ?: return
+    val mot = ctx.base.mot(e.motId)?.let { it.copy(exemple = etat.exemple(e.motId)) } ?: return
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (e.annonce != null) {
             Text(e.annonce, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,

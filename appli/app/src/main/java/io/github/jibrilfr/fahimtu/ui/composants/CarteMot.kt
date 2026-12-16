@@ -109,8 +109,9 @@ fun ContenuCarteMot(
                     color = MaterialTheme.colorScheme.onSurface)
             }
         }
-        // De la marge sous « Je le connais déjà » : avec une grande police, il reste visible en faisant défiler.
-        Spacer(Modifier.height(16.dp))
+        // De la marge sous « Je le connais déjà » : avec une grande police, il reste visible en faisant défiler, même
+        // quand un message du bas (« Marqué comme su · Annuler », 4 secondes) se pose sur le bas de la carte.
+        Spacer(Modifier.height(64.dp))
     }
 }
 

@@ -158,12 +158,14 @@ private const val SEUIL_LECON = 4
 @Composable
 private fun LigneMorceau(m: Morceau) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Le morceau garde sa forme attachée sans long trait (voir BaseMots.formeCollee) : ses voyelles restent posées
+        // sur la lettre, et une vraie marge le sépare de son explication.
         Box(
             Modifier.widthIn(min = 84.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(horizontal = 14.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center,
-        ) { TexteArabe(m.arabe ?: "", taille = 24f, couleur = MaterialTheme.colorScheme.onSecondaryContainer, interligne = 1.7f) }
-        Spacer(Modifier.width(16.dp))
+        ) { TexteArabe(m.arabe ?: "", taille = 26f, couleur = MaterialTheme.colorScheme.onSecondaryContainer, interligne = 1.6f) }
+        Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
             Text(m.nom, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(m.explication, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

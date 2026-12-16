@@ -47,6 +47,14 @@ class Progression(context: Context) {
     private val _lecons = MutableStateFlow(lireLecons())
     val lecons: StateFlow<Set<String>> = _lecons.asStateFlow()
 
+    /**
+     * Moment (millisecondes) de la dernière réponse donnée sur chaque mot (carte, quiz, jeu), lu dans l'historique.
+     * Sert au tri « vus récemment », qui départage ainsi les mots vus le même jour.
+     */
+    @Volatile
+    var derniersMoments: Map<Int, Long> = lireDerniersMoments()
+        private set
+
     fun carte(motId: Int): Carte = _cartes.value[motId] ?: Carte(motId)
 
     fun enregistrer(carte: Carte) = synchronized(verrouCartes) {
@@ -82,9 +90,11 @@ class Progression(context: Context) {
     private val verrouCartes = Any()
 
     fun noterReponse(motId: Int, note: Int, type: String, jour: Long) {
+        val moment = System.currentTimeMillis()
         db.insert("reponse", null, ContentValues().apply {
-            put("moment", System.currentTimeMillis()); put("jour", jour); put("mot_id", motId); put("note", note); put("type", type)
+            put("moment", moment); put("jour", jour); put("mot_id", motId); put("note", note); put("type", type)
         })
+        derniersMoments = derniersMoments + (motId to moment)
     }
 
     /**
@@ -172,6 +182,7 @@ class Progression(context: Context) {
         _cartes.value = lireCartes()
         _joursActifs.value = lireJoursActifs()
         _lecons.value = lireLecons()
+        derniersMoments = lireDerniersMoments()
         return racine.optJSONObject("reglages")
     }
 
@@ -197,6 +208,11 @@ class Progression(context: Context) {
 
     private fun lireJoursActifs(): Set<Long> =
         db.rawQuery("SELECT jour FROM jour_actif", null).use { c -> buildSet { while (c.moveToNext()) add(c.getLong(0)) } }
+
+    private fun lireDerniersMoments(): Map<Int, Long> =
+        db.rawQuery("SELECT mot_id, MAX(moment) FROM reponse GROUP BY mot_id", null).use { c ->
+            HashMap<Int, Long>(c.count).apply { while (c.moveToNext()) put(c.getInt(0), c.getLong(1)) }
+        }
 
     private fun lireLecons(): Set<String> =
         db.rawQuery("SELECT cle FROM lecon", null).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
