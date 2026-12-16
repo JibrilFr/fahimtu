@@ -125,10 +125,10 @@ fun EcranReglages() {
                 Choix(listOf("5", "10", "15", if (r.rythme in rythmes) "Autre…" else "${r.rythme}"), rythmes.indexOf(r.rythme).let { if (it < 0) 3 else it }) { i ->
                     if (i < 3) modifier { it.copy(rythme = rythmes[i]) } else dialogue = "rythme"
                 }
-                Ligne("Les pluriels", "قَلْب → قُلُوب : reconnaître les pluriels", Icons.Outlined.Extension) {
+                Ligne("Les pluriels", "Reconnaître les pluriels (cœur → cœurs)", Icons.Outlined.Extension) {
                     Switch(r.modulePluriels, { v -> modifier { it.copy(modulePluriels = v) } })
                 }
-                Ligne("Les formes des verbes", "قَالَ → يَقُولُونَ : reconnaître les formes", Icons.Outlined.Extension) {
+                Ligne("Les formes des verbes", "Reconnaître les formes (dire → ils disent)", Icons.Outlined.Extension) {
                     Switch(r.moduleFormes, { v -> modifier { it.copy(moduleFormes = v) } })
                 }
                 Ligne("Rappel quotidien", "Un par jour, jamais si ta séance est faite", Icons.Outlined.Notifications) {

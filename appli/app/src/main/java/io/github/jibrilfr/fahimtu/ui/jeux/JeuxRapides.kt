@@ -211,7 +211,25 @@ private fun CasePaire(trouve: Boolean, choisi: Boolean, faux: Boolean, onClick: 
 @Composable
 fun JeuSprint(mots: List<Mot>, hasard: Random, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
     if (mots.isEmpty()) { quitter(); return }
+    // « 3, 2, 1 » avant de lancer le chrono.
+    var compte by remember { mutableIntStateOf(3) }
+    LaunchedEffect(Unit) { while (compte > 0) { delay(700); compte-- } }
+    if (compte > 0) {
+        CadreJeu(TypeJeu.SPRINT.titre, null, quitter) {
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text("Vrai ou faux, le plus vite possible", style = MaterialTheme.typography.titleMedium)
+                Text("$compte", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        return
+    }
+    JeuSprintLance(mots, hasard, terminer, quitter)
+}
+
+@Composable
+private fun JeuSprintLance(mots: List<Mot>, hasard: Random, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
     val ctx = LocalContexte.current
+    val retour = androidx.compose.ui.platform.LocalHapticFeedback.current
     val duree = 60_000L
     val debut = remember { System.currentTimeMillis() }
     var maintenant by remember { mutableLongStateOf(debut) }
@@ -239,6 +257,7 @@ fun JeuSprint(mots: List<Mot>, hasard: Random, terminer: (FinPartie) -> Unit, qu
     fun repondre(vrai: Boolean) {
         if (fini) return
         val bon = vrai == question.third
+        retour.performHapticFeedback(if (bon) androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm else androidx.compose.ui.hapticfeedback.HapticFeedbackType.Reject)
         resultats.add(Resultat(question.first.id, bon))
         flash = bon
         index++

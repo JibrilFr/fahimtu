@@ -86,6 +86,25 @@ fun EcranAccueil() {
         }
         Spacer(Modifier.height(16.dp))
 
+        // ---------------------------------------------------------------- sons en cours de téléchargement
+        val telechargements by ctx.telechargements.etats.collectAsStateWithLifecycle()
+        val enCours = telechargements.filterKeys { it == "mots" || it == "alphabet" }.values.filter { it.enCours }
+        if (enCours.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { ctx.nav.ouvrir(Ecran.Telechargements) }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    progress = { enCours.minOf { it.avancement } }, modifier = Modifier.size(20.dp), strokeWidth = 3.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Text("Téléchargement des sons… ${(enCours.minOf { it.avancement } * 100).roundToInt()} %",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
         // ---------------------------------------------------------------- séance du jour
         val rienAFaire = aReviser == 0 && nouveauxDuJour == 0
         Column(

@@ -40,6 +40,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -67,6 +68,8 @@ import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 
+private enum class Tri(val libelle: String) { FREQUENCE("fréquence"), ALPHABETIQUE("alphabétique"), RECENTS("vus récemment") }
+
 private enum class Selection(val libelle: String) { MES_MOTS("Mes mots"), MA_LISTE("Ma liste"), TOUS("Tous les mots") }
 
 /** Onglet Mots : le dictionnaire (cahier des charges, §7). */
@@ -79,11 +82,12 @@ fun EcranMots() {
     var statut by rememberSaveable { mutableStateOf<Statut?>(null) }
     var categorie by rememberSaveable { mutableStateOf<Categorie?>(null) }
     var theme by rememberSaveable { mutableStateOf<String?>(null) }
+    var tri by rememberSaveable { mutableStateOf(Tri.FREQUENCE) }
 
     val themes = remember(ctx.base) { ctx.base.mots.mapNotNull { it.theme }.distinct().sorted() }
     fun carte(id: Int) = cartes[id] ?: Carte(id)
 
-    val liste = remember(requete, selection, statut, categorie, theme, cartes) {
+    val liste = remember(requete, selection, statut, categorie, theme, cartes, tri) {
         if (requete.isNotBlank()) {
             // La recherche cherche toujours dans tout le dictionnaire.
             ctx.base.mots.mapNotNull { m -> Recherche.score(m, requete)?.let { m to it } }
@@ -98,12 +102,17 @@ fun EcranMots() {
                 }
                 dansSelection && (statut == null || c.statut == statut) && (categorie == null || m.categorie == categorie) &&
                     (theme == null || m.theme == theme)
-            }.let { l -> if (selection == Selection.MA_LISTE) l.sortedBy { carte(it.id).gardeLe } else l }
+            }.let { l ->
+                when (tri) {
+                    Tri.FREQUENCE -> if (selection == Selection.MA_LISTE) l.sortedBy { carte(it.id).gardeLe } else l
+                    Tri.ALPHABETIQUE -> l.sortedBy { Recherche.normaliserArabe(it.arabe) }
+                    Tri.RECENTS -> l.sortedByDescending { carte(it.id).dernierJour ?: carte(it.id).gardeLe?.div(86_400_000) ?: -1 }
+                }
+            }
         }
     }
     val nbSus = cartes.values.count { it.statut == Statut.SU }
     val nbEnCours = cartes.values.count { it.statut == Statut.EN_COURS }
-    val nbListe = cartes.values.count { it.garde }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -151,17 +160,17 @@ fun EcranMots() {
                         FilterChip(statut == Statut.EN_COURS, { statut = if (statut == Statut.EN_COURS) null else Statut.EN_COURS },
                             { Text("En cours $nbEnCours") })
                     }
-                    item {
-                        FilterChip(selection == Selection.MA_LISTE, {
-                            selection = if (selection == Selection.MA_LISTE) Selection.MES_MOTS else Selection.MA_LISTE
-                        }, { Text("Ma liste $nbListe") })
-                    }
+                    item { Menu("Tri : ${tri.libelle}", null, Tri.entries.map { it.libelle }, sansTous = true) { i -> tri = Tri.entries[i ?: 0] } }
                     item { Menu("Nature", categorie?.pluriel, Categorie.entries.map { it.pluriel }) { i -> categorie = i?.let { Categorie.entries[it] } } }
                     item { Menu("Thème", theme, themes) { i -> theme = i?.let { themes[it] } } }
                 }
                 Spacer(Modifier.height(12.dp))
             }
-            item { CarteLecon { ctx.nav.ouvrir(Ecran.LeconPetitsMots) } }
+            item {
+                TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) {
+                    Icon(Icons.Outlined.School, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Leçon : les petits mots collés (وَ, بِ, ال…)")
+                }
+            }
         }
         if (liste.isEmpty()) {
             item {
@@ -182,7 +191,7 @@ fun EcranMots() {
 }
 
 @Composable
-private fun Menu(titre: String, choix: String?, options: List<String>, choisir: (Int?) -> Unit) {
+private fun Menu(titre: String, choix: String?, options: List<String>, sansTous: Boolean = false, choisir: (Int?) -> Unit) {
     var ouvert by remember { mutableStateOf(false) }
     Box {
         FilterChip(
@@ -192,25 +201,8 @@ private fun Menu(titre: String, choix: String?, options: List<String>, choisir: 
             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null) },
         )
         DropdownMenu(ouvert, { ouvert = false }) {
-            DropdownMenuItem({ Text("Tous") }, { choisir(null); ouvert = false })
+            if (!sansTous) DropdownMenuItem({ Text("Tous") }, { choisir(null); ouvert = false })
             options.forEachIndexed { i, o -> DropdownMenuItem({ Text(o) }, { choisir(i); ouvert = false }) }
-        }
-    }
-}
-
-@Composable
-private fun CarteLecon(ouvrir: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer).clickable(onClick = ouvrir).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Outlined.School, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text("Les petits mots collés", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Text("وَ et · بِ par · ال le · ـهُمْ eux…", style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer)
         }
     }
 }

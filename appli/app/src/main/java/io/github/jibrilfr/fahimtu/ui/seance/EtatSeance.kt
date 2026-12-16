@@ -48,6 +48,10 @@ class EtatSeance(
     /** Mots ratés aujourd'hui dans cette séance : s'ils sont sus ensuite, ils reviennent quand même demain. */
     private val ratesAujourdhui = HashSet<Int>()
 
+    /** Les mots ratés pendant la séance (cartes « Pas su » et erreurs au quiz), pour l'écran de fin. */
+    val rates = mutableStateListOf<Int>()
+    private fun noterRate(id: Int) { if (id !in rates) rates.add(id) }
+
     var etape by mutableStateOf<Etape>(Etape.Fin)
         private set
 
@@ -79,7 +83,7 @@ class EtatSeance(
     fun repondreCarte(su: Boolean) {
         val e = etape as? Etape.Carte ?: return
         var apres = ctx.progression.carte(e.motId).revisee(su, aujourdhui)
-        if (!su) ratesAujourdhui += e.motId
+        if (!su) { ratesAujourdhui += e.motId; noterRate(e.motId) }
         // Un mot raté puis su dans la même séance revient le lendemain (cahier des charges, §6).
         if (su && e.motId in ratesAujourdhui) apres = apres.copy(echeance = aujourdhui + 1)
         ctx.progression.enregistrer(apres)
@@ -128,6 +132,7 @@ class EtatSeance(
         val juste = motChoisi == e.question.motId
         // La première réponse compte : un mot raté une fois reste « raté » pour sa première mémoire.
         reussites[e.question.motId] = (reussites[e.question.motId] ?: true) && juste
+        if (!juste) noterRate(e.question.motId)
         ctx.progression.noterReponse(e.question.motId, if (juste) Fsrs.SU else Fsrs.PAS_SU, "quiz", aujourdhui)
     }
 

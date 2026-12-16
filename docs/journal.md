@@ -2,6 +2,25 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Ergonomie : retours sur le téléphone et revue de chaque écran
+
+Après l'essai sur le téléphone, puis une analyse de chaque écran (à quoi il sert, ce qui gêne), tout ce qui suit est fait :
+- **Bug « télécharge le pack Mots » alors qu'il est là** : il venait des 10 pronoms collés (ـكَ « toi »…), qui n'ont pas d'enregistrement. Ils n'ont plus de bouton son ; le message ne parle du pack que s'il manque vraiment.
+- **Un seul bouton son, partout** (`ui/composants/BoutonSon.kt`) : un rond sur fond d'accent transparent, à côté de la prononciation (fiche, présentation, dos des cartes en séance et dans le jeu Cartes, correction des jeux) ; la pastille « Écouter » dans l'aperçu depuis le Coran. Le mot se joue tout seul quand la réponse apparaît.
+- **Alphabet** : le nom des lettres tient dans sa case (interligne réduit) ; moins de vide autour de la grande lettre des leçons.
+- **Réglages réorganisés en 5 groupes** : Mon apprentissage (objectif, rythme 5/10/15/Autre…, modules, rappel), Affichage, Coran et sons (traduction, récitateur, Sons hors ligne), Mes données, À propos, puis « Avancé » (onglet Alphabet, flou).
+- **Sons hors ligne** (ex-Téléchargements) : options en haut, packs, puis la récitation avec le choix du récitateur sur place ; 3 sourates et « Afficher les 114 sourates ».
+- **Coran** : barre de lecture flottante au-dessus des onglets pendant la récitation (sourate, verset, pause, arrêt ; la toucher ramène au verset) ; en-tête compact qui reste en haut quand on défile ; « Sourate suivante » en fin de sourate ; liste des sourates avec le nom arabe et une marque sur celles téléchargées.
+- **Accueil** : la séance du jour en premier ; bilan « Aujourd'hui : 12 revus · 10 appris » ; les prochains mots ne dévoilent plus leur sens ; indicateur pendant le téléchargement des sons.
+- **Séance** : compteur « Révision 3 / 18 » ; « Je le connais déjà » et « Garder » en liens discrets ; « Voir le mot dans son verset » ; à la fin, les mots ratés (chacun ouvre sa fiche) et « Continuer : N nouveaux mots » tant que l'objectif du jour n'est pas atteint.
+- **Ma progression** : les mots appris semaine par semaine (8 semaines), la série, les mots les plus difficiles.
+- **Mots** : plus de doublon « Ma liste », la leçon en lien discret, un tri (fréquence, alphabétique, vus récemment).
+- **Fiche** : « Signaler une erreur » en haut à droite ; pas de second « Garder » dans l'aperçu ; les versets s'ouvrent dans le Coran et s'écoutent.
+- **Jeux** : le choix des mots dans un panneau en sections, une durée par jeu, les jeux indisponibles en bas ; « 3, 2, 1 » avant le Sprint ; une vibration sur bonne et mauvaise réponse.
+- **Leçon des petits mots collés** : 5 questions à la fin.
+- **Barre du bas** : icônes plus claires pour Jeux (manette) et Alphabet (ABC). Onboarding : un exemple de phonétique.
+- **Données** : `donnees/sourates.csv` a maintenant le nom arabe de chaque sourate (source : quran.com) ; colonne `sourate.nom_arabe` dans la base.
+
 ## 16/12/2026 — Fin de nuit : sons publiés, mots qui s'allument avec tous les récitateurs
 
 - **Pack Mots v1 publié** dans [fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio/releases/tag/mots-v1) (1 946 extraits, 25,8 Mo) ; `packs.json` à jour (Alphabet + Mots, tailles et empreintes).

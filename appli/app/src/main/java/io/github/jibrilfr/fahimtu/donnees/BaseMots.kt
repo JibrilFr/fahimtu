@@ -21,8 +21,10 @@ class BaseMots(context: Context) {
     val totalOccurrences: Long = mots.sumOf { it.occurrences.toLong() }
 
     val sourates: List<Sourate> by lazy {
-        db.rawQuery("SELECT numero, nom, sens, nb_versets FROM sourate ORDER BY numero", null).use { c ->
-            buildList { while (c.moveToNext()) add(Sourate(c.getInt(0), c.getString(1), c.getStringOrNull(2), c.getInt(3))) }
+        // nom_arabe n'existe que dans les bases récentes : on le lit s'il est là.
+        val avecArabe = db.rawQuery("SELECT * FROM sourate LIMIT 0", null).use { it.getColumnIndex("nom_arabe") >= 0 }
+        db.rawQuery("SELECT numero, nom, sens, nb_versets${if (avecArabe) ", nom_arabe" else ""} FROM sourate ORDER BY numero", null).use { c ->
+            buildList { while (c.moveToNext()) add(Sourate(c.getInt(0), c.getString(1), c.getStringOrNull(2), c.getInt(3), if (avecArabe) c.getStringOrNull(4) else null)) }
         }
     }
 
