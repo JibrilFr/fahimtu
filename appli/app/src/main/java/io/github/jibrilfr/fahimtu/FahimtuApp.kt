@@ -14,6 +14,7 @@ import kotlin.concurrent.thread
 class FahimtuApp : Application() {
     val reglages by lazy { DepotReglages(this) }
     val progression by lazy { Progression(this) }
+    val telechargements by lazy { io.github.jibrilfr.fahimtu.audio.Telechargements(this) }
 
     private val _base = MutableStateFlow<BaseMots?>(null)
 

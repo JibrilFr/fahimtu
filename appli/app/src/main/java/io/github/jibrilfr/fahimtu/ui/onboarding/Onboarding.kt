@@ -68,7 +68,7 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
     val paliers = remember(base) {
         listOf(80, 90, 95).associateWith { p -> base.mots.count { (it.palier ?: 999) <= p } }
     }
-    val derniere = 5
+    val derniere = 6
 
     fun terminer() {
         app.reglages.modifier {
@@ -146,7 +146,7 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                     },
                 )
 
-                else -> Question(
+                5 -> Question(
                     "Apprendre aussi les pluriels et les formes des verbes ?",
                     "Deux modules en option, pour reconnaître قُلُوب (cœurs) ou يَقُولُونَ (ils disent). Coche ceux que tu veux, ou aucun. " +
                         "Les mots outils (et, de, dans…) sont toujours inclus.",
@@ -154,8 +154,20 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                         Option("Les pluriels", "قَلْب → قُلُوب", pluriels, coche = true) { pluriels = !pluriels },
                         Option("Les formes des verbes", "قَالَ → يَقُولُ, قُلْ…", formes, coche = true) { formes = !formes },
                     ),
-                    bouton = "C'est parti",
-                    continuer = { terminer() },
+                    bouton = "Continuer",
+                    continuer = { etape = 6 },
+                )
+
+                else -> Question(
+                    "Télécharger les sons pour le hors ligne ?",
+                    "Les lettres de l'alphabet et les mots récités, environ 20 Mo. Sinon : Réglages → Téléchargements, quand tu veux.",
+                    options = listOf(
+                        Option("Oui, télécharger", "En arrière-plan, pendant que tu commences", false, recommande = true) {
+                            app.telechargements.catalogue.value.forEach { app.telechargements.telechargerPack(it) }
+                            terminer()
+                        },
+                        Option("Plus tard", null, false) { terminer() },
+                    ),
                 )
             }
         }

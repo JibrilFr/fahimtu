@@ -14,7 +14,7 @@ Méthode :
    - niveau 2 : d'autres morceaux collés (و, ب, pronoms…) : extrait marqué douteux.
    Puis : fin de verset d'abord (le récitateur s'arrête), puis durée la plus proche de la
    durée typique du mot (on évite les extraits trop courts ou très étirés).
-3. Pour les mots sans occurrence en fin de verset, on écoute (mesure d'énergie) les 4
+3. Pour les mots sans occurrence en fin de verset, on écoute (mesure d'énergie) les 3
    meilleures occurrences et on garde celle suivie d'une vraie pause, s'il y en a une.
 4. Découpe dans le fichier EveryAyah du verset : bornes intérieures recalées sur le creux
    d'énergie le plus proche (±50 ms), silences rognés, marge de 60 ms là où il y a une pause,
@@ -35,7 +35,7 @@ import sys
 from collections import defaultdict
 from statistics import median
 
-from commun_audio import BASE, BUILD_AUDIO, SOURCES_AUDIO, curl, ecrire_pack, ffmpeg
+from commun_audio import BASE, BUILD_AUDIO, SOURCES_AUDIO, curl, ecrire_pack, normaliser_encoder
 
 FORCE = "--force" in sys.argv
 LIMITE = int(sys.argv[sys.argv.index("--limite") + 1]) if "--limite" in sys.argv else None  # pour tester
@@ -51,7 +51,7 @@ RECALAGE = 0.050
 FONDU = 0.015
 COURT_MS = 250
 LONG_MS = 3000
-NB_ECOUTES = 4
+NB_ECOUTES = 3
 
 
 def verset_audio(s, v):
@@ -116,6 +116,11 @@ def mesurer(c):
         f = creux(db, f)
     f = min(f, len(db) * TRAME)
     niveau = moyenne_db(db, d, f)
+    fin_minutage = f
+    if c["dernier"]:
+        # Dans ~8 % des versets, le minutage arrête le dernier mot trop tôt (voyelle finale
+        # étirée) : on prolonge jusqu'à la fin du fichier, puis on rogne le silence.
+        f = len(db) * TRAME
     pause_avant = c["premier"] or moyenne_db(db, d - 0.08, d) < niveau - 15
     pause_apres = c["dernier"] or moyenne_db(db, f - 0.08, f) < niveau - 15
     # Rogne les silences au début et à la fin du segment (seuil : 30 dB sous le niveau du mot)
@@ -127,7 +132,7 @@ def mesurer(c):
             d, pause_avant = d2, pause_avant or d2 - d > 0.08
         if f - f2 > 0.03:
             f, pause_apres = f2, pause_apres or f - f2 > 0.08
-    c.update(t0=d, t1=f, niveau_db=round(niveau, 1),
+    c.update(t0=d, t1=f, niveau_db=round(niveau, 1), prolonge_ms=max(0, round((f - fin_minutage) * 1000)),
              chute_fin_db=round(niveau - moyenne_db(db, f - 0.04, f), 1),
              chute_debut_db=round(niveau - moyenne_db(db, d, d + 0.04), 1),
              pause_avant=pause_avant, pause_apres=pause_apres,
@@ -181,7 +186,9 @@ def choisir(lid, arabe, occ):
 
     def cle(o):
         hors = not (COURT_MS + 50 <= o["duree"] <= 2500)
-        return (not o["dernier"], hors, abs(o["duree"] - typique), o["s"], o["v"])
+        # à durée presque égale (tranches de 100 ms), un verset déjà téléchargé évite un téléchargement
+        deja = (DOSSIER_VERSETS / f"{o['s']:03d}{o['v']:03d}.mp3").exists()
+        return (not o["dernier"], hors, round(abs(o["duree"] - typique) / 100), not deja, o["s"], o["v"])
 
     occ.sort(key=cle)
     if occ[0]["dernier"]:
@@ -199,24 +206,8 @@ def encoder(c, dest):
     t0 = max(0.0, c["t0"] - marge_g)
     t1 = min(c["duree_fichier"], c["t1"] + marge_d)
     src = verset_audio(c["s"], c["v"])
-    coupe = f"atrim=start={t0:.3f}:end={t1:.3f},asetpts=PTS-STARTPTS"
-    sortie = ffmpeg("-i", src, "-af", f"{coupe},volumedetect,loudnorm=I=-18:TP=-2:LRA=11:print_format=json",
-                    "-f", "null", "-")
-    mesure = json.loads(sortie[sortie.rindex("{"):sortie.rindex("}") + 1])
     d = t1 - t0
-    fondus = f"afade=t=in:d={FONDU},afade=t=out:st={max(0.0, d - FONDU):.3f}:d={FONDU}"
-    if float(mesure["input_i"]) > -70:
-        norme = ("loudnorm=I=-18:TP=-2:LRA=11:linear=true:"
-                 f"measured_I={mesure['input_i']}:measured_TP={mesure['input_tp']}:"
-                 f"measured_LRA={mesure['input_lra']}:measured_thresh={mesure['input_thresh']}:"
-                 f"offset={mesure['target_offset']}")
-    else:   # extrait trop court pour loudnorm (< 0,4 s) : volume moyen ramené à -19 dB, crête ≤ -2 dB
-        moyen = float(sortie.split("mean_volume:")[1].split("dB")[0])
-        crete = float(sortie.split("max_volume:")[1].split("dB")[0])
-        norme = f"volume={min(-19 - moyen, -2 - crete):.1f}dB"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    ffmpeg("-i", src, "-af", f"{coupe},{norme},aresample=44100,{fondus}",
-           "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k", "-map_metadata", "-1", dest)
+    normaliser_encoder(src, f"atrim=start={t0:.3f}:end={t1:.3f},asetpts=PTS-STARTPTS", dest, d, fondu=FONDU)
     return round(d * 1000)
 
 
