@@ -3,6 +3,7 @@ package io.github.jibrilfr.fahimtu.donnees
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import java.io.File
+import kotlin.concurrent.thread
 
 /**
  * La base de mots, en lecture seule : construite par le pipeline (`pipeline/construire.py`),
@@ -19,6 +20,21 @@ class BaseMots(context: Context) {
 
     /** Nombre total de mots du Coran comptés (somme des occurrences des mots de base). */
     val totalOccurrences: Long = mots.sumOf { it.occurrences.toLong() }
+
+    private val _indexRecherche = lazy { Recherche.indexer(mots) }
+
+    /**
+     * Les mots préparés pour la recherche et les tris (formes sans accents ni voyelles, clés de tri).
+     * Calculés une seule fois, en arrière-plan dès l'ouverture de la base : ne pas lire depuis le fil principal
+     * avant [indexRecherchePret].
+     */
+    val indexRecherche: List<MotIndexe> by _indexRecherche
+
+    val indexRecherchePret: Boolean get() = _indexRecherche.isInitialized()
+
+    init {
+        thread(name = "index-recherche", isDaemon = true) { indexRecherche }
+    }
 
     val sourates: List<Sourate> by lazy {
         // nom_arabe n'existe que dans les bases récentes : on le lit s'il est là.

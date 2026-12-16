@@ -40,6 +40,7 @@ import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.Onglet
 import io.github.jibrilfr.fahimtu.ui.composants.Groupe
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
+import io.github.jibrilfr.fahimtu.ui.mots.DemandeMots
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 
 /** Écran « Ma progression » : les trois paliers et le détail des mots. */
@@ -83,6 +84,8 @@ fun EcranMaProgression() {
                     Text("${parcours.compte(Statut.NOUVEAU)}", style = MaterialTheme.typography.titleMedium)
                 }
                 Ligne("Mots gardés", "Les mots que tu as gardés avec le marque-page", Icons.Rounded.Bookmark, onClick = {
+                    // L'onglet Mots s'ouvre directement sur « Mots gardés ».
+                    DemandeMots.motsGardes()
                     ctx.nav.fermerTout(); ctx.nav.onglet = Onglet.MOTS
                 }) {
                     Text("${cartes.values.count(Carte::garde)}", style = MaterialTheme.typography.titleMedium)
