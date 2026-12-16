@@ -204,16 +204,25 @@ fun BlocVerset(
                 }
                 Spacer(Modifier.weight(1f))
                 // Pas pendant une séance ou une partie : on ne quitte pas l'exercice en cours.
-                if (!ctx.nav.enSeanceOuJeu) TextButton(onClick = { ouvrirDansLeCoran(ctx, ref, motId) }) {
-                    Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Ouvrir dans le Coran")
-                }
+                // Pendant la lecture, la rangée est pleine : le bouton passe sur sa propre ligne, à droite.
+                if (!ctx.nav.enSeanceOuJeu && !ici) BoutonOuvrirDansLeCoran(ctx, ref, motId)
+            }
+            if (ici && !ctx.nav.enSeanceOuJeu) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { BoutonOuvrirDansLeCoran(ctx, ref, motId) }
             }
             if (ici) lecture?.erreur?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }
+    }
+}
+
+@Composable
+private fun BoutonOuvrirDansLeCoran(ctx: Contexte, ref: Reference, motId: Int?) {
+    TextButton(onClick = { ouvrirDansLeCoran(ctx, ref, motId) }) {
+        Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(4.dp))
+        Text("Ouvrir dans le Coran", maxLines = 1)
     }
 }
 

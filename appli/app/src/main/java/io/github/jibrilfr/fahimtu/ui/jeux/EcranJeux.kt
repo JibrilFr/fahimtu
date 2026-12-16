@@ -140,8 +140,11 @@ fun EcranJeux() {
 
     // Les jeux disponibles d'abord, puis ceux qui ne le sont pas.
     val jeux = TypeJeu.entries.map { it to blocage(it) }.sortedBy { it.second != null }
+    val etatListe = androidx.compose.foundation.lazy.rememberLazyListState()
+    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etatListe.animateScrollToItem(0) }
 
     LazyColumn(
+        state = etatListe,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,

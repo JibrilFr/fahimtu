@@ -100,11 +100,16 @@ fun EcranMaProgression() {
             }
             Spacer(Modifier.height(16.dp))
             Groupe(titre = "Tes mots") {
-                Ligne("Sus", "Retenus au moins trois semaines, ou déjà connus : ils comptent en entier", Icons.Rounded.CheckCircle, LocalCouleurs.current.succes) {
+                // « Sus » et « En cours » ouvrent l'onglet Mots filtré sur ce statut.
+                Ligne("Sus", "Retenus au moins trois semaines, ou déjà connus : ils comptent en entier", Icons.Rounded.CheckCircle, LocalCouleurs.current.succes,
+                    onClick = { DemandeMots.mesMots(Statut.SU); ctx.nav.fermerTout(); ctx.nav.onglet = Onglet.MOTS }) {
                     Text("${parcours.compte(Statut.SU)}", style = MaterialTheme.typography.titleMedium)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Ligne("En cours", "Ils comptent un peu plus à chaque révision réussie", Icons.Rounded.Schedule) {
+                Ligne("En cours", "Ils comptent un peu plus à chaque révision réussie", Icons.Rounded.Schedule,
+                    onClick = { DemandeMots.mesMots(Statut.EN_COURS); ctx.nav.fermerTout(); ctx.nav.onglet = Onglet.MOTS }) {
                     Text("${parcours.compte(Statut.EN_COURS)}", style = MaterialTheme.typography.titleMedium)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Ligne("À venir", "Pas encore vus", Icons.Rounded.Upcoming, MaterialTheme.colorScheme.tertiary) {
                     Text("${parcours.compte(Statut.NOUVEAU)}", style = MaterialTheme.typography.titleMedium)

@@ -54,6 +54,7 @@ import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
+import io.github.jibrilfr.fahimtu.ui.mots.arabeIsole
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
 import kotlinx.coroutines.Dispatchers
@@ -194,7 +195,7 @@ fun BlocMotDuVerset(ref: Reference) {
                     contentAlignment = Alignment.Center,
                 ) { TexteArabe(p.forme, taille = 24f, couleur = couleurPiece(p)) }
                 Spacer(Modifier.width(12.dp))
-                Text(explication, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(explication.arabeIsole(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
         }
         TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) { Text("Revoir la leçon « Les petits mots collés »") }

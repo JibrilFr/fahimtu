@@ -11,22 +11,24 @@ Après les 8 lots de corrections et les 2 vérifications, chacune des 302 remarq
 
 | Écran | ✔️ | ✖️ | ↪️ | ❔ | Total |
 |---|---|---|---|---|---|
-| Coque (barre du bas, thème, messages) | 13 | 8 | 2 | 0 | 23 |
+| Coque (barre du bas, thème, messages) | 15 | 6 | 2 | 0 | 23 |
 | Premier lancement | 10 | 0 | 0 | 0 | 10 |
-| Accueil et Ma progression | 13 | 1 | 2 | 1 | 17 |
-| Séance du jour | 18 | 3 | 1 | 1 | 23 |
+| Accueil et Ma progression | 14 | 0 | 2 | 1 | 17 |
+| Séance du jour | 19 | 2 | 1 | 1 | 23 |
 | Jeux : écran de choix | 19 | 0 | 2 | 0 | 21 |
 | Jeux : les parties | 22 | 1 | 2 | 0 | 25 |
 | Mots : la liste | 22 | 2 | 0 | 0 | 24 |
-| Fiche d'un mot | 24 | 6 | 1 | 2 | 33 |
-| Coran : liste des sourates | 15 | 4 | 1 | 1 | 21 |
-| Coran : lecture d'une sourate | 28 | 2 | 2 | 0 | 32 |
+| Fiche d'un mot | 26 | 4 | 1 | 2 | 33 |
+| Coran : liste des sourates | 16 | 3 | 1 | 1 | 21 |
+| Coran : lecture d'une sourate | 29 | 1 | 2 | 0 | 32 |
 | Alphabet | 22 | 0 | 2 | 0 | 24 |
 | Réglages | 24 | 1 | 0 | 0 | 25 |
 | Sons hors ligne | 23 | 1 | 0 | 0 | 24 |
-| **Total** | **253** | **29** | **15** | **5** | **302** |
+| **Total** | **261** | **21** | **15** | **5** | **302** |
 
-Les 2 bloquants et les 52 importants sont tous réglés. Il reste 29 remarques : 3 moyennes et 26 mineures.
+Les 2 bloquants, les 52 importants et les 3 moyennes sont tous réglés. Il reste 21 remarques, toutes mineures.
+
+Mise à jour du 16/12/2026 (branche `verification-4`) : 8 remarques passent à ✔️ (onglet déjà actif, bouton « Télécharger » du message de pack manquant, tuiles « Sus » et « En cours » de Ma progression, bouton son à 48 dp, exemple arabe à l'envers dans la fiche ouverte depuis le Coran, TalkBack sur les tuiles de sourates, surlignage des mots connus). Le surlignage a maintenant deux niveaux, comme la double barre de l'Accueil : mots vus en clair, mots retenus (jauge de maîtrise ≥ 0,5) en plus foncé.
 
 Les ↪️ « décision » : les icônes de la barre (nom sous chaque icône), le « +1 » de l'onglet Mots (pastille à chiffre et mini-pilule), « Tu comprends X % » (jauge de maîtrise et double barre), « Mots gardés » au lieu de « Ma liste », les choix en arabe des jeux (phonétique et son sous chaque choix) et la validation des leçons d'alphabet (6/6 et « Valider quand même »).
 
@@ -35,8 +37,6 @@ Les ↪️ « décision » : les icônes de la barre (nom sous chaque icône), l
 Par écran, du plus gênant au moins gênant.
 
 **Coque (barre du bas, thème, messages)**
-- [Mineur] Toucher l'onglet où l'on est déjà ne fait rien ; il devrait ramener en haut de la page (ou à la liste des sourates).
-- [Mineur] Le message « Le pack son n'est pas téléchargé » a toujours un bouton « Ouvrir », trop vague ; il devrait dire « Télécharger ».
 - [Mineur] Si Android ferme l'appli en arrière-plan, on revient sur l'Accueil au lieu de l'écran où l'on était.
 - [Mineur] En mode clair, surtout en Or, la capsule de l'onglet choisi reste pâle, et son icône n'est pas dans la couleur principale.
 - [Mineur] Les icônes non choisies de la barre peuvent rester peu lisibles quand une zone colorée passe dessous (teinte de la barre inchangée).
@@ -44,11 +44,7 @@ Par écran, du plus gênant au moins gênant.
 - [Mineur] Chaque « Garder » écrit encore dans la base pendant que l'écran se dessine (risque de petits à-coups).
 - [Mineur] Du code inutilisé reste dans la navigation (ancien écran « Bientôt disponible », anciennes icônes).
 
-**Accueil et Ma progression**
-- [Mineur] Dans Ma progression, toucher « Sus » ou « En cours » ne fait toujours rien ; ça devrait ouvrir la liste de ces mots (le compte des mots « difficiles », lui, est corrigé).
-
 **Séance du jour**
-- [Mineur] Le bouton pour écouter le mot sur la carte est toujours petit (36 dp) ; il faudrait au moins 48 dp.
 - [Mineur] Les traductions des versets d'exemple ont encore des espaces avant les points, des guillemets pas fermés, et parfois le même verset pour plusieurs mots.
 - [Mineur] Dans la leçon des petits mots collés, les voyelles des petits morceaux arabes flottent encore, et le morceau reste collé à son explication.
 
@@ -60,21 +56,17 @@ Par écran, du plus gênant au moins gênant.
 - [Mineur] Le tri « vus récemment » ne départage pas les mots vus le même jour (il ne connaît que le jour, pas l'heure).
 
 **Fiche d'un mot**
-- [Moyen] Fiche ouverte depuis le Coran : l'explication du pluriel irrégulier montre encore l'exemple arabe à l'envers (« قَلْب → قُلُوب »).
 - [Mineur] Si on écrit une note puis qu'on touche « Annuler » après « Je le connais déjà », la note tapée entre-temps est effacée (la note ne s'écrit plus à chaque lettre, ça c'est réglé).
 - [Mineur] Les boutons (Garder, Je le connais déjà, Écouter) ne sont pas au même endroit selon qu'on vient du Coran ou de la liste des mots.
 - [Mineur] « Ma note » est toujours tout en bas de la fiche, après les versets.
 - [Mineur] Les petits mots collés (comme « ـهُ ») s'affichent encore avec un trait de liaison et des voyelles qui flottent.
-- [Mineur] Le bouton son à côté de la prononciation reste petit (36 dp) et n'est pas annoncé comme un bouton à TalkBack.
 
 **Coran : liste des sourates**
-- [Moyen] Avec TalkBack, chaque sourate est lue en plusieurs morceaux au lieu d'une phrase claire (« Al-Baqara, sourate 2, 286 versets… »).
 - [Mineur] La petite icône « téléchargée » n'est expliquée nulle part à l'écran, et elle apparaît avec un léger retard.
 - [Mineur] Les tuiles de sourates ont des marges intérieures un peu plus serrées que les autres tuiles de l'appli.
 - [Mineur] L'ancienne liste des sourates en plein écran est toujours dans le code, sans servir.
 
 **Coran : lecture d'une sourate**
-- [Moyen] « Surligner les mots que je connais » allume encore tout mot vu une seule fois, même raté ; le pourcentage, lui, suit bien la maîtrise.
 - [Mineur] Quand la fiche d'un mot est ouverte, toucher un autre mot du verset ferme seulement la fiche : il faut toucher une seconde fois.
 
 **Réglages**
@@ -311,7 +303,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ↪️ ✅ **[Moyen] Le « +1 » sur l'icône Mots ne se voit jamais** — `ui/Barre.kt:193`. Il s'anime sous la fiche ; l'animation prévue au cahier (§12) n'existe pas. *À faire :* un point sur Mots jusqu'à la prochaine visite, ou retirer la promesse.
 - ✔️ ✅ **[Moyen] TalkBack ne sait pas quel onglet est actif** — `ui/Barre.kt:175`. Nom lu deux fois, pas de retour visuel à l'appui. *À faire :* marquer l'onglet comme « sélectionné », retirer le doublon.
 - ✔️ 📄 **[Moyen] Plantage sans explication si la préparation de la base échoue** — `FahimtuApp.kt:31`. *À faire :* message « Libère un peu de place puis relance » et bouton Réessayer.
-- ✖️ ✅ **[Mineur] Toucher l'onglet déjà actif ne fait rien** — `ui/Appli.kt:250`. *À faire :* revenir en haut (ou à la liste des sourates).
+- ✔️ ✅ **[Mineur] Toucher l'onglet déjà actif ne fait rien** — `ui/Appli.kt:250`. *À faire :* revenir en haut (ou à la liste des sourates).
 - ✔️ ✅ **[Mineur] Le contenu défile sous l'heure, sans voile** — `ui/Appli.kt:226`. *À faire :* léger dégradé sous la barre d'état.
 - ✖️ ✅ **[Mineur] Les écrans plein écran disparaissent d'un coup** — `ui/Appli.kt:301`. *À faire :* animer aussi la sortie.
 - ✖️ ✅ **[Mineur] Capsule de l'onglet actif pâle en clair, surtout en Or** — `ui/Barre.kt:160`. *À faire :* capsule un peu plus foncée, icône active en couleur principale.
@@ -320,7 +312,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ✖️ 📄 **[Mineur] Navigation perdue si Android ferme l'appli en arrière-plan** — `ui/Appli.kt:210`. *À faire :* sauvegarder l'onglet et la pile d'écrans.
 - ✖️ 📄 **[Mineur] Icônes inactives peu lisibles quand une zone colorée passe sous la barre** — `ui/Barre.kt:190`. *À faire :* teinte de la barre un peu plus forte.
 - ✔️ 📄 **[Mineur] Pastille « Su » un peu pâle en clair** — `ui/composants/Composants.kt:159`. *À faire :* vert du texte plus foncé.
-- ✖️ 📄 **[Mineur] Libellé « Ouvrir » vague dans le message de pack manquant** — `ui/Appli.kt:115`. *À faire :* « Sons des mots non téléchargés · Télécharger ».
+- ✔️ 📄 **[Mineur] Libellé « Ouvrir » vague dans le message de pack manquant** — `ui/Appli.kt:115`. *À faire :* « Sons des mots non téléchargés · Télécharger ».
 - ✖️ 📄 **[Mineur] Écritures en base sur le fil principal à chaque « Garder »** — `ui/Appli.kt:77`. *À faire :* écrire en arrière-plan.
 - ✖️ 📄 **[Mineur] Code mort et commentaire trompeur dans la navigation** — `ui/Navigation.kt:54`. *À faire :* nettoyer.
 
@@ -384,7 +376,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ✔️ ✅ **[Moyen] Rien n'indique que la carte de progression se touche** — `ui/accueil/Accueil.kt:95`. *À faire :* chevron ou lien « Voir ma progression ».
 - ✔️ ✅ **[Moyen] Message du bas lavande et violet** — `ui/theme/Theme.kt`. (défaut commun, voir la coque).
 - ✔️ ✅ **[Moyen] « Palier » : terme flou, barres posées à nu** — `ui/accueil/MaProgression.kt:63`. *À faire :* « Comprendre 80 % du Coran · 7 mots vus sur 451 », dans un groupe arrondi.
-- ✖️ ✅ **[Mineur] Mots « difficiles » qui n'en sont pas, tuiles sans action** — `ui/accueil/MaProgression.kt:127`. Les erreurs du petit quiz comptent comme des oublis. *À faire :* ne compter que les « Pas su » en révision ; tuiles Sus / En cours cliquables.
+- ✔️ ✅ **[Mineur] Mots « difficiles » qui n'en sont pas, tuiles sans action** — `ui/accueil/MaProgression.kt:127`. Les erreurs du petit quiz comptent comme des oublis. *À faire :* ne compter que les « Pas su » en révision ; tuiles Sus / En cours cliquables.
 - ✔️ 📄 **[Mineur] Marge du bas fixe qui peut cacher la fin de l'écran** — `ui/accueil/Accueil.kt:77`.
 - ↪️ ➖ **[Mineur] Le « jour » n'est recalculé que si l'écran se redessine** — `ui/accueil/Accueil.kt:64`. Testé avec l'horloge avancée de 26 h : l'Accueil s'est bien mis à jour.
 - ✔️ 📄 **[Mineur] « 10 nouveaux » annoncés quand il n'y a plus de mot à apprendre** — `ui/accueil/Accueil.kt:71`.
@@ -431,7 +423,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ✔️ ✅ **[Mineur] Mode clair : carte et choix à peine visibles sur le fond** — `ui/theme/Theme.kt`.
 - ✔️ ✅ **[Mineur] Écran de fin : trois titres empilés, liste « À revoir » sans explication** — `ui/seance/Seance.kt:283`.
 - ↪️ ➖ **[Mineur] Boutons Su / Pas su de hauteur fixe** — `ui/composants/CarteMot.kt:132`. Tient encore à 130 %.
-- ✖️ ✅ **[Mineur] Bouton son petit (36 dp)** — `ui/composants/BoutonSon.kt:76`.
+- ✔️ ✅ **[Mineur] Bouton son petit (36 dp)** — `ui/composants/BoutonSon.kt:76`.
 - ✖️ ✅ **[Mineur] Traductions : espaces avant le point, guillemets non fermés, même verset répété** — pipeline de données.
 - ✔️ 📄 **[Mineur] Exercices de la leçon : croix annoncée « Arrêter la partie »** — `ui/mots/Lecon.kt:185`.
 - ✔️ 📄 **[Mineur] « Encore 5 mots ? » sans effet quand tous les mots sont vus** — `ui/seance/EtatSeance.kt:146`.
@@ -595,7 +587,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ✔️ ✅ **[Moyen] Toucher un verset ferme la fiche, sans retour possible** — `ui/mots/Verset.kt:67`. Le verset ouvert est en plus à moitié caché sous le titre. *À faire :* lien explicite « Ouvrir dans le Coran », retour vers la fiche.
 - ✔️ ✅ **[Moyen] Depuis le Coran : mot touché sous l'aperçu, « Mot suivant » hors de vue et qui bouge** — `ui/coran/MotDuVerset.kt:141`. Deux boutons son en double.
 - ✔️ ✅ **[Moyen] Titre de la liste des versets dans le désordre, sans le sens** — `ui/mots/Lecon.kt:158`. *À faire :* « « dire » dans 1321 versets ».
-- ✖️ ✅ **[Moyen] Arabe et français mélangés mal ordonnés** — `ui/coran/MotDuVerset.kt`. Flèche du pluriel à l'envers.
+- ✔️ ✅ **[Moyen] Arabe et français mélangés mal ordonnés** — `ui/coran/MotDuVerset.kt`. Flèche du pluriel à l'envers.
 - ✔️ ✅ **[Moyen] Liste des versets : les cartes se remplissent une par une, la liste saute** — `ui/mots/Verset.kt:62`.
 - ✔️ ✅ **[Moyen] « Je le connais » / « Déjà connu » : bouton ambigu** — `ui/mots/Fiche.kt:279`.
 - ✔️ ✅ **[Moyen] En paysage, l'aperçu disparaît** — `ui/mots/Fiche.kt:104`.
@@ -617,7 +609,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ✔️ 📄 **[Mineur] Sens et fréquence pas centrés sur deux lignes** — `ui/mots/Fiche.kt:252`.
 - ✔️ 📄 **[Mineur] « Voir les N versets » affiché même quand tout est montré** — `ui/mots/Fiche.kt:365`.
 - ✔️ 📄 **[Mineur] Sens des mots de la famille coupé sans « … »** — `ui/mots/Fiche.kt:349`.
-- ✖️ 📄 **[Mineur] Bouton son petit, sans rôle de bouton** — `ui/composants/BoutonSon.kt:76`.
+- ✔️ 📄 **[Mineur] Bouton son petit, sans rôle de bouton** — `ui/composants/BoutonSon.kt:76`.
 - ✔️ 📄 **[Mineur] Couleurs des natures écrites en dur, hors palette** — `ui/theme/Theme.kt:117`.
 - ↪️ ➖ **[Mineur] Le contenu clignoterait à chaque « Mot suivant »** — `ui/mots/Fiche.kt:204`. Pas vu à l'écran.
 
@@ -650,7 +642,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ✔️ ✅ **[Moyen] Gel à la première ouverture de l'onglet Coran (34 images sautées)** — `ui/coran/ListeSourates.kt:110`.
 - ✔️ ✅ **[Moyen] En clair, les tuiles se distinguent à peine du fond** — `ui/coran/ListeSourates.kt:117`.
 - ✔️ ✅ **[Moyen] En-tête fixe haut : peu de place avec le clavier ouvert** — `ui/coran/ListeSourates.kt:76`.
-- ✖️ 📄 **[Moyen] TalkBack lit chaque tuile de façon bavarde** — `ui/coran/ListeSourates.kt:114`.
+- ✔️ 📄 **[Moyen] TalkBack lit chaque tuile de façon bavarde** — `ui/coran/ListeSourates.kt:114`.
 - ✔️ ✅ **[Mineur] Pas de croix pour effacer la recherche, clavier ouvert pendant le défilement** — `ui/coran/ListeSourates.kt:98`.
 - ✔️ ✅ **[Mineur] Après avoir vidé la recherche, la liste ne revient pas à la sourate en cours** — `ui/coran/ListeSourates.kt:64`.
 - ✔️ ✅ **[Mineur] Sous-titres coupés sur 2 ou 3 lignes, même en taille normale** — `ui/coran/ListeSourates.kt:133`.
@@ -695,7 +687,7 @@ Légende : ✅ vu sur l'émulateur · 📄 vu dans le code · ➖ non reproduit.
 - ✖️ ➖ **[Mineur] Toucher un autre mot pendant l'aperçu ferme la fiche au lieu de l'ouvrir** — `ui/coran/EcranCoran.kt:279`. L'empilement craint par le code n'arrive pas, mais il faut toucher deux fois.
 - ✔️ ✅ **[Moyen] Icône « sous-titres » et interrupteur « surligner » pas clairs** — `ui/coran/EcranCoran.kt:234`. *À faire :* « Traduction » et « Surligner les mots que je connais ».
 - ✔️ ✅ **[Moyen] Rien n'indique que les mots et les numéros se touchent** — `ui/coran/EcranCoran.kt:275`. *À faire :* une bulle d'aide, une seule fois.
-- ✖️ 📄 **[Moyen] « Tu comprends X % » et le surlignage comptent des mots seulement vus** — `ui/coran/EcranCoran.kt:94`. (voir « Questions pour toi »).
+- ✔️ 📄 **[Moyen] « Tu comprends X % » et le surlignage comptent des mots seulement vus** — `ui/coran/EcranCoran.kt:94`. (voir « Questions pour toi »).
 - ✔️ ✅ **[Moyen] Flèches « Mot précédent / suivant » à l'envers du sens de lecture arabe** — `ui/coran/MotDuVerset.kt:141`.
 - ✔️ ✅ **[Moyen] Numéro de verset placé de façon irrégulière** — `ui/coran/EcranCoran.kt:286`.
 - ✔️ 📄 **[Moyen] « Écouter » sous le mot du verset joue la forme de base** — `ui/coran/MotDuVerset.kt:108`.

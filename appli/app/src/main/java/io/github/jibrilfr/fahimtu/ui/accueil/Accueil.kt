@@ -90,9 +90,11 @@ fun EcranAccueil() {
     val nouveauxDuJour = (reglages.rythme - apprisAujourdhui).coerceAtLeast(0).coerceAtMost(file.size)
     val serie = Parcours.serie(joursActifs, aujourdhui)
 
+    val defilement = rememberScrollState()
+    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { defilement.animateScrollTo(0) }
     // La marge du haut reste hors de la zone qui défile : le contenu ne passe plus sous l'heure.
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(defilement)
             .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current)
     ) {
         // ---------------------------------------------------------------- en-tête
