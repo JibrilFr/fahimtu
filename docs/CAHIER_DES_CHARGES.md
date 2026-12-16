@@ -795,6 +795,26 @@ L'audit complet est dans `docs/audit-ecrans.md`. L'utilisateur a tranché ces ch
 - **Fiche d'un mot :** presque opaque (90 à 95 %) ; le verre reste pour la barre du bas et la barre de lecture.
 - **Récitation :** comme une appli de musique : elle continue appli quittée, avec une notification Pause / Arrêter (et sur l'écran verrouillé), et se met en pause pendant un appel.
 
+### Décisions du 16/12/2026 au soir (choix validés et finitions)
+
+Choix validés (ex-`choix-a-valider.md` n° 4 à 9) :
+- Le sens d'Allah devient « Allah (Dieu) », pour que la recherche « dieu » le trouve.
+- Les nuances utiles retirées des notes de mots seront récrites plus tard, sans citer les sources (tâche au §17).
+- Alphabet : à côté des lettres « fortes » qui s'écrivent pareil en écriture française (ح / ه, ت / ط…), une courte précision (« h du fond de la gorge », « t appuyé »).
+- La mention « licence non confirmée » de QUL ne s'affiche pas dans l'appli ; elle reste dans `CREDITS.md`.
+- Surlignage du Coran à deux niveaux : mot vu en clair, mot **retenu** (jauge de maîtrise ≥ 0,5, une dizaine de jours tenus) en plus foncé.
+- Supprimer un pack ou une sourate demande une confirmation.
+
+Finitions demandées par l'utilisateur :
+- **Retour prédictif d'Android** : la fiche suit le geste retour en descendant ; les écrans qui s'ouvrent avec une animation se ferment avec l'animation inverse (la fiche redescend au lieu de disparaître).
+- **Changement d'onglet animé** : léger glissement avec fondu, vers la gauche ou la droite selon le sens ; seulement si c'est propre, sans superposition.
+- **Son d'un mot** : il s'arrête dès qu'on quitte l'appli (seule la récitation continue en arrière-plan).
+- **Mini-pilule de « Garder »** : elle affiche aussi le nom « Mots » quand les noms sous les icônes sont activés.
+- **Zone protégée** sous et autour de la barre du bas : un toucher n'y atteint jamais le contenu derrière.
+- **Réglages en sous-pages** : la liste des sections, chacune ouvre sa page ; « Affichage » devient « **Affichage et thème** » et reçoit l'effet de flou.
+- Coran : un seul toucher sur un autre mot ouvre sa fiche, même quand une fiche est déjà ouverte.
+- Toutes les remarques mineures restantes de l'audit sont à corriger.
+
 ---
 
 ## 17. Tâches manuelles et à faire plus tard
@@ -819,6 +839,8 @@ L'audit complet est dans `docs/audit-ecrans.md`. L'utilisateur a tranché ces ch
 - [ ] *(Optionnel)* Trouver quelqu'un qui maîtrise l'arabe pour **relire un échantillon** d'une cinquantaine de mots.
 
 ### Pour Claude
+
+- [ ] Récrire les nuances utiles retirées des notes de mots (comparaisons de traductions), sans citer les sources, en commençant par les mots les plus fréquents (décidé le 16/12/2026).
 
 - [x] ~~Vérifier la licence et la qualité du mot à mot français de QUL~~ (15/12/2026) : licence « non confirmée » par QUL, téléchargement avec un compte gratuit. Qualité : couvre les 77 429 mots, mais souvent interprétatif (الحمد : « Tous les compliments ») : on ne le recopie jamais sans contrôle.
 - [x] ~~Déterminer où récupérer les sens anglais par occurrence~~ (15/12/2026) : mot à mot anglais de QUL, dans le style du Quranic Arabic Corpus, aligné mot pour mot sur la morphologie.
