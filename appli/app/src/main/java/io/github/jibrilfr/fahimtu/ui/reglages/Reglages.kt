@@ -3,10 +3,14 @@ package io.github.jibrilfr.fahimtu.ui.reglages
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.activity.compose.BackHandler
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -76,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -173,8 +178,27 @@ fun EcranReglages() {
         delay(350) // le temps que la page s'affiche
         repeat(3) { clignote = demande; delay(450); clignote = null; delay(300) }
     }
-    // Le retour du téléphone ramène d'abord d'une page à la liste.
-    BackHandler(enabled = section != null) { section = null }
+    // Ouvert directement sur une page (raccourci depuis un autre écran) : le retour ramène à cet écran,
+    // pas à la liste des sections.
+    val ouvertSurPage = rememberSaveable { demande != null }
+    // Le retour du téléphone ramène d'abord d'une page à la liste. Pendant le geste, la page suit
+    // (elle glisse un peu et pâlit), comme les autres écrans ; relâcher la ferme, annuler la remet.
+    val retour = remember { Animatable(0f) }
+    var depuisDroite by remember { mutableStateOf(false) }
+    LaunchedEffect(section) { if (section != null) retour.snapTo(0f) }
+    PredictiveBackHandler(enabled = section != null && !ouvertSurPage) { geste ->
+        try {
+            geste.collect { e ->
+                depuisDroite = e.swipeEdge == BackEventCompat.EDGE_RIGHT
+                retour.snapTo(e.progress)
+            }
+            // La page part depuis là où le geste l'a laissée (pas de saut en arrière).
+            section = null
+        } catch (annule: kotlin.coroutines.cancellation.CancellationException) {
+            portee.launch { retour.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) }
+            throw annule
+        }
+    }
 
     var dialogue by remember { mutableStateOf<String?>(null) }
     var sauvegardeAImporter by remember { mutableStateOf<SauvegardeLue?>(null) }
@@ -253,19 +277,30 @@ fun EcranReglages() {
     val flouPossible = Build.VERSION.SDK_INT >= 31
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre(section?.titre ?: "Réglages") { if (section != null) section = null else ctx.nav.fermer() }
+        BarreTitre(section?.titre ?: "Réglages") { if (section != null && !ouvertSurPage) section = null else ctx.nav.fermer() }
         AnimatedContent(
             targetState = section,
             transitionSpec = {
                 // Vers une page : elle arrive de la droite ; retour à la liste : de la gauche.
+                // Après un geste retour parti du bord droit, la page continue vers la gauche, du côté du doigt.
                 val versPage = targetState != null
-                (slideInHorizontally(tween(260)) { if (versPage) it / 5 else -it / 5 } + fadeIn(tween(220))) togetherWith
-                    (slideOutHorizontally(tween(200)) { if (versPage) -it / 5 else it / 5 } + fadeOut(tween(120)))
+                val s = if (!versPage && depuisDroite && retour.value > 0f) -1 else 1
+                (slideInHorizontally(tween(260)) { if (versPage) it / 5 else -s * it / 5 } + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(tween(200)) { if (versPage) -it / 5 else s * it / 5 } + fadeOut(tween(120)))
             },
             label = "section",
         ) { page ->
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                Modifier.fillMaxSize()
+                    .graphicsLayer {
+                        // Seule une page de section suit le geste retour (la liste reste en place).
+                        val p = if (page != null) retour.value else 0f
+                        if (p > 0f) {
+                            translationX = (if (depuisDroite) -1f else 1f) * p * size.width / 8f
+                            alpha = 1f - 0.4f * p
+                        }
+                    }
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = LocalMargeBas.current + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

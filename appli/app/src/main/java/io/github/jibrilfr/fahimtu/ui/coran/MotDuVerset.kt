@@ -34,13 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jibrilfr.fahimtu.audio.EcouteMot
@@ -109,10 +106,14 @@ fun BlocMotDuVerset(ref: Reference) {
     }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // Le mot découpé en morceaux colorés, d'un seul tenant pour garder les liaisons entre les lettres.
+        // Le mot d'une seule couleur (celle du mot de base) : un changement de couleur au milieu du mot coupe le texte
+        // en morceaux mis en forme séparément, et les voyelles se détachent de leur lettre (le signe au-dessus du
+        // بِسْمِ de la basmala). Les morceaux colorés sont détaillés plus bas, chacun dans sa case.
         val echelle = affichage.tailleArabe
+        val pieceBase = mot.pieces.firstOrNull { it.role == "mot" } ?: mot.pieces.firstOrNull()
         Text(
-            buildAnnotatedString { mot.pieces.forEach { p -> withStyle(SpanStyle(color = couleurPiece(p))) { append(p.forme) } } },
+            mot.forme,
+            color = pieceBase?.let { couleurPiece(it) } ?: c.primary,
             style = TextStyle(fontFamily = PoliceArabe, fontSize = (46 * echelle).sp, lineHeight = (46 * echelle * 1.9f).sp,
                 textDirection = TextDirection.Rtl),
         )

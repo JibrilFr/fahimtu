@@ -74,7 +74,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
@@ -85,6 +89,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -727,7 +732,8 @@ private fun PleinEcran(
     // lisibles l'un sur l'autre.
     val fond = MaterialTheme.colorScheme.background
     Surface(
-        Modifier.fillMaxSize().graphicsLayer {
+        // En train de s'effacer : les touchers passent à l'écran de dessous (celui qu'on retrouve), tout de suite.
+        Modifier.then(PartageTouchersElement(sortant)).fillMaxSize().graphicsLayer {
             val a = apparition.value
             translationY = (1f - a) * 48.dp.toPx()
             val p = retour.value
@@ -751,13 +757,29 @@ private fun PleinEcran(
             ) {
                 contenu()
                 VoileHaut()
-                // En train de s'effacer : plus aucun toucher n'atteint l'écran (il ne doit plus rien déclencher).
+                // En train de s'effacer : plus aucun toucher n'atteint son contenu (il ne doit plus rien déclencher).
+                // Ce voile ne consomme rien : avec PartageTouchersElement, le toucher continue vers l'écran de dessous.
                 if (sortant) {
                     Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
                 }
             }
         }
     }
+}
+
+/**
+ * Quand [partager] est vrai, un toucher qui atteint cet écran est aussi proposé aux écrans dessinés dessous
+ * (`sharePointerInputWithSiblings`) : l'écran qui s'efface ne bloque plus ce qu'on retrouve derrière.
+ */
+private data class PartageTouchersElement(val partager: Boolean) : ModifierNodeElement<PartageTouchersNode>() {
+    override fun create() = PartageTouchersNode(partager)
+    override fun update(node: PartageTouchersNode) { node.partager = partager }
+}
+
+private class PartageTouchersNode(var partager: Boolean) : Modifier.Node(), PointerInputModifierNode {
+    override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) = Unit
+    override fun onCancelPointerInput() = Unit
+    override fun sharePointerInputWithSiblings() = partager
 }
 
 private const val DUREE_SORTIE = 220
