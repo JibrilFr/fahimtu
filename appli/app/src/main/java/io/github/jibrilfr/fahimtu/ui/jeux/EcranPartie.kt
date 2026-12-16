@@ -21,7 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -103,7 +103,7 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
 fun CadreJeu(titre: String, avancement: Float?, quitter: () -> Unit, droite: String? = null, contenu: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = quitter) { Icon(Icons.Filled.Close, "Arrêter la partie") }
+            IconButton(onClick = quitter) { Icon(Icons.Rounded.Close, "Arrêter la partie") }
             if (avancement != null) {
                 val a by animateFloatAsState(avancement, label = "avancement")
                 LinearWavyProgressIndicator(progress = { a }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))

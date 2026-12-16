@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Upcoming
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Upcoming
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -73,16 +73,16 @@ fun EcranMaProgression() {
             }
             Spacer(Modifier.height(16.dp))
             Groupe(titre = "Tes mots") {
-                Ligne("Sus", "Retenus pour au moins trois semaines", Icons.Outlined.CheckCircle, LocalCouleurs.current.succes) {
+                Ligne("Sus", "Retenus pour au moins trois semaines", Icons.Rounded.CheckCircle, LocalCouleurs.current.succes) {
                     Text("${parcours.compte(Statut.SU)}", style = MaterialTheme.typography.titleMedium)
                 }
-                Ligne("En cours", "Ils reviennent en révision", Icons.Outlined.Schedule) {
+                Ligne("En cours", "Ils reviennent en révision", Icons.Rounded.Schedule) {
                     Text("${parcours.compte(Statut.EN_COURS)}", style = MaterialTheme.typography.titleMedium)
                 }
-                Ligne("À venir", "Pas encore vus", Icons.Outlined.Upcoming, MaterialTheme.colorScheme.tertiary) {
+                Ligne("À venir", "Pas encore vus", Icons.Rounded.Upcoming, MaterialTheme.colorScheme.tertiary) {
                     Text("${parcours.compte(Statut.NOUVEAU)}", style = MaterialTheme.typography.titleMedium)
                 }
-                Ligne("Ma liste", "Les mots que tu as gardés", Icons.Filled.Bookmark, onClick = {
+                Ligne("Ma liste", "Les mots que tu as gardés", Icons.Rounded.Bookmark, onClick = {
                     ctx.nav.fermerTout(); ctx.nav.onglet = Onglet.MOTS
                 }) {
                     Text("${cartes.values.count(Carte::garde)}", style = MaterialTheme.typography.titleMedium)
@@ -99,6 +99,7 @@ fun EcranMaProgression() {
                     cartes.values.count { c -> !c.connu && c.vuLe != null && c.vuLe in debut..(debut + 6) }
                 }
                 val max = (semaines.maxOrNull() ?: 0).coerceAtLeast(1)
+                Tuile {
                 Row(
                     Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -119,6 +120,7 @@ fun EcranMaProgression() {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
                 )
+                }
             }
 
             // ---------------------------------------------------------------- les mots les plus ratés

@@ -19,10 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +39,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.revision.Parcours
 import io.github.jibrilfr.fahimtu.ui.Ecran
@@ -57,7 +60,6 @@ fun EcranAccueil() {
     val ctx = LocalContexte.current
     val cartes by ctx.progression.cartes.collectAsStateWithLifecycle()
     val joursActifs by ctx.progression.joursActifs.collectAsStateWithLifecycle()
-    val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
     val reglages by ctx.reglages.reglages.collectAsStateWithLifecycle()
     val aujourdhui = ctx.aujourdhui()
     val parcours = remember(cartes, aujourdhui) { Parcours(ctx.base.mots, ctx.base.totalOccurrences, cartes, aujourdhui) }
@@ -82,67 +84,85 @@ fun EcranAccueil() {
                     Text("$serie jours de suite", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            IconButton(onClick = { ctx.nav.ouvrir(Ecran.Reglages) }) { Icon(Icons.Outlined.Settings, "Réglages") }
+            IconButton(onClick = { ctx.nav.ouvrir(Ecran.Reglages) }) { Icon(Icons.Rounded.Settings, "Réglages") }
         }
         Spacer(Modifier.height(16.dp))
 
-        // ---------------------------------------------------------------- sons en cours de téléchargement
-        val telechargements by ctx.telechargements.etats.collectAsStateWithLifecycle()
-        val enCours = telechargements.filterKeys { it == "mots" || it == "alphabet" }.values.filter { it.enCours }
-        if (enCours.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { ctx.nav.ouvrir(Ecran.Telechargements) }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                androidx.compose.material3.CircularProgressIndicator(
-                    progress = { enCours.minOf { it.avancement } }, modifier = Modifier.size(20.dp), strokeWidth = 3.dp,
-                )
-                Spacer(Modifier.width(12.dp))
-                Text("Téléchargement des sons… ${(enCours.minOf { it.avancement } * 100).roundToInt()} %",
-                    style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-
-        // ---------------------------------------------------------------- séance du jour
-        val rienAFaire = aReviser == 0 && nouveauxDuJour == 0
+        // ---------------------------------------------------------------- progression (comme la maquette)
+        val sus = cartes.values.count { it.statut == io.github.jibrilfr.fahimtu.donnees.Statut.SU }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.primary)
-                .clickable { ctx.nav.ouvrir(Ecran.Seance(if (rienAFaire) TypeSeance.APPRENDRE else TypeSeance.TOUT)) }
-                .padding(horizontal = 24.dp, vertical = 22.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable { ctx.nav.ouvrir(Ecran.MaProgression) }.padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (rienAFaire) "Séance terminée" else "Séance du jour",
-                        style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        if (rienAFaire) "Encore 5 mots ?"
-                        else buildString {
-                            if (aReviser > 0) append("$aReviser à revoir")
-                            if (aReviser > 0 && nouveauxDuJour > 0) append(" · ")
-                            if (nouveauxDuJour > 0) append("$nouveauxDuJour nouveaux")
-                            append(" · environ ${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min")
-                        },
-                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
-                Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onPrimary),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "Lancer", tint = MaterialTheme.colorScheme.primary) }
+                Text("Tu comprends", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f))
+                Text(
+                    "$sus mot${if (sus > 1) "s" else ""} su${if (sus > 1) "s" else ""}",
+                    Modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text("${(couverture * 100).roundToInt()} %", fontSize = 64.sp, lineHeight = 64.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = (-2).sp)
+                Spacer(Modifier.width(10.dp))
+                Text("des mots du Coran", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp))
+            }
+            LinearWavyProgressIndicator(
+                progress = { (couverture / (reglages.objectif / 100.0)).toFloat().coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(14.dp),
+            )
+            Text(
+                if (restants > 0) "Objectif ${reglages.objectif} % : encore $restants mots" else "Objectif ${reglages.objectif} % atteint !",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        if (!rienAFaire) {
+        Spacer(Modifier.height(16.dp))
+
+        // ---------------------------------------------------------------- séance du jour : la grosse pilule de la maquette
+        val rienAFaire = aReviser == 0 && nouveauxDuJour == 0
+        Row(
+            Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(40.dp)).background(MaterialTheme.colorScheme.primary)
+                .clickable { ctx.nav.ouvrir(Ecran.Seance(if (rienAFaire) TypeSeance.APPRENDRE else TypeSeance.TOUT)) }
+                .padding(start = 26.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    when {
+                        rienAFaire -> "Séance terminée"
+                        aReviser > 0 && nouveauxDuJour == 0 -> "Révision du jour"
+                        else -> "Séance du jour"
+                    },
+                    fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimary,
+                )
+                Text(
+                    if (rienAFaire) "Encore 5 mots ?"
+                    else listOfNotNull(
+                        aReviser.takeIf { it > 0 }?.let { "$it mot${if (it > 1) "s" else ""} à revoir" },
+                        nouveauxDuJour.takeIf { it > 0 }?.let { "$it nouveaux" },
+                        "~${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min",
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+            Box(
+                Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.PlayArrow, "Lancer", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp)) }
+        }
+        if (!rienAFaire && aReviser > 0 && nouveauxDuJour > 0) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                if (aReviser > 0) TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.REVISER)) }) { Text("Seulement réviser") }
-                if (aReviser > 0 && nouveauxDuJour > 0) Text("·", Modifier.align(Alignment.CenterVertically))
-                if (nouveauxDuJour > 0) TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.APPRENDRE)) }) { Text("Seulement apprendre") }
+                TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.REVISER)) }) { Text("Seulement réviser") }
+                Text("·", Modifier.align(Alignment.CenterVertically))
+                TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.APPRENDRE)) }) { Text("Seulement apprendre") }
             }
         } else {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         }
 
         // ---------------------------------------------------------------- bilan du jour
@@ -158,72 +178,51 @@ fun EcranAccueil() {
             )
         }
 
-        // ---------------------------------------------------------------- première leçon
-        if (LECON_PETITS_MOTS !in lecons) {
+        // ---------------------------------------------------------------- sons en cours de téléchargement
+        val telechargements by ctx.telechargements.etats.collectAsStateWithLifecycle()
+        val enCours = telechargements.filterKeys { it == "mots" || it == "alphabet" }.values.filter { it.enCours }
+        if (enCours.isNotEmpty()) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.tertiaryContainer)
-                    .clickable { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }.padding(20.dp),
+                Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { ctx.ouvrirSons() }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.School, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Première leçon", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
-                    Text("Les petits mots collés", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
-                    Text("وَ et, بِ par, ال le… 3 minutes", style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer)
-                }
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                androidx.compose.material3.CircularProgressIndicator(
+                    progress = { enCours.minOf { it.avancement } }, modifier = Modifier.size(20.dp), strokeWidth = 3.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Text("Téléchargement des sons… ${(enCours.minOf { it.avancement } * 100).roundToInt()} %",
+                    style = MaterialTheme.typography.bodyMedium)
             }
-            Spacer(Modifier.height(16.dp))
         }
 
-        // ---------------------------------------------------------------- progression
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .clickable { ctx.nav.ouvrir(Ecran.MaProgression) }.padding(20.dp)
-        ) {
-            Text("Tu comprends", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text("${(couverture * 100).roundToInt()} %", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(8.dp))
-                Text("des mots du Coran", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
-            }
-            Spacer(Modifier.height(12.dp))
-            LinearWavyProgressIndicator(
-                progress = { (couverture / (reglages.objectif / 100.0)).toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(14.dp),
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                if (restants > 0) "Objectif ${reglages.objectif} % : encore $restants mots" else "Objectif ${reglages.objectif} % atteint !",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-
-        // ---------------------------------------------------------------- prochains nouveaux mots
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp, start = 4.dp), verticalAlignment = Alignment.Bottom) {
+        // ---------------------------------------------------------------- prochains nouveaux mots, en tuiles espacées
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp, start = 4.dp), verticalAlignment = Alignment.Bottom) {
             Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text("$apprisAujourdhui / ${reglages.rythme} aujourd'hui", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
+            verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES),
+        ) {
             file.take(maxOf(nouveauxDuJour, 5)).forEach { m ->
                 val garde = cartes[m.id]?.garde == true
                 Row(
-                    Modifier.fillMaxWidth().clickable { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clip(io.github.jibrilfr.fahimtu.ui.composants.FormeTuile)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .clickable { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }.padding(horizontal = 16.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.widthIn(min = 88.dp), contentAlignment = Alignment.Center) {
-                        TexteArabe(m.arabe, taille = 24f, couleur = LocalCouleurs.current.nature(m.categorie))
+                        TexteArabe(m.arabe, taille = 24f, couleur = LocalCouleurs.current.nature(m.categorie), interligne = 1.6f)
                     }
                     Spacer(Modifier.width(12.dp))
                     // Le sens n'est pas dévoilé avant la séance : on le découvrira en l'apprenant.
                     Text("n° ${m.rang} · ${m.occurrences} fois dans le Coran", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (garde) Icon(Icons.Filled.Bookmark, "Dans ma liste", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    if (garde) Icon(Icons.Rounded.Bookmark, "Dans ma liste", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,8 +57,8 @@ fun BoutonSon(motId: Int, modifier: Modifier = Modifier, texte: Boolean = false,
     if (etat == EtatSon.SANS_ENREGISTREMENT) return
     if (auto && etat == EtatSon.DISPONIBLE) LaunchedEffect(motId) { ctx.jouerMot(motId) }
     val c = MaterialTheme.colorScheme
-    val action = { if (etat == EtatSon.DISPONIBLE) ctx.jouerMot(motId) else ctx.nav.ouvrir(Ecran.Telechargements) }
-    val icone = if (etat == EtatSon.DISPONIBLE) Icons.Rounded.VolumeUp else Icons.Outlined.CloudDownload
+    val action = { if (etat == EtatSon.DISPONIBLE) ctx.jouerMot(motId) else ctx.ouvrirSons("mots") }
+    val icone = if (etat == EtatSon.DISPONIBLE) Icons.Rounded.VolumeUp else Icons.Rounded.CloudDownload
     val description = if (etat == EtatSon.DISPONIBLE) "Écouter" else "Télécharger les sons"
     if (texte) {
         Row(

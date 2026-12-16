@@ -26,11 +26,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
-import androidx.compose.material.icons.outlined.Spellcheck
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Spellcheck
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -74,7 +74,7 @@ fun Contexte.sonSyllabe(l: Lettre, v: Voyelle): File? =
 /** Joue la syllabe ; sans pack, propose de le télécharger. */
 fun Contexte.jouerSyllabe(l: Lettre, v: Voyelle) {
     val f = sonSyllabe(l, v)
-    if (f != null) lecteur.jouerFichier(f) else message("Télécharge le pack son « Alphabet » dans Réglages → Sons hors ligne")
+    if (f != null) lecteur.jouerFichier(f) else packManquant("alphabet", "Alphabet")
 }
 
 /** Onglet Alphabet (cahier des charges, §10) : « Leçons » · « Toutes les lettres ». */
@@ -108,10 +108,10 @@ fun EcranAlphabet() {
                     Row(
                         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
                             .background(MaterialTheme.colorScheme.secondaryContainer)
-                            .clickable { ctx.nav.ouvrir(Ecran.Telechargements) }.padding(16.dp),
+                            .clickable { ctx.ouvrirSons("alphabet") }.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Outlined.CloudDownload, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Icon(Icons.Rounded.CloudDownload, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                         Spacer(Modifier.width(12.dp))
                         Text("Télécharge le pack son « Alphabet » (moins de 1 Mo) pour entendre les lettres.",
                             color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
@@ -139,12 +139,12 @@ fun EcranAlphabet() {
             item(span = { GridItemSpan(4) }) { TitreEtape("2. Voyelles et signes", null) }
             item(span = { GridItemSpan(4) }) {
                 TuileLecon("Voyelles courtes et longues, soukoun, shadda, tanwin", if (LECON_VOYELLES in lecons) "Faite" else "بَ بِ بُ · بَا · بْ · بّ · بٌ",
-                    LECON_VOYELLES in lecons, icone = Icons.Outlined.Spellcheck) { ctx.nav.ouvrir(Ecran.LeconAlphabet("voyelles")) }
+                    LECON_VOYELLES in lecons, icone = Icons.Rounded.Spellcheck) { ctx.nav.ouvrir(Ecran.LeconAlphabet("voyelles")) }
             }
             item(span = { GridItemSpan(4) }) { TitreEtape("3. Lire de vrais mots du Coran", null) }
             item(span = { GridItemSpan(4) }) {
                 TuileLecon("Lis des mots de ta liste de vocabulaire", if (LECON_MOTS in lecons) "Faite" else "رَبّ · يَوْم · كِتَاب…",
-                    LECON_MOTS in lecons, icone = Icons.Outlined.MenuBook) { ctx.nav.ouvrir(Ecran.LeconAlphabet("mots")) }
+                    LECON_MOTS in lecons, icone = Icons.Rounded.MenuBook) { ctx.nav.ouvrir(Ecran.LeconAlphabet("mots")) }
             }
         } else {
             item(span = { GridItemSpan(4) }) { ChoixVoyelle() }
@@ -215,7 +215,7 @@ private fun TuileLecon(
             if (arabe) TexteArabe(titre, taille = 28f) else Text(titre, style = MaterialTheme.typography.titleSmall)
             Text(etat, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
-        Icon(if (faite) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked, null,
+        Icon(if (faite) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
             tint = if (faite) c.primary else c.outline, modifier = Modifier.size(20.dp))
     }
 }

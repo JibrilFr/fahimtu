@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,7 +57,7 @@ const val LECON_PETITS_MOTS = "petits_mots"
 @Composable
 fun BarreTitre(titre: String, surRetour: () -> Unit) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = surRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Retour") }
+        IconButton(onClick = surRetour) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
         Text(titre, style = MaterialTheme.typography.titleLarge)
     }
 }
@@ -67,7 +67,7 @@ fun BarreTitre(titre: String, surRetour: () -> Unit) {
  * C'est la première leçon du parcours.
  */
 @Composable
-fun EcranLeconPetitsMots() {
+fun EcranLeconPetitsMots(surFin: (() -> Unit)? = null) {
     val ctx = LocalContexte.current
     // Une sélection des morceaux les plus utiles, dans l'ordre où on les rencontre.
     val prefixes = listOf("و|CONJ", "ف|REM", "ب|P", "ل|P", "ك|P", "س|FUT", "ال|DET", "أ|INTG", "ي|VOC")
@@ -78,7 +78,8 @@ fun EcranLeconPetitsMots() {
     var exercices by remember { mutableStateOf(false) }
     if (exercices) {
         ExercicesPetitsMots(prefixes.mapNotNull { parCle[it] } + suffixes.mapNotNull { parCle[it] }) {
-            ctx.progression.marquerLecon(LECON_PETITS_MOTS); ctx.message("Leçon terminée"); ctx.nav.fermer()
+            ctx.progression.marquerLecon(LECON_PETITS_MOTS); ctx.message("Leçon terminée")
+            if (surFin != null) surFin() else ctx.nav.fermer()
         }
         return
     }
