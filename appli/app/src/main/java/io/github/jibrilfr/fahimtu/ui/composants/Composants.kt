@@ -80,6 +80,8 @@ fun TexteArabe(
     taille: Float = 32f,
     couleur: Color = Color.Unspecified,
     alignement: TextAlign = TextAlign.Center,
+    /** Hauteur de ligne, en multiple de la taille : 1.9 laisse la place aux voyelles ; moins pour un mot seul dans une case. */
+    interligne: Float = 1.9f,
 ) {
     val echelle = LocalAffichage.current.tailleArabe
     Text(
@@ -90,7 +92,7 @@ fun TexteArabe(
         style = TextStyle(
             fontFamily = PoliceArabe,
             fontSize = (taille * echelle).sp,
-            lineHeight = (taille * echelle * 1.9f).sp,
+            lineHeight = (taille * echelle * interligne).sp,
             textDirection = TextDirection.Rtl,
         ),
     )

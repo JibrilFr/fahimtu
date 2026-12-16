@@ -114,59 +114,24 @@ fun EcranReglages() {
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Groupe(titre = "Apprentissage") {
+            // 1. Ce qui change l'apprentissage, rappel compris.
+            Groupe(titre = "Mon apprentissage") {
                 Ligne("Objectif", "Comprendre ${r.objectif} % des mots du Coran", Icons.Outlined.Flag)
                 Choix(listOf("80 %", "90 %", "95 %"), listOf(80, 90, 95).indexOf(r.objectif)) { i ->
                     modifier { it.copy(objectif = listOf(80, 90, 95)[i]) }
                 }
                 Ligne("Rythme", "${r.rythme} nouveaux mots par jour", Icons.Outlined.Speed)
-                Slider(
-                    value = r.rythme.toFloat(), onValueChange = { v -> modifier { it.copy(rythme = v.roundToInt()) } },
-                    valueRange = 1f..40f, modifier = Modifier.padding(horizontal = 20.dp),
-                )
-                Ligne("Les pluriels", "Module en option", Icons.Outlined.Extension) {
+                val rythmes = listOf(5, 10, 15)
+                Choix(listOf("5", "10", "15", if (r.rythme in rythmes) "Autre…" else "${r.rythme}"), rythmes.indexOf(r.rythme).let { if (it < 0) 3 else it }) { i ->
+                    if (i < 3) modifier { it.copy(rythme = rythmes[i]) } else dialogue = "rythme"
+                }
+                Ligne("Les pluriels", "قَلْب → قُلُوب : reconnaître les pluriels", Icons.Outlined.Extension) {
                     Switch(r.modulePluriels, { v -> modifier { it.copy(modulePluriels = v) } })
                 }
-                Ligne("Les formes des verbes", "Module en option", Icons.Outlined.Extension) {
+                Ligne("Les formes des verbes", "قَالَ → يَقُولُونَ : reconnaître les formes", Icons.Outlined.Extension) {
                     Switch(r.moduleFormes, { v -> modifier { it.copy(moduleFormes = v) } })
                 }
-                Ligne("Onglet Alphabet", "Pour apprendre à lire", Icons.Outlined.TextFields) {
-                    Switch(r.ongletAlphabet, { v -> modifier { it.copy(ongletAlphabet = v) } })
-                }
-            }
-
-            Groupe(titre = "Lecture") {
-                Ligne("Phonétique", "Toujours avec la réponse, jamais quand tu dois deviner", Icons.Outlined.RecordVoiceOver) {
-                    Switch(r.phonetique, { v -> modifier { it.copy(phonetique = v) } })
-                }
-                if (r.phonetique) {
-                    Choix(StylePhonetique.entries.map { it.libelle + if (it == StylePhonetique.FRANCAISE) " (kitâb)" else " (kitāb)" },
-                        r.stylePhonetique.ordinal) { i -> modifier { it.copy(stylePhonetique = StylePhonetique.entries[i]) } }
-                }
-                Ligne("Traduction du Coran", r.traduction.libelle, Icons.Outlined.AutoStories, onClick = { dialogue = "traduction" })
-                Ligne("Récitateur", r.recitateur.libelle, Icons.Outlined.RecordVoiceOver, onClick = { dialogue = "recitateur" })
-                Ligne("Taille de l'arabe", "${(r.tailleArabe * 100).roundToInt()} %", Icons.Outlined.Translate)
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Slider(r.tailleArabe, { v -> modifier { it.copy(tailleArabe = (v * 20).roundToInt() / 20f) } }, valueRange = 0.8f..1.6f,
-                        modifier = Modifier.weight(1f))
-                    Spacer(Modifier.size(12.dp))
-                    TexteArabe("كِتَاب", taille = 22f)
-                }
-            }
-
-            Groupe(titre = "Apparence") {
-                Ligne("Palette", r.palette.libelle, Icons.Outlined.Palette, onClick = { dialogue = "palette" })
-                Ligne("Mode", null, Icons.Outlined.DarkMode)
-                Choix(Mode.entries.map { it.libelle }, r.mode.ordinal) { i -> modifier { it.copy(mode = Mode.entries[i]) } }
-                Ligne(
-                    "Effets de flou",
-                    if (Build.VERSION.SDK_INT < 31) "À partir d'Android 12" else "Coupés en économie d'énergie",
-                    Icons.Outlined.BlurOn,
-                ) { Switch(r.flou, { v -> modifier { it.copy(flou = v) } }, enabled = Build.VERSION.SDK_INT >= 31) }
-            }
-
-            Groupe(titre = "Rappel quotidien") {
-                Ligne("Rappel", "Un par jour, jamais si ta séance est faite", Icons.Outlined.Notifications) {
+                Ligne("Rappel quotidien", "Un par jour, jamais si ta séance est faite", Icons.Outlined.Notifications) {
                     Switch(r.rappelActif, { v ->
                         if (v && Build.VERSION.SDK_INT >= 33 && !Rappel.notificationsPermises(context)) {
                             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -192,11 +157,36 @@ fun EcranReglages() {
                 }
             }
 
-            Groupe(titre = "Sons") {
-                Ligne("Téléchargements", "Packs de sons, récitation hors ligne", Icons.Outlined.CloudDownload, onClick = { ctx.nav.ouvrir(Ecran.Telechargements) })
+            // 2. Ce qu'on voit.
+            Groupe(titre = "Affichage") {
+                Ligne("Palette", r.palette.libelle, Icons.Outlined.Palette, onClick = { dialogue = "palette" })
+                Ligne("Mode", null, Icons.Outlined.DarkMode)
+                Choix(Mode.entries.map { it.libelle }, r.mode.ordinal) { i -> modifier { it.copy(mode = Mode.entries[i]) } }
+                Ligne("Taille de l'arabe", "${(r.tailleArabe * 100).roundToInt()} %", Icons.Outlined.Translate)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Slider(r.tailleArabe, { v -> modifier { it.copy(tailleArabe = (v * 20).roundToInt() / 20f) } }, valueRange = 0.8f..1.6f,
+                        modifier = Modifier.weight(1f))
+                    Spacer(Modifier.size(12.dp))
+                    TexteArabe("كِتَاب", taille = 22f)
+                }
+                Ligne("Phonétique", "Avec la réponse, jamais quand tu dois deviner", Icons.Outlined.RecordVoiceOver) {
+                    Switch(r.phonetique, { v -> modifier { it.copy(phonetique = v) } })
+                }
+                if (r.phonetique) {
+                    Choix(StylePhonetique.entries.map { it.libelle + if (it == StylePhonetique.FRANCAISE) " (kitâb)" else " (kitāb)" },
+                        r.stylePhonetique.ordinal) { i -> modifier { it.copy(stylePhonetique = StylePhonetique.entries[i]) } }
+                }
             }
 
-            Groupe(titre = "Données") {
+            // 3. Tout ce qui touche au Coran et aux sons, au même endroit.
+            Groupe(titre = "Coran et sons") {
+                Ligne("Traduction", r.traduction.libelle, Icons.Outlined.AutoStories, onClick = { dialogue = "traduction" })
+                Ligne("Récitateur", r.recitateur.libelle, Icons.Outlined.RecordVoiceOver, onClick = { dialogue = "recitateur" })
+                Ligne("Sons hors ligne", "Alphabet, mots récités, récitation du Coran", Icons.Outlined.CloudDownload,
+                    onClick = { ctx.nav.ouvrir(Ecran.Telechargements) })
+            }
+
+            Groupe(titre = "Mes données") {
                 Ligne("Exporter ma progression", "Dans un fichier, pour la garder ou changer de téléphone", Icons.Outlined.Upload, onClick = {
                     exporter.launch("fahimtu-progression-${LocalDate.now()}.json")
                 })
@@ -209,6 +199,18 @@ fun EcranReglages() {
                 Ligne("Crédits et licences", "Sources des données, polices, code", Icons.Outlined.Info, onClick = { ctx.nav.ouvrir(Ecran.APropos) })
                 Ligne("Signaler une erreur", ctx.base.contact, Icons.Outlined.Flag, onClick = { signalerErreur(context, ctx.base.contact, null) })
             }
+
+            // Ce qu'on ne change presque jamais, en dernier.
+            Groupe(titre = "Avancé") {
+                Ligne("Onglet Alphabet", "Pour apprendre à lire", Icons.Outlined.TextFields) {
+                    Switch(r.ongletAlphabet, { v -> modifier { it.copy(ongletAlphabet = v) } })
+                }
+                Ligne(
+                    "Effets de flou",
+                    if (Build.VERSION.SDK_INT < 31) "À partir d'Android 12" else "Coupés en économie d'énergie",
+                    Icons.Outlined.BlurOn,
+                ) { Switch(r.flou, { v -> modifier { it.copy(flou = v) } }, enabled = Build.VERSION.SDK_INT >= 31) }
+            }
         }
     }
 
@@ -216,6 +218,23 @@ fun EcranReglages() {
     when (dialogue) {
         "traduction" -> ListeChoix("Traduction du Coran", Traduction.entries.map { it.libelle }, r.traduction.ordinal, { dialogue = null }) { i ->
             modifier { it.copy(traduction = Traduction.entries[i]) }
+        }
+        "rythme" -> {
+            var valeur by remember { mutableStateOf(r.rythme.toFloat()) }
+            AlertDialog(
+                onDismissRequest = { dialogue = null },
+                title = { Text("Nouveaux mots par jour") },
+                text = {
+                    Column {
+                        Text("${valeur.roundToInt()} mots", style = MaterialTheme.typography.headlineSmall)
+                        Slider(valeur, { valeur = it }, valueRange = 1f..40f, steps = 0)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { modifier { it.copy(rythme = valeur.roundToInt()) }; dialogue = null }) { Text("OK") }
+                },
+                dismissButton = { TextButton(onClick = { dialogue = null }) { Text("Annuler") } },
+            )
         }
         "recitateur" -> ListeChoix(
             "Récitateur",

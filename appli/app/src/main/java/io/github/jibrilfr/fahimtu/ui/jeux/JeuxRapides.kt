@@ -93,8 +93,7 @@ fun JeuCartes(mots: List<Mot>, terminer: (FinPartie) -> Unit, quitter: () -> Uni
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     TexteArabe(mot.arabe, taille = 52f, couleur = couleurs.nature(mot.categorie))
-                    if (affichage.phonetique) Text(if (affichage.phonetiqueAcademique) mot.phonetiqueAcad else mot.phonetiqueFr,
-                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot, auto = true)
                     Spacer(Modifier.height(8.dp))
                     Text(mot.sens, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 }

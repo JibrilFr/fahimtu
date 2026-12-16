@@ -160,7 +160,7 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
 
                 else -> Question(
                     "Télécharger les sons pour le hors ligne ?",
-                    "Les lettres de l'alphabet et les mots récités, environ 26 Mo. Sinon : Réglages → Téléchargements, quand tu veux.",
+                    "Les lettres de l'alphabet et les mots récités, environ 26 Mo. Sinon : Réglages → Sons hors ligne, quand tu veux.",
                     options = listOf(
                         Option("Oui, télécharger", "En arrière-plan, pendant que tu commences", false, recommande = true) {
                             app.telechargements.catalogue.value.forEach { app.telechargements.telechargerPack(it) }

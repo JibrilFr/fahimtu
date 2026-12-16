@@ -109,7 +109,9 @@ class Contexte(
 
     /** Joue le mot récité, si le pack son est là. Sinon, un message dit où le télécharger. */
     fun jouerMot(motId: Int) {
-        if (!lecteur.jouerMot(motId)) message("Télécharge le pack son « Mots » dans Réglages → Téléchargements")
+        if (lecteur.jouerMot(motId)) return
+        if (!audioMotsDisponible()) message("Télécharge le pack son « Mots » dans Réglages → Sons hors ligne")
+        else message("Pas d'enregistrement pour ce petit mot collé : il n'est jamais prononcé seul")
     }
 
     // ------------------------------------------------------------------ Coran : où on en est
@@ -211,14 +213,20 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                 }
             }
 
-            BarreFlottante(
-                onglets = onglets,
-                choisi = nav.onglet,
-                surChoix = { nav.fermerTout(); nav.onglet = it },
-                etatFlou = haze,
-                badgeMots = nav.gardesRecents,
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
-            )
+            Column(
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp, start = 16.dp, end = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // Récitation en cours : une petite barre de lecture au-dessus des onglets.
+                io.github.jibrilfr.fahimtu.ui.coran.BarreLecture(haze, Modifier.padding(bottom = 8.dp))
+                BarreFlottante(
+                    onglets = onglets,
+                    choisi = nav.onglet,
+                    surChoix = { nav.fermerTout(); nav.onglet = it },
+                    etatFlou = haze,
+                    badgeMots = nav.gardesRecents,
+                )
+            }
 
             // Écrans ouverts par-dessus : seul le dernier d'une suite de fiches est affiché.
             nav.pile.forEachIndexed { i, ecran ->
