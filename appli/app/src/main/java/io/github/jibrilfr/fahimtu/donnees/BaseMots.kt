@@ -46,7 +46,7 @@ class BaseMots(context: Context) {
 
     val morceaux: List<Morceau> by lazy {
         db.rawQuery("SELECT cle, type, arabe, nom, explication FROM morceau", null).use { c ->
-            buildList { while (c.moveToNext()) add(Morceau(c.getString(0), c.getString(1), c.getStringOrNull(2), c.getString(3), c.getString(4))) }
+            buildList { while (c.moveToNext()) add(Morceau(c.getString(0), c.getString(1), c.getStringOrNull(2)?.let(::formeCollee), c.getString(3), c.getString(4))) }
         }
     }
 
@@ -85,6 +85,29 @@ class BaseMots(context: Context) {
             arrayOf(motId.toString()),
         ).use { c -> buildList { while (c.moveToNext()) add(Reference(c.getInt(0), c.getInt(1), c.getInt(2))) } }
 
+    /**
+     * Un autre verset d'exemple pour ce mot, hors des versets [exclus] (sourate, verset) : celui dont la traduction de
+     * Hamidullah est la plus proche de 90 caractères, comme le choix du pipeline. Null si le mot n'en a pas d'autre.
+     */
+    fun exempleHors(motId: Int, exclus: Set<Pair<Int, Int>>): String? =
+        db.rawQuery(
+            """SELECT o.sourate, o.verset, o.position, length(t.texte) FROM occurrence o
+               LEFT JOIN traduction t ON t.source = 'Hamidullah' AND t.sourate = o.sourate AND t.verset = o.verset
+               WHERE o.lemme_id = ? ORDER BY o.sourate, o.verset, o.position""",
+            arrayOf(motId.toString()),
+        ).use { c ->
+            var meilleur: String? = null
+            var ecart = Int.MAX_VALUE
+            while (c.moveToNext()) {
+                val s = c.getInt(0)
+                val v = c.getInt(1)
+                if ((s to v) in exclus) continue
+                val e = if (c.isNull(3)) 1_000_000 else kotlin.math.abs(c.getInt(3) - 90)
+                if (e < ecart) { ecart = e; meilleur = "$s:$v:${c.getInt(2)}" }
+            }
+            meilleur
+        }
+
     /** Un verset : ses mots (dans l'ordre, pour surligner celui qu'on étudie) et sa traduction. */
     fun verset(ref: Reference, traduction: String): Verset {
         val mots = db.rawQuery(
@@ -95,7 +118,8 @@ class BaseMots(context: Context) {
             "SELECT texte FROM traduction WHERE source = ? AND sourate = ? AND verset = ?",
             arrayOf(traduction, ref.sourate.toString(), ref.verset.toString()),
         ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
-        return Verset(ref, mots, texte?.let(::sansAppelsDeNote))
+        // Un verset montré seul : une citation commencée au verset d'avant, ou finie au suivant, est refermée ici.
+        return Verset(ref, mots, texte?.let { guillemetsApparies(sansAppelsDeNote(it)) })
     }
 
     private var derniereSourate: Pair<Int, List<List<MotCoran>>>? = null
@@ -182,7 +206,7 @@ class BaseMots(context: Context) {
                 while (c.moveToNext()) add(
                     Mot(
                         id = c.getInt(0),
-                        arabe = c.getString(1),
+                        arabe = formeCollee(c.getString(1)),
                         arabeNu = c.getString(2),
                         racineId = c.getIntOrNull(3),
                         categorie = Categorie.depuis(c.getStringOrNull(4)),
@@ -226,6 +250,34 @@ class BaseMots(context: Context) {
         /** Retire les appels de note « [1] » des traductions : les notes ne sont pas affichées ici. */
         fun sansAppelsDeNote(texte: String): String =
             texte.replace(Regex("""\s*\[\d+]"""), "").trim().trim('"').trim()
+
+        /**
+         * Les guillemets d'un verset montré seul, appariés : « » manquant ajouté au début ou à la fin
+         * (la citation commence ou continue dans un verset voisin).
+         */
+        fun guillemetsApparies(texte: String): String {
+            var ouverts = 0
+            var fermantsSeuls = 0
+            for (c in texte) {
+                when (c) {
+                    '«' -> ouverts++
+                    '»' -> if (ouverts > 0) ouverts-- else fermantsSeuls++
+                }
+            }
+            if (ouverts == 0 && fermantsSeuls == 0) return texte
+            return "«\u00A0".repeat(fermantsSeuls) + texte + "\u00A0»".repeat(ouverts)
+        }
+
+        private val TRAIT_AU_BORD = Regex("""(^|(?<=[\s/]))\u0640(?=\p{L})|\u0640(?=$|[\s/])""")
+
+        /**
+         * Un petit mot collé (« ـهُ », « ـكُمْ / ـتُمْ ») montré seul : le trait d'allongement (tatweel) du bord devient
+         * un liant invisible (ZWJ). La lettre garde sa forme attachée, sans long trait, et ses voyelles restent posées
+         * sur elle (avec Amiri Quran, le trait les décalait). Les tatweels à l'intérieur d'un mot, ou qui portent une hamza
+         * (ـَٔ), ne changent pas.
+         */
+        fun formeCollee(texte: String): String =
+            if ('\u0640' in texte) texte.replace(TRAIT_AU_BORD, "\u200D") else texte
     }
 }
 
