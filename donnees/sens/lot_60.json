@@ -50,7 +50,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le passif féminin. يَنشُرْ لَكُمْ رَبُّكُم مِّن رَّحْمَتِهِ « votre Seigneur répandra sur vous de Sa miséricorde » (18:16, aussi 42:28) ; وَإِذَا الصُّحُفُ نُشِرَتْ « quand les feuilles seront déployées » (81:10)."
+      "note": "يَنشُرْ لَكُمْ رَبُّكُم مِّن رَّحْمَتِهِ « votre Seigneur répandra sur vous de Sa miséricorde » (18:16, aussi 42:28) ; وَإِذَا الصُّحُفُ نُشِرَتْ « quand les feuilles seront déployées » (81:10).",
+      "note_interne": "Le corpus donne le passif féminin."
     },
     {
       "lemme": "يَسْتَخْفُ",
@@ -118,7 +119,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours au passif (voyelle finale du lemme corrigée). فَإِنْ أُحْصِرْتُمْ « si vous êtes empêchés » (d'achever le pèlerinage, 2:196) ; الَّذِينَ أُحْصِرُوا فِي سَبِيلِ اللَّهِ « ceux qui sont retenus dans le sentier d'Allah » (2:273)."
+      "note": "Toujours au passif. فَإِنْ أُحْصِرْتُمْ « si vous êtes empêchés » (d'achever le pèlerinage, 2:196) ; الَّذِينَ أُحْصِرُوا فِي سَبِيلِ اللَّهِ « ceux qui sont retenus dans le sentier d'Allah » (2:273).",
+      "note_interne": "voyelle finale du lemme corrigée"
     },
     {
       "lemme": "اضْمُمْ",
@@ -135,7 +137,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne l'impératif. Ordre à Moûsâ (Moïse) : وَاضْمُمْ يَدَكَ إِلَىٰ جَنَاحِكَ « serre ta main sous ton aisselle » (20:22) ; وَاضْمُمْ إِلَيْكَ جَنَاحَكَ « serre ton bras contre toi » (28:32)."
+      "note": "Ordre à Moûsâ (Moïse) : وَاضْمُمْ يَدَكَ إِلَىٰ جَنَاحِكَ « serre ta main sous ton aisselle » (20:22) ; وَاضْمُمْ إِلَيْكَ جَنَاحَكَ « serre ton bras contre toi » (28:32).",
+      "note_interne": "Le corpus donne l'impératif."
     },
     {
       "lemme": "بُور",
@@ -220,7 +223,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Faute commise sciemment (pas une simple erreur, malgré QUL-fr). وَجَاءَ فِرْعَوْنُ ... بِالْخَاطِئَةِ « Pharaon ... commirent des fautes » (69:9) ; نَاصِيَةٍ كَاذِبَةٍ خَاطِئَةٍ « un toupet menteur et pécheur » (96:16)."
+      "note": "Faute commise sciemment (pas une simple erreur). وَجَاءَ فِرْعَوْنُ ... بِالْخَاطِئَةِ « Pharaon ... commirent des fautes » (69:9) ; نَاصِيَةٍ كَاذِبَةٍ خَاطِئَةٍ « un toupet menteur et pécheur » (96:16).",
+      "note_interne": "malgré QUL-fr"
     },
     {
       "lemme": "دَنا",
@@ -272,7 +276,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Idée d'accablement et d'excès (Kazimirski). فَزَادُوهُمْ رَهَقًا « cela ne fit qu'accroître leur détresse » (ou leur égarement, 72:6) ; فَلَا يَخَافُ بَخْسًا وَلَا رَهَقًا « il ne craint ni diminution ni oppression » (72:13). QUL-fr « péché » est une interprétation."
+      "note": "Idée d'accablement et d'excès. فَزَادُوهُمْ رَهَقًا « cela ne fit qu'accroître leur détresse » (ou leur égarement, 72:6) ; فَلَا يَخَافُ بَخْسًا وَلَا رَهَقًا « il ne craint ni diminution ni oppression » (72:13).",
+      "note_interne": "Kazimirski … QUL-fr « péché » est une interprétation."
     },
     {
       "lemme": "سَلْم",
@@ -374,7 +379,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le duel « ses deux paumes » : كَبَاسِطِ كَفَّيْهِ إِلَى الْمَاءِ « comme celui qui tend les mains vers l'eau » (13:14) ; يُقَلِّبُ كَفَّيْهِ « il se tordait les mains » (de regret, 18:42)."
+      "note": "يُقَلِّبُ كَفَّيْهِ « il se tordait les mains » (de regret, 18:42).",
+      "note_interne": "Le corpus donne le duel « ses deux paumes » : كَبَاسِطِ كَفَّيْهِ إِلَى الْمَاءِ « comme celui qui tend les mains vers l'eau » (13:14)"
     },
     {
       "lemme": "مَدّ",
@@ -612,7 +618,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne l'impératif. Seulement en 5:6 : فَاغْسِلُوا وُجُوهَكُمْ « lavez vos visages » (ablutions avant la prière)."
+      "note": "Seulement en 5:6 : فَاغْسِلُوا وُجُوهَكُمْ « lavez vos visages » (ablutions avant la prière).",
+      "note_interne": "Le corpus donne l'impératif."
     },
     {
       "lemme": "بادي",
@@ -680,7 +687,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent. Seulement en 28:23 : امْرَأَتَيْنِ تَذُودَانِ « deux femmes qui retenaient (leurs bêtes) » à l'écart du point d'eau de Madyan."
+      "note": "Seulement en 28:23 : امْرَأَتَيْنِ تَذُودَانِ « deux femmes qui retenaient (leurs bêtes) » à l'écart du point d'eau de Madyan.",
+      "note_interne": "Le corpus donne le présent."
     },
     {
       "lemme": "تَصْدِيَة",
@@ -731,7 +739,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 81:18 : وَالصُّبْحِ إِذَا تَنَفَّسَ « par l'aube quand elle exhale son souffle » (quand le jour se lève). QUL-fr « commence à briller » interprète l'image."
+      "note": "Seulement en 81:18 : وَالصُّبْحِ إِذَا تَنَفَّسَ « par l'aube quand elle exhale son souffle » (quand le jour se lève).",
+      "note_interne": "QUL-fr « commence à briller » interprète l'image."
     },
     {
       "lemme": "تُفَتَّحُ",
@@ -833,7 +842,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 43:58, au pluriel : بَلْ هُمْ قَوْمٌ خَصِمُونَ « ce sont plutôt des gens chicaniers ». QUL-fr « se disputent » rend un adjectif par un verbe."
+      "note": "Seulement en 43:58, au pluriel : بَلْ هُمْ قَوْمٌ خَصِمُونَ « ce sont plutôt des gens chicaniers ».",
+      "note_interne": "QUL-fr « se disputent » rend un adjectif par un verbe."
     },
     {
       "lemme": "دَرَك",
@@ -986,7 +996,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Écrit avec ت dans le corpus. Seulement en 23:106 : رَبَّنَا غَلَبَتْ عَلَيْنَا شِقْوَتُنَا « Seigneur, notre malheur nous a vaincus »."
+      "note": "Seulement en 23:106 : رَبَّنَا غَلَبَتْ عَلَيْنَا شِقْوَتُنَا « Seigneur, notre malheur nous a vaincus ».",
+      "note_interne": "Écrit avec ت dans le corpus."
     },
     {
       "lemme": "صَفْصَف",
@@ -1003,7 +1014,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 20:106 : فَيَذَرُهَا قَاعًا صَفْصَفًا « Il les laissera (les montagnes) comme une plaine dénudée ». QUL-fr « plat » rend l'idée."
+      "note": "Seulement en 20:106 : فَيَذَرُهَا قَاعًا صَفْصَفًا « Il les laissera (les montagnes) comme une plaine dénudée ».",
+      "note_interne": "QUL-fr « plat » rend l'idée."
     },
     {
       "lemme": "ضَرَر",
@@ -1054,7 +1066,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le lemme du corpus est tronqué. Seulement en 36:14 : فَعَزَّزْنَا بِثَالِثٍ « Nous les avons renforcés par un troisième » (envoyé)."
+      "note": "Seulement en 36:14 : فَعَزَّزْنَا بِثَالِثٍ « Nous les avons renforcés par un troisième » (envoyé).",
+      "note_interne": "Le lemme du corpus est tronqué."
     },
     {
       "lemme": "عِزّ",
@@ -1071,7 +1084,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 19:81 : لِّيَكُونُوا لَهُمْ عِزًّا « pour qu'elles (les divinités) leur soient une source de puissance ». QUL « honneur » est approximatif."
+      "note": "Seulement en 19:81 : لِّيَكُونُوا لَهُمْ عِزًّا « pour qu'elles (les divinités) leur soient une source de puissance ».",
+      "note_interne": "QUL « honneur » est approximatif."
     },
     {
       "lemme": "غَلْى",
@@ -1122,7 +1136,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 9:122 : مِن كُلِّ فِرْقَةٍ مِّنْهُمْ طَائِفَةٌ « de chaque groupe, quelques-uns ». QUL-fr « division » est inexact ; QUL-en « group » est juste."
+      "note": "Seulement en 9:122 : مِن كُلِّ فِرْقَةٍ مِّنْهُمْ طَائِفَةٌ « de chaque groupe, quelques-uns ».",
+      "note_interne": "QUL-fr « division » est inexact … QUL-en « group » est juste."
     },
     {
       "lemme": "قَعِيد",
@@ -1190,7 +1205,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Écrit avec ت dans le corpus. Seulement en 59:2 : أَنَّهُم مَّانِعَتُهُمْ حُصُونُهُم « que leurs forteresses les protégeraient ». Participe de مَنَعَ « empêcher, défendre »."
+      "note": "Seulement en 59:2 : أَنَّهُم مَّانِعَتُهُمْ حُصُونُهُم « que leurs forteresses les protégeraient ». Participe de مَنَعَ « empêcher, défendre ».",
+      "note_interne": "Écrit avec ت dans le corpus."
     },
     {
       "lemme": "مَخْضُود",
@@ -1207,7 +1223,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 56:28 : فِي سِدْرٍ مَّخْضُودٍ « parmi des jujubiers sans épines » (au Paradis). QUL-fr ajoute « aux branches tordues par les fruits », sens second."
+      "note": "Seulement en 56:28 : فِي سِدْرٍ مَّخْضُودٍ « parmi des jujubiers sans épines » (au Paradis).",
+      "note_interne": "QUL-fr ajoute « aux branches tordues par les fruits », sens second."
     },
     {
       "lemme": "مَسْكُوب",
@@ -1275,7 +1292,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Graphie du dictionnaire : مُبَرَّأ. Seulement en 24:26 : أُولَٰئِكَ مُبَرَّءُونَ مِمَّا يَقُولُونَ « ceux-là sont innocents de ce qu'on dit d'eux ». QUL-fr « désavoués » est un contresens ; QUL-en « innocent » est juste."
+      "note": "Graphie du dictionnaire : مُبَرَّأ. Seulement en 24:26 : أُولَٰئِكَ مُبَرَّءُونَ مِمَّا يَقُولُونَ « ceux-là sont innocents de ce qu'on dit d'eux ».",
+      "note_interne": "QUL-fr « désavoués » est un contresens … QUL-en « innocent » est juste."
     },
     {
       "lemme": "مُحَرَّر",
@@ -1326,7 +1344,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 4:78 : وَلَوْ كُنتُمْ فِي بُرُوجٍ مُّشَيَّدَةٍ « fussiez-vous dans des tours imprenables ». Certains comprennent « enduites de plâtre » (QUL-fr donne les deux)."
+      "note": "Seulement en 4:78 : وَلَوْ كُنتُمْ فِي بُرُوجٍ مُّشَيَّدَةٍ « fussiez-vous dans des tours imprenables ». Certains comprennent « enduites de plâtre ».",
+      "note_interne": "QUL-fr donne les deux"
     },
     {
       "lemme": "مُغاضِب",
@@ -1360,7 +1379,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "De مَكَثَ « demeurer, rester ». Seulement en 17:106 : لِتَقْرَأَهُ عَلَى النَّاسِ عَلَىٰ مُكْثٍ « pour que tu le lises aux gens lentement ». QUL « intervalles » rend une autre nuance (en prenant son temps)."
+      "note": "De مَكَثَ « demeurer, rester ». Seulement en 17:106 : لِتَقْرَأَهُ عَلَى النَّاسِ عَلَىٰ مُكْثٍ « pour que tu le lises aux gens lentement ».",
+      "note_interne": "QUL « intervalles » rend une autre nuance (en prenant son temps)."
     },
     {
       "lemme": "مُهْلِكِي",
@@ -1377,7 +1397,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus garde le ي du pluriel en annexion. Seulement en 28:59 : وَمَا كُنَّا مُهْلِكِي الْقُرَىٰ « Nous ne faisons périr les cités que... ». Participe de أَهْلَكَ « faire périr »."
+      "note": "Seulement en 28:59 : وَمَا كُنَّا مُهْلِكِي الْقُرَىٰ « Nous ne faisons périr les cités que... ». Participe de أَهْلَكَ « faire périr ».",
+      "note_interne": "Le corpus garde le ي du pluriel en annexion."
     },
     {
       "lemme": "ناقُور",
@@ -1411,7 +1432,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le féminin. Seulement en 4:56 : كُلَّمَا نَضِجَتْ جُلُودُهُم « chaque fois que leurs peaux seront consumées » (dans le Feu)."
+      "note": "Seulement en 4:56 : كُلَّمَا نَضِجَتْ جُلُودُهُم « chaque fois que leurs peaux seront consumées » (dans le Feu).",
+      "note_interne": "Le corpus donne le féminin."
     },
     {
       "lemme": "نَيْل",

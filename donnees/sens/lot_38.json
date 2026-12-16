@@ -67,7 +67,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَجِلَتْ قُلُوبُهُمْ « leurs cœurs frémissent » quand Allah est mentionné (8:2, 22:35) ; لَا تَوْجَلْ « n'aie pas peur » (15:53). Le corpus donne une forme « elle » comme forme de base."
+      "note": "وَجِلَتْ قُلُوبُهُمْ « leurs cœurs frémissent » quand Allah est mentionné (8:2, 22:35) ; لَا تَوْجَلْ « n'aie pas peur » (15:53).",
+      "note_interne": "Le corpus donne une forme « elle » comme forme de base."
     },
     {
       "lemme": "يَلْ",
@@ -102,7 +103,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "يَلْوُونَ أَلْسِنَتَهُم « ils tordent leurs langues » en récitant (3:78) ; وَلَا تَلْوُونَ عَلَىٰ أَحَدٍ « sans vous retourner vers personne » (3:153) ; en 4:135, déformer (un témoignage). Le corpus donne une forme tronquée comme forme de base."
+      "note": "يَلْوُونَ أَلْسِنَتَهُم « ils tordent leurs langues » en récitant (3:78) ; وَلَا تَلْوُونَ عَلَىٰ أَحَدٍ « sans vous retourner vers personne » (3:153) ; en 4:135, déformer (un témoignage).",
+      "note_interne": "Le corpus donne une forme tronquée comme forme de base."
     },
     {
       "lemme": "أَدْلَى",
@@ -188,7 +190,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Toujours بَاخِعٌ نَّفْسَكَ, litt. « tuant ta personne » : « tu vas te consumer de chagrin » (18:6, 26:3), adressé au Prophète. Kazimirski : « se tuer de chagrin ». QUL traduit littéralement « qui égorge »."
+      "note": "Toujours بَاخِعٌ نَّفْسَكَ, litt. « tuant ta personne » : « tu vas te consumer de chagrin » (18:6, 26:3), adressé au Prophète.",
+      "note_interne": "Kazimirski : « se tuer de chagrin ». … QUL traduit littéralement « qui égorge »."
     },
     {
       "lemme": "تَبَّ",
@@ -222,7 +225,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَفَارَ التَّنُّورُ « et le four se mit à bouillonner » : le signal du Déluge de Nouh (11:40, 23:27). Mot sans racine dans le corpus."
+      "note": "وَفَارَ التَّنُّورُ « et le four se mit à bouillonner » : le signal du Déluge de Nouh (11:40, 23:27).",
+      "note_interne": "Mot sans racine dans le corpus."
     },
     {
       "lemme": "حادَّ",
@@ -290,7 +294,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَذَلَّلْنَاهَا لَهُمْ « Nous leur avons soumis (les bestiaux) » (36:72) ; وَذُلِّلَتْ قُطُوفُهَا « ses fruits seront inclinés (à portée de main) » (76:14). Le corpus donne un passif « elle » comme forme de base."
+      "note": "وَذَلَّلْنَاهَا لَهُمْ « Nous leur avons soumis (les bestiaux) » (36:72) ; وَذُلِّلَتْ قُطُوفُهَا « ses fruits seront inclinés (à portée de main) » (76:14).",
+      "note_interne": "Le corpus donne un passif « elle » comme forme de base."
     },
     {
       "lemme": "زَلَلْ",
@@ -342,7 +347,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 2:138 : صِبْغَةَ اللَّهِ « la religion d'Allah », litt. « la teinture d'Allah », l'empreinte qu'Il donne. Kazimirski donne les deux sens : teinture, religion."
+      "note": "Seulement en 2:138 : صِبْغَةَ اللَّهِ « la religion d'Allah », litt. « la teinture d'Allah », l'empreinte qu'Il donne.",
+      "note_interne": "Kazimirski donne les deux sens : teinture, religion."
     },
     {
       "lemme": "عَتِيق",
@@ -412,7 +418,8 @@
         "recherche web : corpus.quran.com",
         "recherche web : islamawakened.com"
       ],
-      "note": "يَقْدُمُ قَوْمَهُ « il précédera son peuple » (Pharaon, 11:98 : verbe قَدَمَ يَقْدُمُ) ; وَقَدِمْنَا إِلَىٰ مَا عَمِلُوا « Nous Nous sommes tournés vers leurs œuvres » (25:23). Le corpus donne une voyelle finale fausse comme forme de base."
+      "note": "يَقْدُمُ قَوْمَهُ « il précédera son peuple » (Pharaon, 11:98 : verbe قَدَمَ يَقْدُمُ) ; وَقَدِمْنَا إِلَىٰ مَا عَمِلُوا « Nous Nous sommes tournés vers leurs œuvres » (25:23).",
+      "note_interne": "Le corpus donne une voyelle finale fausse comme forme de base."
     },
     {
       "lemme": "لَجُّ",
@@ -429,7 +436,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours dans le mal : لَلَجُّوا فِي طُغْيَانِهِمْ « ils persisteraient dans leur transgression » (23:75) ; بَل لَّجُّوا فِي عُتُوٍّ وَنُفُورٍ (67:21). Le corpus donne une voyelle finale fausse comme forme de base."
+      "note": "Toujours dans le mal : لَلَجُّوا فِي طُغْيَانِهِمْ « ils persisteraient dans leur transgression » (23:75) ; بَل لَّجُّوا فِي عُتُوٍّ وَنُفُورٍ (67:21).",
+      "note_interne": "Le corpus donne une voyelle finale fausse comme forme de base."
     },
     {
       "lemme": "مَسّ",
@@ -531,7 +539,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَلْيَطَّوَّفُوا بِالْبَيْتِ الْعَتِيقِ « qu'ils fassent les circuits autour de l'Antique Maison » (22:29) ; en 2:158, le va-et-vient entre Safâ et Marwa. Même racine que le tawâf. Le corpus donne un présent comme forme de base."
+      "note": "وَلْيَطَّوَّفُوا بِالْبَيْتِ الْعَتِيقِ « qu'ils fassent les circuits autour de l'Antique Maison » (22:29) ; en 2:158, le va-et-vient entre Safâ et Marwa. Même racine que le tawâf.",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يُسْرَى",
@@ -583,7 +592,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 76:28 : وَشَدَدْنَا أَسْرَهُمْ « Nous avons fortifié leur constitution », litt. « leurs attaches » (Kazimirski : courroie, liens). Même racine que أَسِير (captif)."
+      "note": "Seulement en 76:28 : وَشَدَدْنَا أَسْرَهُمْ « Nous avons fortifié leur constitution », litt. « leurs attaches » (liens). Même racine que أَسِير (captif).",
+      "note_interne": "Kazimirski : courroie"
     },
     {
       "lemme": "أَقْدَم",
@@ -668,7 +678,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 41:26 : وَالْغَوْا فِيهِ « faites du chahut pendant (sa récitation) ». Même racine que لَغْو (paroles vaines). Le corpus donne un impératif tronqué comme forme de base."
+      "note": "Seulement en 41:26 : وَالْغَوْا فِيهِ « faites du chahut pendant (sa récitation) ». Même racine que لَغْو (paroles vaines).",
+      "note_interne": "Le corpus donne un impératif tronqué comme forme de base."
     },
     {
       "lemme": "باق",
@@ -736,7 +747,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 17:93 : أَوْ تَرْقَىٰ فِي السَّمَاءِ « ou que tu montes au ciel ». Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 17:93 : أَوْ تَرْقَىٰ فِي السَّمَاءِ « ou que tu montes au ciel ».",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "تَعَجَّلَ",
@@ -975,7 +987,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 9:112 (السَّائِحُونَ), parmi les qualités des croyants. Deux explications : ceux qui voyagent (pour Allah, pour le savoir) ou ceux qui jeûnent ; Hamidullah et Kazimirski donnent les deux."
+      "note": "Seulement en 9:112 (السَّائِحُونَ), parmi les qualités des croyants. Deux explications : ceux qui voyagent (pour Allah, pour le savoir) ou ceux qui jeûnent.",
+      "note_interne": "Hamidullah et Kazimirski donnent les deux."
     },
     {
       "lemme": "سَفَرَة",
@@ -993,7 +1006,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 80:15 : بِأَيْدِي سَفَرَةٍ « entre les mains de scribes » : les anges qui écrivent ou transmettent la révélation. Pluriel de سَافِر (Kazimirski : « écrivain, ange qui inscrit » et « médiateur ») ; Hamidullah : « ambassadeurs »."
+      "note": "Seulement en 80:15 : بِأَيْدِي سَفَرَةٍ « entre les mains de scribes » : les anges qui écrivent ou transmettent la révélation. Pluriel de سَافِر.",
+      "note_interne": "Kazimirski : « écrivain, ange qui inscrit » et « médiateur » … Hamidullah : « ambassadeurs »."
     },
     {
       "lemme": "سُوًى",
@@ -1011,7 +1025,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 20:58 : مَكَانًا سُوًى, le lieu du défi entre Moussa et les magiciens : « à égale distance » des deux camps, ou « uni, plat » (QUL). Hamidullah : « convenable »."
+      "note": "Seulement en 20:58 : مَكَانًا سُوًى, le lieu du défi entre Moussa et les magiciens : « à égale distance » des deux camps, ou « uni, plat ».",
+      "note_interne": "QUL … Hamidullah : « convenable »."
     },
     {
       "lemme": "شَوَى",
@@ -1029,7 +1044,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 70:16 : نَزَّاعَةً لِّلشَّوَىٰ « (un feu) arrachant la peau du crâne ». Kazimirski : les parties du corps non vitales (mains, pieds, peau du crâne). Forme de base corrigée pour la distinguer du verbe شَوَى (rôtir)."
+      "note": "Seulement en 70:16 : نَزَّاعَةً لِّلشَّوَىٰ « (un feu) arrachant la peau du crâne ». Forme de base corrigée pour la distinguer du verbe شَوَى (rôtir).",
+      "note_interne": "Kazimirski : les parties du corps non vitales (mains, pieds, peau du crâne)."
     },
     {
       "lemme": "صافّ",
@@ -1097,7 +1113,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 60:7 : الَّذِينَ عَادَيْتُم مِّنْهُم « ceux d'entre eux dont vous êtes les ennemis ». Même racine que عَدُوّ (ennemi). Le corpus donne une forme tronquée comme forme de base."
+      "note": "Seulement en 60:7 : الَّذِينَ عَادَيْتُم مِّنْهُم « ceux d'entre eux dont vous êtes les ennemis ». Même racine que عَدُوّ (ennemi).",
+      "note_interne": "Le corpus donne une forme tronquée comme forme de base."
     },
     {
       "lemme": "عَلامَة",
@@ -1234,7 +1251,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 53:32 : إِلَّا اللَّمَمَ « sauf les fautes légères ». Le mot à mot français de QUL (« petite possession par un diable ») est à écarter."
+      "note": "Seulement en 53:32 : إِلَّا اللَّمَمَ « sauf les fautes légères ».",
+      "note_interne": "Le mot à mot français de QUL (« petite possession par un diable ») est à écarter."
     },
     {
       "lemme": "مَبْلَغ",
@@ -1319,7 +1337,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 81:8 : وَإِذَا الْمَوْءُودَةُ سُئِلَتْ « quand on interrogera la fillette enterrée vivante » (coutume préislamique). Forme de base écrite en entier : le corpus omet le second و."
+      "note": "Seulement en 81:8 : وَإِذَا الْمَوْءُودَةُ سُئِلَتْ « quand on interrogera la fillette enterrée vivante » (coutume préislamique).",
+      "note_interne": "Forme de base écrite en entier : le corpus omet le second و."
     },
     {
       "lemme": "مُتَحَرِّف",
@@ -1353,7 +1372,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 26:181 : وَلَا تَكُونُوا مِنَ الْمُخْسِرِينَ « ne soyez pas de ceux qui font perdre (les autres) » en trichant sur la mesure. À ne pas confondre avec خَاسِر (perdant), sens donné à tort par le mot à mot français de QUL."
+      "note": "Seulement en 26:181 : وَلَا تَكُونُوا مِنَ الْمُخْسِرِينَ « ne soyez pas de ceux qui font perdre (les autres) » en trichant sur la mesure. À ne pas confondre avec خَاسِر (perdant).",
+      "note_interne": "sens donné à tort par le mot à mot français de QUL."
     },
     {
       "lemme": "مُسَوِّم",
@@ -1405,7 +1425,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 16:62 : وَأَنَّهُم مُّفْرَطُونَ, à propos du Feu : « ils y seront laissés à l'abandon » (QUL) ou « ils y seront envoyés les premiers » (Hamidullah). Kazimirski donne les deux sens à أَفْرَطَ."
+      "note": "Seulement en 16:62 : وَأَنَّهُم مُّفْرَطُونَ, à propos du Feu : « ils y seront laissés à l'abandon » ou « ils y seront envoyés les premiers ».",
+      "note_interne": "QUL … Hamidullah … Kazimirski donne les deux sens à أَفْرَطَ."
     },
     {
       "lemme": "مُناد",
@@ -1457,7 +1478,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement au duel en 90:10 : وَهَدَيْنَاهُ النَّجْدَيْنِ « Nous l'avons guidé vers les deux voies » (le bien et le mal). نَجْد : terrain élevé, route sur un plateau (Kazimirski)."
+      "note": "Seulement au duel en 90:10 : وَهَدَيْنَاهُ النَّجْدَيْنِ « Nous l'avons guidé vers les deux voies » (le bien et le mal). نَجْد : terrain élevé, route sur un plateau.",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "نَعْماء",
@@ -1491,7 +1513,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au passif en 74:8 : فَإِذَا نُقِرَ فِي النَّاقُورِ « quand on sonnera du clairon » (Jour du Jugement). Sens premier : frapper, piquer. Le corpus donne un passif comme forme de base."
+      "note": "Seulement au passif en 74:8 : فَإِذَا نُقِرَ فِي النَّاقُورِ « quand on sonnera du clairon » (Jour du Jugement). Sens premier : frapper, piquer.",
+      "note_interne": "Le corpus donne un passif comme forme de base."
     },
     {
       "lemme": "واجِفَة",
@@ -1542,7 +1565,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 47:15 : وَأَنْهَارٌ مِّن لَّبَنٍ لَّمْ يَتَغَيَّرْ طَعْمُهُ « des ruisseaux d'un lait au goût inaltérable » (Paradis). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 47:15 : وَأَنْهَارٌ مِّن لَّبَنٍ لَّمْ يَتَغَيَّرْ طَعْمُهُ « des ruisseaux d'un lait au goût inaltérable » (Paradis).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يَسْبِتُ",
@@ -1559,7 +1583,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 7:163 : وَيَوْمَ لَا يَسْبِتُونَ « et le jour où ils n'observaient pas le sabbat ». Même racine que سَبْت (sabbat). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 7:163 : وَيَوْمَ لَا يَسْبِتُونَ « et le jour où ils n'observaient pas le sabbat ». Même racine que سَبْت (sabbat).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يَفْتَرِي",
@@ -1593,7 +1618,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 2:233 : وَالْوَالِدَاتُ يُرْضِعْنَ أَوْلَادَهُنَّ حَوْلَيْنِ كَامِلَيْنِ « les mères allaiteront leurs enfants deux ans complets ». Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 2:233 : وَالْوَالِدَاتُ يُرْضِعْنَ أَوْلَادَهُنَّ حَوْلَيْنِ كَامِلَيْنِ « les mères allaiteront leurs enfants deux ans complets ».",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     },
     {
       "lemme": "يُوَفِّقِ",
@@ -1610,7 +1636,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 4:35 : يُوَفِّقِ اللَّهُ بَيْنَهُمَا « Allah rétablira l'entente entre eux » (deux époux). Le corpus donne un présent comme forme de base."
+      "note": "Seulement en 4:35 : يُوَفِّقِ اللَّهُ بَيْنَهُمَا « Allah rétablira l'entente entre eux » (deux époux).",
+      "note_interne": "Le corpus donne un présent comme forme de base."
     }
   ],
   "racines": [

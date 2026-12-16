@@ -35,7 +35,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme IV de la racine ق س م. فَلَا أُقْسِمُ : « Non !… Je jure » (56:75) ; le لَا initial ne nie pas le serment. Synonyme : حَلَفَ. Le corpus donne une voyelle finale fausse (أَقْسَمُ)."
+      "note": "Forme IV de la racine ق س م. فَلَا أُقْسِمُ : « Non !… Je jure » (56:75) ; le لَا initial ne nie pas le serment. Synonyme : حَلَفَ.",
+      "note_interne": "Le corpus donne une voyelle finale fausse (أَقْسَمُ)."
     },
     {
       "lemme": "مُصَدِّق",
@@ -130,7 +131,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme IV de la racine ف س د. لَا تُفْسِدُوا فِي الْأَرْضِ « ne semez pas la corruption sur la terre » (2:11). En 27:34, أَفْسَدُوهَا : « ils la ravagent » (une cité conquise). Le corpus donne une voyelle finale fausse (أَفْسَدُ)."
+      "note": "Forme IV de la racine ف س د. لَا تُفْسِدُوا فِي الْأَرْضِ « ne semez pas la corruption sur la terre » (2:11). En 27:34, أَفْسَدُوهَا : « ils la ravagent » (une cité conquise).",
+      "note_interne": "Le corpus donne une voyelle finale fausse (أَفْسَدُ)."
     },
     {
       "lemme": "أَثَر",
@@ -202,7 +204,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout les hypocrites qui jurent par Allah pour se justifier : وَيَحْلِفُونَ بِاللَّهِ إِنَّهُمْ لَمِنكُمْ « ils jurent par Allah qu'ils sont des vôtres » (9:56). Synonyme : أَقْسَمَ. Le corpus donne une forme sans voyelle finale (حَلَفْ)."
+      "note": "Surtout les hypocrites qui jurent par Allah pour se justifier : وَيَحْلِفُونَ بِاللَّهِ إِنَّهُمْ لَمِنكُمْ « ils jurent par Allah qu'ils sont des vôtres » (9:56). Synonyme : أَقْسَمَ.",
+      "note_interne": "Le corpus donne une forme sans voyelle finale (حَلَفْ)."
     },
     {
       "lemme": "يُنظَرُ",
@@ -220,7 +223,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Forme IV de la racine ن ظ ر. Au passif : وَلَا هُمْ يُنظَرُونَ « et ils ne recevront aucun répit » (2:162). Iblis demande : أَنظِرْنِي « accorde-moi un délai » (7:14). Le corpus donne le passif ; le verbe n'apparaît qu'au présent et à l'impératif, d'où la forme de dictionnaire أَنْظَرَ."
+      "note": "Forme IV de la racine ن ظ ر. Au passif : وَلَا هُمْ يُنظَرُونَ « et ils ne recevront aucun répit » (2:162). Iblis demande : أَنظِرْنِي « accorde-moi un délai » (7:14). Le verbe n'apparaît qu'au présent et à l'impératif, d'où la forme de dictionnaire أَنْظَرَ.",
+      "note_interne": "Le corpus donne le passif"
     },
     {
       "lemme": "عَرَضَ",
@@ -330,7 +334,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Litt. « entrer dans l'eau, patauger ». Toujours au figuré : bavarder, se moquer (des versets) : إِنَّمَا كُنَّا نَخُوضُ وَنَلْعَبُ « nous ne faisions que bavarder et plaisanter » (9:65). Le corpus donne une voyelle finale fausse (خاضُ)."
+      "note": "Litt. « entrer dans l'eau, patauger ». Toujours au figuré : bavarder, se moquer (des versets) : إِنَّمَا كُنَّا نَخُوضُ وَنَلْعَبُ « nous ne faisions que bavarder et plaisanter » (9:65).",
+      "note_interne": "Le corpus donne une voyelle finale fausse (خاضُ)."
     },
     {
       "lemme": "قَرار",
@@ -395,7 +400,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Avec عَلَى : faire triompher (une religion) sur (9:33), ou mettre au courant de (66:3, 72:26). En 30:18, وَحِينَ تُظْهِرُونَ : « et quand vous êtes à midi » (ظُهْر). En 28:48, تَظَاهَرَا « qui se soutiennent mutuellement » relève de تَظَاهَرَ, rattaché ici par le corpus."
+      "note": "Avec عَلَى : faire triompher (une religion) sur (9:33), ou mettre au courant de (66:3, 72:26). En 30:18, وَحِينَ تُظْهِرُونَ : « et quand vous êtes à midi » (ظُهْر). En 28:48, تَظَاهَرَا « qui se soutiennent mutuellement » relève de تَظَاهَرَ.",
+      "note_interne": "rattaché ici par le corpus."
     },
     {
       "lemme": "راكِع",
@@ -413,7 +419,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Celui qui fait le رُكُوع, l'inclinaison de la prière : وَارْكَعُوا مَعَ الرَّاكِعِينَ « inclinez-vous avec ceux qui s'inclinent » (2:43). Pluriels رَاكِعُون et رُكَّع. En 38:24, خَرَّ رَاكِعًا : « il tomba incliné » (Hamidullah : « prosterné »)."
+      "note": "Celui qui fait le رُكُوع, l'inclinaison de la prière : وَارْكَعُوا مَعَ الرَّاكِعِينَ « inclinez-vous avec ceux qui s'inclinent » (2:43). Pluriels رَاكِعُون et رُكَّع. En 38:24, خَرَّ رَاكِعًا : « il tomba incliné ».",
+      "note_interne": "Hamidullah : « prosterné »"
     },
     {
       "lemme": "مُحْصَنَة",
@@ -549,7 +556,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Participe de بَلَغَ « atteindre ». لَمْ تَكُونُوا بَالِغِيهِ إِلَّا بِشِقِّ الْأَنفُسِ « que vous n'atteindriez qu'avec peine » (16:7). إِنَّ اللَّهَ بَالِغُ أَمْرِهِ « Allah mène Son ordre à son terme » (65:3). En 5:95, une offrande « qui parvient à la Kaaba » (le mot à mot QUL « transmise » est fautif)."
+      "note": "Participe de بَلَغَ « atteindre ». لَمْ تَكُونُوا بَالِغِيهِ إِلَّا بِشِقِّ الْأَنفُسِ « que vous n'atteindriez qu'avec peine » (16:7). إِنَّ اللَّهَ بَالِغُ أَمْرِهِ « Allah mène Son ordre à son terme » (65:3). En 5:95, une offrande « qui parvient à la Kaaba ».",
+      "note_interne": "le mot à mot QUL « transmise » est fautif"
     },
     {
       "lemme": "رُشْد",
@@ -639,7 +647,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "وَاهْجُرْنِي مَلِيًّا « éloigne-toi de moi pour longtemps » (19:46) ; وَاهْجُرْهُمْ هَجْرًا جَمِيلًا « écarte-toi d'eux de belle manière » (73:10). En 23:67, تَهْجُرُونَ : « vous teniez des propos odieux ». Même racine que هَاجَرَ « émigrer ». Le corpus donne l'impératif (اهْجُرْ)."
+      "note": "وَاهْجُرْنِي مَلِيًّا « éloigne-toi de moi pour longtemps » (19:46) ; وَاهْجُرْهُمْ هَجْرًا جَمِيلًا « écarte-toi d'eux de belle manière » (73:10). En 23:67, تَهْجُرُونَ : « vous teniez des propos odieux ». Même racine que هَاجَرَ « émigrer ».",
+      "note_interne": "Le corpus donne l'impératif (اهْجُرْ)."
     },
     {
       "lemme": "حَرِيق",
@@ -783,7 +792,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Corps matériel, souvent sans vie : le veau d'or, عِجْلًا جَسَدًا لَّهُ خُوَارٌ « un veau, un corps qui mugissait » (7:148). En 21:8, les prophètes ne sont pas « des corps qui ne mangent pas ». Le mot à mot QUL « corps sans sang liquide » est une glose savante."
+      "note": "Corps matériel, souvent sans vie : le veau d'or, عِجْلًا جَسَدًا لَّهُ خُوَارٌ « un veau, un corps qui mugissait » (7:148). En 21:8, les prophètes ne sont pas « des corps qui ne mangent pas ».",
+      "note_interne": "Le mot à mot QUL « corps sans sang liquide » est une glose savante."
     },
     {
       "lemme": "زُلْفَى",
@@ -910,7 +920,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "وَيَدْرَءُونَ بِالْحَسَنَةِ السَّيِّئَةَ « ils repoussent le mal par le bien » (13:22, 28:54). Le verbe n'apparaît qu'au présent et à l'impératif ; le corpus donne une forme du présent (يَدْرَؤُا)."
+      "note": "وَيَدْرَءُونَ بِالْحَسَنَةِ السَّيِّئَةَ « ils repoussent le mal par le bien » (13:22, 28:54). Le verbe n'apparaît qu'au présent et à l'impératif.",
+      "note_interne": "le corpus donne une forme du présent (يَدْرَؤُا)."
     },
     {
       "lemme": "أَخْبار",
@@ -1036,7 +1047,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Dérivé de رَبّ (Seigneur) : homme voué au Seigneur, qui enseigne le Livre. En 3:79, كُونُوا رَبَّانِيِّينَ « soyez des savants voués au Seigneur ». En 5:44 et 5:63, avec الْأَحْبَار : les rabbins. Le lemme du corpus (رَبّانِيِّن) est une forme tronquée du pluriel."
+      "note": "Dérivé de رَبّ (Seigneur) : homme voué au Seigneur, qui enseigne le Livre. En 3:79, كُونُوا رَبَّانِيِّينَ « soyez des savants voués au Seigneur ». En 5:44 et 5:63, avec الْأَحْبَار : les rabbins.",
+      "note_interne": "Le lemme du corpus (رَبّانِيِّن) est une forme tronquée du pluriel."
     },
     {
       "lemme": "سَمُوم",

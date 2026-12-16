@@ -294,7 +294,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "« erreur » (QUL-fr) est trop faible : il s'agit d'une faute morale. Pluriel خَطَايَا."
+   "note": "Pluriel خَطَايَا.",
+   "note_interne": "QUL-fr … « erreur » est trop faible : il s'agit d'une faute morale."
   },
   {
    "lemme": "لَهْو",
@@ -666,7 +667,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "تَقَرَّ عَيْنُهَا : « que son œil se rafraîchisse », c.-à-d. qu'elle soit consolée ; وَقَرْنَ فِي بُيُوتِكُنَّ (33:33) : « restez dans vos foyers » (forme parfois rattachée à وَقَرَ). Le corpus regroupe ces deux emplois sous un même lemme."
+   "note": "تَقَرَّ عَيْنُهَا : « que son œil se rafraîchisse », c.-à-d. qu'elle soit consolée ; وَقَرْنَ فِي بُيُوتِكُنَّ (33:33) : « restez dans vos foyers » (forme parfois rattachée à وَقَرَ).",
+   "note_interne": "Le corpus regroupe ces deux emplois sous un même lemme."
   },
   {
    "lemme": "خَلَفَ",
@@ -1062,7 +1064,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Livre révélé à David (4:163, 17:55, 21:105) ; « livre » (QUL-fr) est trop général."
+   "note": "Livre révélé à David (4:163, 17:55, 21:105).",
+   "note_interne": "QUL-fr … « livre » est trop général."
   },
   {
    "lemme": "صابِئ",
@@ -1081,7 +1084,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Membre d'une communauté religieuse citée avec les juifs et les chrétiens (2:62, 5:69, 22:17) ; toujours au pluriel. Catégorie corrigée : nom de groupe religieux, pas un nom de personne."
+   "note": "Membre d'une communauté religieuse citée avec les juifs et les chrétiens (2:62, 5:69, 22:17) ; toujours au pluriel.",
+   "note_interne": "Catégorie corrigée : nom de groupe religieux, pas un nom de personne."
   },
   {
    "lemme": "غاشِيَة",

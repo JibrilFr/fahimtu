@@ -138,15 +138,15 @@ fun BlocMotDuVerset(ref: Reference) {
         TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) { Text("Revoir la leçon « Les petits mots collés »") }
     }
 
-    // Lire le verset mot par mot sans fermer la fiche.
+    // Lire le verset mot par mot sans fermer la fiche, dans le sens de lecture arabe : le mot suivant est à gauche.
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         val precedent = tous.getOrNull(index - 1)
         val suivant = tous.getOrNull(index + 1)
-        TextButton(onClick = { precedent?.let { ctx.nav.remplacer(Ecran.Fiche(it.motId, it.reference)) } }, enabled = precedent != null) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Mot précédent")
-        }
         TextButton(onClick = { suivant?.let { ctx.nav.remplacer(Ecran.Fiche(it.motId, it.reference)) } }, enabled = suivant != null) {
-            Text("Mot suivant"); Spacer(Modifier.width(4.dp)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Mot suivant")
+        }
+        TextButton(onClick = { precedent?.let { ctx.nav.remplacer(Ecran.Fiche(it.motId, it.reference)) } }, enabled = precedent != null) {
+            Text("Mot précédent"); Spacer(Modifier.width(4.dp)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp))
         }
     }
 }

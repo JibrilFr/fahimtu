@@ -258,7 +258,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom de l'Enfer, litt. « celle qui broie, qui fracasse » (de حَطَمَ « briser ») : لَيُنْبَذَنَّ فِي الْحُطَمَةِ « il sera jeté dans la Houtama » (104:4-5). Catégorie corrigée : nom propre, comme Saqar."
+      "note": "Nom de l'Enfer, litt. « celle qui broie, qui fracasse » (de حَطَمَ « briser ») : لَيُنْبَذَنَّ فِي الْحُطَمَةِ « il sera jeté dans la Houtama » (104:4-5).",
+      "note_interne": "Catégorie corrigée : nom propre, comme Saqar."
     },
     {
       "lemme": "دَخَل",
@@ -327,7 +328,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Litt. « ivresse » (même racine que سُكَارَى, ivres). فِي سَكْرَتِهِمْ يَعْمَهُونَ « ils erraient aveuglément dans leur ivresse » (15:72) ; سَكْرَةُ الْمَوْتِ « l'agonie de la mort » (50:19). Le corpus écrit سَكْرَت en 50:19."
+      "note": "Litt. « ivresse » (même racine que سُكَارَى, ivres). فِي سَكْرَتِهِمْ يَعْمَهُونَ « ils erraient aveuglément dans leur ivresse » (15:72) ; سَكْرَةُ الْمَوْتِ « l'agonie de la mort » (50:19).",
+      "note_interne": "Le corpus écrit سَكْرَت en 50:19."
     },
     {
       "lemme": "صَخْرَة",
@@ -361,7 +363,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom de la vallée sacrée où Allah parla à Moussa : بِالْوَادِ الْمُقَدَّسِ طُوًى (20:12, 79:16). Catégorie corrigée : nom propre."
+      "note": "Nom de la vallée sacrée où Allah parla à Moussa : بِالْوَادِ الْمُقَدَّسِ طُوًى (20:12, 79:16).",
+      "note_interne": "Catégorie corrigée : nom propre."
     },
     {
       "lemme": "عَيِي",
@@ -412,7 +415,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "كَثْرَةُ الْخَبِيثِ « l'abondance du mal » (5:100) ; أَعْجَبَتْكُمْ كَثْرَتُكُمْ « vous étiez fiers de votre grand nombre » (9:25). Le corpus écrit كَثْرَت en 9:25."
+      "note": "كَثْرَةُ الْخَبِيثِ « l'abondance du mal » (5:100) ; أَعْجَبَتْكُمْ كَثْرَتُكُمْ « vous étiez fiers de votre grand nombre » (9:25).",
+      "note_interne": "Le corpus écrit كَثْرَت en 9:25."
     },
     {
       "lemme": "مَحْيا",
@@ -838,7 +842,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "يَنْقَلِبْ إِلَيْكَ الْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ « le regard te reviendra humilié et épuisé » (67:4), sans trouver de faille dans les cieux. Hamidullah : « frustré »."
+      "note": "يَنْقَلِبْ إِلَيْكَ الْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ « le regard te reviendra humilié et épuisé » (67:4), sans trouver de faille dans les cieux.",
+      "note_interne": "Hamidullah : « frustré »."
     },
     {
       "lemme": "حُقُب",
@@ -873,7 +878,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "أَمْ تَسْأَلُهُمْ خَرْجًا فَخَرَاجُ رَبِّكَ خَيْرٌ « leur demandes-tu une rétribution ? la rétribution de ton Seigneur est meilleure » (23:72). Le sens « dépense » de QUL-fr n'est pas retenu. Plus tard : impôt foncier."
+      "note": "أَمْ تَسْأَلُهُمْ خَرْجًا فَخَرَاجُ رَبِّكَ خَيْرٌ « leur demandes-tu une rétribution ? la rétribution de ton Seigneur est meilleure » (23:72). Plus tard : impôt foncier.",
+      "note_interne": "Le sens « dépense » de QUL-fr n'est pas retenu."
     },
     {
       "lemme": "دَأَب",
@@ -891,7 +897,8 @@
         "Hamidullah",
         "recherche web : quran.ksu.edu.sa (Qurtubi)"
       ],
-      "note": "Seulement سَبْعَ سِنِينَ دَأَبًا « sept années consécutives » (12:47) : d'affilée, avec constance, comme à l'habitude (Qurtubi : مُتَتَابِعَة). Hamidullah « consécutives », QUL « habituelle ». Ne pas confondre avec دَأْب « coutume, manière d'agir » (3:11, 8:52)."
+      "note": "Seulement سَبْعَ سِنِينَ دَأَبًا « sept années consécutives » (12:47) : d'affilée, avec constance, comme à l'habitude (Qurtubi : مُتَتَابِعَة). Ne pas confondre avec دَأْب « coutume, manière d'agir » (3:11, 8:52).",
+      "note_interne": "Hamidullah « consécutives », QUL « habituelle »."
     },
     {
       "lemme": "ذُلُل",
@@ -943,7 +950,8 @@
         "Hamidullah",
         "recherche web : arabiclexicon.hawramani.com"
       ],
-      "note": "Seulement وَكَأَيِّنْ مِنْ نَبِيٍّ قَاتَلَ مَعَهُ رِبِّيُّونَ كَثِيرٌ « combien de prophètes ont combattu avec de nombreux disciples » (3:146). Deux lectures : hommes dévoués à leur Seigneur (QUL : « savants ») ou troupes nombreuses (de رِبَّة, multitude)."
+      "note": "Seulement وَكَأَيِّنْ مِنْ نَبِيٍّ قَاتَلَ مَعَهُ رِبِّيُّونَ كَثِيرٌ « combien de prophètes ont combattu avec de nombreux disciples » (3:146). Deux lectures : hommes dévoués à leur Seigneur ou troupes nombreuses (de رِبَّة, multitude).",
+      "note_interne": "QUL : « savants »"
     },
     {
       "lemme": "زَوال",
@@ -979,7 +987,8 @@
         "Kazimirski",
         "recherche web : quran.com (tafsir Ibn Kathir)"
       ],
-      "note": "Seulement فَإِذَا هُمْ بِالسَّاهِرَةِ « et les voilà sur la terre » (79:14), à la résurrection : la surface de la terre (Ibn Kathir, Baghawi), plaine nue. La racine signifie « veiller » (QUL-en : « awakened »)."
+      "note": "Seulement فَإِذَا هُمْ بِالسَّاهِرَةِ « et les voilà sur la terre » (79:14), à la résurrection : la surface de la terre (Ibn Kathir, Baghawi), plaine nue. La racine signifie « veiller ».",
+      "note_interne": "QUL-en : « awakened »"
     },
     {
       "lemme": "سُرادِق",
@@ -997,7 +1006,8 @@
         "Hamidullah",
         "recherche web : quran.ksu.edu.sa (Qurtubi)"
       ],
-      "note": "Mot d'origine persane (سراپرده) : نَارًا أَحَاطَ بِهِمْ سُرَادِقُهَا « un Feu dont l'enceinte les cerne » (18:29). Enceinte de toile entourant une tente ; ici muraille de feu ou de fumée. Hamidullah traduit « les flammes »."
+      "note": "Mot d'origine persane (سراپرده) : نَارًا أَحَاطَ بِهِمْ سُرَادِقُهَا « un Feu dont l'enceinte les cerne » (18:29). Enceinte de toile entourant une tente ; ici muraille de feu ou de fumée.",
+      "note_interne": "Hamidullah traduit « les flammes »."
     },
     {
       "lemme": "شَرَر",
@@ -1167,7 +1177,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Graphie du corpus pour فِئَة : وَلَنْ تُغْنِيَ عَنْكُمْ فِئَتُكُمْ شَيْئًا « votre troupe ne vous servira à rien » (8:19)."
+      "note": "Autre graphie de فِئَة : وَلَنْ تُغْنِيَ عَنْكُمْ فِئَتُكُمْ شَيْئًا « votre troupe ne vous servira à rien » (8:19)."
     },
     {
       "lemme": "قَصْد",
@@ -1272,7 +1282,8 @@
         "recherche web : islamqa.info",
         "recherche web : quran.com (tafsir al-Baghawi)"
       ],
-      "note": "Seulement فَطَفِقَ مَسْحًا بِالسُّوقِ وَالْأَعْنَاقِ (38:33), Soulaymân et ses chevaux. Sens propre : passer la main (cf. 5:6, ablutions) ; mais la plupart des commentateurs (Tabari, Qurtubi) comprennent « frapper de l'épée les jarrets et les cous », comme Hamidullah."
+      "note": "Seulement فَطَفِقَ مَسْحًا بِالسُّوقِ وَالْأَعْنَاقِ (38:33), Soulaymân et ses chevaux. Sens propre : passer la main (cf. 5:6, ablutions) ; mais la plupart des commentateurs (Tabari, Qurtubi) comprennent « frapper de l'épée les jarrets et les cous ».",
+      "note_interne": "comme Hamidullah."
     },
     {
       "lemme": "مَغْلُوب",
@@ -1494,7 +1505,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "فَلَا يَخَافُ ظُلْمًا وَلَا هَضْمًا « il ne craindra ni injustice ni préjudice » (20:112) : diminution de ses bonnes œuvres. Hamidullah : « oppression »."
+      "note": "فَلَا يَخَافُ ظُلْمًا وَلَا هَضْمًا « il ne craindra ni injustice ni préjudice » (20:112) : diminution de ses bonnes œuvres.",
+      "note_interne": "Hamidullah : « oppression »."
     },
     {
       "lemme": "وَزَر",

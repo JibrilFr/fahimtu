@@ -50,7 +50,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Cheveux du devant de la tête : être saisi « par le toupet » marque la domination totale (11:56, 96:15-16). Pluriel نَوَاصِي compté à part."
+      "note": "Cheveux du devant de la tête : être saisi « par le toupet » marque la domination totale (11:56, 96:15-16).",
+      "note_interne": "Pluriel نَوَاصِي compté à part."
     },
     {
       "lemme": "يَجْأَرُ",
@@ -67,7 +68,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Crier au secours dans le malheur : فَإِلَيْهِ تَجْـَٔرُونَ « c'est Lui que vous implorez à haute voix » (16:53) ; إِذَا هُمْ يَجْـَٔرُونَ « les voilà qui crient au secours » (23:64-65)."
+      "note": "Crier au secours dans le malheur : فَإِلَيْهِ تَجْـَٔرُونَ « c'est Lui que vous implorez à haute voix » (16:53) ; إِذَا هُمْ يَجْـَٔرُونَ « les voilà qui crient au secours » (23:64-65).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "يُمِلَّ",
@@ -84,7 +86,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Forme IV de la racine م ل ل, seulement dans le verset de la dette (2:282) : وَلْيُمْلِلِ ٱلَّذِى عَلَيْهِ ٱلْحَقُّ « que le débiteur dicte »."
+      "note": "Forme IV de la racine م ل ل, seulement dans le verset de la dette (2:282) : وَلْيُمْلِلِ ٱلَّذِى عَلَيْهِ ٱلْحَقُّ « que le débiteur dicte ».",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "أَشْتات",
@@ -135,7 +138,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué. Toujours avec ثِيَابَهُمْ : se couvrir de ses vêtements pour ne pas entendre ou se cacher (11:5 ; 71:7, le peuple de Nouh (Noé))."
+      "note": "Toujours avec ثِيَابَهُمْ : se couvrir de ses vêtements pour ne pas entendre ou se cacher (11:5 ; 71:7, le peuple de Nouh (Noé)).",
+      "note_interne": "Lemme tronqué."
     },
     {
       "lemme": "بَعُدَتْ",
@@ -169,7 +173,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au féminin. بَعُدَتْ عَلَيْهِمُ ٱلشُّقَّةُ « la distance leur parut longue » (9:42). En 11:95, كَمَا بَعِدَتْ ثَمُودُ : malédiction, « comme ont péri (ont été éloignés de la miséricorde) les Thamoûd »."
+      "note": "بَعُدَتْ عَلَيْهِمُ ٱلشُّقَّةُ « la distance leur parut longue » (9:42). En 11:95, كَمَا بَعِدَتْ ثَمُودُ : malédiction, « comme ont péri (ont été éloignés de la miséricorde) les Thamoûd ».",
+      "note_interne": "Lemme au féminin."
     },
     {
       "lemme": "تَزْرَعُ",
@@ -186,7 +191,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Semer pendant sept ans (12:47) ; أَفَرَءَيْتُم مَّا تَحْرُثُونَ ءَأَنتُمْ تَزْرَعُونَهُۥٓ « est-ce vous qui le faites pousser ? » (56:63-64). Même racine que زَرْع (culture)."
+      "note": "Semer pendant sept ans (12:47) ; أَفَرَءَيْتُم مَّا تَحْرُثُونَ ءَأَنتُمْ تَزْرَعُونَهُۥٓ « est-ce vous qui le faites pousser ? » (56:63-64). Même racine que زَرْع (culture).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "ثُعْبان",
@@ -357,7 +363,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Deux emplois : قُلِ ٱلْعَفْوَ « dis : l'excédent (de vos biens) » à donner en aumône (2:219) ; خُذِ ٱلْعَفْوَ (7:199), compris comme « accepte ce qui est facile, ce qu'on t'offre » ou « pratique l'indulgence ». Kazimirski donne « pardon » et « le superflu ». Ailleurs, la racine signifie pardonner."
+      "note": "Deux emplois : قُلِ ٱلْعَفْوَ « dis : l'excédent (de vos biens) » à donner en aumône (2:219) ; خُذِ ٱلْعَفْوَ (7:199), compris comme « accepte ce qui est facile, ce qu'on t'offre » ou « pratique l'indulgence ». Ailleurs, la racine signifie pardonner.",
+      "note_interne": "Kazimirski donne « pardon » et « le superflu »."
     },
     {
       "lemme": "غُرُوب",
@@ -442,7 +449,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au passif tronqué. إِذَا مُزِّقْتُمْ كُلَّ مُمَزَّقٍ « quand vous aurez été complètement désintégrés » (34:7) ; وَمَزَّقْنَٰهُمْ كُلَّ مُمَزَّقٍ « Nous les avons dispersés en tous sens » (Saba', 34:19)."
+      "note": "إِذَا مُزِّقْتُمْ كُلَّ مُمَزَّقٍ « quand vous aurez été complètement désintégrés » (34:7) ; وَمَزَّقْنَٰهُمْ كُلَّ مُمَزَّقٍ « Nous les avons dispersés en tous sens » (Saba', 34:19).",
+      "note_interne": "Lemme au passif tronqué."
     },
     {
       "lemme": "مِرْصاد",
@@ -493,7 +501,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement pour Moussa (Moïse) en Égypte : خَآئِفًا يَتَرَقَّبُ « craintif, regardant autour de lui » (28:18, 28:21). Forme V de la racine ر ق ب (surveiller)."
+      "note": "Seulement pour Moussa (Moïse) en Égypte : خَآئِفًا يَتَرَقَّبُ « craintif, regardant autour de lui » (28:18, 28:21). Forme V de la racine ر ق ب (surveiller).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "يَنبُوع",
@@ -527,7 +536,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme mal vocalisé (voyelle finale). Forme IV de أَسِفَ. Seulement en 43:55 : فَلَمَّآ ءَاسَفُونَا ٱنتَقَمْنَا مِنْهُمْ « quand ils Nous eurent irrité, Nous Nous vengeâmes d'eux » (Pharaon et son peuple)."
+      "note": "Forme IV de أَسِفَ. Seulement en 43:55 : فَلَمَّآ ءَاسَفُونَا ٱنتَقَمْنَا مِنْهُمْ « quand ils Nous eurent irrité, Nous Nous vengeâmes d'eux » (Pharaon et son peuple).",
+      "note_interne": "Lemme mal vocalisé (voyelle finale)."
     },
     {
       "lemme": "أَحْمَد",
@@ -561,7 +571,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué. Forme IV de طَغَى (transgresser). Seulement en 50:27, le compagnon (démon) : رَبَّنَا مَآ أَطْغَيْتُهُۥ « Seigneur, ce n'est pas moi qui l'ai fait transgresser »."
+      "note": "Forme IV de طَغَى (transgresser). Seulement en 50:27, le compagnon (démon) : رَبَّنَا مَآ أَطْغَيْتُهُۥ « Seigneur, ce n'est pas moi qui l'ai fait transgresser ».",
+      "note_interne": "Lemme tronqué."
     },
     {
       "lemme": "أَلَدّ",
@@ -612,7 +623,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (impératif ٱثْبُتُوا۟). Seulement en 8:45 : إِذَا لَقِيتُمْ فِئَةً فَٱثْبُتُوا۟ « quand vous rencontrez une troupe, tenez ferme »."
+      "note": "Seulement en 8:45 : إِذَا لَقِيتُمْ فِئَةً فَٱثْبُتُوا۟ « quand vous rencontrez une troupe, tenez ferme ».",
+      "note_interne": "Lemme tronqué (impératif ٱثْبُتُوا۟)."
     },
     {
       "lemme": "اصْدَعْ",
@@ -629,7 +641,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif. Sens de base « fendre ». Seulement en 15:94 : فَٱصْدَعْ بِمَا تُؤْمَرُ « proclame ouvertement ce qu'on t'ordonne »."
+      "note": "Sens de base « fendre ». Seulement en 15:94 : فَٱصْدَعْ بِمَا تُؤْمَرُ « proclame ouvertement ce qu'on t'ordonne ».",
+      "note_interne": "Lemme à l'impératif."
     },
     {
       "lemme": "انفِصام",
@@ -697,7 +710,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 29:48 : le Prophète ne récitait aucun livre وَلَا تَخُطُّهُۥ بِيَمِينِكَ « et n'en écrivais aucun de ta main droite »."
+      "note": "Seulement en 29:48 : le Prophète ne récitait aucun livre وَلَا تَخُطُّهُۥ بِيَمِينِكَ « et n'en écrivais aucun de ta main droite ».",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "تَسْرِيح",
@@ -731,7 +745,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 4:43 : ne pas approcher la prière en état d'impureté حَتَّىٰ تَغْتَسِلُوا۟ « avant d'avoir fait le grand lavage » (le ghousl). Forme VIII de غَسَلَ (laver)."
+      "note": "Seulement en 4:43 : ne pas approcher la prière en état d'impureté حَتَّىٰ تَغْتَسِلُوا۟ « avant d'avoir fait le grand lavage » (le ghousl). Forme VIII de غَسَلَ (laver).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "تَمَيَّزُ",
@@ -748,7 +763,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Sens de base « se séparer, se distinguer ». Seulement en 67:8, l'Enfer : تَكَادُ تَمَيَّزُ مِنَ ٱلْغَيْظِ « il manque d'éclater de rage » (se fendre en morceaux)."
+      "note": "Sens de base « se séparer, se distinguer ». Seulement en 67:8, l'Enfer : تَكَادُ تَمَيَّزُ مِنَ ٱلْغَيْظِ « il manque d'éclater de rage » (se fendre en morceaux).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "تُسِيمُ",
@@ -765,7 +781,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Forme IV de la racine س و م. Seulement en 16:10 : l'eau du ciel fait pousser les plantes فِيهِ تُسِيمُونَ « où vous faites paître (vos troupeaux) »."
+      "note": "Forme IV de la racine س و م. Seulement en 16:10 : l'eau du ciel fait pousser les plantes فِيهِ تُسِيمُونَ « où vous faites paître (vos troupeaux) ».",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "ثُبُوت",
@@ -817,7 +834,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 12:85, à Ya‘qoûb (Jacob) pleurant Yoûsouf (Joseph) : حَتَّىٰ تَكُونَ حَرَضًا « jusqu'à ce que tu dépérisses », avant « ou que tu sois parmi les morts ». Kazimirski : « qui dépérit, qui est près de mourir »."
+      "note": "Seulement en 12:85, à Ya‘qoûb (Jacob) pleurant Yoûsouf (Joseph) : حَتَّىٰ تَكُونَ حَرَضًا « jusqu'à ce que tu dépérisses », avant « ou que tu sois parmi les morts ».",
+      "note_interne": "Kazimirski : « qui dépérit, qui est près de mourir »."
     },
     {
       "lemme": "حُجُور",
@@ -1056,7 +1074,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 56:29, au Paradis : وَطَلْحٍ مَّنضُودٍ « des arbres aux fruits bien rangés ». Hamidullah et QUL : « bananiers », sens donné par des commentateurs anciens ; en arabe courant, le mot désigne une espèce d'acacia. Kazimirski donne les deux."
+      "note": "Seulement en 56:29, au Paradis : وَطَلْحٍ مَّنضُودٍ « des arbres aux fruits bien rangés ». En arabe courant, le mot désigne une espèce d'acacia.",
+      "note_interne": "Hamidullah et QUL : « bananiers », sens donné par des commentateurs anciens … Kazimirski donne les deux."
     },
     {
       "lemme": "عَجُول",
@@ -1142,7 +1161,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 18:28 : وَكَانَ أَمْرُهُۥ فُرُطًا « et dont le comportement est outrancier » (ou « perdu, négligé »). Kazimirski donne « excès » et « négligence »."
+      "note": "Seulement en 18:28 : وَكَانَ أَمْرُهُۥ فُرُطًا « et dont le comportement est outrancier » (ou « perdu, négligé »).",
+      "note_interne": "Kazimirski donne « excès » et « négligence »."
     },
     {
       "lemme": "قَتْلَى",
@@ -1193,7 +1213,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 52:44 : وَإِن يَرَوْا۟ كِسْفًا مِّنَ ٱلسَّمَآءِ سَاقِطًا « s'ils voient tomber un fragment du ciel ». Pluriel كِسَف compté à part."
+      "note": "Seulement en 52:44 : وَإِن يَرَوْا۟ كِسْفًا مِّنَ ٱلسَّمَآءِ سَاقِطًا « s'ils voient tomber un fragment du ciel ».",
+      "note_interne": "Pluriel كِسَف compté à part."
     },
     {
       "lemme": "لُمَزَة",
@@ -1363,7 +1384,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 13:41 : لَا مُعَقِّبَ لِحُكْمِهِۦ « nul ne peut revenir sur Son jugement » (le réviser, le repousser). Le mot à mot français « successeur » ne convient pas ici."
+      "note": "Seulement en 13:41 : لَا مُعَقِّبَ لِحُكْمِهِۦ « nul ne peut revenir sur Son jugement » (le réviser, le repousser).",
+      "note_interne": "Le mot à mot français « successeur » ne convient pas ici."
     },
     {
       "lemme": "مُقْتِر",
@@ -1414,7 +1436,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué. Forme III de la racine ن ج و. Seulement en 58:12 : إِذَا نَٰجَيْتُمُ ٱلرَّسُولَ « quand vous avez un entretien confidentiel avec le Messager ». Même racine que نَجْوَى (conciliabule)."
+      "note": "Forme III de la racine ن ج و. Seulement en 58:12 : إِذَا نَٰجَيْتُمُ ٱلرَّسُولَ « quand vous avez un entretien confidentiel avec le Messager ». Même racine que نَجْوَى (conciliabule).",
+      "note_interne": "Lemme tronqué."
     },
     {
       "lemme": "نَسِيّ",
@@ -1449,7 +1472,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 7:58 : la mauvaise terre لَا يَخْرُجُ إِلَّا نَكِدًا « ne donne qu'une végétation maigre et difficile ». Kazimirski : « maigri, exténué »."
+      "note": "Seulement en 7:58 : la mauvaise terre لَا يَخْرُجُ إِلَّا نَكِدًا « ne donne qu'une végétation maigre et difficile ».",
+      "note_interne": "Kazimirski : « maigri, exténué »."
     },
     {
       "lemme": "هاوِيَة",
@@ -1534,7 +1558,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 22:73 : وَإِن يَسْلُبْهُمُ ٱلذُّبَابُ شَيْـًٔا « et si la mouche leur ravit quelque chose », ils ne peuvent le lui reprendre."
+      "note": "Seulement en 22:73 : وَإِن يَسْلُبْهُمُ ٱلذُّبَابُ شَيْـًٔا « et si la mouche leur ravit quelque chose », ils ne peuvent le lui reprendre.",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "يَنْعِقُ",
@@ -1551,7 +1576,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 2:171 : les mécréants sont comme le bétail auquel on crie (ٱلَّذِى يَنْعِقُ) et qui n'entend qu'appel et voix confus."
+      "note": "Seulement en 2:171 : les mécréants sont comme le bétail auquel on crie (ٱلَّذِى يَنْعِقُ) et qui n'entend qu'appel et voix confus.",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "يُطِيقُ",
@@ -1568,7 +1594,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 2:184 : وَعَلَى ٱلَّذِينَ يُطِيقُونَهُۥ فِدْيَةٌ « ceux qui peuvent (le jeûne, mais avec grande peine) doivent une compensation ». Même racine que طَاقَة (capacité)."
+      "note": "Seulement en 2:184 : وَعَلَى ٱلَّذِينَ يُطِيقُونَهُۥ فِدْيَةٌ « ceux qui peuvent (le jeûne, mais avec grande peine) doivent une compensation ». Même racine que طَاقَة (capacité).",
+      "note_interne": "Lemme au présent."
     }
   ],
   "racines": [

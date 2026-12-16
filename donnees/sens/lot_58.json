@@ -204,7 +204,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Parole imposée aux enfants d'Israël en entrant dans la ville : وَقُولُوا۟ حِطَّةٌ « et dites : rémission ! » (2:58, 7:161). Sens propre : fait de déposer, de décharger (le fardeau des péchés) ; QUL-fr « descente » est littéral."
+      "note": "Parole imposée aux enfants d'Israël en entrant dans la ville : وَقُولُوا۟ حِطَّةٌ « et dites : rémission ! » (2:58, 7:161). Sens propre : fait de déposer, de décharger (le fardeau des péchés).",
+      "note_interne": "QUL-fr « descente » est littéral."
     },
     {
       "lemme": "دَفْع",
@@ -255,7 +256,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours بِقَلْبٍ سَلِيمٍ « avec un cœur sain » (pur de toute association), 26:89, 37:84. QUL-fr « en bon état » trop littéral."
+      "note": "Toujours بِقَلْبٍ سَلِيمٍ « avec un cœur sain » (pur de toute association), 26:89, 37:84.",
+      "note_interne": "QUL-fr « en bon état » trop littéral."
     },
     {
       "lemme": "صَدِيق",
@@ -529,7 +531,8 @@
         "Kazimirski",
         "recherche web : tafsir (Ibn Kathir)"
       ],
-      "note": "Une seule occurrence : لَّا تَرَىٰ فِيهَا عِوَجًا وَلَآ أَمْتًا « tu n'y verras ni creux ni bosse » (20:107), la terre aplanie le Jour du Jugement. Les sources divergent (QUL-fr « imperfection », Hamidullah « dépression ») ; les commentateurs l'expliquent par élévation, monticule."
+      "note": "Une seule occurrence : لَّا تَرَىٰ فِيهَا عِوَجًا وَلَآ أَمْتًا « tu n'y verras ni creux ni bosse » (20:107), la terre aplanie le Jour du Jugement. Les commentateurs l'expliquent par élévation, monticule.",
+      "note_interne": "QUL-fr « imperfection » … Hamidullah « dépression » … Les sources divergent"
     },
     {
       "lemme": "إِدّ",
@@ -614,7 +617,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Autre nom de La Mecque : لَلَّذِى بِبَكَّةَ مُبَارَكًا « celle de Bakka, bénie » (3:96), la première Maison édifiée pour les hommes. QUL-fr traduit directement « Mecque »."
+      "note": "Autre nom de La Mecque : لَلَّذِى بِبَكَّةَ مُبَارَكًا « celle de Bakka, bénie » (3:96), la première Maison édifiée pour les hommes.",
+      "note_interne": "QUL-fr traduit directement « Mecque »."
     },
     {
       "lemme": "تَبِيع",
@@ -665,7 +669,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "فَأَنتَ لَهُۥ تَصَدَّىٰ « toi, tu t'empresses auprès de lui » (80:6), du riche indifférent. Le lemme est bien la forme V تَصَدَّى."
+      "note": "فَأَنتَ لَهُۥ تَصَدَّىٰ « toi, tu t'empresses auprès de lui » (80:6), du riche indifférent.",
+      "note_interne": "Le lemme est bien la forme V تَصَدَّى."
     },
     {
       "lemme": "تَفَكَّهُ",
@@ -683,7 +688,8 @@
         "Hamidullah",
         "recherche web : tafsir (Ibn Kathir)"
       ],
-      "note": "Une seule occurrence : فَظَلْتُمْ تَفَكَّهُونَ « vous ne cesseriez de vous étonner » (56:65), devant la récolte réduite en débris. Les commentateurs hésitent entre s'étonner et regretter, se lamenter ; Hamidullah et QUL retiennent l'étonnement."
+      "note": "Une seule occurrence : فَظَلْتُمْ تَفَكَّهُونَ « vous ne cesseriez de vous étonner » (56:65), devant la récolte réduite en débris. Les commentateurs hésitent entre s'étonner et regretter, se lamenter.",
+      "note_interne": "Hamidullah et QUL retiennent l'étonnement."
     },
     {
       "lemme": "تَناوُش",
@@ -735,7 +741,8 @@
         "Hamidullah",
         "recherche web : tafsir (Ibn Kathir)"
       ],
-      "note": "Une seule occurrence : فَجَاسُوا۟ خِلَٰلَ ٱلدِّيَارِ « ils pénétrèrent à l'intérieur des demeures » (17:5), en les fouillant. QUL-fr « chercher » ne retient que la nuance de fouille."
+      "note": "Une seule occurrence : فَجَاسُوا۟ خِلَٰلَ ٱلدِّيَارِ « ils pénétrèrent à l'intérieur des demeures » (17:5), en les fouillant.",
+      "note_interne": "QUL-fr « chercher » ne retient que la nuance de fouille."
     },
     {
       "lemme": "جِباه",
@@ -905,7 +912,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "حَتَّىٰٓ إِذَا سَاوَىٰ بَيْنَ ٱلصَّدَفَيْنِ « lorsqu'il eut comblé l'espace entre les deux montagnes » (18:96), Dhou-l-Qarnayn élevant sa muraille. QUL-fr se trompe de sujet."
+      "note": "حَتَّىٰٓ إِذَا سَاوَىٰ بَيْنَ ٱلصَّدَفَيْنِ « lorsqu'il eut comblé l'espace entre les deux montagnes » (18:96), Dhou-l-Qarnayn élevant sa muraille.",
+      "note_interne": "QUL-fr se trompe de sujet."
     },
     {
       "lemme": "سُرُور",
@@ -1110,7 +1118,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Une seule occurrence : وَعِنَبًا وَقَضْبًا « et des vignes et du fourrage vert » (80:28). Kazimirski : luzerne verte, herbes vertes ; Hamidullah traduit « légumes »."
+      "note": "Une seule occurrence : وَعِنَبًا وَقَضْبًا « et des vignes et du fourrage vert » (80:28).",
+      "note_interne": "Kazimirski : luzerne verte, herbes vertes … Hamidullah traduit « légumes »."
     },
     {
       "lemme": "كامِلَيْن",
@@ -1145,7 +1154,8 @@
         "Hamidullah",
         "recherche web : grammaire arabe"
       ],
-      "note": "Particule de négation, sœur de لَيْسَ, employée seulement avec le temps : وَّلَاتَ حِينَ مَنَاصٍ « alors qu'il n'était plus temps d'échapper » (38:3). Le corpus la classe comme verbe ; les grammairiens y voient une particule."
+      "note": "Particule de négation, sœur de لَيْسَ, employée seulement avec le temps : وَّلَاتَ حِينَ مَنَاصٍ « alors qu'il n'était plus temps d'échapper » (38:3). Les grammairiens y voient une particule.",
+      "note_interne": "Le corpus la classe comme verbe"
     },
     {
       "lemme": "مارِد",
@@ -1230,7 +1240,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ « et les montagnes comme de la laine cardée » (101:5). QUL-fr « dispersée » est interprétatif."
+      "note": "وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ « et les montagnes comme de la laine cardée » (101:5).",
+      "note_interne": "QUL-fr « dispersée » est interprétatif."
     },
     {
       "lemme": "مُؤْتي",
@@ -1384,7 +1395,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Une seule occurrence, dans un serment : وَٱلنَّٰشِطَٰتِ نَشْطًا « par ceux qui retirent avec douceur » (79:2), les anges qui retirent l'âme des croyants. Kazimirski : retirer d'un seul effort, dénouer un nœud ; l'interprétation reste discutée."
+      "note": "Une seule occurrence, dans un serment : وَٱلنَّٰشِطَٰتِ نَشْطًا « par ceux qui retirent avec douceur » (79:2), les anges qui retirent l'âme des croyants. L'interprétation reste discutée.",
+      "note_interne": "Kazimirski : retirer d'un seul effort, dénouer un nœud"
     },
     {
       "lemme": "نَواصِي",
@@ -1435,7 +1447,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "وَكَذَٰلِكَ جَعَلْنَٰكُمْ أُمَّةً وَسَطًا « Nous avons fait de vous une communauté du juste milieu » (2:143) ; Hamidullah traduit « de justes »."
+      "note": "وَكَذَٰلِكَ جَعَلْنَٰكُمْ أُمَّةً وَسَطًا « Nous avons fait de vous une communauté du juste milieu » (2:143).",
+      "note_interne": "Hamidullah traduit « de justes »."
     },
     {
       "lemme": "يَبْحَثُ",

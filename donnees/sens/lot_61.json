@@ -16,7 +16,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Qualifie la boue dont l'homme est créé : حَمَإٍ مَسْنُونٍ (15:26). Sens traditionnel « altérée, devenue malodorante » (QUL « puante », anglais « altered ») ; certains comprennent « façonnée », d'où « malléable » chez Hamidullah."
+      "note": "Qualifie la boue dont l'homme est créé : حَمَإٍ مَسْنُونٍ (15:26). Sens traditionnel « altérée, devenue malodorante » ; certains comprennent « façonnée ».",
+      "note_interne": "QUL « puante » … anglais « altered » … d'où « malléable » chez Hamidullah."
     },
     {
       "lemme": "مُسْتَقِرّ",
@@ -50,7 +51,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pierres dressées sur lesquelles on sacrifiait aux idoles (5:3, pluriel أَنْصَاب en 5:90). En 70:43, Hamidullah garde « pierres dressées » ; d'autres y voient un « but » vers lequel on court."
+      "note": "Pierres dressées sur lesquelles on sacrifiait aux idoles (5:3, pluriel أَنْصَاب en 5:90). D'autres y voient un « but » vers lequel on court.",
+      "note_interne": "En 70:43, Hamidullah garde « pierres dressées »"
     },
     {
       "lemme": "يَسْتَعْفِفْ",
@@ -84,7 +86,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Mettre l'ennemi hors de combat par de lourdes pertes (8:67, 47:4) ; QUL « infliger un massacre »."
+      "note": "Mettre l'ennemi hors de combat par de lourdes pertes (8:67, 47:4).",
+      "note_interne": "QUL « infliger un massacre »."
     },
     {
       "lemme": "أَعْجاز",
@@ -341,7 +344,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Kazimirski donne les deux sens."
+      "note": null,
+      "note_interne": "Kazimirski donne les deux sens."
     },
     {
       "lemme": "فَعّال",
@@ -630,7 +634,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "S'engager dans la voie difficile (90:11) ; QUL « tenter » est trop faible."
+      "note": "S'engager dans la voie difficile (90:11).",
+      "note_interne": "QUL « tenter » est trop faible."
     },
     {
       "lemme": "بادِي",
@@ -647,7 +652,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seul emploi : بَادِيَ الرَّأْيِ (11:27), « au premier jugement », d'où « sans réfléchir » chez Hamidullah. QUL-fr (« ce qui est révélé ») est à écarter."
+      "note": "Seul emploi : بَادِيَ الرَّأْيِ (11:27), « au premier jugement ».",
+      "note_interne": "d'où « sans réfléchir » chez Hamidullah. … QUL-fr (« ce qui est révélé ») est à écarter."
     },
     {
       "lemme": "بَهْجَة",
@@ -885,7 +891,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "أَخْذَةً رَابِيَةً (69:10) : une saisie qui dépasse toute mesure (anglais « exceeding », Hamidullah « irrésistible ») ; QUL-fr « élevée » rend le sens premier de ر ب و « croître »."
+      "note": "أَخْذَةً رَابِيَةً (69:10) : une saisie qui dépasse toute mesure.",
+      "note_interne": "anglais « exceeding » … Hamidullah « irrésistible » … QUL-fr « élevée » rend le sens premier de ر ب و « croître »."
     },
     {
       "lemme": "رَمْز",
@@ -953,7 +960,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seul emploi : وَٱلَّيْلِ إِذَا سَجَىٰ (93:2). Les sources divergent : « devient tranquille » (QUL-fr), « couvre de ténèbres » (anglais), « couvre tout » (Hamidullah). Les deux nuances sont classiques."
+      "note": "Seul emploi : وَٱلَّيْلِ إِذَا سَجَىٰ (93:2). Les deux nuances sont classiques.",
+      "note_interne": "QUL-fr … Hamidullah … Les sources divergent : « devient tranquille », « couvre de ténèbres » (anglais), « couvre tout »."
     },
     {
       "lemme": "سُعِّرَتْ",
@@ -1226,7 +1234,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Une autre mer apportée en renfort comme encre (18:109) ; QUL-fr « aide »."
+      "note": "Une autre mer apportée en renfort comme encre (18:109).",
+      "note_interne": "QUL-fr « aide »."
     },
     {
       "lemme": "مَسْكُونَة",
@@ -1277,7 +1286,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seul emploi : رَيْبَ ٱلْمَنُونِ (52:30), « le coup de la mort » (Hamidullah) ; l'anglais et QUL-fr y voient les « vicissitudes du temps ». Les deux lectures sont classiques."
+      "note": "Seul emploi : رَيْبَ ٱلْمَنُونِ (52:30), « le coup de la mort ». Les deux lectures sont classiques.",
+      "note_interne": "Hamidullah … l'anglais et QUL-fr y voient les « vicissitudes du temps »."
     },
     {
       "lemme": "مُبَشِّرَة",

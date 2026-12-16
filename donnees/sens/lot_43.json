@@ -51,7 +51,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de مَوْلًى, compté à part par le corpus. Les héritiers, les proches : وَلِكُلٍّ جَعَلْنَا مَوَالِيَ « à chacun Nous avons désigné des héritiers » (4:33) ; Zakariyyâ craint الْمَوَالِيَ « ses proches » après lui (19:5). En 33:5, les fils adoptifs sont « vos frères en religion et vos alliés » (وَمَوَالِيكُمْ)."
+      "note": "Les héritiers, les proches : وَلِكُلٍّ جَعَلْنَا مَوَالِيَ « à chacun Nous avons désigné des héritiers » (4:33) ; Zakariyyâ craint الْمَوَالِيَ « ses proches » après lui (19:5). En 33:5, les fils adoptifs sont « vos frères en religion et vos alliés » (وَمَوَالِيكُمْ).",
+      "note_interne": "Pluriel de مَوْلًى par le corpus."
     },
     {
       "lemme": "مُنقَلِب",
@@ -85,7 +86,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Au passif : وُقِفُوا عَلَى النَّارِ « ils seront placés devant le Feu » (6:27) ; وُقِفُوا عَلَىٰ رَبِّهِمْ « ils comparaîtront devant leur Seigneur » (6:30). À l'impératif : وَقِفُوهُمْ « arrêtez-les » (37:24). Le lemme du corpus est un passif tronqué."
+      "note": "Au passif : وُقِفُوا عَلَى النَّارِ « ils seront placés devant le Feu » (6:27) ; وُقِفُوا عَلَىٰ رَبِّهِمْ « ils comparaîtront devant leur Seigneur » (6:30). À l'impératif : وَقِفُوهُمْ « arrêtez-les » (37:24).",
+      "note_interne": "Le lemme du corpus est un passif tronqué."
     },
     {
       "lemme": "يُحْدِثُ",
@@ -120,7 +122,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "N'apparaît qu'au pluriel أَزْلَام (singulier زَلَم) : flèches sans plumes que les Arabes d'avant l'islam tiraient pour consulter le sort (Kazimirski). Interdites : وَأَن تَسْتَقْسِمُوا بِالْأَزْلَامِ « et de consulter le sort par les flèches » (5:3) ; avec le vin et le jeu de hasard en 5:90."
+      "note": "N'apparaît qu'au pluriel أَزْلَام (singulier زَلَم) : flèches sans plumes que les Arabes d'avant l'islam tiraient pour consulter le sort. Interdites : وَأَن تَسْتَقْسِمُوا بِالْأَزْلَامِ « et de consulter le sort par les flèches » (5:3) ; avec le vin et le jeu de hasard en 5:90.",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "أَكْمَه",
@@ -341,7 +344,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours le soleil (féminin en arabe, d'où le lemme conjugué au féminin) : وَإِذَا غَرَبَت « et quand il se couche » (18:17) ; وَجَدَهَا تَغْرُبُ فِي عَيْنٍ حَمِئَةٍ « il le trouva qui se couchait dans une source boueuse » (18:86). Même racine que مَغْرِب (couchant)."
+      "note": "Toujours le soleil (féminin en arabe) : وَإِذَا غَرَبَت « et quand il se couche » (18:17) ; وَجَدَهَا تَغْرُبُ فِي عَيْنٍ حَمِئَةٍ « il le trouva qui se couchait dans une source boueuse » (18:86). Même racine que مَغْرِب (couchant).",
+      "note_interne": "d'où le lemme conjugué au féminin"
     },
     {
       "lemme": "قَيِّمَة",
@@ -375,7 +379,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Dit du châtiment : لَكَانَ لِزَامًا « (le châtiment) aurait été inévitable » (20:129) ; فَسَوْفَ يَكُونُ لِزَامًا « il sera inévitable (et collé à vous) » (25:77). Nom d'action de لَازَمَ (s'attacher à). QUL-fr (« obligation », « attachement ») est trop littéral."
+      "note": "Dit du châtiment : لَكَانَ لِزَامًا « (le châtiment) aurait été inévitable » (20:129) ; فَسَوْفَ يَكُونُ لِزَامًا « il sera inévitable (et collé à vous) » (25:77). Nom d'action de لَازَمَ (s'attacher à).",
+      "note_interne": "QUL-fr (« obligation », « attachement ») est trop littéral."
     },
     {
       "lemme": "مَصْفُوفَة",
@@ -495,7 +500,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Deux sens de فَجَرَ : « faire jaillir » : حَتَّىٰ تَفْجُرَ لَنَا مِنَ الْأَرْضِ يَنبُوعًا « jusqu'à ce que tu fasses jaillir pour nous une source » (17:90) ; « vivre dans le péché » (d'où فُجُور, فَاجِر) : بَلْ يُرِيدُ الْإِنسَانُ لِيَفْجُرَ أَمَامَهُ « l'homme veut continuer à pécher » (75:5). QUL-en y lit « démentir », sens que Kazimirski donne aussi."
+      "note": "Deux sens de فَجَرَ : « faire jaillir » : حَتَّىٰ تَفْجُرَ لَنَا مِنَ الْأَرْضِ يَنبُوعًا « jusqu'à ce que tu fasses jaillir pour nous une source » (17:90) ; « vivre dans le péché » (d'où فُجُور, فَاجِر) : بَلْ يُرِيدُ الْإِنسَانُ لِيَفْجُرَ أَمَامَهُ « l'homme veut continuer à pécher » (75:5).",
+      "note_interne": "QUL-en y lit « démentir », sens que Kazimirski donne aussi."
     },
     {
       "lemme": "يُغادِرُ",
@@ -530,7 +536,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement dans مِنْ أَجْلِ ذَٰلِكَ « à cause de cela » (5:32). À ne pas confondre avec أَجَل (terme fixé). La glose QUL-en « time » ne convient pas ; Kazimirski : « cause, raison »."
+      "note": "Seulement dans مِنْ أَجْلِ ذَٰلِكَ « à cause de cela » (5:32). À ne pas confondre avec أَجَل (terme fixé).",
+      "note_interne": "La glose QUL-en « time » ne convient pas … Kazimirski : « cause, raison »."
     },
     {
       "lemme": "أَشْراط",
@@ -548,7 +555,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 47:18 : فَقَدْ جَاءَ أَشْرَاطُهَا « ses signes (de l'Heure) sont déjà venus ». Pluriel de شَرَط (signe, marque, d'après Kazimirski) ; أَشْرَاطُ السَّاعَةِ : les signes annonciateurs de l'Heure."
+      "note": "Seulement en 47:18 : فَقَدْ جَاءَ أَشْرَاطُهَا « ses signes (de l'Heure) sont déjà venus ». Pluriel de شَرَط (signe, marque) ; أَشْرَاطُ السَّاعَةِ : les signes annonciateurs de l'Heure.",
+      "note_interne": "d'après Kazimirski"
     },
     {
       "lemme": "أَكّال",
@@ -633,7 +641,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 19:28, à Maryam : مَا كَانَ أَبُوكِ امْرَأَ سَوْءٍ « ton père n'était pas un homme de mal ». Forme à l'accusatif de امْرُؤ, comptée à part par le corpus."
+      "note": "Seulement en 19:28, à Maryam : مَا كَانَ أَبُوكِ امْرَأَ سَوْءٍ « ton père n'était pas un homme de mal ».",
+      "note_interne": "Forme à l'accusatif de امْرُؤ par le corpus."
     },
     {
       "lemme": "بَدَن",
@@ -650,7 +659,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 10:92, à Firaoun (Pharaon) noyé : فَالْيَوْمَ نُنَجِّيكَ بِبَدَنِكَ « aujourd'hui Nous allons sauver ton corps », pour qu'il soit un signe pour ceux qui viendront après. QUL-fr ajoute une interprétation (« au sang non séché »)."
+      "note": "Seulement en 10:92, à Firaoun (Pharaon) noyé : فَالْيَوْمَ نُنَجِّيكَ بِبَدَنِكَ « aujourd'hui Nous allons sauver ton corps », pour qu'il soit un signe pour ceux qui viendront après.",
+      "note_interne": "QUL-fr ajoute une interprétation (« au sang non séché »)."
     },
     {
       "lemme": "بِيَع",
@@ -668,7 +678,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 22:40, dans une liste de lieux de culte : صَوَامِعُ وَبِيَعٌ وَصَلَوَاتٌ وَمَسَاجِدُ « ermitages, églises, synagogues et mosquées ». Pluriel de بِيعَة ; Kazimirski donne « église (des chrétiens) », parfois « synagogue »."
+      "note": "Seulement en 22:40, dans une liste de lieux de culte : صَوَامِعُ وَبِيَعٌ وَصَلَوَاتٌ وَمَسَاجِدُ « ermitages, églises, synagogues et mosquées ». Pluriel de بِيعَة.",
+      "note_interne": "Kazimirski donne « église (des chrétiens) », parfois « synagogue »."
     },
     {
       "lemme": "تَحِلَّة",
@@ -873,7 +884,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 17:78 : أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ « accomplis la prière au déclin du soleil » : quand il quitte le zénith (Kazimirski), ou à son coucher selon d'autres."
+      "note": "Seulement en 17:78 : أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ « accomplis la prière au déclin du soleil » : quand il quitte le zénith, ou à son coucher selon d'autres.",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "رَجْم",
@@ -908,7 +920,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 74:5 : وَالرُّجْزَ فَاهْجُرْ « et la souillure, fuis-la ». Compris comme les idoles, ou le péché en général (Hamidullah : « tout péché ») ; Kazimirski : ordure, puis idolâtrie (souillure morale). À distinguer de رِجْز (châtiment)."
+      "note": "Seulement en 74:5 : وَالرُّجْزَ فَاهْجُرْ « et la souillure, fuis-la ». Compris comme les idoles, ou le péché en général. À distinguer de رِجْز (châtiment).",
+      "note_interne": "Hamidullah : « tout péché » … Kazimirski : ordure, puis idolâtrie (souillure morale)."
     },
     {
       "lemme": "زَبانِيَة",
@@ -926,7 +939,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 96:18 : سَنَدْعُ الزَّبَانِيَةَ « Nous appellerons les gardiens (de l'Enfer) » : les anges chargés du châtiment. Pluriel sans singulier en usage ; de زَبَنَ « repousser » (Kazimirski)."
+      "note": "Seulement en 96:18 : سَنَدْعُ الزَّبَانِيَةَ « Nous appellerons les gardiens (de l'Enfer) » : les anges chargés du châtiment. Pluriel sans singulier en usage ; de زَبَنَ « repousser ».",
+      "note_interne": "Kazimirski"
     },
     {
       "lemme": "سابِقَة",
@@ -1011,7 +1025,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 54:38 (le peuple de Lout) : وَلَقَدْ صَبَّحَهُم بُكْرَةً عَذَابٌ مُّسْتَقِرٌّ « au petit matin, un châtiment durable les surprit ». Forme II de la racine ص ب ح (matin). QUL-fr (« châtier ») interprète."
+      "note": "Seulement en 54:38 (le peuple de Lout) : وَلَقَدْ صَبَّحَهُم بُكْرَةً عَذَابٌ مُّسْتَقِرٌّ « au petit matin, un châtiment durable les surprit ». Forme II de la racine ص ب ح (matin).",
+      "note_interne": "QUL-fr (« châtier ») interprète."
     },
     {
       "lemme": "صُدُّ",
@@ -1028,7 +1043,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au passif en 13:33 : وَصُدُّوا عَنِ السَّبِيلِ « et ils ont été détournés du (droit) chemin ». Le verbe actif صَدَّ (détourner, se détourner) est fréquent ; le corpus compte ce passif à part."
+      "note": "Seulement au passif en 13:33 : وَصُدُّوا عَنِ السَّبِيلِ « et ils ont été détournés du (droit) chemin ». Le verbe actif صَدَّ (détourner, se détourner) est fréquent.",
+      "note_interne": "le corpus compte ce passif à part."
     },
     {
       "lemme": "طه",
@@ -1164,7 +1180,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 2:61, parmi les légumes réclamés par les Enfants d'Israël : مِن بَقْلِهَا وَقِثَّائِهَا وَفُومِهَا « de ses légumes, ses concombres, son ail (ou blé) ». Nom collectif ; le hamza du lemme porte la marque du cas indirect."
+      "note": "Seulement en 2:61, parmi les légumes réclamés par les Enfants d'Israël : مِن بَقْلِهَا وَقِثَّائِهَا وَفُومِهَا « de ses légumes, ses concombres, son ail (ou blé) ». Nom collectif.",
+      "note_interne": "le hamza du lemme porte la marque du cas indirect."
     },
     {
       "lemme": "كُبّار",
@@ -1198,7 +1215,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 63:5 (les hypocrites) : لَوَّوْا رُءُوسَهُمْ « ils détournent la tête » (par dédain). Forme II, intensive, de لَوَى (tordre) ; le corpus a perdu la dernière lettre du lemme."
+      "note": "Seulement en 63:5 (les hypocrites) : لَوَّوْا رُءُوسَهُمْ « ils détournent la tête » (par dédain). Forme II, intensive, de لَوَى (tordre).",
+      "note_interne": "le corpus a perdu la dernière lettre du lemme."
     },
     {
       "lemme": "مَثْبُور",
@@ -1386,7 +1404,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "Seulement en 55:24 : وَلَهُ الْجَوَارِ الْمُنشَآتُ فِي الْبَحْرِ كَالْأَعْلَامِ « à Lui les navires élevés sur la mer comme des montagnes ». Kazimirski : مُنْشَأَة « qui a toutes ses voiles déployées » (vaisseau) ; d'autres comprennent « construits »."
+      "note": "Seulement en 55:24 : وَلَهُ الْجَوَارِ الْمُنشَآتُ فِي الْبَحْرِ كَالْأَعْلَامِ « à Lui les navires élevés sur la mer comme des montagnes ». D'autres comprennent « construits ».",
+      "note_interne": "Kazimirski : مُنْشَأَة « qui a toutes ses voiles déployées » (vaisseau)"
     },
     {
       "lemme": "مِسْك",
@@ -1420,7 +1439,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 79:11, parole des négateurs : أَإِذَا كُنَّا عِظَامًا نَّخِرَةً « quand nous serons des ossements pourris ? ». QUL-fr (« miettes d'os ») interprète."
+      "note": "Seulement en 79:11, parole des négateurs : أَإِذَا كُنَّا عِظَامًا نَّخِرَةً « quand nous serons des ossements pourris ? ».",
+      "note_interne": "QUL-fr (« miettes d'os ») interprète."
     },
     {
       "lemme": "نَفّاثَة",

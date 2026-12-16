@@ -17,7 +17,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Donner gratuitement : Allah « accorde » des enfants (6:84 : Ishâq et Ya‘qoub à Ibrahim ; 42:49). Dans les invocations, l'impératif هَبْ لَنَا « accorde-nous » (3:8, 25:74). Même racine que ٱلْوَهَّاب, le Grand Donateur (3:8). QUL-fr traduit « offrir »."
+   "note": "Donner gratuitement : Allah « accorde » des enfants (6:84 : Ishâq et Ya‘qoub à Ibrahim ; 42:49). Dans les invocations, l'impératif هَبْ لَنَا « accorde-nous » (3:8, 25:74). Même racine que ٱلْوَهَّاب, le Grand Donateur (3:8).",
+   "note_interne": "QUL-fr traduit « offrir »."
   },
   {
    "lemme": "حَمِيم",
@@ -151,7 +152,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Sens premier : étroitesse, d'où la gêne (poitrine serrée, 6:125 ; 7:2). مَا جَعَلَ عَلَيْكُمْ فِي ٱلدِّينِ مِنْ حَرَجٍ « Il ne vous a imposé aucune gêne dans la religion » (22:78). لَيْسَ عَلَى… حَرَجٌ « nul grief contre… » : aucun reproche n'est fait à… (9:91, 24:61, 48:17) ; QUL-fr traduit alors « péché »."
+   "note": "Sens premier : étroitesse, d'où la gêne (poitrine serrée, 6:125 ; 7:2). مَا جَعَلَ عَلَيْكُمْ فِي ٱلدِّينِ مِنْ حَرَجٍ « Il ne vous a imposé aucune gêne dans la religion » (22:78). لَيْسَ عَلَى… حَرَجٌ « nul grief contre… » : aucun reproche n'est fait à… (9:91, 24:61, 48:17).",
+   "note_interne": "QUL-fr traduit alors « péché »."
   },
   {
    "lemme": "ابْتِغاء",
@@ -187,7 +189,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "« Deux » au masculin. Le corpus donne la forme du cas indirect (ٱثْنَيْنِ) ; forme de dictionnaire اثْنَانِ (5:106). Avec عَشَرَ : اثْنَا عَشَرَ « douze » (9:36 : douze mois ; 5:12 : douze chefs), d'où le « douze » de QUL-fr. Le féminin اثْنَتَانِ est compté à part."
+   "note": "« Deux » au masculin. Forme de dictionnaire اثْنَانِ (5:106). Avec عَشَرَ : اثْنَا عَشَرَ « douze » (9:36 : douze mois ; 5:12 : douze chefs).",
+   "note_interne": "Le corpus donne la forme du cas indirect (ٱثْنَيْنِ) … d'où le « douze » de QUL-fr. … Le féminin اثْنَتَانِ est compté à part."
   },
   {
    "lemme": "يَصْلَى",
@@ -289,7 +292,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Comparatif de la racine و ل ي : « plus proche, qui a plus de droit » : ٱلنَّبِيُّ أَوْلَىٰ بِٱلْمُؤْمِنِينَ مِنْ أَنفُسِهِمْ « le Prophète a plus de droit sur les croyants qu'eux-mêmes » (33:6). أَوْلَىٰ لَكَ فَأَوْلَىٰ (75:34-35) : formule de menace, « malheur à toi, malheur ! ». En 47:20, فَأَوْلَىٰ لَهُمْ est lu « malheur à eux » (Maach, QUL-fr) ou « mieux vaudrait pour eux » (Hamidullah, QUL-en)."
+   "note": "Comparatif de la racine و ل ي : « plus proche, qui a plus de droit » : ٱلنَّبِيُّ أَوْلَىٰ بِٱلْمُؤْمِنِينَ مِنْ أَنفُسِهِمْ « le Prophète a plus de droit sur les croyants qu'eux-mêmes » (33:6). أَوْلَىٰ لَكَ فَأَوْلَىٰ (75:34-35) : formule de menace, « malheur à toi, malheur ! ». En 47:20, فَأَوْلَىٰ لَهُمْ est lu « malheur à eux » ou « mieux vaudrait pour eux ».",
+   "note_interne": "Maach … QUL-fr … Hamidullah … QUL-en"
   },
   {
    "lemme": "فَساد",
@@ -307,7 +311,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Le désordre semé sur terre (crimes, injustice, destruction) : وَٱللَّهُ لَا يُحِبُّ ٱلْفَسَادَ « Allah n'aime pas le désordre » (2:205). Hamidullah traduit souvent « désordre », Maach « corruption ». Même racine que مُفْسِد (corrupteur)."
+   "note": "Le désordre semé sur terre (crimes, injustice, destruction) : وَٱللَّهُ لَا يُحِبُّ ٱلْفَسَادَ « Allah n'aime pas le désordre » (2:205). Même racine que مُفْسِد (corrupteur).",
+   "note_interne": "Hamidullah traduit souvent « désordre », Maach « corruption »."
   },
   {
    "lemme": "بَخِلَ",
@@ -343,7 +348,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Surtout أَعُوذُ بِـ « je cherche refuge auprès de » : قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ (113:1) ; أَعُوذُ بِٱللَّهِ « qu'Allah me préserve » (2:67). Lemme du corpus tronqué ; forme de dictionnaire : عَاذَ (présent يَعُوذُ)."
+   "note": "Surtout أَعُوذُ بِـ « je cherche refuge auprès de » : قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ (113:1) ; أَعُوذُ بِٱللَّهِ « qu'Allah me préserve » (2:67). Forme de dictionnaire : عَاذَ (présent يَعُوذُ).",
+   "note_interne": "Lemme du corpus tronqué"
   },
   {
    "lemme": "أَذًى",
@@ -400,7 +406,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Châtiment envoyé du ciel (2:59, 29:34), fléaux frappant les gens de Firaoun (7:134-135). عَذَابٌ مِّن رِّجْزٍ أَلِيمٌ « le châtiment d'un supplice douloureux » (34:5, 45:11) : QUL-fr y voit « impureté », Hamidullah et Maach « châtiment ». En 8:11, رِجْزَ ٱلشَّيْطَانِ : la souillure de Satan. Kazimirski donne les deux sens : ordure, souillure ; peine, châtiment."
+   "note": "Châtiment envoyé du ciel (2:59, 29:34), fléaux frappant les gens de Firaoun (7:134-135). En 8:11, رِجْزَ ٱلشَّيْطَانِ : la souillure de Satan. Peine, châtiment.",
+   "note_interne": "عَذَابٌ مِّن رِّجْزٍ أَلِيمٌ « le châtiment d'un supplice douloureux » (34:5, 45:11) : QUL-fr y voit « impureté », Hamidullah et Maach « châtiment ». … Kazimirski donne les deux sens : ordure, souillure"
   },
   {
    "lemme": "مَتَى",
@@ -418,7 +425,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Mot interrogatif, souvent dans le défi des mécréants : مَتَىٰ هَٰذَا ٱلْوَعْدُ « à quand cette promesse ? » (10:48, 67:25). En 2:214 : مَتَىٰ نَصْرُ ٱللَّهِ « quand viendra le secours d'Allah ? ». Catégorie corrigée (nom → mot outil) : mot interrogatif."
+   "note": "Mot interrogatif, souvent dans le défi des mécréants : مَتَىٰ هَٰذَا ٱلْوَعْدُ « à quand cette promesse ? » (10:48, 67:25). En 2:214 : مَتَىٰ نَصْرُ ٱللَّهِ « quand viendra le secours d'Allah ? ».",
+   "note_interne": "Catégorie corrigée (nom → mot outil) : mot interrogatif."
   },
   {
    "lemme": "اخْتَصَمُ",
@@ -436,7 +444,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Forme VIII de la racine خ ص م (adversaire) : se quereller, plaider l'un contre l'autre, notamment devant Allah le Jour du Jugement (39:31, 50:28). En 36:49, يَخِصِّمُونَ est une variante de يَخْتَصِمُونَ. Voyelle finale du lemme corrigée : اخْتَصَمَ."
+   "note": "Forme VIII de la racine خ ص م (adversaire) : se quereller, plaider l'un contre l'autre, notamment devant Allah le Jour du Jugement (39:31, 50:28). En 36:49, يَخِصِّمُونَ est une variante de يَخْتَصِمُونَ.",
+   "note_interne": "Voyelle finale du lemme corrigée : اخْتَصَمَ."
   },
   {
    "lemme": "صَوْت",
@@ -508,7 +517,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Toujours dans مَا دَامَ « tant que (il reste) » : مَا دُمْتُ حَيًّا « tant que je vivrai » (19:31) ; مَا دَامَتِ ٱلسَّمَاوَاتُ وَٱلْأَرْضُ « tant que dureront les cieux et la terre » (11:107). Voyelle finale du lemme corrigée : دَامَ. Même racine que دَائِم (perpétuel)."
+   "note": "Toujours dans مَا دَامَ « tant que (il reste) » : مَا دُمْتُ حَيًّا « tant que je vivrai » (19:31) ; مَا دَامَتِ ٱلسَّمَاوَاتُ وَٱلْأَرْضُ « tant que dureront les cieux et la terre » (11:107). Même racine que دَائِم (perpétuel).",
+   "note_interne": "Voyelle finale du lemme corrigée : دَامَ."
   },
   {
    "lemme": "ـكُمَا",
@@ -543,7 +553,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Toujours يَعْمَهُونَ : فِي طُغْيَانِهِمْ يَعْمَهُونَ « ils errent aveuglément dans leur rébellion » (2:15, 6:110, 7:186). Aller sans voir le chemin, dans l'égarement. N'apparaît qu'au présent ; forme de dictionnaire : عَمِهَ. QUL-fr traduit « vagabonder »."
+   "note": "Toujours يَعْمَهُونَ : فِي طُغْيَانِهِمْ يَعْمَهُونَ « ils errent aveuglément dans leur rébellion » (2:15, 6:110, 7:186). Aller sans voir le chemin, dans l'égarement. N'apparaît qu'au présent ; forme de dictionnaire : عَمِهَ.",
+   "note_interne": "QUL-fr traduit « vagabonder »."
   },
   {
    "lemme": "بُهْتان",
@@ -561,7 +572,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Mensonge qui laisse la victime stupéfaite, surtout l'accusation d'un innocent : سُبْحَانَكَ هَٰذَا بُهْتَانٌ عَظِيمٌ « c'est une énorme calomnie » (24:16) ; la calomnie contre Maryam (4:156). Même racine que بُهِتَ « rester confondu » (2:258). QUL-fr traduit « mensonge étonnant »."
+   "note": "Mensonge qui laisse la victime stupéfaite, surtout l'accusation d'un innocent : سُبْحَانَكَ هَٰذَا بُهْتَانٌ عَظِيمٌ « c'est une énorme calomnie » (24:16) ; la calomnie contre Maryam (4:156). Même racine que بُهِتَ « rester confondu » (2:258).",
+   "note_interne": "QUL-fr traduit « mensonge étonnant »."
   },
   {
    "lemme": "سُجُود",
@@ -597,7 +609,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Forme II de فَجَرَ (fendre) : faire jaillir des sources, une rivière (18:33, 36:34, 54:12). Au passif en 82:3, وَإِذَا ٱلْبِحَارُ فُجِّرَتْ : « quand les mers déborderont » (Hamidullah : « confondront leurs eaux »). Lemme du corpus au passif féminin ; forme de dictionnaire : فَجَّرَ."
+   "note": "Forme II de فَجَرَ (fendre) : faire jaillir des sources, une rivière (18:33, 36:34, 54:12). Au passif en 82:3, وَإِذَا ٱلْبِحَارُ فُجِّرَتْ : « quand les mers déborderont ». Forme de dictionnaire : فَجَّرَ.",
+   "note_interne": "Hamidullah : « confondront leurs eaux » … Lemme du corpus au passif féminin"
   },
   {
    "lemme": "مُنتَظِر",
@@ -634,7 +647,8 @@
     "Maach",
     "Kazimirski"
    ],
-   "note": "Pluriel de أَرِيكَة, seul employé dans le Coran : les lits ornés du Paradis, où les élus sont accoudés (18:31, 36:56, 83:23). Kazimirski : « lit d'apparat, sofa ». QUL-fr traduit « hauts canapés décorés »."
+   "note": "Pluriel de أَرِيكَة, seul employé dans le Coran : les lits ornés du Paradis, où les élus sont accoudés (18:31, 36:56, 83:23).",
+   "note_interne": "Kazimirski : « lit d'apparat, sofa ». … QUL-fr traduit « hauts canapés décorés »."
   },
   {
    "lemme": "بَكَتْ",
@@ -652,7 +666,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Contraire de ضَحِكَ (rire) : فَلْيَضْحَكُوا قَلِيلًا وَلْيَبْكُوا كَثِيرًا « qu'ils rient peu et pleurent beaucoup » (9:82). En 44:29, le ciel et la terre ne « pleurèrent » pas les gens de Firaoun. Lemme du corpus au féminin ; forme de dictionnaire : بَكَى."
+   "note": "Contraire de ضَحِكَ (rire) : فَلْيَضْحَكُوا قَلِيلًا وَلْيَبْكُوا كَثِيرًا « qu'ils rient peu et pleurent beaucoup » (9:82). En 44:29, le ciel et la terre ne « pleurèrent » pas les gens de Firaoun. Forme de dictionnaire : بَكَى.",
+   "note_interne": "Lemme du corpus au féminin"
   },
   {
    "lemme": "حِمار",
@@ -760,7 +775,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Pluriel de كِنَان, seul employé dans le Coran : جَعَلْنَا عَلَىٰ قُلُوبِهِمْ أَكِنَّةً أَن يَفْقَهُوهُ « Nous avons mis des voiles sur leurs cœurs, pour qu'ils ne le comprennent pas » (6:25, 17:46, 18:57). En 41:5, les mécréants disent : « nos cœurs sont sous des enveloppes ». QUL-fr traduit « voile protecteur »."
+   "note": "Pluriel de كِنَان, seul employé dans le Coran : جَعَلْنَا عَلَىٰ قُلُوبِهِمْ أَكِنَّةً أَن يَفْقَهُوهُ « Nous avons mis des voiles sur leurs cœurs, pour qu'ils ne le comprennent pas » (6:25, 17:46, 18:57). En 41:5, les mécréants disent : « nos cœurs sont sous des enveloppes ».",
+   "note_interne": "QUL-fr traduit « voile protecteur »."
   },
   {
    "lemme": "انتِقام",
@@ -778,7 +794,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Toujours dans ذُو ٱنتِقَامٍ, dit d'Allah : « Détenteur du pouvoir de punir » (Hamidullah), « en mesure de se venger » (Maach) (3:4, 14:47, 39:37). Il s'agit du juste châtiment des coupables."
+   "note": "Toujours dans ذُو ٱنتِقَامٍ, dit d'Allah : « Détenteur du pouvoir de punir », « en mesure de se venger » (3:4, 14:47, 39:37). Il s'agit du juste châtiment des coupables.",
+   "note_interne": "Hamidullah … Maach"
   },
   {
    "lemme": "حاصِب",
@@ -868,7 +885,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Eau pure qui coule à la surface. Au Paradis, كَأْسٍ مِّن مَّعِينٍ « une coupe puisée à une source » (37:45, 56:18) ; en 67:30, qui vous apportera une eau courante ? QUL-fr traduit « eau visible coulante »."
+   "note": "Eau pure qui coule à la surface. Au Paradis, كَأْسٍ مِّن مَّعِينٍ « une coupe puisée à une source » (37:45, 56:18) ; en 67:30, qui vous apportera une eau courante ?",
+   "note_interne": "QUL-fr traduit « eau visible coulante »."
   },
   {
    "lemme": "مِحْراب",
@@ -885,7 +903,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Lieu de prière retiré dans le Temple : Zakariyyâ y trouve Maryam pourvue de nourriture (3:37) et y prie (3:39, 19:11) ; en 38:21, l'oratoire de Dawoud. Aujourd'hui, la niche de la mosquée qui indique la qibla : ce sens n'est pas celui du Coran. QUL-fr traduit « chambre principale »."
+   "note": "Lieu de prière retiré dans le Temple : Zakariyyâ y trouve Maryam pourvue de nourriture (3:37) et y prie (3:39, 19:11) ; en 38:21, l'oratoire de Dawoud. Aujourd'hui, la niche de la mosquée qui indique la qibla : ce sens n'est pas celui du Coran.",
+   "note_interne": "QUL-fr traduit « chambre principale »."
   },
   {
    "lemme": "يَنْحِتُ",
@@ -993,7 +1012,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Forme III : adresser la parole à quelqu'un. وَلَا تُخَاطِبْنِي فِي ٱلَّذِينَ ظَلَمُوا « ne M'interpelle plus au sujet des injustes » (à Nouh, 11:37, 23:27) ; وَإِذَا خَاطَبَهُمُ ٱلْجَاهِلُونَ قَالُوا سَلَامًا « quand les ignorants s'adressent à eux, ils disent : Paix » (25:63). QUL-fr traduit « discuter »."
+   "note": "Forme III : adresser la parole à quelqu'un. وَلَا تُخَاطِبْنِي فِي ٱلَّذِينَ ظَلَمُوا « ne M'interpelle plus au sujet des injustes » (à Nouh, 11:37, 23:27) ; وَإِذَا خَاطَبَهُمُ ٱلْجَاهِلُونَ قَالُوا سَلَامًا « quand les ignorants s'adressent à eux, ils disent : Paix » (25:63).",
+   "note_interne": "QUL-fr traduit « discuter »."
   },
   {
    "lemme": "رَوْح",
@@ -1011,7 +1031,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "En 12:87 (2 fois), رَوْحِ ٱللَّهِ : le réconfort, la miséricorde d'Allah, dont seuls les mécréants désespèrent (Hamidullah et Maach : « miséricorde »). En 56:89 : le repos promis aux rapprochés d'Allah. À ne pas confondre avec رُوح (esprit)."
+   "note": "En 12:87 (2 fois), رَوْحِ ٱللَّهِ : le réconfort, la miséricorde d'Allah, dont seuls les mécréants désespèrent. En 56:89 : le repos promis aux rapprochés d'Allah. À ne pas confondre avec رُوح (esprit).",
+   "note_interne": "Hamidullah et Maach : « miséricorde »"
   },
   {
    "lemme": "سُقِطَ",
@@ -1029,7 +1050,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "وَمَا تَسْقُطُ مِن وَرَقَةٍ إِلَّا يَعْلَمُهَا « pas une feuille ne tombe sans qu'Il le sache » (6:59) ; أَلَا فِي ٱلْفِتْنَةِ سَقَطُوا « c'est dans la tentation qu'ils sont tombés » (9:49). En 7:149, au passif, سُقِطَ فِي أَيْدِيهِمْ (litt. « ce fut tombé dans leurs mains ») : ils furent pris de regrets. Lemme du corpus au passif ; forme de dictionnaire : سَقَطَ."
+   "note": "وَمَا تَسْقُطُ مِن وَرَقَةٍ إِلَّا يَعْلَمُهَا « pas une feuille ne tombe sans qu'Il le sache » (6:59) ; أَلَا فِي ٱلْفِتْنَةِ سَقَطُوا « c'est dans la tentation qu'ils sont tombés » (9:49). En 7:149, au passif, سُقِطَ فِي أَيْدِيهِمْ (litt. « ce fut tombé dans leurs mains ») : ils furent pris de regrets. Forme de dictionnaire : سَقَطَ.",
+   "note_interne": "Lemme du corpus au passif"
   },
   {
    "lemme": "عَصْف",
@@ -1082,7 +1104,8 @@
     "Hamidullah",
     "Maach"
    ],
-   "note": "Se dit de l'eau douce, agréable à boire, opposée à l'eau salée : هَٰذَا عَذْبٌ فُرَاتٌ وَهَٰذَا مِلْحٌ أُجَاجٌ « l'une douce et agréable, l'autre salée et amère » (25:53, 35:12) ; مَاءً فُرَاتًا « une eau douce » (77:27). QUL-fr traduit « sucrée » : il s'agit d'eau douce, non sucrée."
+   "note": "Se dit de l'eau douce, agréable à boire, opposée à l'eau salée : هَٰذَا عَذْبٌ فُرَاتٌ وَهَٰذَا مِلْحٌ أُجَاجٌ « l'une douce et agréable, l'autre salée et amère » (25:53, 35:12) ; مَاءً فُرَاتًا « une eau douce » (77:27).",
+   "note_interne": "QUL-fr traduit « sucrée » : il s'agit d'eau douce, non sucrée."
   }
  ],
  "racines": [

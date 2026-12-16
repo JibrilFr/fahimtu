@@ -16,7 +16,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (مَحَوْنَا). يَمْحُو اللَّهُ مَا يَشَاءُ وَيُثْبِتُ « Allah efface ce qu'Il veut et confirme » (13:39) ; فَمَحَوْنَا آيَةَ اللَّيْلِ « Nous avons effacé le signe de la nuit » (17:12) ; Allah efface le faux (42:24)."
+      "note": "يَمْحُو اللَّهُ مَا يَشَاءُ وَيُثْبِتُ « Allah efface ce qu'Il veut et confirme » (13:39) ; فَمَحَوْنَا آيَةَ اللَّيْلِ « Nous avons effacé le signe de la nuit » (17:12) ; Allah efface le faux (42:24).",
+      "note_interne": "Lemme tronqué (مَحَوْنَا)."
     },
     {
       "lemme": "مُتَّخِذ",
@@ -67,7 +68,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent ; toujours nié : مِنْ حَيْثُ لَا يَحْتَسِبُ « par où il ne s'y attend pas » (65:3) ; ce qu'ils n'avaient jamais imaginé (39:47, 59:2). QUL-fr « prendre en compte » est trop littéral. Forme VIII de حَسِبَ (penser)."
+      "note": "Toujours nié : مِنْ حَيْثُ لَا يَحْتَسِبُ « par où il ne s'y attend pas » (65:3) ; ce qu'ils n'avaient jamais imaginé (39:47, 59:2). Forme VIII de حَسِبَ (penser).",
+      "note_interne": "Lemme au présent … QUL-fr « prendre en compte » est trop littéral."
     },
     {
       "lemme": "يُنكِرُ",
@@ -84,7 +86,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. يَعْرِفُونَ نِعْمَتَ اللَّهِ ثُمَّ يُنكِرُونَهَا « ils reconnaissent le bienfait d'Allah puis le renient » (16:83) ; 13:36, 40:81. Forme IV, même racine que مُنكَر (blâmable)."
+      "note": "يَعْرِفُونَ نِعْمَتَ اللَّهِ ثُمَّ يُنكِرُونَهَا « ils reconnaissent le bienfait d'Allah puis le renient » (16:83) ; 13:36, 40:81. Forme IV, même racine que مُنكَر (blâmable).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "أَصابِع",
@@ -118,7 +121,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Dit d'Ibrâhîm : إِنَّ إِبْرَاهِيمَ لَأَوَّاهٌ حَلِيمٌ (9:114) ; حَلِيمٌ أَوَّاهٌ مُّنِيبٌ (11:75). Celui qui soupire « âh » par crainte d'Allah, qui implore beaucoup ; d'où aussi « au cœur tendre ». QUL-en hésite entre compassionate et imploring."
+      "note": "Dit d'Ibrâhîm : إِنَّ إِبْرَاهِيمَ لَأَوَّاهٌ حَلِيمٌ (9:114) ; حَلِيمٌ أَوَّاهٌ مُّنِيبٌ (11:75). Celui qui soupire « âh » par crainte d'Allah, qui implore beaucoup ; d'où aussi « au cœur tendre ».",
+      "note_interne": "QUL-en hésite entre compassionate et imploring."
     },
     {
       "lemme": "اسْتَنصَرَ",
@@ -203,7 +207,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au pluriel, dans « les cœurs remontaient aux gorges » (33:10, 40:18), image de la terreur. Singulier حَنْجَرَة ; QUL-fr « larynx »."
+      "note": "Seulement au pluriel, dans « les cœurs remontaient aux gorges » (33:10, 40:18), image de la terreur. Singulier حَنْجَرَة.",
+      "note_interne": "QUL-fr « larynx »."
     },
     {
       "lemme": "خِيَرَة",
@@ -237,7 +242,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours سَبِيلَ الرَّشَادِ « le chemin de la droiture » (40:29, Pharaon ; 40:38, le croyant de sa famille). Même racine que رُشْد et رَشَد. QUL « bien » est trop vague."
+      "note": "Toujours سَبِيلَ الرَّشَادِ « le chemin de la droiture » (40:29, Pharaon ; 40:38, le croyant de sa famille). Même racine que رُشْد et رَشَد.",
+      "note_interne": "QUL « bien » est trop vague."
     },
     {
       "lemme": "سَرّاء",
@@ -288,7 +294,7 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus réunit deux mots : شِعْر « poésie » (وَمَا عَلَّمْنَاهُ الشِّعْرَ « Nous ne lui avons pas enseigné la poésie », 36:69) et أَشْعَار, pluriel de شَعْر « poil » des chèvres (16:80, avec la laine et le crin)."
+      "note": "On regroupe ici deux mots : شِعْر « poésie » (وَمَا عَلَّمْنَاهُ الشِّعْرَ « Nous ne lui avons pas enseigné la poésie », 36:69) et أَشْعَار, pluriel de شَعْر « poil » des chèvres (16:80, avec la laine et le crin)."
     },
     {
       "lemme": "طَهُور",
@@ -356,7 +362,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme mal vocalisé. وَأَوْفُوا الْكَيْلَ إِذَا كِلْتُمْ « donnez la pleine mesure quand vous mesurez » (17:35, voix active malgré l'étiquette « passif ») ; وَإِذَا كَالُوهُمْ « quand ils mesurent pour les autres » (83:3). Même racine que كَيْل (mesure)."
+      "note": "وَأَوْفُوا الْكَيْلَ إِذَا كِلْتُمْ « donnez la pleine mesure quand vous mesurez » (17:35) ; وَإِذَا كَالُوهُمْ « quand ils mesurent pour les autres » (83:3). Même racine que كَيْل (mesure).",
+      "note_interne": "Lemme mal vocalisé. … voix active malgré l'étiquette « passif »"
     },
     {
       "lemme": "مَجْمَع",
@@ -441,7 +448,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme mal vocalisé. فَهَزَمُوهُم بِإِذْنِ اللَّهِ « ils les mirent en déroute avec la permission d'Allah » (Taloût contre Djâloût, 2:251) ; passif سَيُهْزَمُ الْجَمْعُ « la multitude sera mise en déroute » (54:45)."
+      "note": "فَهَزَمُوهُم بِإِذْنِ اللَّهِ « ils les mirent en déroute avec la permission d'Allah » (Taloût contre Djâloût, 2:251) ; passif سَيُهْزَمُ الْجَمْعُ « la multitude sera mise en déroute » (54:45).",
+      "note_interne": "Lemme mal vocalisé."
     },
     {
       "lemme": "يَتَعَلَّمُ",
@@ -458,7 +466,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 2:102 (deux fois) : les gens apprenaient des deux anges de Babylone (la magie) ce qui sépare l'homme de son épouse. Forme V de عَلِمَ (savoir)."
+      "note": "Seulement en 2:102 (deux fois) : les gens apprenaient des deux anges de Babylone (la magie) ce qui sépare l'homme de son épouse. Forme V de عَلِمَ (savoir).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "يَنسِلُ",
@@ -475,7 +484,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. وَهُم مِّن كُلِّ حَدَبٍ يَنسِلُونَ « ils dévaleront de chaque hauteur » (Ya'joûj et Ma'joûj, 21:96) ; مِّنَ الْأَجْدَاثِ إِلَىٰ رَبِّهِمْ يَنسِلُونَ « des tombes, ils accourront vers leur Seigneur » (36:51)."
+      "note": "وَهُم مِّن كُلِّ حَدَبٍ يَنسِلُونَ « ils dévaleront de chaque hauteur » (Ya'joûj et Ma'joûj, 21:96) ; مِّنَ الْأَجْدَاثِ إِلَىٰ رَبِّهِمْ يَنسِلُونَ « des tombes, ils accourront vers leur Seigneur » (36:51).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "آفِل",
@@ -560,7 +570,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif de أَشْرَبَ (faire boire), seule voix employée. Seulement en 2:93 : وَأُشْرِبُوا فِي قُلُوبِهِمُ الْعِجْلَ « leurs cœurs furent imprégnés (de l'amour) du Veau ». QUL-en « on leur fit boire » est trop littéral."
+      "note": "Passif de أَشْرَبَ (faire boire), seule voix employée. Seulement en 2:93 : وَأُشْرِبُوا فِي قُلُوبِهِمُ الْعِجْلَ « leurs cœurs furent imprégnés (de l'amour) du Veau ».",
+      "note_interne": "QUL-en « on leur fit boire » est trop littéral."
     },
     {
       "lemme": "اجْتُثَّتْ",
@@ -577,7 +588,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif, lemme au féminin. Seulement en 14:26 : كَشَجَرَةٍ خَبِيثَةٍ اجْتُثَّتْ مِن فَوْقِ الْأَرْضِ « comme un mauvais arbre déraciné de la surface de la terre » (la mauvaise parole)."
+      "note": "Seulement en 14:26 : كَشَجَرَةٍ خَبِيثَةٍ اجْتُثَّتْ مِن فَوْقِ الْأَرْضِ « comme un mauvais arbre déraciné de la surface de la terre » (la mauvaise parole).",
+      "note_interne": "Passif, lemme au féminin."
     },
     {
       "lemme": "اصْطَنَعْ",
@@ -594,7 +606,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (اصْطَنَعْتُكَ). Seulement en 20:41 : وَاصْطَنَعْتُكَ لِنَفْسِي « Je t'ai formé (choisi) pour Moi-même » (à Moussa). Forme VIII de صَنَعَ (faire) ; QUL-fr « formé », QUL-en « chosen »."
+      "note": "Seulement en 20:41 : وَاصْطَنَعْتُكَ لِنَفْسِي « Je t'ai formé (choisi) pour Moi-même » (à Moussa). Forme VIII de صَنَعَ (faire).",
+      "note_interne": "Lemme tronqué (اصْطَنَعْتُكَ). … QUL-fr « formé », QUL-en « chosen »."
     },
     {
       "lemme": "انْحَرْ",
@@ -611,7 +624,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif. Seulement en 108:2 : فَصَلِّ لِرَبِّكَ وَانْحَرْ « prie ton Seigneur et sacrifie ». Le نَحْر est l'égorgement rituel (surtout du chameau)."
+      "note": "Seulement en 108:2 : فَصَلِّ لِرَبِّكَ وَانْحَرْ « prie ton Seigneur et sacrifie ». Le نَحْر est l'égorgement rituel (surtout du chameau).",
+      "note_interne": "Lemme à l'impératif."
     },
     {
       "lemme": "بَطَر",
@@ -645,7 +659,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif. Seulement en 73:8 : وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا « et consacre-toi totalement à Lui »."
+      "note": "Seulement en 73:8 : وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا « et consacre-toi totalement à Lui ».",
+      "note_interne": "Lemme à l'impératif."
     },
     {
       "lemme": "تَخْضَعْ",
@@ -730,7 +745,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 7:150 : فَلَا تُشْمِتْ بِيَ الْأَعْدَاءَ « ne fais pas se réjouir les ennemis à mon sujet » (Hâroun à Moussa). Forme IV : réjouir quelqu'un du malheur d'autrui. 2e personne, malgré l'étiquette « 3FS »."
+      "note": "Seulement en 7:150 : فَلَا تُشْمِتْ بِيَ الْأَعْدَاءَ « ne fais pas se réjouir les ennemis à mon sujet » (Hâroun à Moussa). Forme IV : réjouir quelqu'un du malheur d'autrui.",
+      "note_interne": "2e personne, malgré l'étiquette « 3FS »."
     },
     {
       "lemme": "ثُوِّبَ",
@@ -764,7 +780,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 13:17 : فَأَمَّا الزَّبَدُ فَيَذْهَبُ جُفَاءً « l'écume s'en va au rebut », image du faux qui disparaît. QUL-fr tronqué."
+      "note": "Seulement en 13:17 : فَأَمَّا الزَّبَدُ فَيَذْهَبُ جُفَاءً « l'écume s'en va au rebut », image du faux qui disparaît.",
+      "note_interne": "QUL-fr tronqué."
     },
     {
       "lemme": "حَرِيص",
@@ -866,7 +883,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 55:76 : مُتَّكِئِينَ عَلَىٰ رَفْرَفٍ خُضْرٍ « accoudés sur des coussins verts » (au Paradis). Nom collectif ; les exégètes hésitent entre coussins, tapis ou tentures (QUL-fr « couvre-lits »)."
+      "note": "Seulement en 55:76 : مُتَّكِئِينَ عَلَىٰ رَفْرَفٍ خُضْرٍ « accoudés sur des coussins verts » (au Paradis). Nom collectif ; les exégètes hésitent entre coussins, tapis ou tentures.",
+      "note_interne": "QUL-fr « couvre-lits »"
     },
     {
       "lemme": "رُوَيْد",
@@ -934,7 +952,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif, lemme au féminin. Seulement en 81:6 : وَإِذَا الْبِحَارُ سُجِّرَتْ « quand les mers seront allumées » (Hamidullah) ou « remplies, débordantes » (QUL). Les deux sens sont donnés par les exégètes ; même hésitation pour مَسْجُور (52:6). En 40:72, يُسْجَرُونَ « ils brûleront »."
+      "note": "Seulement en 81:6 : وَإِذَا الْبِحَارُ سُجِّرَتْ « quand les mers seront allumées » ou « remplies, débordantes ». Les deux sens sont donnés par les exégètes ; même hésitation pour مَسْجُور (52:6). En 40:72, يُسْجَرُونَ « ils brûleront ».",
+      "note_interne": "Passif, lemme au féminin. … Hamidullah … QUL"
     },
     {
       "lemme": "شامِخَة",
@@ -951,7 +970,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 77:27 : رَوَاسِيَ شَامِخَاتٍ « de hautes montagnes ». Lemme au féminin ; masculin شَامِخ."
+      "note": "Seulement en 77:27 : رَوَاسِيَ شَامِخَاتٍ « de hautes montagnes ». Masculin شَامِخ.",
+      "note_interne": "Lemme au féminin"
     },
     {
       "lemme": "شُواظ",
@@ -985,7 +1005,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom verbal de صَرَفَ (détourner). Seulement en 25:19 : فَمَا تَسْتَطِيعُونَ صَرْفًا وَلَا نَصْرًا « vous ne pourrez ni détourner (le châtiment) ni trouver de secours » ; Hamidullah « échappatoire »."
+      "note": "Nom verbal de صَرَفَ (détourner). Seulement en 25:19 : فَمَا تَسْتَطِيعُونَ صَرْفًا وَلَا نَصْرًا « vous ne pourrez ni détourner (le châtiment) ni trouver de secours ».",
+      "note_interne": "Hamidullah « échappatoire »."
     },
     {
       "lemme": "صٓ",
@@ -1019,7 +1040,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au féminin. Seulement en 5:30 : فَطَوَّعَتْ لَهُ نَفْسُهُ قَتْلَ أَخِيهِ « son âme lui rendit facile (l'incita à) le meurtre de son frère » (le fils d'Adam). Forme II, même racine que طَاعَة (obéissance)."
+      "note": "Seulement en 5:30 : فَطَوَّعَتْ لَهُ نَفْسُهُ قَتْلَ أَخِيهِ « son âme lui rendit facile (l'incita à) le meurtre de son frère » (le fils d'Adam). Forme II, même racine que طَاعَة (obéissance).",
+      "note_interne": "Lemme au féminin."
     },
     {
       "lemme": "عَدَّدَ",
@@ -1070,7 +1092,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 24:35 : زَيْتُونَةٍ لَّا شَرْقِيَّةٍ وَلَا غَرْبِيَّةٍ « un olivier ni oriental ni occidental » (verset de la Lumière). Lemme au féminin ; masculin غَرْبِيّ, de غَرْب (ouest)."
+      "note": "Seulement en 24:35 : زَيْتُونَةٍ لَّا شَرْقِيَّةٍ وَلَا غَرْبِيَّةٍ « un olivier ni oriental ni occidental » (verset de la Lumière). Masculin غَرْبِيّ, de غَرْب (ouest).",
+      "note_interne": "Lemme au féminin"
     },
     {
       "lemme": "فان",
@@ -1087,7 +1110,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 55:26 : كُلُّ مَنْ عَلَيْهَا فَانٍ « tout ce qui est sur (la terre) disparaîtra ». Participe de فَنِيَ (périr) : le ي final tombe à l'indéfini. QUL-fr « mourant » est trop étroit."
+      "note": "Seulement en 55:26 : كُلُّ مَنْ عَلَيْهَا فَانٍ « tout ce qui est sur (la terre) disparaîtra ». Participe de فَنِيَ (périr) : le ي final tombe à l'indéfini.",
+      "note_interne": "QUL-fr « mourant » est trop étroit."
     },
     {
       "lemme": "فُزِّعَ",
@@ -1104,7 +1128,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Passif, seule voix de ce lemme. Seulement en 34:23 : حَتَّىٰ إِذَا فُزِّعَ عَن قُلُوبِهِمْ « quand la frayeur aura été ôtée de leurs cœurs ». Forme II de فَزِعَ (s'effrayer), au sens d'enlever l'effroi."
+      "note": "Seulement en 34:23 : حَتَّىٰ إِذَا فُزِّعَ عَن قُلُوبِهِمْ « quand la frayeur aura été ôtée de leurs cœurs ». Forme II de فَزِعَ (s'effrayer), au sens d'enlever l'effroi.",
+      "note_interne": "Passif, seule voix de ce lemme."
     },
     {
       "lemme": "قَسْوَة",
@@ -1172,7 +1197,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme écrit avec ت. Seulement en 20:94 : لَا تَأْخُذْ بِلِحْيَتِي وَلَا بِرَأْسِي « ne me prends pas par la barbe ni par la tête » (Hâroun à Moussa)."
+      "note": "Seulement en 20:94 : لَا تَأْخُذْ بِلِحْيَتِي وَلَا بِرَأْسِي « ne me prends pas par la barbe ni par la tête » (Hâroun à Moussa).",
+      "note_interne": "Lemme écrit avec ت."
     },
     {
       "lemme": "مَحْشُورَة",
@@ -1189,7 +1215,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 38:19 : وَالطَّيْرَ مَحْشُورَةً « et les oiseaux rassemblés » (autour de Dâwoud). Participe passif de حَشَرَ (rassembler) ; lemme au féminin. QUL-fr « assemblement » est un nom."
+      "note": "Seulement en 38:19 : وَالطَّيْرَ مَحْشُورَةً « et les oiseaux rassemblés » (autour de Dâwoud). Participe passif de حَشَرَ (rassembler).",
+      "note_interne": "lemme au féminin. … QUL-fr « assemblement » est un nom."
     },
     {
       "lemme": "مَسَد",
@@ -1359,7 +1386,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 74:52 : صُحُفًا مُّنَشَّرَةً « des feuilles toutes dépliées » (chacun voudrait recevoir sa propre révélation). Participe passif de نَشَّرَ ; lemme au féminin."
+      "note": "Seulement en 74:52 : صُحُفًا مُّنَشَّرَةً « des feuilles toutes dépliées » (chacun voudrait recevoir sa propre révélation). Participe passif de نَشَّرَ.",
+      "note_interne": "lemme au féminin."
     },
     {
       "lemme": "ناسِكُو",
@@ -1376,7 +1404,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (نَاسِكُوهُ). Seulement en 22:67 : لِّكُلِّ أُمَّةٍ جَعَلْنَا مَنسَكًا هُمْ نَاسِكُوهُ « à chaque communauté un rite qu'elle pratique ». Même racine que مَنسَك (rite)."
+      "note": "Seulement en 22:67 : لِّكُلِّ أُمَّةٍ جَعَلْنَا مَنسَكًا هُمْ نَاسِكُوهُ « à chaque communauté un rite qu'elle pratique ». Même racine que مَنسَك (rite).",
+      "note_interne": "Lemme tronqué (نَاسِكُوهُ)."
     },
     {
       "lemme": "نَسْر",
@@ -1410,7 +1439,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme à l'impératif. Seulement en 27:41 : نَكِّرُوا لَهَا عَرْشَهَا « rendez-lui son trône méconnaissable » (Soulaymân, pour éprouver la reine de Saba). Forme II, même racine que أَنْكَرَ (nier)."
+      "note": "Seulement en 27:41 : نَكِّرُوا لَهَا عَرْشَهَا « rendez-lui son trône méconnaissable » (Soulaymân, pour éprouver la reine de Saba). Forme II, même racine que أَنْكَرَ (nier).",
+      "note_interne": "Lemme à l'impératif."
     },
     {
       "lemme": "هَدّ",
@@ -1461,7 +1491,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (يَأْلُونَ). Seulement en 3:118, nié : لَا يَأْلُونَكُمْ خَبَالًا « ils ne négligent rien pour vous nuire » (les faux confidents). Verbe أَلَا, يَأْلُو : manquer de, épargner ses efforts. QUL-fr « manqueront » est obscur."
+      "note": "Seulement en 3:118, nié : لَا يَأْلُونَكُمْ خَبَالًا « ils ne négligent rien pour vous nuire » (les faux confidents). Verbe أَلَا, يَأْلُو : manquer de, épargner ses efforts.",
+      "note_interne": "Lemme tronqué (يَأْلُونَ). … QUL-fr « manqueront » est obscur."
     },
     {
       "lemme": "يَجُرُّ",
@@ -1478,7 +1509,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 7:150 : وَأَخَذَ بِرَأْسِ أَخِيهِ يَجُرُّهُ إِلَيْهِ « il prit son frère par la tête en le tirant vers lui » (Moussa et Hâroun)."
+      "note": "Seulement en 7:150 : وَأَخَذَ بِرَأْسِ أَخِيهِ يَجُرُّهُ إِلَيْهِ « il prit son frère par la tête en le tirant vers lui » (Moussa et Hâroun).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "يَصَّدَّعُ",
@@ -1495,7 +1527,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent ; يَصَّدَّعُونَ = يَتَصَدَّعُونَ (forme V assimilée). Seulement en 30:43 : يَوْمَئِذٍ يَصَّدَّعُونَ « ce jour-là, ils seront séparés » (en deux groupes, 30:44)."
+      "note": "يَصَّدَّعُونَ = يَتَصَدَّعُونَ (forme V assimilée). Seulement en 30:43 : يَوْمَئِذٍ يَصَّدَّعُونَ « ce jour-là, ils seront séparés » (en deux groupes, 30:44).",
+      "note_interne": "Lemme au présent"
     },
     {
       "lemme": "يَهْجَعُ",
@@ -1512,7 +1545,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 51:17 : كَانُوا قَلِيلًا مِّنَ اللَّيْلِ مَا يَهْجَعُونَ « ils dormaient peu la nuit » (les pieux)."
+      "note": "Seulement en 51:17 : كَانُوا قَلِيلًا مِّنَ اللَّيْلِ مَا يَهْجَعُونَ « ils dormaient peu la nuit » (les pieux).",
+      "note_interne": "Lemme au présent."
     },
     {
       "lemme": "يُعْظِمْ",
@@ -1529,7 +1563,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme au présent. Seulement en 65:5 : وَيُعْظِمْ لَهُ أَجْرًا « et Il lui accorde une immense récompense ». Forme IV de عَظُمَ (être grand), même racine que عَظِيم."
+      "note": "Seulement en 65:5 : وَيُعْظِمْ لَهُ أَجْرًا « et Il lui accorde une immense récompense ». Forme IV de عَظُمَ (être grand), même racine que عَظِيم.",
+      "note_interne": "Lemme au présent."
     }
   ],
   "racines": [

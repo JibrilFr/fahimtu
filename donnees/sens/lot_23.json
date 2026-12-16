@@ -42,7 +42,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Surtout l'invocation adressée à Allah (14:40 : « accepte ma prière ») ; aussi l'appel (21:45 : les sourds n'entendent pas l'appel). Le corpus range ici أَدْعِيَاء (33:4, 33:37) : les fils adoptifs, pluriel de دَعِيّ, un autre mot."
+      "note": "Surtout l'invocation adressée à Allah (14:40 : « accepte ma prière ») ; aussi l'appel (21:45 : les sourds n'entendent pas l'appel).",
+      "note_interne": "Le corpus range ici أَدْعِيَاء (33:4, 33:37) : les fils adoptifs, pluriel de دَعِيّ, un autre mot."
     },
     {
       "lemme": "وَضَعَ",
@@ -236,7 +237,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Exhorter au bien en touchant le cœur. Passif يُوعَظُ : être exhorté. Nom مَوْعِظَة : exhortation. QUL-fr développe : « conseiller de manière émouvante »."
+      "note": "Exhorter au bien en touchant le cœur. Passif يُوعَظُ : être exhorté. Nom مَوْعِظَة : exhortation.",
+      "note_interne": "QUL-fr développe : « conseiller de manière émouvante »."
     },
     {
       "lemme": "لَيْت",
@@ -253,7 +255,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Exprime un souhait irréalisable, souvent un regret : يَا لَيْتَنِي كُنتُ تُرَابًا « si seulement j'étais poussière ! » (78:40). Le « ô mon souhait » de QUL-fr est un mot-à-mot."
+      "note": "Exprime un souhait irréalisable, souvent un regret : يَا لَيْتَنِي كُنتُ تُرَابًا « si seulement j'étais poussière ! » (78:40).",
+      "note_interne": "Le « ô mon souhait » de QUL-fr est un mot-à-mot."
     },
     {
       "lemme": "قِتال",
@@ -375,7 +378,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "وَلَقَدْ يَسَّرْنَا ٱلْقُرْآنَ لِلذِّكْرِ : « Nous avons rendu le Coran facile pour le rappel » (refrain de la sourate 54). يَسِّرْ لِي أَمْرِي : « facilite-moi ma tâche » (20:26). Le lemme est bien le passé (forme II), pas un présent."
+      "note": "وَلَقَدْ يَسَّرْنَا ٱلْقُرْآنَ لِلذِّكْرِ : « Nous avons rendu le Coran facile pour le rappel » (refrain de la sourate 54). يَسِّرْ لِي أَمْرِي : « facilite-moi ma tâche » (20:26).",
+      "note_interne": "Le lemme est bien le passé (forme II), pas un présent."
     },
     {
       "lemme": "شَكُور",
@@ -504,7 +508,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom → mot outil) : s'emploie comme une préposition, comme بَيْن. مِنْ خِلَالِهِ : « de son sein » (la pluie qui sort des nuages, 24:43, 30:48). En 14:31 : l'amitié (لَا بَيْعٌ فِيهِ وَلَا خِلَالٌ « ni commerce ni amitié »)."
+      "note": "مِنْ خِلَالِهِ : « de son sein » (la pluie qui sort des nuages, 24:43, 30:48). En 14:31 : l'amitié (لَا بَيْعٌ فِيهِ وَلَا خِلَالٌ « ni commerce ni amitié »).",
+      "note_interne": "Catégorie corrigée (nom → mot outil) : s'emploie comme une préposition, comme بَيْن."
     },
     {
       "lemme": "مَوَدَّة",
@@ -648,7 +653,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Toujours au pluriel ٱلْغَاوُونَ / ٱلْغَاوِينَ : les égarés, ceux qui ont suivi Satan (15:42) ; en 26:224, les poètes que suivent les égarés. Le lemme du corpus n'est pas vocalisé."
+      "note": "Toujours au pluriel ٱلْغَاوُونَ / ٱلْغَاوِينَ : les égarés, ceux qui ont suivi Satan (15:42) ; en 26:224, les poètes que suivent les égarés.",
+      "note_interne": "Le lemme du corpus n'est pas vocalisé."
     },
     {
       "lemme": "مَنّ",
@@ -709,7 +715,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Souvent avec عَفَا : فَٱعْفُوا وَٱصْفَحُوا « pardonnez et passez outre » (2:109, 24:22). Sens premier : se détourner (en présentant le côté, صَفْح). QUL-fr développe : « ignorer le mal qui vous a été fait »."
+      "note": "Souvent avec عَفَا : فَٱعْفُوا وَٱصْفَحُوا « pardonnez et passez outre » (2:109, 24:22). Sens premier : se détourner (en présentant le côté, صَفْح).",
+      "note_interne": "QUL-fr développe : « ignorer le mal qui vous a été fait »."
     },
     {
       "lemme": "الٓر",
@@ -1123,7 +1130,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours فَرَاغَ, dit d'Ibrahim : il se glissa vers les idoles (37:91) puis se mit à les frapper (37:93) ; il alla discrètement chez les siens (51:26). Le « avec ruse » de QUL-fr force le sens."
+      "note": "Toujours فَرَاغَ, dit d'Ibrahim : il se glissa vers les idoles (37:91) puis se mit à les frapper (37:93) ; il alla discrètement chez les siens (51:26).",
+      "note_interne": "Le « avec ruse » de QUL-fr force le sens."
     },
     {
       "lemme": "سَرِّحُ",

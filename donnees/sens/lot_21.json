@@ -463,7 +463,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Rupture, hostilité de celui qui passe dans l’autre camp. شِقَاقَ بَيْنِهِمَا (4:35) : la brouille entre deux époux. QUL-fr traduit « aversion », trop loin du sens."
+      "note": "Rupture, hostilité de celui qui passe dans l’autre camp. شِقَاقَ بَيْنِهِمَا (4:35) : la brouille entre deux époux.",
+      "note_interne": "QUL-fr traduit « aversion », trop loin du sens."
     },
     {
       "lemme": "مِهاد",
@@ -553,7 +554,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "أَيَّامًا مَّعْدُودَات : des jours comptés (le jeûne, 2:184) ; دَرَاهِمَ مَعْدُودَة : quelques dirhams (12:20). Le masculin مَعْدُود (11:104) est compté à part par le corpus."
+      "note": "أَيَّامًا مَّعْدُودَات : des jours comptés (le jeûne, 2:184) ; دَرَاهِمَ مَعْدُودَة : quelques dirhams (12:20).",
+      "note_interne": "Le masculin مَعْدُود (11:104) est compté à part par le corpus."
     },
     {
       "lemme": "يَسْتَأْخِرُ",
@@ -608,7 +610,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Seulement dans l’expression لَا جَرَمَ (5 fois) : « nul doute que, assurément » (Kazimirski). Seul, le mot ne veut pas dire « doute ». Catégorie corrigée (nom → mot outil)."
+      "note": "Seulement dans l’expression لَا جَرَمَ (5 fois) : « nul doute que, assurément ». Seul, le mot ne veut pas dire « doute ».",
+      "note_interne": "Kazimirski … Catégorie corrigée (nom → mot outil)."
     },
     {
       "lemme": "ذُبِحَ",
@@ -626,7 +629,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Abattre un animal, sacrifier : la vache (2:67-71) ; Ibrâhîm voit en rêve qu’il immole son fils (37:102). Le corpus donne le passif, mais 4 formes sur 5 sont actives."
+      "note": "Abattre un animal, sacrifier : la vache (2:67-71) ; Ibrâhîm voit en rêve qu’il immole son fils (37:102).",
+      "note_interne": "Le corpus donne le passif, mais 4 formes sur 5 sont actives."
     },
     {
       "lemme": "عَتَ",
@@ -644,7 +648,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "فَعَتَوْا عَنْ أَمْرِ رَبِّهِم : ils bravèrent avec insolence l’ordre de leur Seigneur (51:44). Le lemme du corpus est tronqué."
+      "note": "فَعَتَوْا عَنْ أَمْرِ رَبِّهِم : ils bravèrent avec insolence l’ordre de leur Seigneur (51:44).",
+      "note_interne": "Le lemme du corpus est tronqué."
     },
     {
       "lemme": "كَرْه",
@@ -842,7 +847,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le corbeau montre au fils d’Âdam comment ensevelir le corps de son frère (5:31) ; le vêtement qui couvre la nudité (7:26). Le corpus donne le passif, mais 3 formes sur 4 sont actives."
+      "note": "Le corbeau montre au fils d’Âdam comment ensevelir le corps de son frère (5:31) ; le vêtement qui couvre la nudité (7:26).",
+      "note_interne": "Le corpus donne le passif, mais 3 formes sur 4 sont actives."
     },
     {
       "lemme": "أَثابَ",
@@ -879,7 +885,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours « le flanc droit » du mont Sinaï ou de la vallée (19:52, 20:80, 28:30). QUL-fr traduit « sud » (la droite pouvant désigner le sud, cf. Yémen) ; les traductions et Kazimirski disent « droit »."
+      "note": "Toujours « le flanc droit » du mont Sinaï ou de la vallée (19:52, 20:80, 28:30).",
+      "note_interne": "QUL-fr traduit « sud » (la droite pouvant désigner le sud, cf. Yémen) … les traductions et Kazimirski disent « droit »."
     },
     {
       "lemme": "باغ",
@@ -898,7 +905,8 @@
         "Maach",
         "Kazimirski"
       ],
-      "note": "Toujours dans غَيْرَ بَاغٍ وَلَا عَادٍ (2:173, 6:145, 16:115) : qui mange de l’interdit par nécessité, « sans le désirer ni abuser ». Certains comprennent « sans être rebelle ». Kazimirski donne les deux sens."
+      "note": "Toujours dans غَيْرَ بَاغٍ وَلَا عَادٍ (2:173, 6:145, 16:115) : qui mange de l’interdit par nécessité, « sans le désirer ni abuser ». Certains comprennent « sans être rebelle ».",
+      "note_interne": "Kazimirski donne les deux sens."
     },
     {
       "lemme": "تُسْقِطَ",

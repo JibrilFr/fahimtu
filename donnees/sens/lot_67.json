@@ -85,7 +85,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire غَاظَ. Ex. لِيَغِيظَ بِهِمُ ٱلْكُفَّارَ « pour irriter par eux les mécréants » (48:29)."
+      "note": "Forme de dictionnaire غَاظَ. Ex. لِيَغِيظَ بِهِمُ ٱلْكُفَّارَ « pour irriter par eux les mécréants » (48:29).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "أَخْطَأْ",
@@ -102,7 +103,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (أَخْطَأْنَا) ; forme de dictionnaire أَخْطَأَ (forme IV). Erreur involontaire : إِن نَّسِينَآ أَوْ أَخْطَأْنَا (2:286)."
+      "note": "Forme de dictionnaire أَخْطَأَ (forme IV). Erreur involontaire : إِن نَّسِينَآ أَوْ أَخْطَأْنَا (2:286).",
+      "note_interne": "Lemme tronqué (أَخْطَأْنَا)"
     },
     {
       "lemme": "أَفّاك",
@@ -153,7 +155,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne la forme « elle » ; forme de dictionnaire انْتَبَذَ (forme VIII). Seulement pour Maryam (Marie), qui se retire à l'écart (19:16, 19:22)."
+      "note": "Forme de dictionnaire انْتَبَذَ (forme VIII). Seulement pour Maryam (Marie), qui se retire à l'écart (19:16, 19:22).",
+      "note_interne": "Le corpus donne la forme « elle »"
     },
     {
       "lemme": "تَأْثِيم",
@@ -425,7 +428,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Toujours en complément d'insistance : Moussa (Moïse) disperse le veau dans la mer (20:97) ; Allah pulvérisera les montagnes (20:105). La glose anglaise « particles » est interprétative."
+      "note": "Toujours en complément d'insistance : Moussa (Moïse) disperse le veau dans la mer (20:97) ; Allah pulvérisera les montagnes (20:105).",
+      "note_interne": "La glose anglaise « particles » est interprétative."
     },
     {
       "lemme": "وَرَق",
@@ -459,7 +463,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire سَفَكَ. Toujours avec ٱلدِّمَآءَ « le sang » (2:30, 2:84)."
+      "note": "Forme de dictionnaire سَفَكَ. Toujours avec ٱلدِّمَآءَ « le sang » (2:30, 2:84).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "يُراءُ",
@@ -476,7 +481,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire رَاءَى (forme III de ر أ ي) : se faire voir des gens. Les hypocrites dans la prière (4:142, 107:6)."
+      "note": "Forme de dictionnaire رَاءَى (forme III de ر أ ي) : se faire voir des gens. Les hypocrites dans la prière (4:142, 107:6).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "أَتَوَكَّؤُا۟",
@@ -493,7 +499,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent « je » ; forme de dictionnaire تَوَكَّأَ (forme V). Moussa (Moïse) s'appuie sur son bâton (20:18)."
+      "note": "Forme de dictionnaire تَوَكَّأَ (forme V). Moussa (Moïse) s'appuie sur son bâton (20:18).",
+      "note_interne": "Le corpus donne le présent « je »"
     },
     {
       "lemme": "أَسْبَغَ",
@@ -629,7 +636,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 28:30 : فِى ٱلْبُقْعَةِ ٱلْمُبَٰرَكَةِ « en l'endroit béni » où Moussa (Moïse) est appelé. Le mot à mot français de QUL est fautif."
+      "note": "Seulement en 28:30 : فِى ٱلْبُقْعَةِ ٱلْمُبَٰرَكَةِ « en l'endroit béni » où Moussa (Moïse) est appelé.",
+      "note_interne": "Le mot à mot français de QUL est fautif."
     },
     {
       "lemme": "تَجَسَّسُ",
@@ -646,7 +654,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent tronqué ; forme de dictionnaire تَجَسَّسَ (forme V). Seulement en 49:12 : وَلَا تَجَسَّسُوا۟ « n'espionnez pas »."
+      "note": "Forme de dictionnaire تَجَسَّسَ (forme V). Seulement en 49:12 : وَلَا تَجَسَّسُوا۟ « n'espionnez pas ».",
+      "note_interne": "Le corpus donne le présent tronqué"
     },
     {
       "lemme": "تَرَبُّص",
@@ -680,7 +689,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire ظَمِئَ. Seulement en 20:119 : Adam n'aura pas soif au Paradis."
+      "note": "Forme de dictionnaire ظَمِئَ. Seulement en 20:119 : Adam n'aura pas soif au Paradis.",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "تَقْصُرُ",
@@ -697,7 +707,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire قَصَرَ. Seulement en 4:101 : raccourcir la prière en voyage."
+      "note": "Forme de dictionnaire قَصَرَ. Seulement en 4:101 : raccourcir la prière en voyage.",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "تَوَجَّهَ",
@@ -731,7 +742,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire أَوْرَى (forme IV de و ر ي). Seulement en 56:71 : ٱلنَّارَ ٱلَّتِى تُورُونَ « le feu que vous allumez »."
+      "note": "Forme de dictionnaire أَوْرَى (forme IV de و ر ي). Seulement en 56:71 : ٱلنَّارَ ٱلَّتِى تُورُونَ « le feu que vous allumez ».",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "جَلابِيب",
@@ -816,7 +828,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Forme intensive : Satan, qui se retire quand on évoque Allah puis revient. Seulement en 114:4 (Hamidullah : « furtif »)."
+      "note": "Forme intensive : Satan, qui se retire quand on évoque Allah puis revient. Seulement en 114:4.",
+      "note_interne": "Hamidullah : « furtif »"
     },
     {
       "lemme": "دَلِيل",
@@ -1191,7 +1204,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (مَرِضْتُ) ; forme de dictionnaire مَرِضَ. Seulement en 26:80 : « quand je suis malade, c'est Lui qui me guérit »."
+      "note": "Forme de dictionnaire مَرِضَ. Seulement en 26:80 : « quand je suis malade, c'est Lui qui me guérit ».",
+      "note_interne": "Lemme tronqué (مَرِضْتُ)"
     },
     {
       "lemme": "مَصانِع",
@@ -1242,7 +1256,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Catégorie corrigée : particule conditionnelle. Seulement en 7:132 : مَهْمَا تَأْتِنَا بِهِۦ مِنْ ءَايَةٍ « quel que soit le signe que tu nous apportes »."
+      "note": "Seulement en 7:132 : مَهْمَا تَأْتِنَا بِهِۦ مِنْ ءَايَةٍ « quel que soit le signe que tu nous apportes ».",
+      "note_interne": "Catégorie corrigée : particule conditionnelle."
     },
     {
       "lemme": "مُتَبَّر",
@@ -1361,7 +1376,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le pluriel construit (لَمُوَفُّوهُمْ) ; singulier مُوَفٍّ, participe de وَفَّى. Seulement en 11:109."
+      "note": "Singulier مُوَفٍّ, participe de وَفَّى. Seulement en 11:109.",
+      "note_interne": "Le corpus donne le pluriel construit (لَمُوَفُّوهُمْ)"
     },
     {
       "lemme": "نَتَقْ",
@@ -1378,7 +1394,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Lemme tronqué (نَتَقْنَا) ; forme de dictionnaire نَتَقَ. Seulement en 7:171 : Allah soulève le Mont au-dessus des fils d'Israël."
+      "note": "Forme de dictionnaire نَتَقَ. Seulement en 7:171 : Allah soulève le Mont au-dessus des fils d'Israël.",
+      "note_interne": "Lemme tronqué (نَتَقْنَا)"
     },
     {
       "lemme": "نَظْرَة",
@@ -1463,7 +1480,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire تَسَلَّلَ (forme V). Seulement en 24:63 : ceux qui s'éclipsent en se cachant les uns derrière les autres."
+      "note": "Forme de dictionnaire تَسَلَّلَ (forme V). Seulement en 24:63 : ceux qui s'éclipsent en se cachant les uns derrière les autres.",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "يَرْكُمَ",
@@ -1480,7 +1498,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire رَكَمَ. Seulement en 8:37 : Allah entasse les mauvais les uns sur les autres."
+      "note": "Forme de dictionnaire رَكَمَ. Seulement en 8:37 : Allah entasse les mauvais les uns sur les autres.",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "يَغُوصُ",
@@ -1497,7 +1516,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire غَاصَ. Seulement en 21:82 : des diables plongeaient pour Soulaymân (Salomon)."
+      "note": "Forme de dictionnaire غَاصَ. Seulement en 21:82 : des diables plongeaient pour Soulaymân (Salomon).",
+      "note_interne": "Le corpus donne le présent"
     },
     {
       "lemme": "يُخَيَّلُ",
@@ -1531,7 +1551,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne le présent ; forme de dictionnaire أَوْصَى (forme IV). Seulement en 4:12 : le testament fait par les épouses."
+      "note": "Forme de dictionnaire أَوْصَى (forme IV). Seulement en 4:12 : le testament fait par les épouses.",
+      "note_interne": "Le corpus donne le présent"
     }
   ],
   "racines": [

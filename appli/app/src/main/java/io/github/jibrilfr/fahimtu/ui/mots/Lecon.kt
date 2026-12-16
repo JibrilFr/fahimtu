@@ -171,27 +171,6 @@ private fun LigneMorceau(m: Morceau) {
     }
 }
 
-/** Tous les versets où apparaît un mot. */
-@Composable
-fun EcranVersets(motId: Int) {
-    val ctx = LocalContexte.current
-    val mot = ctx.base.mot(motId) ?: return
-    val refs by produceState<List<Reference>>(emptyList(), motId) {
-        value = withContext(Dispatchers.IO) { ctx.base.occurrences(motId) }
-    }
-    Column(Modifier.fillMaxSize()) {
-        BarreTitre("${mot.arabe} · ${refs.distinctBy { it.sourate to it.verset }.size} versets") { ctx.nav.fermer() }
-        LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            // Un verset où le mot apparaît deux fois n'est montré qu'une fois (première place surlignée).
-            items(refs.distinctBy { it.sourate to it.verset }, key = { "${it.sourate}:${it.verset}" }) { ref -> BlocVerset(ref, ouvrable = true) }
-            item { Spacer(Modifier.height(8.dp)) }
-        }
-    }
-}
-
 /** 5 questions : un petit mot collé, que veut-il dire ? La leçon est validée dès l'écran de score, si le score suffit. */
 @Composable
 private fun ExercicesPetitsMots(

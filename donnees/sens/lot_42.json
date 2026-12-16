@@ -16,7 +16,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Celui qui retient en lui son chagrin ou sa colère sans l'exprimer. Dit de Yaqoub (Jacob) pleurant Youssouf (12:84) et de l'homme à qui l'on annonce la naissance d'une fille (16:58, 43:17). Même racine que وَٱلْكَٰظِمِينَ ٱلْغَيْظَ « ceux qui maîtrisent leur colère » (3:134). QUL-fr « fortement restreint » est trop littéral."
+      "note": "Celui qui retient en lui son chagrin ou sa colère sans l'exprimer. Dit de Yaqoub (Jacob) pleurant Youssouf (12:84) et de l'homme à qui l'on annonce la naissance d'une fille (16:58, 43:17). Même racine que وَٱلْكَٰظِمِينَ ٱلْغَيْظَ « ceux qui maîtrisent leur colère » (3:134).",
+      "note_interne": "QUL-fr « fortement restreint » est trop littéral."
     },
     {
       "lemme": "مَواضِع",
@@ -33,7 +34,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "N'apparaît qu'au pluriel (singulier مَوْضِع, de وَضَعَ « poser »), toujours dans يُحَرِّفُونَ ٱلْكَلِمَ عَن مَّوَاضِعِهِۦ « ils détournent les mots de leur place », c.-à-d. de leur sens (4:46, 5:13 ; مِنۢ بَعْدِ مَوَاضِعِهِۦ en 5:41). QUL-fr traduit directement « ses sens »."
+      "note": "N'apparaît qu'au pluriel (singulier مَوْضِع, de وَضَعَ « poser »), toujours dans يُحَرِّفُونَ ٱلْكَلِمَ عَن مَّوَاضِعِهِۦ « ils détournent les mots de leur place », c.-à-d. de leur sens (4:46, 5:13 ; مِنۢ بَعْدِ مَوَاضِعِهِۦ en 5:41).",
+      "note_interne": "QUL-fr traduit directement « ses sens »."
     },
     {
       "lemme": "مُنتَهَى",
@@ -118,7 +120,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "ٱلْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ « aujourd'hui J'ai parachevé pour vous votre religion » (5:3) ; وَلِتُكْمِلُوا۟ ٱلْعِدَّةَ « afin que vous complétiez le nombre (des jours de jeûne) » (2:185). Le corpus donne un lemme sans voyelle finale (أَكْمَلْ)."
+      "note": "ٱلْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ « aujourd'hui J'ai parachevé pour vous votre religion » (5:3) ; وَلِتُكْمِلُوا۟ ٱلْعِدَّةَ « afin que vous complétiez le nombre (des jours de jeûne) » (2:185).",
+      "note_interne": "Le corpus donne un lemme sans voyelle finale (أَكْمَلْ)."
     },
     {
       "lemme": "ابْنَت",
@@ -169,7 +172,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom d'action de ثَبَّتَ (affermir). وَتَثْبِيتًا مِّنْ أَنفُسِهِمْ (2:265) : (dépenser) par fermeté d'âme, pour s'affermir ; وَأَشَدَّ تَثْبِيتًا (4:66) : « et (leur foi) plus affermie ». QUL-en « certainty » en 2:265 est interprétatif."
+      "note": "Nom d'action de ثَبَّتَ (affermir). وَتَثْبِيتًا مِّنْ أَنفُسِهِمْ (2:265) : (dépenser) par fermeté d'âme, pour s'affermir ; وَأَشَدَّ تَثْبِيتًا (4:66) : « et (leur foi) plus affermie ».",
+      "note_interne": "QUL-en « certainty » en 2:265 est interprétatif."
     },
     {
       "lemme": "تَيَسَّرَ",
@@ -237,7 +241,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Le corpus donne la forme du cas indirect (خَمْسِينَ) ; forme de dictionnaire خَمْسُونَ, de خَمْسَة (cinq). أَلْفَ سَنَةٍ إِلَّا خَمْسِينَ عَامًا « mille ans moins cinquante » (Nouh parmi son peuple, 29:14) ; خَمْسِينَ أَلْفَ سَنَةٍ « cinquante mille ans » (70:4)."
+      "note": "Forme de dictionnaire خَمْسُونَ, de خَمْسَة (cinq). أَلْفَ سَنَةٍ إِلَّا خَمْسِينَ عَامًا « mille ans moins cinquante » (Nouh parmi son peuple, 29:14) ; خَمْسِينَ أَلْفَ سَنَةٍ « cinquante mille ans » (70:4).",
+      "note_interne": "Le corpus donne la forme du cas indirect (خَمْسِينَ)"
     },
     {
       "lemme": "راسِخ",
@@ -356,7 +361,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Allah attache à l'égaré un compagnon (démon) : نُقَيِّضْ لَهُۥ شَيْطَٰنًا فَهُوَ لَهُۥ قَرِينٌ « Nous lui assignons un diable qui devient son compagnon » (43:36 ; aussi 41:25). Le corpus donne un lemme sans voyelle finale (قَيَّضْ)."
+      "note": "Allah attache à l'égaré un compagnon (démon) : نُقَيِّضْ لَهُۥ شَيْطَٰنًا فَهُوَ لَهُۥ قَرِينٌ « Nous lui assignons un diable qui devient son compagnon » (43:36 ; aussi 41:25).",
+      "note_interne": "Le corpus donne un lemme sans voyelle finale (قَيَّضْ)."
     },
     {
       "lemme": "لُقْمان",
@@ -424,7 +430,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de لَاقَى (rencontrer). En 62:8, la mort que vous fuyez, فَإِنَّهُۥ مُلَٰقِيكُمْ « va vous rencontrer » ; en 84:6, فَمُلَٰقِيهِ « et tu Le rencontreras » (ton Seigneur). Le pluriel مُلَاقُو (2:46) est compté à part dans le corpus."
+      "note": "Participe de لَاقَى (rencontrer). En 62:8, la mort que vous fuyez, فَإِنَّهُۥ مُلَٰقِيكُمْ « va vous rencontrer » ; en 84:6, فَمُلَٰقِيهِ « et tu Le rencontreras » (ton Seigneur).",
+      "note_interne": "Le pluriel مُلَاقُو (2:46) est compté à part dans le corpus."
     },
     {
       "lemme": "نَكَصَ",
@@ -611,7 +618,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 50:30 : Allah demande à l'Enfer هَلِ ٱمْتَلَأْتِ « es-tu rempli ? », et il répond : « y en a-t-il encore ? ». Forme VIII de مَلَأَ (remplir) ; le corpus donne la forme conjuguée sans voyelle finale (ٱمْتَلَأْ)."
+      "note": "Seulement en 50:30 : Allah demande à l'Enfer هَلِ ٱمْتَلَأْتِ « es-tu rempli ? », et il répond : « y en a-t-il encore ? ». Forme VIII de مَلَأَ (remplir).",
+      "note_interne": "le corpus donne la forme conjuguée sans voyelle finale (ٱمْتَلَأْ)."
     },
     {
       "lemme": "بَدَل",
@@ -696,7 +704,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 69:12 : وَتَعِيَهَآ أُذُنٌ وَٰعِيَةٌ « et que toute oreille attentive la retienne » (la leçon des peuples anéantis). Sens de base : contenir, garder (même racine que وِعَاء, récipient). Le corpus donne le présent (تَعِيَ) ; forme de dictionnaire : le passé وَعَى."
+      "note": "Seulement en 69:12 : وَتَعِيَهَآ أُذُنٌ وَٰعِيَةٌ « et que toute oreille attentive la retienne » (la leçon des peuples anéantis). Sens de base : contenir, garder (même racine que وِعَاء, récipient). Forme de dictionnaire : le passé وَعَى.",
+      "note_interne": "Le corpus donne le présent (تَعِيَ)"
     },
     {
       "lemme": "تَلاق",
@@ -730,7 +739,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 17:110 : وَلَا تَجْهَرْ بِصَلَاتِكَ وَلَا تُخَافِتْ بِهَا « ne récite pas ta prière à voix haute, ni trop bas », mais cherche un juste milieu. Forme III ; forme de dictionnaire : le passé خَافَتَ. QUL-en « be silent » est approximatif."
+      "note": "Seulement en 17:110 : وَلَا تَجْهَرْ بِصَلَاتِكَ وَلَا تُخَافِتْ بِهَا « ne récite pas ta prière à voix haute, ni trop bas », mais cherche un juste milieu. Forme III ; forme de dictionnaire : le passé خَافَتَ.",
+      "note_interne": "QUL-en « be silent » est approximatif."
     },
     {
       "lemme": "ثامِن",
@@ -781,7 +791,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de حَمِدَ (louer). Seulement au pluriel en 9:112 : ٱلْحَٰمِدُونَ « ceux qui louent (Allah) », parmi les qualités des croyants. QUL-fr « qui complimentent » est impropre."
+      "note": "Participe de حَمِدَ (louer). Seulement au pluriel en 9:112 : ٱلْحَٰمِدُونَ « ceux qui louent (Allah) », parmi les qualités des croyants.",
+      "note_interne": "QUL-fr « qui complimentent » est impropre."
     },
     {
       "lemme": "حَمّالَة",
@@ -815,7 +826,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de خَزَنَ (emmagasiner) ; même racine que خَزَائِن (trésors, réserves). Seulement au pluriel en 15:22 : l'eau de pluie, وَمَآ أَنتُمْ لَهُۥ بِخَٰزِنِينَ « et vous n'êtes pas en mesure de la conserver ». Le pluriel خَزَنَة (gardiens de l'Enfer) est compté à part."
+      "note": "Participe de خَزَنَ (emmagasiner) ; même racine que خَزَائِن (trésors, réserves). Seulement au pluriel en 15:22 : l'eau de pluie, وَمَآ أَنتُمْ لَهُۥ بِخَٰزِنِينَ « et vous n'êtes pas en mesure de la conserver ».",
+      "note_interne": "Le pluriel خَزَنَة (gardiens de l'Enfer) est compté à part."
     },
     {
       "lemme": "خُلَّة",
@@ -850,7 +862,8 @@
         "Hamidullah",
         "Kazimirski"
       ],
-      "note": "N'apparaît qu'au pluriel (singulier دِسَار). Seulement en 54:13 : Nouh porté عَلَىٰ ذَاتِ أَلْوَٰحٍ وَدُسُرٍ « sur (une arche) de planches et de clous ». Kazimirski confirme « clous » pour ce verset ; quelques commentateurs y voient les cordes de fibre qui lient les planches."
+      "note": "N'apparaît qu'au pluriel (singulier دِسَار). Seulement en 54:13 : Nouh porté عَلَىٰ ذَاتِ أَلْوَٰحٍ وَدُسُرٍ « sur (une arche) de planches et de clous ». Quelques commentateurs y voient les cordes de fibre qui lient les planches.",
+      "note_interne": "Kazimirski confirme « clous » pour ce verset"
     },
     {
       "lemme": "رَجّ",
@@ -884,7 +897,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement au passif, en 56:4 : إِذَا رُجَّتِ ٱلْأَرْضُ رَجًّا « quand la terre sera secouée violemment ». Le corpus donne la forme conjuguée au passif (رُجَّتِ « elle fut secouée ») ; forme de dictionnaire : رَجَّ."
+      "note": "Seulement au passif, en 56:4 : إِذَا رُجَّتِ ٱلْأَرْضُ رَجًّا « quand la terre sera secouée violemment ». Forme de dictionnaire : رَجَّ.",
+      "note_interne": "Le corpus donne la forme conjuguée au passif (رُجَّتِ « elle fut secouée »)"
     },
     {
       "lemme": "زاهِق",
@@ -952,7 +966,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 21:104 : يَوْمَ نَطْوِى ٱلسَّمَآءَ كَطَىِّ ٱلسِّجِلِّ لِلْكُتُبِ « le jour où Nous plierons le ciel comme on roule le rouleau des écrits ». QUL-fr « page ». Quelques commentateurs y voient le nom d'un scribe ou d'un ange ; le sens « rouleau, feuille écrite » est le plus admis."
+      "note": "Seulement en 21:104 : يَوْمَ نَطْوِى ٱلسَّمَآءَ كَطَىِّ ٱلسِّجِلِّ لِلْكُتُبِ « le jour où Nous plierons le ciel comme on roule le rouleau des écrits ». Quelques commentateurs y voient le nom d'un scribe ou d'un ange ; le sens « rouleau, feuille écrite » est le plus admis.",
+      "note_interne": "QUL-fr « page »."
     },
     {
       "lemme": "شَيْبَة",
@@ -1037,7 +1052,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de عَفَا (pardonner, effacer la faute). Seulement au pluriel en 3:134 : وَٱلْعَافِينَ عَنِ ٱلنَّاسِ « et qui pardonnent aux gens », parmi les qualités des pieux. Le lemme du corpus n'est pas vocalisé."
+      "note": "Participe de عَفَا (pardonner, effacer la faute). Seulement au pluriel en 3:134 : وَٱلْعَافِينَ عَنِ ٱلنَّاسِ « et qui pardonnent aux gens », parmi les qualités des pieux.",
+      "note_interne": "Le lemme du corpus n'est pas vocalisé."
     },
     {
       "lemme": "عَنَت",
@@ -1122,7 +1138,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de قَلَى (détester). Seulement en 26:168 : إِنِّى لِعَمَلِكُم مِّنَ ٱلْقَالِينَ « je déteste vraiment ce que vous faites » (Lout à son peuple). Comparer مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ « ton Seigneur ne t'a ni abandonné ni détesté » (93:3). Le lemme du corpus n'est pas vocalisé."
+      "note": "Participe de قَلَى (détester). Seulement en 26:168 : إِنِّى لِعَمَلِكُم مِّنَ ٱلْقَالِينَ « je déteste vraiment ce que vous faites » (Lout à son peuple). Comparer مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ « ton Seigneur ne t'a ni abandonné ni détesté » (93:3).",
+      "note_interne": "Le lemme du corpus n'est pas vocalisé."
     },
     {
       "lemme": "قُمَّل",
@@ -1139,7 +1156,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Nom collectif. Seulement en 7:133, parmi les fléaux envoyés sur le peuple de Firaoun (Pharaon) : l'inondation, les sauterelles, les poux, les grenouilles et le sang. Certains commentateurs y voient d'autres petits insectes (charançons, larves de sauterelles), d'où « poux (ou la calandre) » chez Hamidullah."
+      "note": "Nom collectif. Seulement en 7:133, parmi les fléaux envoyés sur le peuple de Firaoun (Pharaon) : l'inondation, les sauterelles, les poux, les grenouilles et le sang. Certains commentateurs y voient d'autres petits insectes (charançons, larves de sauterelles).",
+      "note_interne": "d'où « poux (ou la calandre) » chez Hamidullah."
     },
     {
       "lemme": "كُبَراء",
@@ -1156,7 +1174,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Pluriel de كَبِير (grand), compté à part dans le corpus. Seulement en 33:67, plainte des damnés : أَطَعْنَا سَادَتَنَا وَكُبَرَآءَنَا فَأَضَلُّونَا ٱلسَّبِيلَا « nous avons obéi à nos chefs et à nos grands, et ce sont eux qui nous ont égarés »."
+      "note": "Seulement en 33:67, plainte des damnés : أَطَعْنَا سَادَتَنَا وَكُبَرَآءَنَا فَأَضَلُّونَا ٱلسَّبِيلَا « nous avons obéi à nos chefs et à nos grands, et ce sont eux qui nous ont égarés ».",
+      "note_interne": "Pluriel de كَبِير (grand) dans le corpus."
     },
     {
       "lemme": "لَوّامَة",
@@ -1224,7 +1243,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe passif de ظَلَمَ (léser). Seulement en 17:33 : وَمَن قُتِلَ مَظْلُومًا « quiconque est tué injustement » : son proche parent reçoit le droit de réclamer justice. QUL le rend par l'adverbe « injustement », selon le sens de la phrase."
+      "note": "Participe passif de ظَلَمَ (léser). Seulement en 17:33 : وَمَن قُتِلَ مَظْلُومًا « quiconque est tué injustement » : son proche parent reçoit le droit de réclamer justice.",
+      "note_interne": "QUL le rend par l'adverbe « injustement », selon le sens de la phrase."
     },
     {
       "lemme": "مَكْتُوب",
@@ -1292,7 +1312,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 9:4 : فَأَتِمُّوٓا۟ إِلَيْهِمْ عَهْدَهُمْ إِلَىٰ مُدَّتِهِمْ « respectez pleinement le pacte conclu avec eux jusqu'à son terme ». Le corpus écrit le lemme avec ت ; forme de dictionnaire : مُدَّة."
+      "note": "Seulement en 9:4 : فَأَتِمُّوٓا۟ إِلَيْهِمْ عَهْدَهُمْ إِلَىٰ مُدَّتِهِمْ « respectez pleinement le pacte conclu avec eux jusqu'à son terme ». Forme de dictionnaire : مُدَّة.",
+      "note_interne": "Le corpus écrit le lemme avec ت"
     },
     {
       "lemme": "مُسْتَبِين",
@@ -1360,7 +1381,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Participe de ٱنتَهَى (cesser, s'abstenir). Seulement en 5:91, après l'interdiction du vin et des jeux de hasard : فَهَلْ أَنتُم مُّنتَهُونَ « allez-vous donc y mettre fin ? ». Le lemme du corpus est mal vocalisé ; à distinguer de مُنتَهَى (aboutissement)."
+      "note": "Participe de ٱنتَهَى (cesser, s'abstenir). Seulement en 5:91, après l'interdiction du vin et des jeux de hasard : فَهَلْ أَنتُم مُّنتَهُونَ « allez-vous donc y mettre fin ? ». À distinguer de مُنتَهَى (aboutissement).",
+      "note_interne": "Le lemme du corpus est mal vocalisé"
     },
     {
       "lemme": "مِساس",
@@ -1411,7 +1433,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 17:6 : وَجَعَلْنَٰكُمْ أَكْثَرَ نَفِيرًا « et Nous vous avons rendus plus nombreux (en hommes) » (les fils d'Israël). Sens premier : troupe qui part au combat, de نَفَرَ (partir en campagne) ; d'où le « personnes qui partent (pour la guerre) » de QUL-fr."
+      "note": "Seulement en 17:6 : وَجَعَلْنَٰكُمْ أَكْثَرَ نَفِيرًا « et Nous vous avons rendus plus nombreux (en hommes) » (les fils d'Israël). Sens premier : troupe qui part au combat, de نَفَرَ (partir en campagne).",
+      "note_interne": "d'où le « personnes qui partent (pour la guerre) » de QUL-fr."
     },
     {
       "lemme": "نُنشِزُ",
@@ -1513,7 +1536,8 @@
         "QUL-en",
         "Hamidullah"
       ],
-      "note": "Seulement en 37:146 : وَأَنۢبَتْنَا عَلَيْهِ شَجَرَةً مِّن يَقْطِينٍ « Nous fîmes pousser au-dessus de lui un plant de courge » (Younous, Jonas, rejeté sur le rivage). Au sens large : toute plante rampante sans tronc, d'où le « plante sans tronc » de QUL-fr."
+      "note": "Seulement en 37:146 : وَأَنۢبَتْنَا عَلَيْهِ شَجَرَةً مِّن يَقْطِينٍ « Nous fîmes pousser au-dessus de lui un plant de courge » (Younous, Jonas, rejeté sur le rivage). Au sens large : toute plante rampante sans tronc.",
+      "note_interne": "d'où le « plante sans tronc » de QUL-fr."
     },
     {
       "lemme": "يُسْحِتَ",

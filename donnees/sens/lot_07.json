@@ -648,7 +648,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Le « dénombrement » de QUL est interprétatif. بِغَيْرِ حِسَاب : sans compter."
+      "note": "بِغَيْرِ حِسَاب : sans compter.",
+      "note_interne": "Le « dénombrement » de QUL est interprétatif."
     },
     {
       "lemme": "بَشَر",
@@ -877,7 +878,8 @@
         "Hamidullah",
         "Maach"
       ],
-      "note": "Catégorie corrigée (nom → mot outil) : mot d’insistance, comme كُلّ."
+      "note": null,
+      "note_interne": "Catégorie corrigée (nom → mot outil) : mot d’insistance, comme كُلّ."
     },
     {
       "lemme": "كَيْد",
