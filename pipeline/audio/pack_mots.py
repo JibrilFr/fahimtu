@@ -52,6 +52,7 @@ FONDU = 0.015
 COURT_MS = 250
 LONG_MS = 3000
 NB_ECOUTES = 3
+PROLONGATION_MAX = 1.5
 
 
 def verset_audio(s, v):
@@ -119,8 +120,13 @@ def mesurer(c):
     fin_minutage = f
     if c["dernier"]:
         # Dans ~8 % des versets, le minutage arrête le dernier mot trop tôt (voyelle finale
-        # étirée) : on prolonge jusqu'à la fin du fichier, puis on rogne le silence.
-        f = len(db) * TRAME
+        # étirée) : on prolonge jusqu'à 1,5 s au plus, puis on rogne le silence. Si le son
+        # continue au-delà, on garde la fin du minutage (cas signalé comme douteux).
+        f_max = min(len(db) * TRAME, f + PROLONGATION_MAX)
+        if f_max < len(db) * TRAME and moyenne_db(db, f_max - 0.1, f_max) > niveau - 30:
+            c["fin_incertaine"] = True
+        else:
+            f = f_max
     pause_avant = c["premier"] or moyenne_db(db, d - 0.08, d) < niveau - 15
     pause_apres = c["dernier"] or moyenne_db(db, f - 0.08, f) < niveau - 15
     # Rogne les silences au début et à la fin du segment (seuil : 30 dB sous le niveau du mot)
@@ -242,12 +248,17 @@ def main():
             raisons.append("très long (voyelle étirée)")
         if not c["pause_apres"]:
             raisons.append("pas en fin de verset, enchaîné au mot suivant")
+        if c.get("fin_incertaine"):
+            raisons.append("fin du mot incertaine (le son continue après le minutage)")
         if c["niveau"] == 2:
             raisons.append("morceaux collés")
         if c["chute_fin_db"] < 6 and not c["pause_apres"]:
             raisons.append("coupé en plein son")
         if raisons:
-            douteux.append((lid, arabe, sens, f"{c['s']}:{c['v']}:{c['p']}", c["forme"], son_ms,
+            # Priorité d'écoute : 1 = défaut probable, 2 = coupe en plein son, 3 = simplement enchaîné
+            graves = ("très court", "très long", "fin du mot incertaine", "morceaux collés")
+            priorite = 1 if any(r.startswith(graves) for r in raisons) else (2 if "coupé en plein son" in raisons else 3)
+            douteux.append((priorite, lid, arabe, sens, f"{c['s']}:{c['v']}:{c['p']}", c["forme"], son_ms,
                             " ; ".join(raisons), URL_VERSET.format(s=c["s"], v=c["v"])))
     selection_path.write_text(json.dumps(selection, ensure_ascii=False), encoding="utf-8")
     # Les extraits de mots qui ne sont plus retenus sont retirés du pack
@@ -265,8 +276,9 @@ def main():
                         f"mots/{lid}.mp3"])
     with open(BUILD_AUDIO / "mots_douteux.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["lemme_id", "arabe", "sens", "occurrence", "forme", "duree_son_ms", "raisons", "verset_complet"])
-        w.writerows(douteux)
+        w.writerow(["priorite", "lemme_id", "arabe", "sens", "occurrence", "forme", "duree_son_ms", "raisons",
+                    "verset_complet", "fichier"])
+        w.writerows(sorted((*d, f"mots/{d[1]}.mp3") for d in douteux))
     with open(BUILD_AUDIO / "mots_ignores.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["lemme_id", "arabe", "categorie", "raison"])

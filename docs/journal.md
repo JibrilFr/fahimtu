@@ -2,6 +2,24 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Fin de nuit : sons publiés, mots qui s'allument avec tous les récitateurs
+
+- **Pack Mots v1 publié** dans [fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio/releases/tag/mots-v1) (1 946 extraits, 25,8 Mo) ; `packs.json` à jour (Alphabet + Mots, tailles et empreintes).
+- **Minutage mot par mot des 4 récitateurs** : `pipeline/audio/minutage_autres.py` récupère celui d'Al-Husary, Al-Minshawi et Abdul Basit (même source, fichiers EveryAyah identiques) ; la base de l'appli contient maintenant les 4 (table `minutage_verset`). Al-Husary passe en 64 kb/s, le fichier qui correspond au minutage.
+- Testé sur l'émulateur : téléchargement du pack Mots depuis GitHub, jeu Écoute, récitation avec le verset et le mot récités surlignés, position de lecture retenue.
+- Finitions : curseur du rythme continu, le mot récité se joue au dos des cartes et à la présentation, récitation écran éteint, tailles des packs à jour.
+- `docs/choix-a-valider.md` : ne garde que 4 choix qui demandent ton avis, plus 3 choses à faire (écouter, envoyer un message). Les choix de la phase 1 sont archivés dans le cahier des charges (annexe F).
+- Message de demande d'autorisation pour Mu'alim al-Qur'an : `docs/messages/mualim-alquran.md` (leur site est « all rights reserved » : rien n'est utilisé avant leur accord).
+
+## 16/12/2026 — Audio : minutage d'Alafasy, packs Mots et Alphabet
+
+- **Nouveau dossier `pipeline/audio/`** (`minutage.py`, `pack_mots.py`, `pack_alphabet.py`, `commun_audio.py`, `README.md`) : préparation de l'audio, relançable. Rien dans `appli/`.
+- **Minutage mot par mot** de Mishary Alafasy depuis l'API publique de quran.com (récitation 7, par verset) : il vaut pour les fichiers EveryAyah `Alafasy_128kbps`, identiques octet pour octet. 99,96 % des mots couverts. Produit `build/audio/minutage_alafasy.json` (et, en réserve, le minutage par sourate).
+- **Pack Mots** : 1 946 extraits sur 1 956 mots (les 10 pronoms collés n'ont pas d'extrait), 25 Mo, découpés dans 2 698 versets téléchargés dans `sources/audio/alafasy/versets/` (0,9 Go). Listes à écouter : `build/audio/mots_douteux.csv`.
+- **Pack Alphabet** : 84 sons d'une même voix, choisis automatiquement parmi les ~8 900 prises du dataset Hugging Face (AFL-3.0), 0,5 Mo. À valider à l'oreille : `build/audio/alphabet_selection.csv`.
+- **Mu'alim al-Qur'an** : leurs conditions disent « All rights reserved » ; fichiers seulement listés, rien téléchargé.
+- Rapport complet : `build/audio/RAPPORT.md`. Le seul choix qui demande un avis (minutage de quran.com) est dans `docs/choix-a-valider.md` ; les autres choix techniques sont expliqués dans le rapport.
+
 ## 16/12/2026 — Relecture du code et corrections
 
 Une relecture indépendante (assistant sans mon contexte) a relevé 20 problèmes ; tous corrigés :

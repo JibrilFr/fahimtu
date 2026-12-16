@@ -107,7 +107,7 @@ fun EcranTelechargements() {
                     val cleTout = "rec:${r.name}:tout"
                     Ligne(
                         "Toute la récitation",
-                        "${telechargees.size} / 114 sourates sur le téléphone · environ ${if (r.dossier.contains("192")) "1 Go" else "700 Mo"} en tout",
+                        "${telechargees.size} / 114 sourates sur le téléphone · environ ${when { r.dossier.contains("192") -> "1 Go"; r.dossier.contains("64") -> "350 Mo"; else -> "700 Mo" }} en tout",
                         Icons.Outlined.LibraryMusic,
                     ) {
                         if (etats[cleTout]?.enCours == true || etats.keys.any { it.startsWith("rec:${r.name}:") && etats[it]?.enCours == true }) {

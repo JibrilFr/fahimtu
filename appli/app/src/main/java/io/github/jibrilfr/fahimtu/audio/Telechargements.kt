@@ -273,8 +273,8 @@ class Telechargements(private val context: Context) {
 
         /** Catalogue intégré, si `packs.json` n'est pas joignable. */
         val CATALOGUE_PAR_DEFAUT = listOf(
-            Pack("alphabet", "Alphabet", "Les 28 lettres, avec a, i, ou", 1, "$DEPOT/releases/download/alphabet-v1/pack-alphabet-v1.zip", 1_500_000, null),
-            Pack("mots", "Mots", "Un extrait récité par mot (Alafasy)", 1, "$DEPOT/releases/download/mots-v1/pack-mots-v1.zip", 20_000_000, null),
+            Pack("alphabet", "Alphabet", "Les 28 lettres, avec a, i, ou", 1, "$DEPOT/releases/download/alphabet-v1/pack-alphabet-v1.zip", 494_145, null),
+            Pack("mots", "Mots", "Un extrait récité par mot (Alafasy)", 1, "$DEPOT/releases/download/mots-v1/pack-mots-v1.zip", 25_756_852, null),
         )
 
         fun formaterTaille(octets: Long): String = when {
