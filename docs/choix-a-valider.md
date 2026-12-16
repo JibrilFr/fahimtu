@@ -47,3 +47,28 @@ Les choix de la phase 0 ont été validés le 15/12/2026 : ils sont dans le cahi
 - **Base de mots dans l'APK :** la base du pipeline (23 Mo) est copiée dans l'APK à la construction, puis sur le téléphone au premier lancement (quelques secondes, avec « Préparation des mots… »). L'APK de test pèse 30 Mo. On pourra l'alléger plus tard (sens anglais, notes de traduction inutiles dans l'appli).
 - **Icône provisoire :** un livre ouvert doré sur fond sombre, en attendant l'icône définitive.
 - **Notifications :** l'autorisation n'est demandée que si l'utilisateur accepte le rappel.
+
+## Audio : minutage et packs Mots / Alphabet (16/12/2026)
+
+Détails et chiffres : `build/audio/RAPPORT.md` ; scripts : `pipeline/audio/`.
+
+### 12. Source du minutage mot par mot
+- **Choix :** le minutage **par verset** de l'API publique de quran.com (récitation n° 7, Mishary Alafasy). Il est relatif aux fichiers MP3 d'un verset, et ces fichiers sont **identiques octet pour octet** à ceux d'EveryAyah (`Alafasy_128kbps`), que l'appli utilise déjà (§14). Couverture : 99,96 % des mots. Récitateur par défaut : Alafasy.
+- **Autres options :** le minutage par sourate de quran.com (fichiers d'une sourate sans blanc, `download.quranicaudio.com/qdc/...`), aussi produit en réserve mais moins propre ; les segments de QUL (même origine, mais compte obligatoire) ; its3li (CC0, mais récitateur Al-Luhaidan seulement).
+- Même source possible plus tard pour Husary, Minshawi et Abdul Basit (voir le rapport).
+
+### 13. Le choix de l'extrait de chaque mot (pack Mots)
+- **Choix :** une occurrence où le mot est **seul** (sans morceau collé), de préférence **en fin de verset** ; sinon, on mesure 3 occurrences et on garde celle suivie d'une pause. Les extraits pris au milieu d'un verset (la majorité des mots outils) sont signalés dans `build/audio/mots_douteux.csv` pour une écoute. Les pronoms collés (ـهُ, ـكُمْ…) n'ont pas d'extrait : ils ne se prononcent jamais seuls.
+- **Autre option :** préférer une fin de verset même avec l'article ال collé (ex. « an-nâs » plutôt que « nâs » coupé au milieu d'une phrase).
+
+### 14. Une seule voix pour tout l'alphabet
+- **Choix :** les 84 sons viennent du **même élève** (Masykur), dont les prises sont toutes valides et parmi les meilleures. Une voix qui change à chaque lettre serait déroutante dans le tableau des lettres. `build/audio/alphabet_selection.csv` donne, pour chaque son, 2 autres prises à écouter si une ne plaît pas.
+- **Autre option :** la meilleure prise de chaque son, quelle que soit la voix (`python pipeline/audio/pack_alphabet.py --par-son`).
+- Bon à savoir : « alif » avec une voyelle est en fait la hamza (أَ إِ أُ).
+
+### 15. Mu'alim al-Qur'an : pas utilisé pour l'instant
+- **Constat :** leurs conditions d'utilisation disent « Copyright © Mu'alim Al-Qur'an 2023, All rights reserved ». Le cahier des charges disait « aucune interdiction vue ». On a seulement listé leurs fichiers (`build/audio/mualim_fichiers.csv`), sans les télécharger.
+- **Choix :** leur écrire pour demander l'accord avant de les utiliser (déjà prévu au §14).
+
+### 16. Format des sons
+- **Choix :** MP3 mono 64 kb/s, 44,1 kHz, volume normalisé à -18 LUFS (MP3 plutôt qu'Opus : sûr sur Android 8). Nommage : `mots/{id du mot}.mp3`, `alphabet/{rang de la lettre 01–28}_{a|i|ou}.mp3`.

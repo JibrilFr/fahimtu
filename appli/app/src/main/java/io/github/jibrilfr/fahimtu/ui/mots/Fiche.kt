@@ -329,7 +329,7 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         TexteArabe(f.forme, taille = 22f)
-                        Text("${f.description} · ${f.occurrences}", style = MaterialTheme.typography.labelSmall,
+                        Text("${io.github.jibrilfr.fahimtu.ui.jeux.etiquetteForme(f.description)} · ${f.occurrences}", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

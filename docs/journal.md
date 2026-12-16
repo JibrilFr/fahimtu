@@ -2,6 +2,13 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Phase 5 : les modules Pluriels et Formes des verbes
+
+- Quand un module est activé, **la présentation d'un nouveau mot et le dos des cartes montrent ses formes réellement présentes dans le Coran** : les 2 pluriels les plus fréquents d'un nom, les 3 formes les plus fréquentes d'un verbe, avec une étiquette lisible (« présent, ils », « passé, nous (passif) ») et leur nombre d'occurrences.
+- La fiche (« Formes rencontrées ») utilise les mêmes étiquettes.
+- Les jeux Pluriels et Formes (phase 2) se débloquent avec leur module.
+- Test unitaire des étiquettes.
+
 ## 16/12/2026 — Phases 4 et 6 : l'audio dans l'appli, l'onglet Alphabet
 
 - **Dépôt public des sons créé : [JibrilFr/fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio)** (README, `packs.json` qui liste les packs avec leur taille et leur empreinte). **Pack Alphabet v1 publié** (84 sons, 494 Ko), à valider à l'oreille.
