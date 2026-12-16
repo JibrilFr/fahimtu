@@ -23,6 +23,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -234,9 +235,12 @@ fun FahimtuTheme(palette: Palette, mode: Mode, contenu: @Composable () -> Unit) 
         Palette.EMERAUDE -> if (sombre) NaturesEmeraudeSombre else NaturesEmeraudeClair
         else -> if (sombre) NaturesOrSombre else NaturesOrClair
     }
-    // La barre d'état suit le thème de l'appli, pas celui du téléphone.
+    // La barre d'état suit le thème de l'appli, pas celui du téléphone. On la réapplique aussi après le changement
+    // de configuration que provoque appliquerModeFenetre : sinon, en passant de sombre à clair dans les réglages,
+    // l'heure et la batterie restaient blanches sur fond clair.
     val activite = LocalActivity.current as? ComponentActivity
-    DisposableEffect(activite, sombre) {
+    val uiMode = LocalConfiguration.current.uiMode
+    DisposableEffect(activite, sombre, uiMode) {
         activite?.barresSysteme(sombre)
         onDispose { }
     }

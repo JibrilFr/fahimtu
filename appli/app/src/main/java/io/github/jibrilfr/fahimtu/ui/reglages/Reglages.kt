@@ -226,7 +226,12 @@ fun EcranReglages() {
             // 2. Ce qu'on voit.
             Groupe(titre = "Affichage") {
                 Ligne("Palette", r.palette.libelle, Icons.Rounded.Palette, onClick = { dialogue = "palette" })
-                Ligne("Mode", "Auto : suit le réglage du téléphone", Icons.Rounded.DarkMode, dessous = {
+                val explicationMode = when (r.mode) {
+                    Mode.AUTO -> "Auto : suit le réglage du téléphone"
+                    Mode.CLAIR -> "Toujours clair"
+                    Mode.SOMBRE -> "Toujours sombre"
+                }
+                Ligne("Mode", explicationMode, Icons.Rounded.DarkMode, dessous = {
                     Choix(listOf("Auto", "Clair", "Sombre"), r.mode.ordinal) { i -> modifier { it.copy(mode = Mode.entries[i]) } }
                 })
                 val pctArabe = (r.tailleArabe * 100).roundToInt()
