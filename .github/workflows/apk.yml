@@ -1,0 +1,64 @@
+# Construit l'APK signé de Fahimtu et le publie dans les Releases.
+# Se lance seulement à la main (Actions → « Construire l'APK ») ou quand on pousse une étiquette v1.2.3.
+# Rien n'est publié tant qu'on ne pousse pas d'étiquette.
+#
+# À configurer une fois dans le dépôt (Settings → Secrets and variables → Actions) :
+#   - variable BASE_URL : adresse de la base de mots (fahimtu.sqlite) publiée en Release ;
+#   - secrets FAHIMTU_KEYSTORE_BASE64, FAHIMTU_KEYSTORE_PASSWORD, FAHIMTU_KEY_ALIAS, FAHIMTU_KEY_PASSWORD :
+#     la clé de signature (à sauvegarder aussi ailleurs : sans elle, plus de mise à jour possible).
+name: Construire l'APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      # La base de mots n'est pas dans Git (elle contient des données tierces) : on la récupère, déjà construite.
+      - name: Base de mots
+        run: |
+          mkdir -p build
+          curl -fsSL "${{ vars.BASE_URL }}" -o build/fahimtu.sqlite
+          ls -la build/fahimtu.sqlite
+
+      - name: Clé de signature
+        if: ${{ env.KEYSTORE != '' }}
+        env:
+          KEYSTORE: ${{ secrets.FAHIMTU_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/fahimtu.jks"
+
+      - name: Tests et APK
+        working-directory: appli
+        env:
+          FAHIMTU_KEYSTORE: ${{ secrets.FAHIMTU_KEYSTORE_BASE64 != '' && format('{0}/fahimtu.jks', runner.temp) || '' }}
+          FAHIMTU_KEYSTORE_PASSWORD: ${{ secrets.FAHIMTU_KEYSTORE_PASSWORD }}
+          FAHIMTU_KEY_ALIAS: ${{ secrets.FAHIMTU_KEY_ALIAS }}
+          FAHIMTU_KEY_PASSWORD: ${{ secrets.FAHIMTU_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fahimtu-apk
+          path: appli/app/build/outputs/apk/release/*.apk
+
+      - name: Publier la version
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: appli/app/build/outputs/apk/release/*.apk
+          prerelease: ${{ contains(github.ref_name, '-') }}

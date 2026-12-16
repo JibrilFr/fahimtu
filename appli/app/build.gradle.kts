@@ -46,6 +46,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Clé de signature de publication : fournie par GitHub Actions (variables d'environnement), jamais dans Git.
+    val cle = System.getenv("FAHIMTU_KEYSTORE")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        if (cle != null) create("publication") {
+            storeFile = file(cle)
+            storePassword = System.getenv("FAHIMTU_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("FAHIMTU_KEY_ALIAS")
+            keyPassword = System.getenv("FAHIMTU_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         debug {
             // La version installée depuis le PC cohabite avec la version officielle.
@@ -54,6 +65,7 @@ android {
             manifestPlaceholders["nomAppli"] = "Fahimtu (dev)"
         }
         release {
+            if (cle != null) signingConfig = signingConfigs.getByName("publication")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
