@@ -31,10 +31,23 @@ fun etiquetteForme(description: String): String {
 
 private fun differente(forme: String, mot: Mot) = Recherche.normaliserArabe(forme) != Recherche.normaliserArabe(mot.arabe)
 
+private fun pluriels(base: BaseMots, mot: Mot) =
+    if (mot.categorie != Categorie.NOM) emptyList()
+    else base.formes(mot.id).filter { it.description == "pluriel" && differente(it.forme, mot) }
+
+private fun formesVerbe(base: BaseMots, mot: Mot) =
+    if (mot.categorie != Categorie.VERBE) emptyList() else base.formes(mot.id).filter { differente(it.forme, mot) }
+
+/** Ce mot peut-il servir au jeu Pluriels ? (un nom avec un pluriel différent du singulier) */
+fun aUnPluriel(base: BaseMots, mot: Mot): Boolean = pluriels(base, mot).isNotEmpty()
+
+/** Ce mot peut-il servir au jeu Formes ? (un verbe avec au moins une forme différente de la forme de base) */
+fun aDesFormes(base: BaseMots, mot: Mot): Boolean = formesVerbe(base, mot).isNotEmpty()
+
 /** Pluriels : on montre un pluriel (قُلُوب), on retrouve le sens du mot (cœur). */
 fun questionsPluriels(base: BaseMots, mots: List<Mot>, nombre: Int, hasard: Random): List<Qcm> =
-    mots.filter { it.categorie == Categorie.NOM }.asSequence().mapNotNull { mot ->
-        val pluriels = base.formes(mot.id).filter { it.description == "pluriel" && differente(it.forme, mot) }
+    mots.asSequence().mapNotNull { mot ->
+        val pluriels = pluriels(base, mot)
         if (pluriels.isEmpty()) return@mapNotNull null
         val forme = pluriels[hasard.nextInt(pluriels.size)]
         val leurres = Jeux.leurres(base, mot, hasard)
@@ -42,14 +55,14 @@ fun questionsPluriels(base: BaseMots, mots: List<Mot>, nombre: Int, hasard: Rand
         val choix = (leurres + mot).shuffled(hasard)
         Qcm(
             mot.id, "Ce pluriel vient de quel mot ?", Enonce.Arabe(forme.forme), choix.map { it.sens }, false, choix.indexOf(mot),
-            apres = "${forme.forme} est le pluriel de ${mot.arabe} (${mot.sens}).",
+            apres = "Le mot montré était son pluriel.",
         )
     }.take(nombre).toList()
 
 /** Formes : on montre une forme du verbe (يَقُولُونَ), on retrouve le verbe (dire) et l'indication « présent, ils ». */
 fun questionsFormes(base: BaseMots, mots: List<Mot>, nombre: Int, hasard: Random): List<Qcm> =
-    mots.filter { it.categorie == Categorie.VERBE }.asSequence().mapNotNull { mot ->
-        val formes = base.formes(mot.id).filter { differente(it.forme, mot) }
+    mots.asSequence().mapNotNull { mot ->
+        val formes = formesVerbe(base, mot)
         if (formes.isEmpty()) return@mapNotNull null
         val forme = formes[hasard.nextInt(formes.size)]
         val leurres = Jeux.leurres(base, mot, hasard)
@@ -57,6 +70,6 @@ fun questionsFormes(base: BaseMots, mots: List<Mot>, nombre: Int, hasard: Random
         val choix = (leurres + mot).shuffled(hasard)
         Qcm(
             mot.id, "De quel verbe est-ce une forme ?", Enonce.Arabe(forme.forme), choix.map { it.sens }, false, choix.indexOf(mot),
-            apres = "${forme.forme} : ${mot.arabe} (${mot.sens}), ${etiquetteForme(forme.description)}.",
+            apres = "La forme montrée : ${etiquetteForme(forme.description)}.",
         )
     }.take(nombre).toList()

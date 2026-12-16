@@ -1,11 +1,12 @@
 package io.github.jibrilfr.fahimtu.ui.jeux
 
+import android.os.SystemClock
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,25 +17,36 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,40 +56,69 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.jibrilfr.fahimtu.donnees.Mot
+import io.github.jibrilfr.fahimtu.revision.Carte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
+import io.github.jibrilfr.fahimtu.ui.composants.EtatSon
+import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
+import io.github.jibrilfr.fahimtu.ui.composants.etatSon
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import kotlinx.coroutines.delay
 import kotlin.random.Random
 
-/** Une partie, du premier coup à l'écran de fin (score, mots ratés, Rejouer). */
+/**
+ * Une partie, du premier coup à l'écran de fin (score, mots ratés, Rejouer).
+ * Chaque réponse est enregistrée tout de suite ([noter]) : quitter en cours de route ne fait rien perdre.
+ */
 @Composable
 fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
     val ctx = LocalContexte.current
     val context = LocalContext.current
     var numeroPartie by remember { mutableIntStateOf(0) }
     var fin by remember { mutableStateOf<FinPartie?>(null) }
-    var record by remember { mutableStateOf(false) }
+    var record by remember { mutableStateOf<Record?>(null) }
+    var confirmer by remember { mutableStateOf(false) }
+    // Les cartes avant la partie : pour savoir quels mots ratés reviendront vraiment plus tôt en révision.
+    val avant = remember(numeroPartie) { ctx.progression.cartes.value }
+    val reponses = remember(numeroPartie) { mutableStateListOf<Resultat>() }
+
+    // Quitter : si des réponses ont déjà été données, on demande d'abord.
+    val quitter: () -> Unit = { if (reponses.isNotEmpty()) { confirmer = true } else { ctx.nav.fermer() } }
+    BackHandler(enabled = fin == null && ctx.nav.pile.lastOrNull() is Ecran.Jeu) { quitter() }
+    if (confirmer) {
+        AlertDialog(
+            onDismissRequest = { confirmer = false },
+            title = { Text("Arrêter la partie ?") },
+            text = { Text("Tes réponses déjà données sont gardées, mais le score de cette partie ne sera pas compté.") },
+            confirmButton = { TextButton(onClick = { confirmer = false; ctx.nav.fermer() }) { Text("Arrêter") } },
+            dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Continuer à jouer") } },
+        )
+    }
 
     val f = fin
     if (f != null) {
-        FinDePartie(jeu, f, record, rejouer = { fin = null; record = false; numeroPartie++ }, quitter = { ctx.nav.fermer() })
+        FinDePartie(jeu, f, record, avant, rejouer = { fin = null; record = null; numeroPartie++ }, quitter = { ctx.nav.fermer() })
         return
     }
     // Chaque partie tire ses mots au hasard (graine différente à chaque « Rejouer »).
-    val mots = remember(numeroPartie) {
-        SourceMots.mots(source, ctx.base, ctx.progression.cartes.value).shuffled(Random(System.nanoTime()))
-    }
     val hasard = remember(numeroPartie) { Random(System.nanoTime()) }
+    val mots = remember(numeroPartie) { SourceMots.tirage(source, SourceMots.mots(source, ctx.base, avant), hasard) }
+    val noter: (Resultat) -> Unit = { r ->
+        reponses.add(r)
+        Jeux.appliquer(ctx, listOf(r))
+    }
     val terminer: (FinPartie) -> Unit = { resultat ->
-        Jeux.appliquer(ctx, resultat.resultats)
-        record = resultat.valeurRecord?.let { Jeux.proposerRecord(context, jeu, it) } ?: false
+        record = resultat.valeurRecord?.let { Jeux.proposerRecord(context, jeu, it, resultat.tailleRecord) }
         fin = resultat
     }
-    val quitter = { ctx.nav.fermer() }
     when (jeu) {
-        TypeJeu.CARTES -> JeuCartes(mots.take(nombre), terminer, quitter)
+        TypeJeu.CARTES -> JeuCartes(mots.take(nombre), noter, terminer, quitter)
         TypeJeu.QUIZ, TypeJeu.CONTEXTE, TypeJeu.RACINES, TypeJeu.ECOUTE, TypeJeu.PLURIELS, TypeJeu.FORMES -> {
             // Les questions sont tirées une fois par partie (pas à chaque recomposition).
             val questions = remember(numeroPartie) {
@@ -90,102 +131,201 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
                     else -> questionsFormes(ctx.base, mots, nombre, hasard)
                 }
             }
-            JeuQcm(jeu, questions, terminer, quitter)
+            JeuQcm(jeu, questions, noter, terminer, quitter)
         }
-        TypeJeu.PAIRES -> JeuPaires(mots, nombre, terminer, quitter)
-        TypeJeu.SPRINT -> JeuSprint(mots, hasard, terminer, quitter)
+        TypeJeu.PAIRES -> JeuPaires(mots, nombre, confirmer, noter, terminer, quitter)
+        TypeJeu.SPRINT -> JeuSprint(mots, hasard, confirmer, noter, terminer, quitter)
     }
 }
 
-/** Le cadre commun : bouton fermer, avancement, titre du jeu. */
+/**
+ * Un chrono en millisecondes qui ne tourne que quand l'appli est au premier plan et que la partie n'est pas
+ * [enPause] (par exemple pendant « Arrêter la partie ? »).
+ */
+@Composable
+fun rememberChrono(enPause: Boolean): State<Long> {
+    val ecoule = remember { mutableLongStateOf(0L) }
+    val pause by rememberUpdatedState(enPause)
+    val cycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(cycle) {
+        cycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            var dernier = SystemClock.elapsedRealtime()
+            while (true) {
+                delay(100)
+                val t = SystemClock.elapsedRealtime()
+                if (!pause) ecoule.longValue += t - dernier
+                dernier = t
+            }
+        }
+    }
+    return ecoule
+}
+
+/** Le cadre commun : bouton fermer, nom du jeu, avancement, et une info à droite (compteur, chrono). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CadreJeu(titre: String, avancement: Float?, quitter: () -> Unit, droite: String? = null, contenu: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = quitter) { Icon(Icons.Rounded.Close, "Arrêter la partie") }
-            if (avancement != null) {
-                val a by animateFloatAsState(avancement, label = "avancement")
-                LinearWavyProgressIndicator(progress = { a }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-            } else {
-                Spacer(Modifier.weight(1f))
+            Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                Text(titre, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                if (avancement != null) {
+                    val a by animateFloatAsState(avancement, label = "avancement")
+                    LinearWavyProgressIndicator(progress = { a }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                }
             }
-            Text(droite ?: titre, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = 12.dp))
+            if (droite != null) {
+                Text(droite, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 12.dp))
+            }
         }
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), content = contenu)
     }
 }
 
-/** Un choix de réponse : texte français ou mot arabe, coloré une fois la réponse donnée. */
+/** Une partie impossible (pas assez de mots) : on le dit, plutôt qu'un écran vide. */
+@Composable
+fun PartieVide(titre: String, quitter: () -> Unit) {
+    CadreJeu(titre, null, quitter) {
+        Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text("Pas assez de mots pour ce jeu avec ce choix. Choisis d'autres mots dans l'onglet Jeux.",
+                textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
+            Button(onClick = quitter) { Text("Retour aux jeux") }
+        }
+    }
+}
+
+/**
+ * Un choix de réponse : texte français ou mot arabe, coloré une fois la réponse donnée, avec une icône ✓ ou ✗
+ * (la couleur ne suffit pas). [sousTexte] : la phonétique sous un mot arabe ; [fin] : un bouton à droite (le son).
+ */
 @Composable
 fun BoutonChoix(
     texte: String,
     arabe: Boolean,
     etat: EtatChoix,
     modifier: Modifier = Modifier,
+    sousTexte: String? = null,
+    fin: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val succes = LocalCouleurs.current.succes
+    val c = MaterialTheme.colorScheme
     val (fond, bord) = when (etat) {
-        EtatChoix.NEUTRE -> MaterialTheme.colorScheme.surfaceContainerLow to Color.Transparent
-        EtatChoix.BON -> succes.copy(alpha = 0.2f) to succes
-        EtatChoix.FAUX -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.error
-        EtatChoix.ETEINT -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f) to Color.Transparent
+        EtatChoix.NEUTRE -> c.surfaceContainerHigh to Color.Transparent
+        EtatChoix.BON -> succes.copy(alpha = 0.18f) to succes
+        EtatChoix.FAUX -> c.error.copy(alpha = 0.14f) to c.error
+        EtatChoix.ETEINT -> c.surfaceContainerHigh.copy(alpha = 0.5f) to Color.Transparent
     }
-    Box(
-        modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(fond)
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 56.dp).clip(RoundedCornerShape(20.dp)).background(fond)
             .border(2.dp, bord, RoundedCornerShape(20.dp))
             .clickable(enabled = etat == EtatChoix.NEUTRE, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = if (arabe) 6.dp else 16.dp),
-        contentAlignment = if (arabe) Alignment.Center else Alignment.CenterStart,
+            .padding(start = 20.dp, end = if (fin != null) 8.dp else 16.dp, top = if (arabe) 4.dp else 14.dp, bottom = if (arabe) 4.dp else 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (arabe) TexteArabe(texte, taille = 30f) else Text(texte, style = MaterialTheme.typography.bodyLarge)
+        Column(Modifier.weight(1f), horizontalAlignment = if (arabe) Alignment.CenterHorizontally else Alignment.Start) {
+            if (arabe) TexteArabe(texte, taille = 30f, interligne = 1.6f) else Text(texte, style = MaterialTheme.typography.bodyLarge)
+            if (sousTexte != null) {
+                Text(sousTexte, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
+        }
+        when (etat) {
+            EtatChoix.BON -> Icon(Icons.Rounded.CheckCircle, "Bonne réponse", tint = succes, modifier = Modifier.padding(start = 8.dp))
+            EtatChoix.FAUX -> Icon(Icons.Rounded.Cancel, "Ta réponse, fausse", tint = c.error, modifier = Modifier.padding(start = 8.dp))
+            else -> Unit
+        }
+        fin?.invoke()
     }
 }
 
 enum class EtatChoix { NEUTRE, BON, FAUX, ETEINT }
 
+/** Le message sous les choix une fois la réponse donnée : ✓ ou ✗ et une phrase (la couleur ne suffit pas). */
 @Composable
-private fun FinDePartie(jeu: TypeJeu, fin: FinPartie, nouveauRecord: Boolean, rejouer: () -> Unit, quitter: () -> Unit) {
+fun MessageReponse(bon: Boolean, texte: String, modifier: Modifier = Modifier) {
+    val couleur = if (bon) LocalCouleurs.current.succes else MaterialTheme.colorScheme.error
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Icon(if (bon) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = couleur, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(texte, style = MaterialTheme.typography.titleSmall, maxLines = 2)
+    }
+}
+
+@Composable
+private fun FinDePartie(jeu: TypeJeu, fin: FinPartie, record: Record?, avant: Map<Int, Carte>, rejouer: () -> Unit, quitter: () -> Unit) {
     val ctx = LocalContexte.current
     val rates = fin.resultats.filter { !it.reussi }.map { it.motId }.distinct().mapNotNull { ctx.base.mot(it) }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(32.dp))
-        Text(jeu.titre, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(fin.score, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-        if (nouveauRecord) {
-            Text("Nouveau record !", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.tertiary)
-        }
         Spacer(Modifier.height(24.dp))
+        Text(jeu.titre, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(fin.score, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center)
+        if (fin.detail != null) {
+            Text(fin.detail, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        when (record) {
+            Record.NOUVEAU -> Text("Nouveau record !", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.padding(top = 8.dp))
+            Record.PREMIER -> Text("Ton premier record : à battre la prochaine fois !", style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.tertiary, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            null -> Unit
+        }
+        if (rates.isEmpty() && fin.resultats.isNotEmpty()) {
+            Text("Aucune erreur, bravo !", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+        }
+        // Les boutons tout de suite sous le score : pas besoin de faire défiler la liste des mots ratés.
+        Spacer(Modifier.height(24.dp))
+        Button(onClick = rejouer, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Rejouer", style = MaterialTheme.typography.titleMedium) }
+        OutlinedButton(onClick = quitter, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 8.dp)) { Text("Retour aux jeux") }
         if (rates.isNotEmpty()) {
+            Spacer(Modifier.height(24.dp))
             Text("À revoir", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+            // Seuls les mots déjà en révision (ou gardés) reviennent plus tôt ; les autres n'ont pas encore été appris.
+            val enRevision = rates.count { Jeux.revientPlusTot(avant[it.id]) }
             Text(
-                "Ces mots reviendront plus tôt dans ta révision.",
+                when {
+                    enRevision == rates.size && rates.size == 1 -> "Ce mot reviendra plus tôt dans ta révision. Touche-le pour revoir sa fiche."
+                    enRevision == rates.size -> "Ces mots reviendront plus tôt dans ta révision. Touche un mot pour revoir sa fiche."
+                    enRevision == 0 -> "Touche un mot pour revoir sa fiche."
+                    else -> "Ceux que tu as déjà appris reviendront plus tôt dans ta révision. Touche un mot pour revoir sa fiche."
+                },
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             )
             rates.forEach { m -> LigneRate(m) { ctx.nav.ouvrir(Ecran.Fiche(m.id)) } }
-        } else if (fin.resultats.isNotEmpty()) {
-            Text("Aucune erreur, bravo !", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
-        Spacer(Modifier.height(32.dp))
-        Button(onClick = rejouer, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Rejouer", style = MaterialTheme.typography.titleMedium) }
-        TextButton(onClick = quitter, modifier = Modifier.fillMaxWidth()) { Text("Retour aux jeux") }
     }
 }
 
+/** Un mot raté : l'arabe, son sens, sa prononciation et, si le pack est là, son son. */
 @Composable
 private fun LigneRate(m: Mot, onClick: () -> Unit) {
+    val ctx = LocalContexte.current
+    val affichage = LocalAffichage.current
+    val revision by ctx.telechargements.revision.collectAsStateWithLifecycle()
+    val son = remember(m.id, revision) { ctx.etatSon(m.id) == EtatSon.DISPONIBLE }
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 8.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TexteArabe(m.arabe, taille = 26f, couleur = LocalCouleurs.current.nature(m.categorie), modifier = Modifier.width(96.dp))
-        Text(m.sens, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(m.sens, style = MaterialTheme.typography.bodyLarge)
+            if (affichage.phonetique) {
+                Text(if (affichage.phonetiqueAcademique) m.phonetiqueAcad else m.phonetiqueFr,
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (son) {
+            IconButton(onClick = { ctx.jouerMot(m.id) }) {
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Écouter ${m.sens}", tint = MaterialTheme.colorScheme.primary)
+            }
+        }
     }
 }
