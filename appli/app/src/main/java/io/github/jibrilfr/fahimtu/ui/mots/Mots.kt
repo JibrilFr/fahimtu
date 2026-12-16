@@ -75,6 +75,7 @@ import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.accord
 import io.github.jibrilfr.fahimtu.ui.composants.JaugeMaitrise
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
+import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
 import io.github.jibrilfr.fahimtu.ui.composants.PastilleStatut
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
@@ -185,6 +186,9 @@ fun EcranMots() {
         }
     }
 
+    // La pastille de l'onglet Mots compte les mots gardés pas encore regardés : les voir la remet à zéro.
+    LaunchedEffect(selection) { if (selection == Selection.MOTS_GARDES) ctx.motsGardesVus() }
+
     // ------------------------------------------------------------ la liste, calculée en arrière-plan
     val criteres = Criteres(requete.trim(), selection, statut, categorie, theme, tri)
     var liste by remember {
@@ -227,7 +231,7 @@ fun EcranMots() {
         LazyColumn(
             Modifier.fillMaxSize(),
             state = etatListe,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 128.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalMargeBas.current),
         ) {
             if (requete.isBlank()) {
                 item(key = "selection") {
