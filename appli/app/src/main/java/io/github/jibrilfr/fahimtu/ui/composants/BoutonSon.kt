@@ -83,9 +83,12 @@ fun BoutonSon(motId: Int, modifier: Modifier = Modifier, texte: Boolean = false,
     }
 }
 
-/** La prononciation d'un mot (si elle est affichée) avec son bouton son à côté. */
+/**
+ * La prononciation d'un mot (si elle est affichée) avec son bouton son à côté.
+ * [son] faux : la prononciation seule (la fiche d'un mot met le bouton son dans sa rangée d'actions).
+ */
 @Composable
-fun Prononciation(mot: Mot, modifier: Modifier = Modifier, auto: Boolean = false) {
+fun Prononciation(mot: Mot, modifier: Modifier = Modifier, auto: Boolean = false, son: Boolean = true) {
     val affichage = LocalAffichage.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (affichage.phonetique) {
@@ -95,6 +98,6 @@ fun Prononciation(mot: Mot, modifier: Modifier = Modifier, auto: Boolean = false
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        BoutonSon(mot.id, auto = auto, taille = 36.dp)
+        if (son) BoutonSon(mot.id, auto = auto, taille = 36.dp)
     }
 }

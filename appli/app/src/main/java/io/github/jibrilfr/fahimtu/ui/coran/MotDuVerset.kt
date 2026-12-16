@@ -19,13 +19,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -35,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -44,7 +43,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.audio.EcouteMot
 import io.github.jibrilfr.fahimtu.audio.Lecteur
 import io.github.jibrilfr.fahimtu.donnees.MotCoran
@@ -71,7 +69,6 @@ private class MotEtVoisins(val mot: MotCoran, val tous: List<MotCoran>, val dern
 @Composable
 fun BlocMotDuVerset(ref: Reference) {
     val ctx = LocalContexte.current
-    val cartes by ctx.progression.cartes.collectAsStateWithLifecycle()
     val donnees by produceState<MotEtVoisins?>(null, ref) {
         value = withContext(Dispatchers.IO) {
             val versets = ctx.base.motsDeSourate(ref.sourate)
@@ -89,7 +86,6 @@ fun BlocMotDuVerset(ref: Reference) {
     val affichage = LocalAffichage.current
     val c = MaterialTheme.colorScheme
     val parCle = remember(ctx.base) { ctx.base.morceaux.associateBy { it.cle } }
-    val garde = cartes[mot.motId]?.garde == true
     val index = tous.indexOf(mot)
     val portee = rememberCoroutineScope()
 
@@ -140,18 +136,14 @@ fun BlocMotDuVerset(ref: Reference) {
             "Sourate ${ref.sourate}, verset ${ref.verset} · mot ${ref.position}",
             style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
         )
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val repere = io.github.jibrilfr.fahimtu.ui.composants.rememberRepere()
-            FilledTonalButton(onClick = { ctx.garder(mot.motId, repere.centre) }) {
-                io.github.jibrilfr.fahimtu.ui.composants.IconeGarder(garde, null, Modifier.size(18.dp), repere = repere)
-                Spacer(Modifier.width(6.dp)); Text(if (garde) "Gardé" else "Garder")
-            }
-            // On entend le mot exactement comme dans le verset, découpé dans la récitation.
-            // Le son de la forme de base reste plus bas, à côté de sa prononciation.
-            Row(
-                Modifier.clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f))
-                    .clickable(onClickLabel = "Écouter ce mot dans le verset") {
+        // Garder, Je le connais déjà, Écouter : la même rangée, dans le même ordre, que dans la fiche ouverte depuis
+        // la liste des mots. Ici, le bouton son fait entendre le mot exactement comme dans le verset (découpé dans la
+        // récitation) ; le son de la forme de base reste plus bas, à côté de sa prononciation.
+        io.github.jibrilfr.fahimtu.ui.mots.ActionsFiche(mot.motId, Modifier.padding(top = 12.dp)) {
+            Box(
+                Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
+                    .background(c.primaryContainer.copy(alpha = 0.7f))
+                    .clickable(role = Role.Button) {
                         portee.launch {
                             when (ctx.lecteur.jouerMotDuVerset(mot.reference, ctx.reglages.valeur.recitateur)) {
                                 EcouteMot.LANCEE -> Unit
@@ -162,13 +154,11 @@ fun BlocMotDuVerset(ref: Reference) {
                                 }
                             }
                         }
-                    }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    },
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Écouter ici", color = c.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Écouter ce mot dans le verset", tint = c.onPrimaryContainer,
+                    modifier = Modifier.size(22.dp))
             }
         }
     }
