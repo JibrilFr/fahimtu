@@ -9,17 +9,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.outlined.Abc
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Translate
 
 enum class Onglet(val libelle: String, val icone: ImageVector) {
     ACCUEIL("Accueil", Icons.Outlined.Home),
-    JEUX("Jeux", Icons.Outlined.Extension),
+    JEUX("Jeux", Icons.Outlined.SportsEsports),
     MOTS("Mots", Icons.Outlined.MenuBook),
     CORAN("Coran", Icons.Outlined.AutoStories),
-    ALPHABET("Alphabet", Icons.Outlined.Translate),
+    ALPHABET("Alphabet", Icons.Outlined.Abc),
 }
 
 enum class TypeSeance { TOUT, REVISER, APPRENDRE }

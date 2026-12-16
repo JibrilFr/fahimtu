@@ -74,7 +74,7 @@ fun Contexte.sonSyllabe(l: Lettre, v: Voyelle): File? =
 /** Joue la syllabe ; sans pack, propose de le télécharger. */
 fun Contexte.jouerSyllabe(l: Lettre, v: Voyelle) {
     val f = sonSyllabe(l, v)
-    if (f != null) lecteur.jouerFichier(f) else message("Télécharge le pack son « Alphabet » dans Réglages → Téléchargements")
+    if (f != null) lecteur.jouerFichier(f) else message("Télécharge le pack son « Alphabet » dans Réglages → Sons hors ligne")
 }
 
 /** Onglet Alphabet (cahier des charges, §10) : « Leçons » · « Toutes les lettres ». */
@@ -176,13 +176,13 @@ private fun CaseLettre(l: Lettre) {
     )
     run {
         Column(
-            Modifier.aspectRatio(0.82f).clip(RoundedCornerShape(20.dp)).background(fond)
+            Modifier.aspectRatio(0.8f).clip(RoundedCornerShape(20.dp)).background(fond)
                 .clickable { allumee = true; ctx.jouerSyllabe(l, voyelleGrille) }.padding(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            TexteArabe(if (voyelleGrille == Voyelle.A && !allumee) l.arabe else l.syllabe(voyelleGrille), taille = 34f)
-            Text(l.nom, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TexteArabe(if (voyelleGrille == Voyelle.A && !allumee) l.arabe else l.syllabe(voyelleGrille), taille = 30f, interligne = 1.45f)
+            Text(l.nom, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }

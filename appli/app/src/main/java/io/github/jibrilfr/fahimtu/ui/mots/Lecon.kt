@@ -31,6 +31,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +75,13 @@ fun EcranLeconPetitsMots() {
     val parCle = ctx.base.morceaux.associateBy { it.cle }
     val pronoms = ctx.base.mots.filter { it.leconPetitsMots }
     val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
+    var exercices by remember { mutableStateOf(false) }
+    if (exercices) {
+        ExercicesPetitsMots(prefixes.mapNotNull { parCle[it] } + suffixes.mapNotNull { parCle[it] }) {
+            ctx.progression.marquerLecon(LECON_PETITS_MOTS); ctx.message("Leçon terminée"); ctx.nav.fermer()
+        }
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         BarreTitre("Les petits mots collés") { ctx.nav.fermer() }
@@ -106,14 +117,14 @@ fun EcranLeconPetitsMots() {
                 }
             }
         }
-        if (LECON_PETITS_MOTS !in lecons) {
+        run {
             Button(
-                onClick = { ctx.progression.marquerLecon(LECON_PETITS_MOTS); ctx.nav.fermer() },
+                onClick = { exercices = true },
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .padding(bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 12.dp)
                     .heightIn(min = 56.dp),
-            ) { Text("J'ai compris", style = MaterialTheme.typography.titleMedium) }
+            ) { Text(if (LECON_PETITS_MOTS in lecons) "Refaire les exercices" else "J'ai compris : 5 questions", style = MaterialTheme.typography.titleMedium) }
         }
     }
 }
@@ -149,8 +160,57 @@ fun EcranVersets(motId: Int) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             // Un verset où le mot apparaît deux fois n'est montré qu'une fois (première place surlignée).
-            items(refs.distinctBy { it.sourate to it.verset }, key = { "${it.sourate}:${it.verset}" }) { ref -> BlocVerset(ref) }
+            items(refs.distinctBy { it.sourate to it.verset }, key = { "${it.sourate}:${it.verset}" }) { ref -> BlocVerset(ref, ouvrable = true) }
             item { Spacer(Modifier.height(8.dp)) }
+        }
+    }
+}
+
+/** 5 questions : un petit mot collé, que veut-il dire ? */
+@Composable
+private fun ExercicesPetitsMots(morceaux: List<Morceau>, terminer: () -> Unit) {
+    val ctx = LocalContexte.current
+    val questions = remember {
+        val h = kotlin.random.Random(System.nanoTime())
+        morceaux.shuffled(h).take(5).map { m ->
+            val choix = (morceaux.filter { it.nom != m.nom }.shuffled(h).take(3) + m).shuffled(h)
+            m to choix
+        }
+    }
+    var index by remember { mutableIntStateOf(0) }
+    var choisi by remember { mutableStateOf<Int?>(null) }
+    var justes by remember { mutableIntStateOf(0) }
+    if (index >= questions.size) {
+        io.github.jibrilfr.fahimtu.ui.jeux.CadreJeu("Les petits mots collés", 1f, { ctx.nav.fermer() }) {
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text("$justes / ${questions.size}", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Leçon terminée", style = MaterialTheme.typography.titleLarge)
+            }
+            Button(onClick = terminer, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) { Text("Continuer") }
+        }
+        return
+    }
+    val (bon, choix) = questions[index]
+    io.github.jibrilfr.fahimtu.ui.jeux.CadreJeu("Les petits mots collés", index / questions.size.toFloat(), { ctx.nav.fermer() },
+        droite = "${index + 1} / ${questions.size}") {
+        Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(16.dp))
+            TexteArabe(bon.arabe ?: "", taille = 56f)
+            Text("Que veut dire ce petit mot collé ?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp))
+            choix.forEachIndexed { i, m ->
+                val etat = when {
+                    choisi == null -> io.github.jibrilfr.fahimtu.ui.jeux.EtatChoix.NEUTRE
+                    m == bon -> io.github.jibrilfr.fahimtu.ui.jeux.EtatChoix.BON
+                    i == choisi -> io.github.jibrilfr.fahimtu.ui.jeux.EtatChoix.FAUX
+                    else -> io.github.jibrilfr.fahimtu.ui.jeux.EtatChoix.ETEINT
+                }
+                io.github.jibrilfr.fahimtu.ui.jeux.BoutonChoix(m.nom, false, etat) { choisi = i; if (m == bon) justes++ }
+            }
+            if (choisi != null) Text(bon.explication, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+        }
+        if (choisi != null) Button(onClick = { index++; choisi = null }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+            Text("Continuer")
         }
     }
 }

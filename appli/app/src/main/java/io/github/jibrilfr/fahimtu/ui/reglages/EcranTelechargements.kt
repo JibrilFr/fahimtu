@@ -1,6 +1,15 @@
 package io.github.jibrilfr.fahimtu.ui.reglages
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +58,7 @@ import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.Groupe
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 
-/** Réglages → Téléchargements (cahier des charges, §11) : les packs de sons et la récitation hors ligne. */
+/** Réglages → Sons hors ligne (cahier des charges, §11) : les packs de sons et la récitation hors ligne. */
 @Composable
 fun EcranTelechargements() {
     val ctx = LocalContexte.current
@@ -59,6 +68,8 @@ fun EcranTelechargements() {
     val etats by t.etats.collectAsStateWithLifecycle()
     val revision by t.revision.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { t.actualiserCatalogue() }
+    var toutes by remember { mutableStateOf(false) }
+    var choixRecitateur by remember { mutableStateOf(false) }
     val r = reglages.recitateur
     val sourates = ctx.base.sourates
     // Vérifier ~6 000 fichiers prend du temps : hors du fil principal.
@@ -73,9 +84,40 @@ fun EcranTelechargements() {
         else action()
     }
 
+    if (choixRecitateur) {
+        AlertDialog(
+            onDismissRequest = { choixRecitateur = false },
+            title = { Text("Récitateur") },
+            text = {
+                Column {
+                    io.github.jibrilfr.fahimtu.audio.Recitateur.entries.forEach { rec ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .selectable(rec == r, role = Role.RadioButton) {
+                                    ctx.reglages.modifier { it.copy(recitateur = rec) }; choixRecitateur = false
+                                }.padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(rec == r, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
+                            Text(rec.libelle)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choixRecitateur = false }) { Text("Fermer") } },
+        )
+    }
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Téléchargements") { ctx.nav.fermer() }
-        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        BarreTitre("Sons hors ligne") { ctx.nav.fermer() }
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Groupe(titre = "Options") {
+                    Ligne("Wi-Fi uniquement", "Ne télécharge pas avec les données mobiles", Icons.Outlined.Wifi) {
+                        Switch(reglages.wifiSeulement, { v -> ctx.reglages.modifier { it.copy(wifiSeulement = v) } })
+                    }
+                    Ligne("Espace utilisé", Telechargements.formaterTaille(espace), Icons.Outlined.CheckCircle)
+                }
+            }
             item {
                 Groupe(titre = "Packs de sons") {
                     catalogue.forEach { p ->
@@ -103,7 +145,8 @@ fun EcranTelechargements() {
                 }
             }
             item {
-                Groupe(titre = "Récitation : ${r.libelle}") {
+                Groupe(titre = "Récitation du Coran") {
+                    Ligne("Récitateur", r.libelle, Icons.Outlined.RecordVoiceOver, onClick = { choixRecitateur = true })
                     val cleTout = "rec:${r.name}:tout"
                     Ligne(
                         "Toute la récitation",
@@ -120,13 +163,13 @@ fun EcranTelechargements() {
                         }
                     }
                     Text(
-                        "Sans téléchargement, la récitation passe par Internet. Le récitateur se change dans les Réglages.",
+                        "Sans téléchargement, la récitation passe par Internet.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     )
                 }
             }
-            items(sourates, key = { it.numero }) { s ->
+            items(if (toutes) sourates else sourates.take(3), key = { it.numero }) { s ->
                 val e = etats[t.cleRecitation(r, s.numero)]
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
@@ -144,12 +187,9 @@ fun EcranTelechargements() {
                     )
                 }
             }
-            item {
-                Groupe(titre = "Options") {
-                    Ligne("Wi-Fi uniquement", "Ne télécharge pas avec les données mobiles", Icons.Outlined.Wifi) {
-                        Switch(reglages.wifiSeulement, { v -> ctx.reglages.modifier { it.copy(wifiSeulement = v) } })
-                    }
-                    Ligne("Espace utilisé", Telechargements.formaterTaille(espace), Icons.Outlined.CheckCircle)
+            if (!toutes) item {
+                TextButton(onClick = { toutes = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Afficher les 114 sourates (${telechargees.size} téléchargées)")
                 }
             }
         }
