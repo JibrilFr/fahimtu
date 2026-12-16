@@ -1,14 +1,22 @@
 package io.github.jibrilfr.fahimtu.ui
 
+import androidx.activity.BackEventCompat
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,8 +58,11 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +72,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
@@ -74,6 +86,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.FahimtuApp
@@ -103,6 +118,7 @@ import io.github.jibrilfr.fahimtu.ui.theme.FahimtuTheme
 import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 
 /** Remonte la page d'un onglet quand on touche cet onglet alors qu'on y est déjà (pas à l'arrivée sur l'onglet). */
@@ -123,6 +139,8 @@ class Contexte(
     val nav: Navigateur,
     private val snackbar: SnackbarHostState,
     private val scope: CoroutineScope,
+    /** Une sourate était ouverte quand Android a fermé l'appli en arrière-plan : on la rouvre. */
+    sourateOuverteDepart: Boolean = false,
 ) {
     val progression get() = app.progression
     val reglages get() = app.reglages
@@ -271,7 +289,7 @@ class Contexte(
         private set
 
     /** L'onglet Coran montre la liste des sourates ; une sourate s'ouvre par-dessus, avec une flèche de retour. */
-    var sourateOuverte by mutableStateOf(false)
+    var sourateOuverte by mutableStateOf(sourateOuverteDepart)
         private set
 
     fun fermerSourate() { sourateOuverte = false }
@@ -348,10 +366,13 @@ private fun EchecPreparation(reessayer: () -> Unit) {
 
 @Composable
 private fun Principal(app: FahimtuApp, base: BaseMots) {
-    val nav = remember { Navigateur() }
+    // L'onglet et les écrans ouverts sont retenus : si Android ferme l'appli en arrière-plan, on revient au même endroit.
+    val nav = rememberSaveable(saver = Navigateur.Saver) { Navigateur() }
+    var sourateSauvee by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val contexte = remember(base) { Contexte(app, base, nav, snackbar, scope) }
+    val contexte = remember(base) { Contexte(app, base, nav, snackbar, scope, sourateSauvee) }
+    LaunchedEffect(contexte) { snapshotFlow { contexte.sourateOuverte }.collect { sourateSauvee = it } }
     val haze = rememberHazeState()
     val reglages by app.reglages.reglages.collectAsStateWithLifecycle()
     val onglets = Onglet.entries.filter { it != Onglet.ALPHABET || reglages.ongletAlphabet }
@@ -366,8 +387,10 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     // Pastille de l'onglet Mots : les mots gardés pas encore regardés. Ouvrir l'onglet Mots la remet à zéro.
     val cartes by app.progression.cartes.collectAsStateWithLifecycle()
     val gardesNonVus = remember(cartes, contexte.gardesVusJusqua) { contexte.nbGardesNonVus(cartes) }
+    // Le retour le moins prioritaire : d'un onglet vers l'Accueil (dans le Coran, d'abord de la sourate à la liste).
+    // Les écrans ouverts ont chacun leur propre retour, plus prioritaire (voir PleinEcran et la fiche) ; et un écran
+    // qui intercepte le retour (« Arrêter la séance ? », menu de l'Alphabet…) passe encore devant.
     BackHandler(enabled = nav.pile.isNotEmpty() || nav.onglet != Onglet.ACCUEIL) {
-        // Dans le Coran, le retour ramène d'abord de la sourate à la liste des sourates.
         if (nav.pile.isEmpty() && nav.onglet == Onglet.CORAN && contexte.sourateOuverte) contexte.fermerSourate() else nav.retour()
     }
 
@@ -378,14 +401,18 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     val lecture by contexte.lecteur.etat.collectAsStateWithLifecycle()
     val navBas = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val dessus = nav.pile.lastOrNull()
-    // La barre de lecture reste visible et utilisable au-dessus d'une fiche ; les écrans plein écran la cachent.
-    val lectureVisible = lecture != null && (dessus == null || dessus is Ecran.Fiche)
+    // La barre de lecture reste visible et utilisable au-dessus d'une fiche ; les écrans plein écran la cachent
+    // (et elle attend qu'un écran qu'on ferme ait fini de s'effacer, au lieu d'apparaître net par-dessus).
+    val lectureVisible = lecture != null && (dessus == null || dessus is Ecran.Fiche) && nav.sortants.isEmpty()
     val basBarre = navBas + 12.dp
     // La barre de lecture garde toujours la même place, juste au-dessus de la barre des onglets.
     val basLecture = basBarre + hauteurBarre + 8.dp
     val hautDesBarres = if (lecture != null) basLecture + hauteurLecture + 8.dp else basLecture
-    // Les listes laissent cette place en bas pour ne pas finir sous les barres.
-    val margeBas = hautDesBarres + 16.dp
+    // Zone protégée autour de la barre des onglets : sous la barre jusqu'au bas de l'écran, et une marge d'une
+    // demi-barre au-dessus, sur toute la largeur. Un toucher là ne va jamais au contenu de derrière.
+    val hautZoneProtegee = basBarre + hauteurBarre * 1.5f
+    // Les listes laissent cette place en bas pour ne pas finir sous les barres (ni dans la zone protégée).
+    val margeBas = maxOf(hautDesBarres + 16.dp, hautZoneProtegee + 8.dp)
     // Les messages se posent juste au-dessus des barres visibles, jamais dessus.
     val basMessage = when {
         dessus == null -> hautDesBarres
@@ -410,7 +437,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             Box(Modifier.fillMaxSize().hazeSource(haze)) {
                 AnimatedContent(
                     targetState = nav.onglet,
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
+                    transitionSpec = { transitionOnglets(initialState, targetState) },
                     label = "onglet",
                 ) { onglet ->
                     etatsOnglets.SaveableStateProvider(onglet.name) {
@@ -425,6 +452,15 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                 }
             }
             VoileHaut()
+
+            if (nav.barreVisible) {
+                // Les touchers ici s'arrêtent (la barre, dessinée par-dessus, reçoit toujours les siens) : en visant un
+                // onglet, on ne touche pas par erreur un mot de la liste qui passe derrière.
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(hautZoneProtegee)
+                        .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
+                )
+            }
 
             BarreFlottante(
                 onglets = onglets,
@@ -447,36 +483,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                     .onSizeChanged { hauteurBarre = with(densite) { it.height.toDp() } },
             )
 
-            // Écrans ouverts par-dessus. Une fiche ouverte depuis une autre (famille de la racine) se pose dessus :
-            // celle d'en dessous reste en place, avec sa position, et réapparaît quand on ferme celle du dessus.
-            nav.pile.forEachIndexed { i, ecran ->
-                val suivante = nav.pile.getOrNull(i + 1)
-                // Une fiche garde son panneau quand on passe au mot suivant du verset.
-                key(i, nav.generation, if (ecran is Ecran.Fiche) "fiche" else ecran) {
-                    when (ecran) {
-                        is Ecran.Fiche -> {
-                            // Seule la première fiche, posée sur les onglets, floute ce qui est derrière.
-                            PanneauFiche(ecran.motId, ecran.depuis, etatFlou = if (i == 0) haze else null,
-                                recouverte = suivante != null, surFermer = { nav.fermer() })
-                        }
-                        else -> PleinEcran {
-                            when (ecran) {
-                                is Ecran.Seance -> EcranSeance(ecran.type)
-                                is Ecran.Versets -> EcranVersets(ecran.motId)
-                                is Ecran.Jeu -> EcranPartie(ecran.jeu, ecran.source, ecran.nombre)
-                                Ecran.Reglages -> EcranReglages()
-                                Ecran.Sourates -> EcranSourates()
-                                Ecran.Telechargements -> io.github.jibrilfr.fahimtu.ui.reglages.EcranTelechargements()
-                                is Ecran.LeconAlphabet -> io.github.jibrilfr.fahimtu.ui.alphabet.EcranLeconAlphabet(ecran.cle)
-                                Ecran.MaProgression -> EcranMaProgression()
-                                Ecran.LeconPetitsMots -> EcranLeconPetitsMots()
-                                Ecran.APropos -> EcranAPropos()
-                                is Ecran.Fiche -> Unit
-                            }
-                        }
-                    }
-                }
-            }
+            EcransOuverts(nav, haze)
 
             // Récitation en cours : la petite barre de lecture, au-dessus des onglets… et au-dessus d'une fiche ouverte.
             if (lectureVisible) {
@@ -494,7 +501,84 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             }
 
             // « Garder » : le mot s'envole vers l'onglet Mots (par-dessus tout, sans bloquer les touchers).
-            contexte.envols.forEach { e -> key(e.id) { AnimationEnvol(contexte, e, origine) } }
+            contexte.envols.forEach { e -> key(e.id) { AnimationEnvol(contexte, e, origine, reglages.nomsOnglets) } }
+        }
+    }
+}
+
+/**
+ * Changement d'onglet : vers un onglet à droite, l'écran actuel glisse un peu vers la gauche en s'effaçant, puis le
+ * nouveau arrive un peu depuis la droite en apparaissant (l'inverse vers la gauche). Les deux fondus s'enchaînent :
+ * le nouvel écran ne commence à apparaître qu'une fois l'ancien effacé, jamais deux textes lisibles l'un sur l'autre.
+ */
+private fun transitionOnglets(depart: Onglet, arrivee: Onglet): ContentTransform {
+    val sens = if (arrivee.ordinal > depart.ordinal) 1 else -1
+    val glisse = tween<IntOffset>(DUREE_ONGLET, easing = FastOutSlowInEasing)
+    val entree = slideInHorizontally(glisse) { sens * (it * DECALAGE_ONGLET).roundToInt() } +
+        fadeIn(tween(DUREE_ONGLET - FONDU_SORTIE_ONGLET, delayMillis = FONDU_SORTIE_ONGLET, easing = LinearOutSlowInEasing))
+    val sortie = slideOutHorizontally(glisse) { -sens * (it * DECALAGE_ONGLET).roundToInt() } +
+        fadeOut(tween(FONDU_SORTIE_ONGLET, easing = FastOutLinearInEasing))
+    return entree togetherWith sortie
+}
+
+private const val DUREE_ONGLET = 300
+private const val FONDU_SORTIE_ONGLET = 100
+/** Le petit décalage du changement d'onglet, en part de la largeur de l'écran. */
+private const val DECALAGE_ONGLET = 0.12f
+
+/** Une ligne de la pile à dessiner : un écran ouvert, ou un écran fermé qui finit de s'effacer ([sortant]). */
+private class Affiche(val entree: Entree, val index: Int, val sortant: Sortant?)
+
+/**
+ * Les écrans ouverts par-dessus les onglets. Une fiche ouverte depuis une autre (famille de la racine) se pose dessus :
+ * celle d'en dessous reste en place, avec sa position, et réapparaît quand on ferme celle du dessus.
+ *
+ * Un écran plein écran qu'on ferme reste dessiné le temps de son animation de sortie (même composition : rien ne
+ * redémarre) ; pendant ce temps, ses retours sont coupés et il ne reçoit plus les touchers.
+ */
+@Composable
+private fun EcransOuverts(nav: Navigateur, haze: HazeState) {
+    val entrees = nav.entrees
+    val affiches = buildList {
+        entrees.forEachIndexed { i, e -> add(Affiche(e, i, null)) }
+        nav.sortants.forEach { add(Affiche(it.entree, it.index, it)) }
+    }.sortedWith(compareBy<Affiche>({ it.index }, { if (it.sortant != null) 0 else 1 }))
+    affiches.forEach { a ->
+        // Le numéro de l'écran : la fiche garde son panneau quand on passe au mot suivant du verset, et un écran qui
+        // passe de la pile à la sortie garde tout son état.
+        key(a.entree.id) {
+            val sortant = a.sortant != null
+            // Chaque écran a ses propres retours (geste ou bouton), coupés d'un bloc pendant qu'il s'efface.
+            val retours = rememberNavigationEventDispatcherOwner(enabled = !sortant)
+            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides retours) {
+                when (val ecran = a.entree.ecran) {
+                    is Ecran.Fiche -> {
+                        // Seule la première fiche, posée sur les onglets, floute ce qui est derrière.
+                        PanneauFiche(ecran.motId, ecran.depuis, etatFlou = if (a.index == 0) haze else null,
+                            recouverte = entrees.getOrNull(a.index + 1) != null, surFermer = { nav.fermer() })
+                    }
+                    else -> PleinEcran(
+                        auPremierPlan = !sortant && a.index == entrees.lastIndex,
+                        sortant = sortant,
+                        fermer = { nav.fermer() },
+                        finSortie = { a.sortant?.let { nav.sortieTerminee(it) } },
+                    ) {
+                        when (ecran) {
+                            is Ecran.Seance -> EcranSeance(ecran.type)
+                            is Ecran.Versets -> EcranVersets(ecran.motId)
+                            is Ecran.Jeu -> EcranPartie(ecran.jeu, ecran.source, ecran.nombre)
+                            Ecran.Reglages -> EcranReglages()
+                            Ecran.Sourates -> EcranSourates()
+                            Ecran.Telechargements -> io.github.jibrilfr.fahimtu.ui.reglages.EcranTelechargements()
+                            is Ecran.LeconAlphabet -> io.github.jibrilfr.fahimtu.ui.alphabet.EcranLeconAlphabet(ecran.cle)
+                            Ecran.MaProgression -> EcranMaProgression()
+                            Ecran.LeconPetitsMots -> EcranLeconPetitsMots()
+                            Ecran.APropos -> EcranAPropos()
+                            is Ecran.Fiche -> Unit
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -519,11 +603,11 @@ private fun VoileHaut() {
 
 /**
  * Le mot gardé s'envole vers l'onglet Mots, dans une petite étiquette. Si la barre du bas est cachée, une
- * mini-pilule de verre avec l'icône Mots apparaît à la place exacte de l'onglet : le mot y plonge, elle rebondit
- * puis s'efface (environ une seconde). Rien ici ne capte les touchers.
+ * mini-pilule de verre avec l'icône Mots (et son nom, si les noms sont affichés) apparaît à la place exacte de
+ * l'onglet : le mot y plonge, elle rebondit puis s'efface (environ une seconde). Rien ici ne capte les touchers.
  */
 @Composable
-private fun AnimationEnvol(ctx: Contexte, e: Envol, origine: Offset) {
+private fun AnimationEnvol(ctx: Contexte, e: Envol, origine: Offset, avecNoms: Boolean) {
     val cible = ctx.rectOngletMots
     if (cible == null) {
         LaunchedEffect(e.id) { ctx.envols.remove(e) }
@@ -567,7 +651,7 @@ private fun AnimationEnvol(ctx: Contexte, e: Envol, origine: Offset) {
                     .verre(null, CircleShape)
                     .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { IconeOnglet(Onglet.MOTS, MaterialTheme.colorScheme.onPrimaryContainer) }
+            ) { ContenuPiluleMots(avecNoms, couleursCapsule().second) }
         }
         Text(
             e.arabe,
@@ -593,15 +677,62 @@ private fun AnimationEnvol(ctx: Contexte, e: Envol, origine: Offset) {
     }
 }
 
-/** Un écran qui recouvre tout, avec une petite entrée animée. */
+/**
+ * Un écran qui recouvre tout. Il entre en montant un peu et en apparaissant, et sort de la même façon à l'envers
+ * (il redescend un peu en s'effaçant), quelle que soit la façon de le fermer.
+ *
+ * Retour prédictif (Android 14 et plus) : pendant le geste retour, l'écran recule (il rétrécit un peu, s'arrondit
+ * et glisse du côté du geste), ce qui laisse voir ce qu'on va retrouver ; relâcher le ferme, annuler le remet en
+ * place. Ce retour est enregistré avant le contenu : un écran qui intercepte lui-même le retour (« Arrêter la
+ * séance ? », « Arrêter la partie ? »…) passe devant, sans aperçu trompeur.
+ */
 @Composable
-private fun PleinEcran(contenu: @Composable () -> Unit) {
+private fun PleinEcran(
+    auPremierPlan: Boolean,
+    sortant: Boolean,
+    fermer: () -> Unit,
+    finSortie: () -> Unit,
+    contenu: @Composable () -> Unit,
+) {
     val apparition = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { apparition.animateTo(1f, tween(260)) }
+    // Le geste retour en cours, de 0 à 1, et le bord de l'écran d'où il part.
+    val retour = remember { Animatable(0f) }
+    var depuisDroite by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val finSortieActuelle by rememberUpdatedState(finSortie)
+    LaunchedEffect(sortant) {
+        if (sortant) {
+            apparition.animateTo(0f, tween(DUREE_SORTIE, easing = FastOutLinearInEasing))
+            finSortieActuelle()
+        } else {
+            apparition.animateTo(1f, tween(260))
+        }
+    }
+    PredictiveBackHandler(enabled = auPremierPlan) { geste ->
+        try {
+            geste.collect { e ->
+                depuisDroite = e.swipeEdge == BackEventCompat.EDGE_RIGHT
+                retour.snapTo(e.progress)
+            }
+            fermer()
+        } catch (annule: CancellationException) {
+            scope.launch { retour.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) }
+            throw annule
+        }
+    }
     Surface(
         Modifier.fillMaxSize().graphicsLayer {
-            alpha = apparition.value
-            translationY = (1f - apparition.value) * 48.dp.toPx()
+            val a = apparition.value
+            alpha = a
+            translationY = (1f - a) * 48.dp.toPx()
+            val p = retour.value
+            if (p > 0f) {
+                val echelle = 1f - 0.1f * p
+                scaleX = echelle; scaleY = echelle
+                translationX = (if (depuisDroite) -1f else 1f) * p * (size.width / 20f - 8.dp.toPx()).coerceAtLeast(0f)
+                shape = RoundedCornerShape((32f * p).dp)
+                clip = true
+            }
         },
         color = MaterialTheme.colorScheme.background,
     ) {
@@ -610,7 +741,13 @@ private fun PleinEcran(contenu: @Composable () -> Unit) {
             Box(Modifier.fillMaxSize()) {
                 contenu()
                 VoileHaut()
+                // En train de s'effacer : plus aucun toucher n'atteint l'écran (il ne doit plus rien déclencher).
+                if (sortant) {
+                    Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
+                }
             }
         }
     }
 }
+
+private const val DUREE_SORTIE = 220
