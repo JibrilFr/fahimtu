@@ -101,6 +101,7 @@ class Telechargements(private val context: Context) {
                 temporaire.mkdirs()
                 ZipInputStream(zip.inputStream().buffered()).use { z ->
                     while (true) {
+                        coroutineContext.ensureActive()
                         val entree = z.nextEntry ?: break
                         if (entree.isDirectory) continue
                         // Les fichiers sont rangés à plat (nom seul) : on ignore les dossiers du zip.
@@ -109,10 +110,14 @@ class Telechargements(private val context: Context) {
                         cible.outputStream().use { z.copyTo(it) }
                     }
                 }
+                coroutineContext.ensureActive()
                 dossier.deleteRecursively()
                 temporaire.renameTo(dossier)
                 prefs.edit().putInt(pack.id, pack.version).apply()
                 etat(pack.id, null)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                etat(pack.id, null)
+                throw e
             } catch (e: Exception) {
                 etat(pack.id, EtatTelechargement(erreur = "Échec : ${e.message ?: "connexion interrompue"}"))
             } finally {
@@ -151,8 +156,11 @@ class Telechargements(private val context: Context) {
         taches[cle] = portee.launch {
             for ((s, n) in sourates) {
                 coroutineContext.ensureActive()
+                // Une sourate supprimée pendant « tout télécharger » est sautée.
+                if (s in sautees) continue
                 telechargerSourateMaintenant(r, s, n)
             }
+            sautees.clear()
             etat(cle, null)
         }
     }
@@ -169,6 +177,7 @@ class Telechargements(private val context: Context) {
         try {
             for (v in 1..nbVersets) {
                 coroutineContext.ensureActive()
+                if (sourate in sautees) { etat(cle, null); (1..nbVersets).forEach { r.fichier(context, sourate, it).delete() }; return }
                 val f = r.fichier(context, sourate, v)
                 if (!(f.exists() && f.length() > 0)) {
                     f.parentFile?.mkdirs()
@@ -179,6 +188,9 @@ class Telechargements(private val context: Context) {
                 etat(cle, EtatTelechargement(v / nbVersets.toFloat(), true))
             }
             etat(cle, null)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            etat(cle, null)
+            throw e
         } catch (e: Exception) {
             etat(cle, EtatTelechargement(erreur = "Échec : ${e.message ?: "connexion interrompue"}"))
         } finally {
@@ -186,8 +198,12 @@ class Telechargements(private val context: Context) {
         }
     }
 
+    private val sautees = java.util.Collections.synchronizedSet(HashSet<Int>())
+
     fun supprimerSourate(r: Recitateur, sourate: Int, nbVersets: Int) {
         taches[cleRecitation(r, sourate)]?.cancel()
+        if (taches["rec:${r.name}:tout"]?.isActive == true) sautees += sourate
+        etat(cleRecitation(r, sourate), null)
         (1..nbVersets).forEach { r.fichier(context, sourate, it).delete() }
         _revision.value++
     }

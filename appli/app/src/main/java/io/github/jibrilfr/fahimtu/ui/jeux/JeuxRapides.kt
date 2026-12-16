@@ -211,6 +211,7 @@ private fun CasePaire(trouve: Boolean, choisi: Boolean, faux: Boolean, onClick: 
 /** Sprint : 60 secondes de vrai ou faux. Le score (bonnes réponses) est le record. */
 @Composable
 fun JeuSprint(mots: List<Mot>, hasard: Random, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
+    if (mots.isEmpty()) { quitter(); return }
     val ctx = LocalContexte.current
     val duree = 60_000L
     val debut = remember { System.currentTimeMillis() }

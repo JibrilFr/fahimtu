@@ -35,7 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,8 +61,11 @@ fun EcranTelechargements() {
     LaunchedEffect(Unit) { t.actualiserCatalogue() }
     val r = reglages.recitateur
     val sourates = ctx.base.sourates
-    val telechargees = remember(revision, r) { sourates.filter { t.sourateTelechargee(r, it.numero, it.nbVersets) }.map { it.numero }.toSet() }
-    val espace = remember(revision) { t.espaceTotal() }
+    // Vérifier ~6 000 fichiers prend du temps : hors du fil principal.
+    val telechargees by produceState(emptySet<Int>(), revision, r) {
+        value = withContext(Dispatchers.IO) { sourates.filter { t.sourateTelechargee(r, it.numero, it.nbVersets) }.map { it.numero }.toSet() }
+    }
+    val espace by produceState(0L, revision) { value = withContext(Dispatchers.IO) { t.espaceTotal() } }
 
     /** Lance un téléchargement en respectant « Wi-Fi uniquement ». */
     fun siReseauOk(action: () -> Unit) {

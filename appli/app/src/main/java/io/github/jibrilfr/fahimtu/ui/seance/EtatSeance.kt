@@ -14,7 +14,8 @@ import kotlin.random.Random
 
 /** Ce que la séance montre en ce moment. */
 sealed interface Etape {
-    data class Carte(val motId: Int) : Etape
+    /** [passage] : un mot « Pas su » qui revient est une nouvelle carte (elle se présente face cachée). */
+    data class Carte(val motId: Int, val passage: Int = 0) : Etape
     data class Presentation(val motId: Int, val rangDansGroupe: Int, val tailleGroupe: Int) : Etape
     data class Quiz(val question: Question, val numero: Int, val total: Int) : Etape
     data object Fin : Etape
@@ -43,6 +44,9 @@ class EtatSeance(
     private var questions: List<Question> = emptyList()
     private var indexQuestion = 0
     private val reussites = HashMap<Int, Boolean>()
+    private var passages = 0
+    /** Mots ratés aujourd'hui dans cette séance : s'ils sont sus ensuite, ils reviennent quand même demain. */
+    private val ratesAujourdhui = HashSet<Int>()
 
     var etape by mutableStateOf<Etape>(Etape.Fin)
         private set
@@ -74,7 +78,10 @@ class EtatSeance(
 
     fun repondreCarte(su: Boolean) {
         val e = etape as? Etape.Carte ?: return
-        val apres = ctx.progression.carte(e.motId).revisee(su, aujourdhui)
+        var apres = ctx.progression.carte(e.motId).revisee(su, aujourdhui)
+        if (!su) ratesAujourdhui += e.motId
+        // Un mot raté puis su dans la même séance revient le lendemain (cahier des charges, §6).
+        if (su && e.motId in ratesAujourdhui) apres = apres.copy(echeance = aujourdhui + 1)
         ctx.progression.enregistrer(apres)
         ctx.progression.noterReponse(e.motId, if (su) Fsrs.SU else Fsrs.PAS_SU, "carte", aujourdhui)
         fileCartes.removeFirst()
@@ -132,12 +139,8 @@ class EtatSeance(
 
     /** « Encore 5 mots ? » en fin de séance. */
     fun encore(n: Int = 5) {
-        val deja = ctx.progression.cartes.value
-        nouveaux = ctx.base.mots.asSequence().filter { deja[it.id]?.vu != true }.let { reste ->
-            // Ma liste d'abord, puis la fréquence.
-            val l = reste.toList()
-            (l.filter { deja[it.id]?.garde == true }.sortedBy { deja[it.id]?.gardeLe } + l.filter { deja[it.id]?.garde != true })
-        }.take(n).map { it.id }
+        nouveaux = io.github.jibrilfr.fahimtu.revision.Parcours(ctx.base.mots, ctx.base.totalOccurrences, ctx.progression.cartes.value, aujourdhui)
+            .fileNouveaux().take(n).map { it.id }
         nouveauxTotal += nouveaux.size
         avancer()
     }
@@ -146,7 +149,7 @@ class EtatSeance(
 
     private fun avancer() {
         // 1. Les cartes de révision.
-        fileCartes.firstOrNull()?.let { etape = Etape.Carte(it); return }
+        fileCartes.firstOrNull()?.let { etape = Etape.Carte(it, passages++); return }
 
         // 2. Présentation des mots du groupe en cours.
         if (indexPresentation < groupe.size) {

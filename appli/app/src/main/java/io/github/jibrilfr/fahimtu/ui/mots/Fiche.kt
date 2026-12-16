@@ -143,7 +143,7 @@ fun PanneauFiche(motId: Int, depuis: Reference?, etatFlou: HazeState?, surFermer
             if (cible == null) fermer() else scope.launch { decalage.animateTo(cible, ressort) }
         }
         // Glisser vers le bas n'importe où sur la fiche : le contenu remonte d'abord, puis le panneau descend.
-        val defilementImbrique = remember {
+        val defilementImbrique = remember(hauteur, haut, apercu) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                     // Le panneau est descendu et on remonte le doigt : on remonte d'abord le panneau.
@@ -194,7 +194,8 @@ fun PanneauFiche(motId: Int, depuis: Reference?, etatFlou: HazeState?, surFermer
             ) {
                 Box(Modifier.width(40.dp).height(5.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)))
             }
-            ContenuFiche(motId, depuis, Modifier.weight(1f))
+            // Mot suivant du verset : nouveau contenu, défilement remis en haut.
+            androidx.compose.runtime.key(motId, depuis) { ContenuFiche(motId, depuis, Modifier.weight(1f)) }
         }
     }
 }

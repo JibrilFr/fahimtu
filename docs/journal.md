@@ -2,6 +2,20 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Relecture du code et corrections
+
+Une relecture indépendante (assistant sans mon contexte) a relevé 20 problèmes ; tous corrigés :
+- **Grave : importer une progression pouvait faire planter l'appli à chaque lancement** (la taille de l'arabe, 1.0, relue comme un entier). Corrigé, et la lecture du réglage est maintenant tolérante.
+- **Récitation** : plus de double lecture en tapant vite, plus de fausse erreur en touchant le bouton pendant le chargement, plus d'attente sans fin si le verset suivant ne se charge pas ; **bouton Arrêter**, arrêt en changeant de sourate, le son d'un mot met la récitation en pause.
+- **Coran** : la position de lecture était écrasée au retour sur l'onglet (liste créée avant le chargement des versets). Corrigé.
+- **Jeux** : jouer avec « Les mots du palier 80 % » marquait des mots jamais vus comme appris ; seuls les mots de Ma liste comptent maintenant comme première rencontre. Un jeu ne valide plus la journée (le rappel sonnait pas alors que des révisions restaient). Questions tirées une fois par partie ; Sprint protégé contre une liste vide.
+- **Séance** : une carte « Pas su » qui revient se présente face cachée ; un mot raté puis su dans la séance revient le lendemain ; « Encore 5 mots » suit la même file que la séance (leçon des petits mots comprise).
+- **Rappel** : jamais deux fois le même jour, même si l'heure change le soir.
+- **FSRS** : la difficulté revient vers la valeur de référence non bornée (comme les implémentations officielles ; effet minime).
+- **Téléchargements** : annuler n'affiche plus d'erreur ; supprimer une sourate pendant « tout télécharger » la saute vraiment ; supprimer un pack pendant son installation ne le fait plus revenir ; la liste des sourates téléchargées est calculée hors du fil principal.
+- **Rotation de l'écran** (ou changement clair/sombre) : la navigation n'est plus remise à zéro.
+- **Fiche** : au mot suivant du verset, le contenu et le défilement repartent du haut.
+
 ## 16/12/2026 — Phase 7 : publication préparée (rien n'est publié)
 
 - **README** réécrit (ce que fait l'appli, comment la construire) et **CREDITS.md** complété : sons (EveryAyah et les récitateurs, dataset de l'alphabet), minutage de quran.com, police Amiri, Haze, Compose, FSRS.

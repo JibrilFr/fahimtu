@@ -756,6 +756,10 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 | **6 · Alphabet** | Onglet Alphabet, leçons et exercices | Phase 4 (audio) |
 | **7 · Publication** | Finitions, README, crédits, licences, APK sur GitHub | Tout |
 
+### Où on en est (16/12/2026, au matin)
+
+Toutes les phases sont codées, de 0 à 6. La phase 7 est préparée (README, crédits, GitHub Actions) mais **rien n'est publié** : l'appli est en test. Le détail est dans `docs/journal.md`.
+
 ### Décisions pour la phase 1 (16/12/2026)
 
 - **Révision : FSRS.**
@@ -764,6 +768,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - **Traduction affichée sous les versets d'exemple :** Hamidullah, en attendant le choix avec l'ami.
 - **Identifiant de l'appli :** `io.github.jibrilfr.fahimtu` (la convention pour un projet sans nom de domaine, hébergé sur GitHub ; c'est aussi ce qu'attend F-Droid). Version de test : `io.github.jibrilfr.fahimtu.dev`.
 - **APK pour l'ami (GitHub Actions, clé de signature) :** reporté à la phase 7.
+- **Récitateur par défaut : Alafasy** (décidé le 16/12/2026). **Dépôt des sons : `JibrilFr/fahimtu-audio`**, public, créé le 16/12/2026.
 - **GitHub :** une branche et une pull request par étape. Claude fusionne lui-même chaque PR, **sans supprimer la branche**. Les branches inutiles seront supprimées au moment de la publication.
 
 ---
@@ -776,7 +781,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] **Écouter un échantillon** des extraits du pack Mots et les cas douteux.
 - [ ] **Créer les comptes ou fournir l'email** pour les téléchargements qui l'exigent : le Quranic Arabic Corpus demande un email (la version corrigée sur GitHub l'évite) ; QUL demanderait un compte.
 - [ ] **Envoyer les demandes d'autorisation** que Claude rédigera : Mu'alim al-Qur'an et éventuellement QUL / Islamic Network.
-- [ ] Choisir avec l'ami la **traduction par défaut** et le **récitateur par défaut**.
+- [ ] Choisir avec l'ami la **traduction par défaut** (Hamidullah en attendant). Récitateur par défaut : Alafasy (16/12/2026).
 - [x] ~~Trouver le nom de l'app~~ (15/12/2026) : **Fahimtu** (فَهِمْتُ, « j'ai compris »).
 - [ ] Trouver l'**icône** de l'app.
 - [x] ~~Créer une adresse e-mail pour le projet~~ (15/12/2026) : fahimtu.rule960@passmail.com.
@@ -805,9 +810,9 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] Contrôler le **« sens dans ce verset »** (mot à mot QUL) mot par mot, ou décider de ne pas l'afficher (voir `docs/choix-a-valider.md`, n° 10).
 - [ ] Faire relire les **explications des morceaux** (`donnees/morceaux.json`) et les **noms des sourates** (`donnees/sourates.csv`).
 - [x] ~~Fixer la convention phonétique et coder le générateur~~ (15/12/2026) : `pipeline/phonetique.py`, 43 tests.
-- [ ] **Présélectionner les prises** du dataset alphabet et lister les sons à prendre chez Mu'alim.
-- [ ] Choisir le **récitateur du pack Mots** (selon le minutage disponible) et découper les extraits.
-- [ ] **Rédiger les messages** de demande d'autorisation.
+- [x] ~~Présélectionner les prises du dataset alphabet et lister les sons de Mu'alim~~ (16/12/2026 : `build/audio/alphabet_selection.csv`, `build/audio/mualim_fichiers.csv`).
+- [x] ~~Choisir le récitateur du pack Mots et découper les extraits~~ (16/12/2026 : Alafasy, `pipeline/audio/`).
+- [x] ~~Rédiger les messages de demande d'autorisation~~ (16/12/2026 : `docs/messages/mualim-alquran.md`).
 - [x] ~~Affiner la classification des catégories~~ (15/12/2026) : catégorie majoritaire, plus `donnees/categories_corrections.csv`.
 - [x] ~~Faire une maquette visuelle (Accueil, carte, Coran) dans les 3 palettes~~ : faite le 15/12/2026 ([maquette](https://claude.ai/artifact/3JG7bNk81xSokfdEJwvnXP)). Chaque écran a un réglage « mode » (naturel / clair / sombre). Les chiffres affichés sont réels : avec les 100 mots les plus fréquents, on comprend 57 % du Coran et 38 % des mots d'Al-Fâtiha.
 - [ ] Faire la **maquette de la fiche d'un mot** : l'aperçu et la fiche complète en plein écran.
@@ -824,8 +829,8 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 |---|---|---|
 | Qui relit un échantillon des sens ? | Personne / l'ami / quelqu'un qui maîtrise l'arabe | **En suspens** |
 | Traduction du Coran par défaut | Hamidullah / Maach / Montada | À voir avec l'ami. **Hamidullah en attendant** (16/12/2026). |
-| Récitateur par défaut (Coran) | Alafasy, Al-Minshawi, Abdul Basit… | À voir avec l'ami |
-| Récitateur du pack Mots | Al-Luhaidan (minutage CC0) / récitateur couvert par QUL | Selon la qualité des extraits |
+| ~~Récitateur par défaut (Coran)~~ | Alafasy, Al-Minshawi, Abdul Basit… | **Alafasy**, décidé le 16/12/2026 (minutage mot par mot disponible) |
+| ~~Récitateur du pack Mots~~ | Al-Luhaidan (minutage CC0) / récitateur couvert par QUL | **Alafasy**, découpé avec le minutage de quran.com (16/12/2026) |
 | ~~Algorithme de révision~~ | FSRS / SM-2 simplifié | **FSRS**, décidé le 16/12/2026 |
 | Palette par défaut | Or / Émeraude / Couleurs du téléphone (les trois restent au choix dans les réglages) | Or |
 | Police du texte coranique | Amiri Quran (OFL) / KFGQPC (licence à vérifier) | Amiri Quran |
