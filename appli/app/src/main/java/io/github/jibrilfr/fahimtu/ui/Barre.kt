@@ -14,14 +14,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
@@ -30,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
@@ -63,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import io.github.jibrilfr.fahimtu.ui.composants.verre
+import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 
 /**
  * Barre du bas flottante, en pilule de verre dépoli, avec une capsule derrière l'onglet actif (cahier des charges, §12).
@@ -119,12 +118,15 @@ fun BarreFlottante(
     val droite by animateFloatAsState(cible + 1f, if (d != null) colle else if (versDroite) rapide else lent, label = "droite")
     val soulevee by animateFloatAsState(if (d != null) 1f else 0f, spring(stiffness = Spring.StiffnessMedium), label = "soulevee")
     val forme = CircleShape
+    val (fondCapsule, couleurChoisi) = couleursCapsule()
 
     Box(
         modifier
             .widthIn(max = LARGEUR_MAX_ONGLET * n + 12.dp)
             .fillMaxWidth()
-            .verre(etatFlou, forme)
+            // Une teinte plus couvrante que le verre ordinaire : une zone colorée qui passe dessous (bouton, carte)
+            // ne rend plus les icônes non choisies illisibles.
+            .verre(etatFlou, forme, opacite = OPACITE_BARRE)
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), forme)
             .padding(6.dp)
             .pointerInput(onglets, choisi, largeurOnglet) {
@@ -160,10 +162,7 @@ fun BarreFlottante(
                         val e = 1f + 0.08f * soulevee
                         scaleX = e; scaleY = e
                     }
-                    .background(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 1f - 0.35f * soulevee),
-                        forme,
-                    )
+                    .background(fondCapsule.copy(alpha = 1f - 0.35f * soulevee), forme)
             )
         }
         Row(
@@ -173,7 +172,7 @@ fun BarreFlottante(
             onglets.forEach { onglet ->
                 val actif = onglet == choisi
                 val enAvant = if (d != null) onglet == survole else actif
-                val couleur = if (enAvant) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                val couleur = if (enAvant) couleurChoisi else MaterialTheme.colorScheme.onSurfaceVariant
                 // Retour visuel à l'appui : l'onglet s'enfonce un peu (pas d'onde rectangulaire dans la pilule).
                 val interactions = remember { MutableInteractionSource() }
                 val appuye by interactions.collectIsPressedAsState()
@@ -209,27 +208,62 @@ fun BarreFlottante(
                             PastilleChiffre(badgeMots, Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp))
                         }
                     }
-                    if (avecNoms) {
-                        Spacer(Modifier.height(2.dp))
-                        val style = MaterialTheme.typography.labelMedium
-                        BasicText(
-                            onglet.libelle,
-                            style = style.copy(
-                                color = couleur,
-                                fontWeight = if (enAvant) FontWeight.SemiBold else FontWeight.Medium,
-                                textAlign = TextAlign.Center,
-                            ),
-                            maxLines = 1,
-                            softWrap = false,
-                            // Avec une grande police, le nom rapetisse un peu plutôt que de déborder (5 onglets sur 360 dp).
-                            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-                        )
-                    }
+                    if (avecNoms) NomOnglet(onglet, couleur, enAvant)
                 }
             }
         }
     }
 }
+
+/** Le nom sous l'icône d'un onglet. */
+@Composable
+private fun NomOnglet(onglet: Onglet, couleur: Color, enAvant: Boolean) {
+    Spacer(Modifier.height(2.dp))
+    val style = MaterialTheme.typography.labelMedium
+    BasicText(
+        onglet.libelle,
+        style = style.copy(
+            color = couleur,
+            fontWeight = if (enAvant) FontWeight.SemiBold else FontWeight.Medium,
+            textAlign = TextAlign.Center,
+        ),
+        maxLines = 1,
+        softWrap = false,
+        // Avec une grande police, le nom rapetisse un peu plutôt que de déborder (5 onglets sur 360 dp).
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
+}
+
+/**
+ * Le contenu de la mini-pilule de « Garder » (barre du bas cachée) : l'icône Mots, et son nom dessous si les noms
+ * sont affichés, à la même taille et à la même place que dans l'onglet (la pilule a la taille exacte de l'onglet).
+ */
+@Composable
+internal fun ContenuPiluleMots(avecNoms: Boolean, couleur: Color) {
+    Column(
+        Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        IconeOnglet(Onglet.MOTS, couleur, ICONE)
+        if (avecNoms) NomOnglet(Onglet.MOTS, couleur, enAvant = true)
+    }
+}
+
+/**
+ * La capsule de l'onglet choisi et la couleur de son icône. En sombre, le conteneur de l'accent. En clair, le
+ * conteneur seul était trop pâle sur le verre (surtout en Or) : la capsule prend un peu de la couleur principale,
+ * et l'icône est dans la couleur principale, à peine assombrie pour rester lisible sur la capsule (contraste ≥ 4,5:1).
+ */
+@Composable
+internal fun couleursCapsule(): Pair<Color, Color> {
+    val c = MaterialTheme.colorScheme
+    return if (LocalCouleurs.current.sombre) c.primaryContainer to c.onPrimaryContainer
+    else lerp(c.primaryContainer, c.primary, 0.16f) to lerp(c.primary, c.onPrimaryContainer, 0.35f)
+}
+
+/** Opacité de la teinte du verre de la barre (0,48 pour le verre ordinaire). */
+private const val OPACITE_BARRE = 0.72f
 
 private val ICONE = 24.dp
 private val HAUTEUR_AVEC_NOMS = 56.dp
@@ -246,25 +280,4 @@ private fun PastilleChiffre(n: Int, modifier: Modifier) {
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
     ) { Text(texte) }
-}
-
-/** Écran provisoire des onglets qui arrivent aux prochaines étapes. */
-@Composable
-fun EcranBientot(onglet: Onglet, texte: String) {
-    Column(
-        Modifier.fillMaxSize().statusBarsPadding().padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier.size(88.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { Icon(onglet.icone, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
-        Spacer(Modifier.height(24.dp))
-        Text(onglet.libelle, style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(8.dp))
-        Text("Bientôt disponible", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(12.dp))
-        Text(texte, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
