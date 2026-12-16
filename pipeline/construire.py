@@ -290,19 +290,21 @@ def main():
 
     # Minutage mot par mot de la récitation d'Alafasy (préparé par pipeline/audio/minutage.py) :
     # temps relatifs au fichier MP3 de chaque verset. Sert à allumer chaque mot pendant la récitation.
-    fichier_minutage = BUILD / "audio" / "minutage_alafasy.json"
-    if fichier_minutage.exists():
-        print("Minutage de la récitation…")
-        mn = json.loads(fichier_minutage.read_text(encoding="utf-8"))
+    fichiers_minutage = {n: BUILD / "audio" / f"minutage_{n}.json" for n in ("alafasy", "husary", "minshawi", "abdul_basit")}
+    if any(f.exists() for f in fichiers_minutage.values()):
+        print("Minutage des récitations…")
         db.execute("CREATE TABLE minutage_verset (recitateur TEXT, sourate INTEGER, verset INTEGER, debut INTEGER, fin INTEGER, mots TEXT,"
                    " PRIMARY KEY (recitateur, sourate, verset))")
-        db.execute("INSERT INTO meta VALUES ('minutage_url', ?)", (mn.get("url_modele"),))
         lignes_mn = []
-        for so, d in mn["sourates"].items():
-            for i, (debut, fin, mots_v) in enumerate(d["versets"]):
-                # mots : « position,début,fin;… » (compact, lu par l'appli)
-                compact = ";".join(f"{m[0]},{m[1]},{m[2]}" for m in mots_v)
-                lignes_mn.append(("alafasy", int(so), i + 1, debut, fin, compact))
+        for nom, f in fichiers_minutage.items():
+            if not f.exists():
+                continue
+            mn = json.loads(f.read_text(encoding="utf-8"))
+            for so, d in mn["sourates"].items():
+                for i, (debut, fin, mots_v) in enumerate(d["versets"]):
+                    # mots : « position,début,fin;… » (compact, lu par l'appli)
+                    compact = ";".join(f"{m[0]},{m[1]},{m[2]}" for m in mots_v)
+                    lignes_mn.append((nom, int(so), i + 1, debut, fin, compact))
         db.executemany("INSERT INTO minutage_verset VALUES (?, ?, ?, ?, ?, ?)", lignes_mn)
 
     db.executemany("INSERT INTO morceau VALUES (?, ?, ?, ?, ?)",

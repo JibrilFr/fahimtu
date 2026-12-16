@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.SubtitlesOff
@@ -47,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -110,13 +112,21 @@ fun EcranCoran() {
     }
     val compris = remember(sourate, cartes) { pourcentageCompris(ctx.base.lemmesParSourate[sourate], cartes) }
 
+    val v = versets
+    val l = lecture
+    if (v == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+        return
+    }
     // L'appli rouvre là où on s'était arrêté. Index 0 = en-tête ; le verset v est à l'index v.
-    val liste = rememberLazyListState(initialFirstVisibleItemIndex = position.verset.coerceAtLeast(0))
+    // La liste n'est créée qu'une fois les versets chargés (sinon la position serait ramenée au début),
+    // et elle repart à zéro à chaque sourate ou verset demandé (depuis la liste des sourates, par exemple).
+    key(sourate, ctx.demandesCoran) {
+    val liste = rememberLazyListState(initialFirstVisibleItemIndex = position.verset.coerceIn(0, v.size))
     LaunchedEffect(liste, sourate) {
         snapshotFlow { liste.firstVisibleItemIndex }.distinctUntilChanged().collect { i -> ctx.memoriserPositionCoran(sourate, i) }
     }
     // Pendant la récitation, l'écran suit le verset récité.
-    val l = lecture
     LaunchedEffect(l?.verset, l?.sourate) {
         if (l != null && l.sourate == sourate && l.enLecture) {
             val visible = liste.layoutInfo.visibleItemsInfo.map { it.index }
@@ -140,10 +150,7 @@ fun EcranCoran() {
                 traductions = reglages.traductionsVisibles,
             )
         }
-        val v = versets
-        if (v == null) {
-            item { Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { LoadingIndicator() } }
-        } else {
+        run {
             itemsIndexed(v, key = { i, _ -> "$sourate:${i + 1}" }) { i, mots ->
                 Verset(
                     numero = i + 1, mots = mots, traduction = traductions[i + 1].takeIf { reglages.traductionsVisibles },
@@ -152,6 +159,7 @@ fun EcranCoran() {
                 )
             }
         }
+    }
     }
 }
 
@@ -173,6 +181,9 @@ private fun EnTete(
                 Text("${sens ?: ""} · sourate $numero · $nbVersets versets", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (lecture != null) {
+                IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Filled.Stop, "Arrêter la récitation") }
+            }
             IconButton(onClick = { ctx.reglages.modifier { it.copy(traductionsVisibles = !it.traductionsVisibles) } }) {
                 Icon(if (traductions) Icons.Outlined.Subtitles else Icons.Outlined.SubtitlesOff,
                     if (traductions) "Cacher les traductions" else "Afficher les traductions")
@@ -180,7 +191,8 @@ private fun EnTete(
             FilledIconButton(
                 onClick = {
                     when {
-                        lecture == null -> ctx.reciter(numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets)
+                        lecture == null || lecture.erreur != null -> ctx.reciter(numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets)
+                        lecture.chargement -> Unit
                         lecture.enLecture -> ctx.lecteur.pause()
                         else -> ctx.lecteur.reprendre()
                     }

@@ -64,7 +64,9 @@ object Jeux {
             val carte = ctx.progression.carte(id)
             when {
                 // Un mot gardé joué avant d'avoir été appris : le jeu compte comme sa première rencontre.
-                !carte.vu -> ctx.progression.enregistrer(carte.apprise(reussi, aujourdhui))
+                !carte.vu && carte.garde -> ctx.progression.enregistrer(carte.apprise(reussi, aujourdhui))
+                // Un mot jamais vu joué depuis un palier : rien ne change, il reste dans la file des nouveaux mots.
+                !carte.vu -> Unit
                 // Un mot raté revient plus tôt : demain au plus tard.
                 !reussi && !carte.connu -> {
                     val demain = aujourdhui + 1
@@ -73,7 +75,6 @@ object Jeux {
             }
             r.forEach { ctx.progression.noterReponse(id, if (it.reussi) 3 else 1, "jeu", aujourdhui) }
         }
-        if (resultats.isNotEmpty()) ctx.progression.marquerJourActif(aujourdhui)
     }
 
     /** Trois mauvais sens plausibles : même nature, fréquence proche, sens différent. */
