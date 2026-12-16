@@ -104,8 +104,8 @@ fun EcranSeance(type: TypeSeance) {
             Avancement(if (total == 0) 1f else fait / total.toFloat(), Modifier.weight(1f).padding(horizontal = 8.dp))
             Text(
                 when (etat.etape) {
-                    is Etape.Carte -> "Révision"
-                    is Etape.Presentation, is Etape.Quiz -> "Nouveaux mots"
+                    is Etape.Carte -> "Révision ${(etat.cartesFaites + 1).coerceAtMost(etat.totalCartes)} / ${etat.totalCartes}"
+                    is Etape.Presentation, is Etape.Quiz -> "Nouveaux mots ${(etat.nouveauxFaits.toInt() + 1).coerceAtMost(etat.nouveauxTotal)} / ${etat.nouveauxTotal}"
                     Etape.Fin -> ""
                 },
                 style = MaterialTheme.typography.labelLarge,
@@ -212,27 +212,15 @@ private fun BoutonReponse(titre: String, detail: String, fond: Color, texte: Col
 /** Le dos d'une carte, et le cœur de la présentation d'un nouveau mot. */
 @Composable
 private fun ColumnScope.Verso(mot: Mot, enTete: String? = null) {
-    val affichage = LocalAffichage.current
+    val ctx = LocalContexte.current
     Column(
         Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (enTete != null) Text(enTete, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        val ctx = LocalContexte.current
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TexteArabe(mot.arabe, taille = 52f, couleur = LocalCouleurs.current.nature(mot.categorie))
-            // Le mot récité (pack Mots) : il se joue tout seul à l'apparition de la réponse.
-            if (ctx.audioMotsDisponible()) {
-                LaunchedEffect(mot.id) { ctx.jouerMot(mot.id) }
-                IconButton(onClick = { ctx.jouerMot(mot.id) }) {
-                    Icon(Icons.Filled.VolumeUp, "Écouter", tint = MaterialTheme.colorScheme.primary)
-                }
-            }
-        }
-        if (affichage.phonetique) {
-            Text(if (affichage.phonetiqueAcademique) mot.phonetiqueAcad else mot.phonetiqueFr,
-                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        TexteArabe(mot.arabe, taille = 52f, couleur = LocalCouleurs.current.nature(mot.categorie))
+        // La prononciation et le son, qui se joue tout seul quand la réponse apparaît.
+        io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot, auto = true)
         Spacer(Modifier.height(8.dp))
         Text(mot.sens, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Text("${mot.occurrences} fois dans le Coran", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -241,6 +229,8 @@ private fun ColumnScope.Verso(mot: Mot, enTete: String? = null) {
         Reference.lire(mot.exemple)?.let { ref ->
             Spacer(Modifier.height(16.dp))
             BlocVerset(ref, tailleArabe = 20f)
+            // Ouvre le mot dans son verset (fiche en aperçu), sans quitter la séance.
+            TextButton(onClick = { ctx.nav.ouvrir(io.github.jibrilfr.fahimtu.ui.Ecran.Fiche(mot.id, ref)) }) { Text("Voir le mot dans son verset") }
         }
     }
 }
@@ -257,16 +247,17 @@ private fun Presentation(e: Etape.Presentation, etat: EtatSeance) {
             .background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             Verso(mot, enTete = "Nouveau mot · ${e.rangDansGroupe + 1} / ${e.tailleGroupe}")
         }
-        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Pour les mots déjà connus en français, « Je le connais déjà » est mis en avant.
+        // « Suivant » est l'action principale ; « Je le connais » et « Garder » restent discrets
+        // (sauf pour les mots déjà connus en français, où « Je le connais » est mis en avant).
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             if (mot.dejaConnuFr != null) {
-                FilledTonalButton(onClick = { etat.connuPendantPresentation() }, Modifier.weight(1f)) {
-                    Icon(Icons.Outlined.CheckCircle, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Je le connais", maxLines = 1)
+                FilledTonalButton(onClick = { etat.connuPendantPresentation() }) {
+                    Icon(Icons.Outlined.CheckCircle, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Je le connais déjà", maxLines = 1)
                 }
             } else {
-                OutlinedButton(onClick = { etat.connuPendantPresentation() }, Modifier.weight(1f)) { Text("Je le connais", maxLines = 1) }
+                TextButton(onClick = { etat.connuPendantPresentation() }) { Text("Je le connais déjà", maxLines = 1) }
             }
-            OutlinedButton(onClick = { ctx.garder(e.motId) }, Modifier.weight(1f)) {
+            TextButton(onClick = { ctx.garder(e.motId) }) {
                 Icon(if (garde) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp)); Text(if (garde) "Gardé" else "Garder")
             }
@@ -390,8 +381,29 @@ private fun Fin(etat: EtatSeance) {
             Spacer(Modifier.height(24.dp))
         }
 
-        Button(onClick = { etat.encore(5) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text("Encore 5 mots ?", style = MaterialTheme.typography.titleMedium)
+        // Les mots ratés, à revoir : chacun ouvre sa fiche.
+        if (etat.rates.isNotEmpty()) {
+            Text("À revoir", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+            etat.rates.mapNotNull { ctx.base.mot(it) }.forEach { m ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { ctx.nav.ouvrir(io.github.jibrilfr.fahimtu.ui.Ecran.Fiche(m.id)) }
+                        .padding(vertical = 6.dp, horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TexteArabe(m.arabe, taille = 24f, couleur = LocalCouleurs.current.nature(m.categorie), modifier = Modifier.width(96.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(m.sens, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+        // Objectif du jour pas encore atteint : on propose de le terminer ; sinon « Encore 5 mots ? ».
+        val restants = remember(etat.bilanAppris) {
+            val aujourdhui = ctx.aujourdhui()
+            (reglages.rythme - ctx.progression.cartes.value.values.count { !it.connu && it.vuLe == aujourdhui }).coerceAtLeast(0)
+        }
+        Button(onClick = { etat.encore(if (restants > 0) restants else 5) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text(if (restants > 0) "Continuer : $restants nouveaux mots" else "Encore 5 mots ?", style = MaterialTheme.typography.titleMedium)
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { ctx.nav.fermer() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l'accueil") }

@@ -86,6 +86,78 @@ fun EcranAccueil() {
         }
         Spacer(Modifier.height(16.dp))
 
+        // ---------------------------------------------------------------- sons en cours de téléchargement
+        val telechargements by ctx.telechargements.etats.collectAsStateWithLifecycle()
+        val enCours = telechargements.filterKeys { it == "mots" || it == "alphabet" }.values.filter { it.enCours }
+        if (enCours.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { ctx.nav.ouvrir(Ecran.Telechargements) }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    progress = { enCours.minOf { it.avancement } }, modifier = Modifier.size(20.dp), strokeWidth = 3.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Text("Téléchargement des sons… ${(enCours.minOf { it.avancement } * 100).roundToInt()} %",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        // ---------------------------------------------------------------- séance du jour
+        val rienAFaire = aReviser == 0 && nouveauxDuJour == 0
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.primary)
+                .clickable { ctx.nav.ouvrir(Ecran.Seance(if (rienAFaire) TypeSeance.APPRENDRE else TypeSeance.TOUT)) }
+                .padding(horizontal = 24.dp, vertical = 22.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (rienAFaire) "Séance terminée" else "Séance du jour",
+                        style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        if (rienAFaire) "Encore 5 mots ?"
+                        else buildString {
+                            if (aReviser > 0) append("$aReviser à revoir")
+                            if (aReviser > 0 && nouveauxDuJour > 0) append(" · ")
+                            if (nouveauxDuJour > 0) append("$nouveauxDuJour nouveaux")
+                            append(" · environ ${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min")
+                        },
+                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+                Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onPrimary),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "Lancer", tint = MaterialTheme.colorScheme.primary) }
+            }
+        }
+        if (!rienAFaire) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                if (aReviser > 0) TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.REVISER)) }) { Text("Seulement réviser") }
+                if (aReviser > 0 && nouveauxDuJour > 0) Text("·", Modifier.align(Alignment.CenterVertically))
+                if (nouveauxDuJour > 0) TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.APPRENDRE)) }) { Text("Seulement apprendre") }
+            }
+        } else {
+            Spacer(Modifier.height(16.dp))
+        }
+
+        // ---------------------------------------------------------------- bilan du jour
+        val revusAujourdhui = cartes.values.count { it.dernierJour == aujourdhui && it.vuLe != aujourdhui }
+        if (revusAujourdhui + apprisAujourdhui > 0) {
+            Text(
+                "Aujourd'hui : " + listOfNotNull(
+                    revusAujourdhui.takeIf { it > 0 }?.let { "$it revus" },
+                    apprisAujourdhui.takeIf { it > 0 }?.let { "$it appris" },
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
+
         // ---------------------------------------------------------------- première leçon
         if (LECON_PETITS_MOTS !in lecons) {
             Row(
@@ -131,46 +203,6 @@ fun EcranAccueil() {
         }
         Spacer(Modifier.height(16.dp))
 
-        // ---------------------------------------------------------------- séance du jour
-        val rienAFaire = aReviser == 0 && nouveauxDuJour == 0
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.primary)
-                .clickable { ctx.nav.ouvrir(Ecran.Seance(if (rienAFaire) TypeSeance.APPRENDRE else TypeSeance.TOUT)) }
-                .padding(horizontal = 24.dp, vertical = 22.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (rienAFaire) "Séance terminée" else "Séance du jour",
-                        style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        if (rienAFaire) "Encore 5 mots ?"
-                        else buildString {
-                            if (aReviser > 0) append("$aReviser à revoir")
-                            if (aReviser > 0 && nouveauxDuJour > 0) append(" · ")
-                            if (nouveauxDuJour > 0) append("$nouveauxDuJour nouveaux")
-                            append(" · environ ${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min")
-                        },
-                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
-                Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onPrimary),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "Lancer", tint = MaterialTheme.colorScheme.primary) }
-            }
-        }
-        if (!rienAFaire) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                if (aReviser > 0) TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.REVISER)) }) { Text("Seulement réviser") }
-                if (aReviser > 0 && nouveauxDuJour > 0) Text("·", Modifier.align(Alignment.CenterVertically))
-                if (nouveauxDuJour > 0) TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.APPRENDRE)) }) { Text("Seulement apprendre") }
-            }
-        } else {
-            Spacer(Modifier.height(16.dp))
-        }
-
         // ---------------------------------------------------------------- prochains nouveaux mots
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp, start = 4.dp), verticalAlignment = Alignment.Bottom) {
             Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -188,7 +220,9 @@ fun EcranAccueil() {
                         TexteArabe(m.arabe, taille = 24f, couleur = LocalCouleurs.current.nature(m.categorie))
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(m.sens, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // Le sens n'est pas dévoilé avant la séance : on le découvrira en l'apprenant.
+                    Text("n° ${m.rang} · ${m.occurrences} fois dans le Coran", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (garde) Icon(Icons.Filled.Bookmark, "Dans ma liste", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }

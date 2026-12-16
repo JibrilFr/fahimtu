@@ -120,7 +120,7 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
 
                 2 -> Question(
                     "Afficher la phonétique ?",
-                    "Elle s'affiche avec la réponse, jamais quand tu dois deviner.",
+                    "La phonétique, c'est l'arabe écrit avec nos lettres : كِتَاب se lit « kitâb ». Elle s'affiche avec la réponse, jamais quand tu dois deviner.",
                     options = listOf(
                         Option("Oui", "Ex. : kitâb", phonetique == true, recommande = alphabetConnu == false) { phonetique = true; etape = 3 },
                         Option("Non", "L'arabe seul", phonetique == false) { phonetique = false; etape = 3 },
@@ -160,7 +160,7 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
 
                 else -> Question(
                     "Télécharger les sons pour le hors ligne ?",
-                    "Les lettres de l'alphabet et les mots récités, environ 26 Mo. Sinon : Réglages → Téléchargements, quand tu veux.",
+                    "Les lettres de l'alphabet et les mots récités, environ 26 Mo. Sinon : Réglages → Sons hors ligne, quand tu veux.",
                     options = listOf(
                         Option("Oui, télécharger", "En arrière-plan, pendant que tu commences", false, recommande = true) {
                             app.telechargements.catalogue.value.forEach { app.telechargements.telechargerPack(it) }

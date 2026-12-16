@@ -48,6 +48,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -134,12 +136,14 @@ fun EcranCoran() {
         }
     }
 
+    val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 } }
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         state = liste,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,
-            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp, bottom = 128.dp,
+            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp, bottom = 200.dp,
         ),
     ) {
         item(key = "entete") {
@@ -159,6 +163,22 @@ fun EcranCoran() {
                 )
             }
         }
+        // Fin de la sourate : on passe à la suivante d'un geste.
+        ctx.base.sourates.getOrNull(sourate)?.let { suivante ->
+            item(key = "suivante") {
+                FilledTonalButton(
+                    onClick = { ctx.ouvrirSourate(suivante.numero, 0) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                ) { Text("Sourate suivante : ${suivante.numero}. ${suivante.nom}") }
+            }
+        }
+    }
+    // L'en-tête a défilé : un en-tête compact reste en haut (nom de la sourate, lecture).
+    androidx.compose.animation.AnimatedVisibility(
+        enteteCache, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(),
+    ) {
+        EnTeteCompact(sourate, infos.nom, infos.nbVersets, l?.takeIf { it.sourate == sourate })
+    }
     }
     }
 }
@@ -291,5 +311,30 @@ private fun Verset(
                 modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp))
         }
         Spacer(Modifier.height(2.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun EnTeteCompact(numero: Int, nom: String, nbVersets: Int, lecture: EtatLecture?) {
+    val ctx = LocalContexte.current
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background.copy(alpha = 0.96f))
+            .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable { ctx.nav.ouvrir(Ecran.Sourates) }.padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("$numero. $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Icon(Icons.Outlined.ExpandMore, "Choisir une sourate")
+        }
+        if (lecture == null) {
+            IconButton(onClick = { ctx.reciter(numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) }) {
+                Icon(Icons.Filled.PlayArrow, "Écouter depuis ici")
+            }
+        }
     }
 }

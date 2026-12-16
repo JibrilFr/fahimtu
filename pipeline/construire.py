@@ -20,7 +20,7 @@ import racines as rac
 SCHEMA = """
 CREATE TABLE meta (cle TEXT PRIMARY KEY, valeur TEXT);
 CREATE TABLE licence (source TEXT PRIMARY KEY, texte TEXT);
-CREATE TABLE sourate (numero INTEGER PRIMARY KEY, nom TEXT, sens TEXT, nb_versets INTEGER);
+CREATE TABLE sourate (numero INTEGER PRIMARY KEY, nom TEXT, sens TEXT, nb_versets INTEGER, nom_arabe TEXT);
 CREATE TABLE verset (sourate INTEGER, verset INTEGER, texte TEXT, PRIMARY KEY (sourate, verset));
 CREATE TABLE traduction (source TEXT, sourate INTEGER, verset INTEGER, texte TEXT, notes TEXT,
                          PRIMARY KEY (source, sourate, verset));
@@ -191,7 +191,7 @@ def main():
     db.executemany("INSERT INTO verset VALUES (?, ?, ?)", [(s, a, t) for (s, a), t in sorted(tanzil.items())])
     for n in range(1, 115):
         so = sourates.get(n, {})
-        db.execute("INSERT INTO sourate VALUES (?, ?, ?, ?)", (n, so.get("nom"), so.get("sens"), nb_versets[n]))
+        db.execute("INSERT INTO sourate VALUES (?, ?, ?, ?, ?)", (n, so.get("nom"), so.get("sens"), nb_versets[n], so.get("nom_arabe")))
     erreurs = charger_erreurs()
     for cle, nom in QURANENC.items():
         tr = charger_quranenc(cle)

@@ -23,6 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import io.github.jibrilfr.fahimtu.ui.Ecran
+import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,6 +88,53 @@ fun EcranMaProgression() {
                     Text("${cartes.values.count(Carte::garde)}", style = MaterialTheme.typography.titleMedium)
                 }
             }
+            // ---------------------------------------------------------------- semaine par semaine
+            val joursActifs by ctx.progression.joursActifs.collectAsStateWithLifecycle()
+            val aujourdhui = ctx.aujourdhui()
+            val serie = Parcours.serie(joursActifs, aujourdhui)
+            Spacer(Modifier.height(16.dp))
+            Groupe(titre = "Ces 8 dernières semaines") {
+                val semaines = (7 downTo 0).map { k ->
+                    val debut = aujourdhui - 7 * k - 6
+                    cartes.values.count { c -> !c.connu && c.vuLe != null && c.vuLe in debut..(debut + 6) }
+                }
+                val max = (semaines.maxOrNull() ?: 0).coerceAtLeast(1)
+                Row(
+                    Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    semaines.forEachIndexed { i, n ->
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (n > 0) Text("$n", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Box(
+                                Modifier.fillMaxWidth().height((70f * n / max).dp.coerceAtLeast(3.dp)).clip(RoundedCornerShape(6.dp))
+                                    .background(if (i == semaines.lastIndex) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "Nouveaux mots appris chaque semaine (la dernière barre : cette semaine)." + if (serie >= 1) " Série : $serie jour${if (serie > 1) "s" else ""} de suite." else "",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                )
+            }
+
+            // ---------------------------------------------------------------- les mots les plus ratés
+            val difficiles = cartes.values.filter { it.oublis > 0 && !it.connu }.sortedByDescending { it.oublis }.take(8)
+            if (difficiles.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                Groupe(titre = "Tes mots les plus difficiles") {
+                    difficiles.forEach { c ->
+                        val m = ctx.base.mot(c.motId) ?: return@forEach
+                        Ligne(m.sens, "${c.oublis} oubli${if (c.oublis > 1) "s" else ""}", onClick = { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }) {
+                            TexteArabe(m.arabe, taille = 22f)
+                        }
+                    }
+                }
+            }
+
             Spacer(Modifier.height(16.dp))
             Text(
                 "Un mot vu compte comme compris. Il devient « Su » quand tu t'en souviens encore après trois semaines.",

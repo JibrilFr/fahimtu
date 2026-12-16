@@ -35,9 +35,6 @@ import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -130,7 +127,8 @@ fun EcranJeux() {
                 }
             }
         }
-        val jeux = TypeJeu.entries
+        // Les jeux indisponibles (module désactivé, pack son absent) passent en bas.
+        val jeux = TypeJeu.entries.sortedBy { raison(it) != null }
         items(jeux) { jeu ->
             val r = raison(jeu)
             val possible = r == null && mots.size >= MOTS_MINIMUM
@@ -140,27 +138,50 @@ fun EcranJeux() {
     }
 }
 
+/** Durée indicative d'une partie de 10 questions. */
+private fun TypeJeu.duree(): String = when (this) {
+    TypeJeu.SPRINT -> "1 min"
+    TypeJeu.PAIRES -> "~1 min"
+    TypeJeu.CARTES, TypeJeu.CONTEXTE -> "~3 min"
+    else -> "~2 min"
+}
+
+/** « Avec : … » : un panneau en sections (mes mots, paliers, natures, thèmes) plutôt qu'une longue liste. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun ChoixSource(source: String, themes: List<String>, choisir: (String) -> Unit) {
     var ouvert by remember { mutableStateOf(false) }
-    Box {
-        Row(
-            Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable { ouvert = true }.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Avec : ", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(SourceMots.libelle(source), style = MaterialTheme.typography.titleSmall)
-            Icon(Icons.Outlined.ArrowDropDown, null)
-        }
-        DropdownMenu(ouvert, { ouvert = false }) {
-            listOf("mes", "liste", "p80", "p90", "p95").forEach { k ->
-                DropdownMenuItem({ Text(SourceMots.libelle(k)) }, { choisir(k); ouvert = false })
+    Row(
+        Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable { ouvert = true }.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Avec : ", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(SourceMots.libelle(source), style = MaterialTheme.typography.titleSmall)
+        Icon(Icons.Outlined.ArrowDropDown, null)
+    }
+    if (ouvert) {
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ouvert = false }) {
+            androidx.compose.foundation.lazy.LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+                fun section(titre: String, cles: List<String>) {
+                    item { Text(titre, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp, start = 4.dp)) }
+                    item {
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            cles.forEach { k ->
+                                androidx.compose.material3.FilterChip(
+                                    selected = k == source, onClick = { choisir(k); ouvert = false },
+                                    label = { Text(SourceMots.libelle(k)) },
+                                )
+                            }
+                        }
+                    }
+                }
+                section("Mes mots", listOf("mes", "liste"))
+                section("Par palier", listOf("p80", "p90", "p95"))
+                section("Par nature", Categorie.entries.map { "c:${it.name}" })
+                section("Par thème", themes.map { "t:$it" })
             }
-            HorizontalDivider()
-            Categorie.entries.forEach { c -> DropdownMenuItem({ Text(c.pluriel) }, { choisir("c:${c.name}"); ouvert = false }) }
-            HorizontalDivider()
-            themes.forEach { t -> DropdownMenuItem({ Text(t) }, { choisir("t:$t"); ouvert = false }) }
         }
     }
 }
@@ -182,6 +203,7 @@ private fun Tuile(jeu: TypeJeu, raison: String?, record: Int?, possible: Boolean
         Spacer(Modifier.height(12.dp))
         Text(jeu.titre, style = MaterialTheme.typography.titleMedium)
         Text(raison ?: jeu.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        if (raison == null) Text(jeu.duree(), style = MaterialTheme.typography.labelSmall, color = c.primary, modifier = Modifier.padding(top = 4.dp))
         if (record != null) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
