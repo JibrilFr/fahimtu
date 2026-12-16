@@ -200,7 +200,7 @@ def encoder(c, dest):
     t1 = min(c["duree_fichier"], c["t1"] + marge_d)
     src = verset_audio(c["s"], c["v"])
     coupe = f"atrim=start={t0:.3f}:end={t1:.3f},asetpts=PTS-STARTPTS"
-    sortie = ffmpeg("-i", src, "-af", f"{coupe},loudnorm=I=-18:TP=-2:LRA=11:print_format=json",
+    sortie = ffmpeg("-i", src, "-af", f"{coupe},volumedetect,loudnorm=I=-18:TP=-2:LRA=11:print_format=json",
                     "-f", "null", "-")
     mesure = json.loads(sortie[sortie.rindex("{"):sortie.rindex("}") + 1])
     d = t1 - t0
@@ -210,8 +210,10 @@ def encoder(c, dest):
                  f"measured_I={mesure['input_i']}:measured_TP={mesure['input_tp']}:"
                  f"measured_LRA={mesure['input_lra']}:measured_thresh={mesure['input_thresh']}:"
                  f"offset={mesure['target_offset']}")
-    else:   # extrait trop court pour la mesure de loudnorm : crête ramenée à -3 dB
-        norme = f"volume={-3 - float(mesure['input_tp']):.1f}dB"
+    else:   # extrait trop court pour loudnorm (< 0,4 s) : volume moyen ramené à -19 dB, crête ≤ -2 dB
+        moyen = float(sortie.split("mean_volume:")[1].split("dB")[0])
+        crete = float(sortie.split("max_volume:")[1].split("dB")[0])
+        norme = f"volume={min(-19 - moyen, -2 - crete):.1f}dB"
     dest.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg("-i", src, "-af", f"{coupe},{norme},aresample=44100,{fondus}",
            "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k", "-map_metadata", "-1", dest)

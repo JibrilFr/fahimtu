@@ -80,6 +80,76 @@ class BaseMots(context: Context) {
         return Verset(ref, mots, texte?.let(::sansAppelsDeNote))
     }
 
+    private var derniereSourate: Pair<Int, List<List<MotCoran>>>? = null
+
+    /** Les mots d'une sourate, verset par verset (la dernière sourate lue reste en mémoire). */
+    @Synchronized
+    fun motsDeSourate(sourate: Int): List<List<MotCoran>> {
+        derniereSourate?.let { (n, mots) -> if (n == sourate) return mots }
+        return lireMotsDeSourate(sourate).also { derniereSourate = sourate to it }
+    }
+
+    private fun lireMotsDeSourate(sourate: Int): List<List<MotCoran>> {
+        val parVerset = sortedMapOf<Int, MutableList<MotCoran>>()
+        db.rawQuery(
+            "SELECT verset, position, forme, lemme_id, morceaux, sens_fr FROM mot WHERE sourate = ? ORDER BY verset, position",
+            arrayOf(sourate.toString()),
+        ).use { c ->
+            while (c.moveToNext()) {
+                val pieces = org.json.JSONArray(c.getString(4)).let { a ->
+                    (0 until a.length()).map { i ->
+                        val p = a.getJSONArray(i)
+                        Piece(p.getString(0), p.getString(1), if (p.isNull(2)) null else p.getString(2), if (p.isNull(3)) null else p.getInt(3))
+                    }
+                }
+                val v = c.getInt(0)
+                parVerset.getOrPut(v) { mutableListOf() } +=
+                    MotCoran(Reference(sourate, v, c.getInt(1)), c.getString(2), c.getInt(3), pieces, c.getStringOrNull(5)?.trim())
+            }
+        }
+        return parVerset.values.map { it.toList() }
+    }
+
+    /** Un mot précis d'un verset. */
+    fun motCoran(ref: Reference): MotCoran? = motsDeSourate(ref.sourate).getOrNull(ref.verset - 1)?.firstOrNull { it.reference.position == ref.position }
+
+    /** Traduction de tous les versets d'une sourate (sans les appels de note). */
+    fun traductionSourate(sourate: Int, source: String): Map<Int, String> =
+        db.rawQuery("SELECT verset, texte FROM traduction WHERE source = ? AND sourate = ?", arrayOf(source, sourate.toString())).use { c ->
+            buildMap { while (c.moveToNext()) put(c.getInt(0), sansAppelsDeNote(c.getString(1))) }
+        }
+
+    /** Pour le % compris de chaque sourate : les mots de base de chaque mot du texte, sourate par sourate. */
+    val lemmesParSourate: Map<Int, IntArray> by lazy {
+        val m = HashMap<Int, MutableList<Int>>()
+        db.rawQuery("SELECT sourate, lemme_id FROM mot", null).use { c ->
+            while (c.moveToNext()) m.getOrPut(c.getInt(0)) { mutableListOf() }.add(c.getInt(1))
+        }
+        m.mapValues { it.value.toIntArray() }
+    }
+
+    val aMinutage: Boolean by lazy {
+        db.rawQuery("SELECT name FROM sqlite_master WHERE name = 'minutage_verset'", null).use { it.moveToFirst() }
+    }
+
+    /** Minutage des versets d'une sourate pour un récitateur, s'il est connu. */
+    fun minutage(recitateur: String, sourate: Int): Map<Int, MinutageVerset> {
+        if (!aMinutage) return emptyMap()
+        return db.rawQuery(
+            "SELECT verset, debut, fin, mots FROM minutage_verset WHERE recitateur = ? AND sourate = ?",
+            arrayOf(recitateur, sourate.toString()),
+        ).use { c ->
+            buildMap {
+                while (c.moveToNext()) {
+                    val mots = c.getString(3).split(';').filter { it.isNotBlank() }.map { t ->
+                        val (a, b, d) = t.split(',').map(String::toInt); Triple(a, b, d)
+                    }
+                    put(c.getInt(0), MinutageVerset(c.getInt(1), c.getInt(2), mots))
+                }
+            }
+        }
+    }
+
     private fun meta(cle: String): String? =
         db.rawQuery("SELECT valeur FROM meta WHERE cle = ?", arrayOf(cle)).use { c -> if (c.moveToFirst()) c.getString(0) else null }
 

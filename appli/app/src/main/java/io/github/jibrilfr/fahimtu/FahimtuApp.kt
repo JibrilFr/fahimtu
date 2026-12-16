@@ -20,9 +20,18 @@ class FahimtuApp : Application() {
     /** La base de mots, null tant qu'elle n'est pas prête (copie au premier lancement : quelques secondes). */
     val base: StateFlow<BaseMots?> = _base.asStateFlow()
 
+    /** Le lecteur de récitation, créé avec la base (il en lit le minutage). */
+    @Volatile
+    var lecteur: io.github.jibrilfr.fahimtu.audio.Lecteur? = null
+        private set
+
     override fun onCreate() {
         super.onCreate()
-        thread(name = "base-mots") { _base.value = BaseMots(this) }
+        thread(name = "base-mots") {
+            val b = BaseMots(this)
+            lecteur = io.github.jibrilfr.fahimtu.audio.Lecteur(this, b)
+            _base.value = b
+        }
     }
 }
 
