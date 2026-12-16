@@ -2,6 +2,16 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Décisions après l'audit
+
+L'utilisateur a répondu aux 13 questions de l'audit (et à deux idées de plus). Tout est noté dans le cahier des charges (§16, « Décisions après l'audit », et §12 pour l'animation de « Garder ») :
+- barre du bas avec le nom sous chaque icône (masquable) ; pourcentage selon la jauge de maîtrise, avec une double barre « vus / compris » ;
+- « Mots gardés » remplace « Ma liste » partout dans le cahier ;
+- couleur tertiaire de la palette Or : cuivre au lieu de bleu-vert ;
+- leçons d'alphabet validées à 6/6, « Valider quand même », « Je connais déjà ces lettres » et appui long avec flou ;
+- récitation comme une appli de musique : retirée de `docs/choix-a-valider.md`, puisque tranchée.
+Aucun code modifié.
+
 ## 16/12/2026 — Audit de tous les écrans
 
 À la demande de l'utilisateur, audit détaillé de l'appli, écran par écran (13 écrans). Pour chaque écran, un agent a lu tout le code, puis un autre l'a vérifié sur l'émulateur (mode sombre et clair, grande police). L'état de l'appli sur l'émulateur a été sauvegardé avant et remis après chaque vérification.
