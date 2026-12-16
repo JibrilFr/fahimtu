@@ -1,10 +1,10 @@
 package io.github.jibrilfr.fahimtu.ui.reglages
 
+import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,52 +12,136 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.jibrilfr.fahimtu.BuildConfigLite
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.TitreBloc
+import io.github.jibrilfr.fahimtu.ui.composants.Groupe
+import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 
 private const val DEPOT = "https://github.com/JibrilFr/fahimtu"
+private const val DEPOT_AUDIO = "https://github.com/JibrilFr/fahimtu-audio"
 
-/** Crédits et licences : chaque source de données est citée, comme ses licences le demandent. */
+/**
+ * Résumé en français des licences dont le texte brut est long ou en anglais. Le texte complet reste
+ * consultable sur place (« Lire la licence complète »), comme la licence Tanzil le demande.
+ */
+private val RESUMES = mapOf(
+    "Tanzil" to ("Texte arabe du Coran : Tanzil (tanzil.net), version Uthmani 1.1, sous licence Creative Commons " +
+        "Attribution 3.0. Reproduit sans aucune modification." to "https://tanzil.net/docs/text_license"),
+    "QUL" to ("Mot à mot français et anglais : Quranic Universal Library (qul.tarteel.ai)." to "https://qul.tarteel.ai"),
+)
+
+private fun ouvrir(context: Context, url: String) {
+    try { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) } catch (_: Exception) {}
+}
+
+/** Crédits et licences : chaque source de textes et de sons est citée, comme ses licences le demandent. */
 @Composable
 fun EcranAPropos() {
     val ctx = LocalContexte.current
     val context = LocalContext.current
     Column(Modifier.fillMaxSize()) {
         BarreTitre("Crédits et licences") { ctx.nav.fermer() }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 48.dp)) {
-            Text("Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.base.versionDonnees}", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité.",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            TextButton(onClick = {
-                try { context.startActivity(Intent(Intent.ACTION_VIEW, DEPOT.toUri())) } catch (_: Exception) {}
-            }) { Text("Code source sur GitHub") }
-
-            TitreBloc("Sources des données")
-            ctx.base.licences.forEach { (source, texte) ->
-                Text(source, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
-                Text(texte, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = LocalMargeBas.current + 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Groupe(titre = "Fahimtu") {
+                Tuile {
+                    Credit(
+                        "Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.base.versionDonnees}",
+                        "Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité.",
+                    )
+                    TextButton(onClick = { ouvrir(context, DEPOT) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
+                        Text("Code source sur GitHub")
+                    }
+                }
             }
 
-            TitreBloc("Police et bibliothèques")
-            Credit("Amiri Quran", "Police de Khaled Hosny, licence SIL Open Font License 1.1.")
-            Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.")
-            Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.")
-            Credit("FSRS", "Algorithme de révision espacée de l'Open Spaced Repetition, licence MIT.")
-            Spacer(Modifier.height(16.dp))
+            Groupe(titre = "Textes et traductions") {
+                ctx.base.licences.forEach { (source, texte) ->
+                    val resume = RESUMES[source]
+                    Tuile {
+                        if (resume == null) {
+                            Credit(source, texte)
+                        } else {
+                            var complet by rememberSaveable(source) { mutableStateOf(false) }
+                            Credit(source, resume.first)
+                            if (complet) {
+                                Text(
+                                    texte.trim(),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
+                                )
+                            }
+                            Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
+                                // Seul le texte de licence brut est en anglais : on le propose, sans l'imposer.
+                                if (texte.trimStart().startsWith("#")) TextButton(onClick = { complet = !complet }) {
+                                    Text(if (complet) "Masquer la licence complète" else "Lire la licence complète (en anglais)")
+                                }
+                                TextButton(onClick = { ouvrir(context, resume.second) }) { Text("Site de la source") }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Les sons (cahier des charges, §14).
+            Groupe(titre = "Sons") {
+                Tuile {
+                    Credit(
+                        "Récitation du Coran : EveryAyah",
+                        "Un fichier par verset, téléchargé depuis everyayah.com. Récitateurs : Mishary Alafasy, " +
+                            "Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi et Abdul Basit Abdul Samad.",
+                    )
+                }
+                Tuile {
+                    Credit(
+                        "Minutage mot par mot : quran.com",
+                        "Le moment où chaque mot est prononcé, pour l'allumer pendant la récitation (API publique de quran.com).",
+                    )
+                }
+                Tuile {
+                    Credit(
+                        "Prononciation des mots",
+                        "Un extrait par mot, découpé dans la récitation de Mishary Alafasy (EveryAyah) grâce au minutage de quran.com.",
+                    )
+                }
+                Tuile {
+                    Credit(
+                        "Sons de l'alphabet",
+                        "Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l'école " +
+                            "Pondok Tahfidz Yanbu'ul Qur'an (Indonésie), licence AFL-3.0.",
+                    )
+                    TextButton(onClick = { ouvrir(context, DEPOT_AUDIO) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
+                        Text("Les packs de sons sur GitHub")
+                    }
+                }
+            }
+
+            Groupe(titre = "Police et bibliothèques") {
+                Tuile { Credit("Amiri Quran", "Police de Khaled Hosny, licence SIL Open Font License 1.1.") }
+                Tuile { Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.") }
+                Tuile { Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.") }
+                Tuile { Credit("FSRS", "Algorithme de révision espacée de l'Open Spaced Repetition, licence MIT.") }
+            }
+
             Text(
                 "Les sens français ont été vérifiés en croisant plusieurs traductions et dictionnaires. " +
                     "Une erreur ? Écris à ${ctx.base.contact}.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp),
             )
         }
     }
@@ -65,6 +149,11 @@ fun EcranAPropos() {
 
 @Composable
 private fun Credit(titre: String, texte: String) {
-    Text(titre, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
-    Text(texte, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(titre, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp))
+    Text(
+        texte,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp),
+    )
 }
