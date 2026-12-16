@@ -45,7 +45,9 @@ object Fsrs {
     fun difficulteSuivante(difficulte: Double, note: Int): Double {
         val delta = -W[6] * (note - 3)
         val amortie = difficulte + delta * (10 - difficulte) / 9
-        return (W[7] * difficulteInitiale(4) + (1 - W[7]) * amortie).coerceIn(1.0, 10.0)
+        // Retour vers la difficulté initiale de « Easy », non bornée (comme les implémentations de référence).
+        val cible = W[4] - exp(W[5] * 3) + 1
+        return (W[7] * cible + (1 - W[7]) * amortie).coerceIn(1.0, 10.0)
     }
 
     fun stabiliteApresSucces(difficulte: Double, stabilite: Double, r: Double): Double =

@@ -56,7 +56,8 @@ object Rappel {
         val h = heure(context)
         val zone = ZoneId.systemDefault()
         var moment = LocalDate.now().atTime(LocalTime.of(h / 60, h % 60))
-        if (!moment.isAfter(LocalDateTime.now())) moment = moment.plusDays(1)
+        val dejaSonne = prefs(context).getLong("dernier_rappel", -1) == LocalDate.now().toEpochDay()
+        if (!moment.isAfter(LocalDateTime.now()) || dejaSonne) moment = moment.plusDays(1)
         val ms = moment.atZone(zone).toInstant().toEpochMilli()
         alarmes.setWindow(AlarmManager.RTC_WAKEUP, ms, FENETRE_MS, intention)
     }
@@ -75,6 +76,9 @@ object Rappel {
     internal fun notifier(context: Context) {
         val app = context.appli
         val aujourdhui = Jour.aujourdhui()
+        // Un seul rappel par jour, même si l'heure change entre-temps.
+        if (prefs(context).getLong("dernier_rappel", -1) == LocalDate.now().toEpochDay()) return
+        prefs(context).edit().putLong("dernier_rappel", LocalDate.now().toEpochDay()).apply()
         if (aujourdhui in app.progression.joursActifs.value) return
         if (!notificationsPermises(context)) return
         val aReviser = app.progression.cartes.value.values.count { it.aReviser(aujourdhui) }
@@ -98,6 +102,8 @@ object Rappel {
             // Permission retirée entre-temps : on ne fait rien.
         }
     }
+
+    private fun prefs(context: Context) = context.getSharedPreferences("rappel", Context.MODE_PRIVATE)
 
     private fun intention(context: Context) = PendingIntent.getBroadcast(
         context, 0, Intent(context, RecepteurRappel::class.java),

@@ -65,41 +65,52 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
     private var minutage: Map<Int, MinutageVerset> = emptyMap()
     private var suivi: Job? = null
 
+    /** Numéro de la lecture en cours : un rappel d'une lecture abandonnée est ignoré. */
+    private var generation = 0
+    private var demarrage: Job? = null
+    private var pret = false
+
     /** Récite de [depuis] à [jusqua] (inclus). */
     fun jouer(sourate: Int, depuis: Int, jusqua: Int, recitateur: Recitateur) {
         arreter()
+        val gen = generation
         this.recitateur = recitateur
         this.sourate = sourate
         this.verset = depuis
         this.dernier = jusqua
         _etat.value = EtatLecture(sourate, depuis, chargement = true)
-        portee.launch {
+        demarrage = portee.launch {
             minutage = recitateur.minutage?.let { r -> withContext(Dispatchers.IO) { base.minutage(r, sourate) } } ?: emptyMap()
-            actuel = creer(depuis) { mp ->
+            if (gen != generation) return@launch
+            actuel = creer(depuis, gen, estSuivant = false) { mp ->
+                pret = true
                 mp.start()
                 _etat.value = EtatLecture(sourate, verset, enLecture = true)
-                preparerSuivant()
+                preparerSuivant(gen)
                 suivre()
             }
         }
     }
 
     fun pause() {
-        actuel?.takeIf { it.isPlaying }?.pause()
+        actuel?.takeIf { pret && it.isPlaying }?.pause()
         _etat.value = _etat.value?.copy(enLecture = false)
     }
 
     fun reprendre() {
         val mp = actuel ?: return
+        if (!pret) return // encore en préparation : il démarrera tout seul
         mp.start()
         _etat.value = _etat.value?.copy(enLecture = true)
         suivre()
     }
 
     fun arreter() {
+        generation++
+        demarrage?.cancel()
         suivi?.cancel()
         listOf(actuel, suivant).forEach { runCatching { it?.release() } }
-        actuel = null; suivant = null; suivantPret = false; attendSuivant = false
+        actuel = null; suivant = null; suivantPret = false; attendSuivant = false; suivantEnErreur = false; pret = false
         _etat.value = null
     }
 
@@ -108,50 +119,72 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
         return if (f.exists() && f.length() > 0) f.path else recitateur.url(sourate, v)
     }
 
-    private fun creer(v: Int, pret: (MediaPlayer) -> Unit): MediaPlayer = MediaPlayer().apply {
+    private var suivantEnErreur = false
+
+    private fun creer(v: Int, gen: Int, estSuivant: Boolean, quandPret: (MediaPlayer) -> Unit): MediaPlayer = MediaPlayer().apply {
         // La récitation continue écran éteint (tant que l'appli n'est pas fermée).
         setWakeMode(context, android.os.PowerManager.PARTIAL_WAKE_LOCK)
         setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         setOnErrorListener { _, _, _ ->
-            _etat.value = _etat.value?.copy(enLecture = false, chargement = false, erreur = "Récitation impossible : vérifie ta connexion")
+            if (gen != generation) return@setOnErrorListener true
+            if (estSuivant) {
+                // Le verset suivant n'a pas pu être préparé : on s'arrêtera à la fin du verset en cours.
+                suivantEnErreur = true
+                if (attendSuivant) erreurLecture()
+            } else {
+                erreurLecture()
+            }
             true
         }
-        setOnCompletionListener { versetFini() }
-        setOnPreparedListener { pret(it) }
+        setOnCompletionListener { if (gen == generation) versetFini(gen) }
+        setOnPreparedListener { if (gen == generation) quandPret(it) else it.release() }
         try {
             setDataSource(source(v))
             prepareAsync()
         } catch (e: Exception) {
-            _etat.value = _etat.value?.copy(chargement = false, erreur = "Récitation impossible : ${e.message}")
+            if (estSuivant) suivantEnErreur = true else _etat.value = _etat.value?.copy(chargement = false, erreur = "Récitation impossible : ${e.message}")
         }
     }
 
-    private fun preparerSuivant() {
+    private fun erreurLecture() {
+        val e = _etat.value
+        suivi?.cancel()
+        listOf(actuel, suivant).forEach { runCatching { it?.release() } }
+        actuel = null; suivant = null; pret = false
+        _etat.value = e?.copy(enLecture = false, chargement = false, mot = null, erreur = "Récitation impossible : vérifie ta connexion")
+    }
+
+    private fun preparerSuivant(gen: Int) {
         if (verset >= dernier) return
         suivantPret = false
-        suivant = creer(verset + 1) {
+        suivantEnErreur = false
+        suivant = creer(verset + 1, gen, estSuivant = true) {
             suivantPret = true
-            if (attendSuivant) { attendSuivant = false; passerAuSuivant() }
+            if (attendSuivant) { attendSuivant = false; passerAuSuivant(gen) }
         }
     }
 
-    private fun versetFini() {
+    private fun versetFini(gen: Int) {
         if (verset >= dernier) {
             arreter()
             return
         }
-        if (suivantPret) passerAuSuivant()
-        else { attendSuivant = true; _etat.value = _etat.value?.copy(chargement = true) }
+        when {
+            suivantPret -> passerAuSuivant(gen)
+            suivantEnErreur -> erreurLecture()
+            else -> { attendSuivant = true; _etat.value = _etat.value?.copy(chargement = true) }
+        }
     }
 
-    private fun passerAuSuivant() {
+    private fun passerAuSuivant(gen: Int) {
         runCatching { actuel?.release() }
         actuel = suivant
         suivant = null
+        pret = true
         verset++
         actuel?.start()
         _etat.value = EtatLecture(sourate, verset, enLecture = true)
-        preparerSuivant()
+        preparerSuivant(gen)
     }
 
     /** Suit la position de lecture pour allumer le mot récité. */
@@ -180,6 +213,7 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
     fun jouerMot(motId: Int): Boolean {
         val f = fichierMot(motId)
         if (!f.exists()) return false
+        if (_etat.value?.enLecture == true) pause()
         runCatching { motJoue?.release() }
         motJoue = MediaPlayer().apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())

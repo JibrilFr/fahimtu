@@ -128,7 +128,13 @@ class Contexte(
         prefsCoran.edit().putInt("sourate", sourate).putInt("verset", verset).apply()
     }
 
+    /** Incrémenté à chaque sourate ou verset demandé : la lecture se replace dessus. */
+    var demandesCoran by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
     fun ouvrirSourate(sourate: Int, verset: Int) {
+        if (lecteur.etat.value?.sourate != sourate) lecteur.arreter()
+        demandesCoran++
         positionCoran = io.github.jibrilfr.fahimtu.donnees.Reference(sourate, verset)
         prefsCoran.edit().putInt("sourate", sourate).putInt("verset", verset).apply()
         nav.fermerTout()
