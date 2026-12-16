@@ -47,6 +47,12 @@ object ZoneLecture {
 
     /** Haut de l'aperçu de la fiche (ouverte depuis le Coran), en pixels dans la fenêtre ; null sans aperçu. */
     var hautApercu by mutableStateOf<Float?>(null)
+
+    /**
+     * Le mot du verset affiché à cet endroit de la fenêtre (pixels), posé par l'écran du Coran tant qu'il est
+     * affiché ; null ailleurs. La fiche en aperçu s'en sert : toucher un autre mot ouvre directement sa fiche.
+     */
+    var motSous: ((androidx.compose.ui.geometry.Offset) -> io.github.jibrilfr.fahimtu.donnees.MotCoran?)? = null
 }
 
 /** Lecture / pause / reprise après une erreur : la même action pour tous les boutons Lecture du Coran. */
