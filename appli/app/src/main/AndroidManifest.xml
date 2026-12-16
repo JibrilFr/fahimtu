@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
+    <!-- Téléchargement des sons : service de premier plan, pour qu'un long téléchargement continue appli quittée. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <application
         android:name=".FahimtuApp"
         android:allowBackup="true"
@@ -50,5 +54,11 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- Téléchargement des sons (notification « Fahimtu télécharge… »). -->
+        <service
+            android:name=".audio.ServiceTelechargement"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>
