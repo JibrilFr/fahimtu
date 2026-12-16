@@ -167,7 +167,8 @@ fun EcranAccueil() {
                         else -> listOfNotNull(
                             aReviser.takeIf { it > 0 }?.let { nombre(it, "mot") + " à revoir" },
                             nouveauxDuJour.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") },
-                            "environ ${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min",
+                            // Espaces insécables : « environ 7 min » ne se coupe pas avant « min ».
+                            "environ ${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min",
                         ).joinToString(" · ")
                     },
                     style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onPrimary,
@@ -210,8 +211,14 @@ fun EcranAccueil() {
 
         // ---------------------------------------------------------------- prochains nouveaux mots, en tuiles espacées
         if (file.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp, start = 4.dp), verticalAlignment = Alignment.Bottom) {
-                Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            // Avec une grande police, le compteur passe sous le titre au lieu de le couper en deux lignes.
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp, start = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.Bottom,
+            ) {
+                Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
                 Text("$apprisAujourdhui / ${reglages.rythme} aujourd'hui", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
