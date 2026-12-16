@@ -2,6 +2,21 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Phase 2 : les jeux
+
+- **Onglet Jeux** : « Avec : Mes mots ▾ » (Mes mots, Ma liste, paliers 80/90/95 %, une nature, un thème), 10 ou 20 questions, une tuile par jeu. Un jeu indisponible est grisé avec sa raison (pack son absent, module désactivé). Il faut au moins 5 mots.
+- **Jeux** :
+  - **Cartes** : une carte sur deux dans l'autre sens (français → arabe), Su / Pas su ;
+  - **Quiz** : 4 choix, en alternance arabe → français, français → arabe, phonétique → sens ;
+  - **Paires** : relier 5 mots à leur sens, par manches de 5, chronométré (record = meilleur temps) ;
+  - **Sprint** : 60 secondes de vrai ou faux (record = meilleur score) ;
+  - **Mot en contexte** : un vrai verset avec le mot surligné, la traduction apparaît avec la correction ;
+  - **Racines** : retrouver la racine d'un mot parmi 4 (lettres + sens) ;
+  - **Pluriels** et **Formes** (modules) : on montre une forme réellement présente dans le Coran, on retrouve le mot de base ; la correction donne l'étiquette (« présent, ils ») ;
+  - **Écoute** : prêt, attend le pack son (phase 4).
+- **Fin de partie** : score, « Nouveau record ! », mots ratés (chacun ouvre sa fiche), Rejouer.
+- **Effet sur la révision** : seuls les ratés comptent ; un mot raté revient au plus tard le lendemain. Un mot gardé joué avant d'être appris compte comme sa première rencontre.
+
 ## 16/12/2026 — Retours sur la phase 1
 
 Après le premier essai sur le téléphone :

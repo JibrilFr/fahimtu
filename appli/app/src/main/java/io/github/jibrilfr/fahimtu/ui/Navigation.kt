@@ -29,6 +29,7 @@ sealed interface Ecran {
     data class Seance(val type: TypeSeance) : Ecran
     data class Fiche(val motId: Int) : Ecran
     data class Versets(val motId: Int) : Ecran
+    data class Jeu(val jeu: io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu, val source: String, val nombre: Int) : Ecran
     data object Reglages : Ecran
     data object MaProgression : Ecran
     data object LeconPetitsMots : Ecran
