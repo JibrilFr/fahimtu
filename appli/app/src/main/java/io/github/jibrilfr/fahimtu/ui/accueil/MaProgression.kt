@@ -82,7 +82,7 @@ fun EcranMaProgression() {
                 Ligne("À venir", "Pas encore vus", Icons.Rounded.Upcoming, MaterialTheme.colorScheme.tertiary) {
                     Text("${parcours.compte(Statut.NOUVEAU)}", style = MaterialTheme.typography.titleMedium)
                 }
-                Ligne("Ma liste", "Les mots que tu as gardés", Icons.Rounded.Bookmark, onClick = {
+                Ligne("Mots gardés", "Les mots que tu as gardés avec le marque-page", Icons.Rounded.Bookmark, onClick = {
                     ctx.nav.fermerTout(); ctx.nav.onglet = Onglet.MOTS
                 }) {
                     Text("${cartes.values.count(Carte::garde)}", style = MaterialTheme.typography.titleMedium)

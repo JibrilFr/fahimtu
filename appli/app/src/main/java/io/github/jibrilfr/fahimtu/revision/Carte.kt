@@ -21,7 +21,7 @@ data class Carte(
     val oublis: Int = 0,
     /** « Je le connais déjà » : sorti du parcours, compté comme su. */
     val connu: Boolean = false,
-    /** Moment où le mot a été gardé dans Ma liste (millisecondes), null s'il n'y est pas. */
+    /** Moment où le mot a été gardé dans les Mots gardés (millisecondes), null s'il n'y est pas. */
     val gardeLe: Long? = null,
     val notePerso: String? = null,
 ) {

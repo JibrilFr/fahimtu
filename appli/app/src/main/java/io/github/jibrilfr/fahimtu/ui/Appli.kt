@@ -72,11 +72,11 @@ class Contexte(
     val progression get() = app.progression
     val reglages get() = app.reglages
 
-    /** « Garder » : range le mot dans Ma liste (ou l'en retire), avec un message et « Annuler ». */
+    /** « Garder » : range le mot dans les Mots gardés (ou l'en retire), avec un message et « Annuler ». */
     fun garder(motId: Int) {
         val garde = progression.basculerGarde(motId)
         if (garde) nav.gardesRecents++
-        message(if (garde) "Gardé dans ta liste" else "Retiré de ta liste") { progression.basculerGarde(motId) }
+        message(if (garde) "Mot gardé" else "Mot retiré des mots gardés") { progression.basculerGarde(motId) }
     }
 
     /** « Je le connais déjà » : le mot sort du parcours et compte comme su. */
