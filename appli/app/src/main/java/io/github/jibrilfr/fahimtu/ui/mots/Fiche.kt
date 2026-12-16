@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -57,6 +58,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -65,6 +67,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -111,6 +115,7 @@ import io.github.jibrilfr.fahimtu.ui.composants.PastilleStatut
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.composants.TitreBloc
 import io.github.jibrilfr.fahimtu.ui.composants.verre
+import io.github.jibrilfr.fahimtu.ui.coran.ZoneLecture
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -147,8 +152,19 @@ fun PanneauFiche(
         val haut = with(densite) { WindowInsets.statusBars.getTop(this) + 8.dp.toPx() }
         val decalage = remember { Animatable(hauteur) }
         val ressort = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
-        val apercu: Float? = if (depuis != null) hauteur * 0.5f else null
+        // Pendant une récitation, l'aperçu remonte de la place de la barre de lecture : « Garder » et « Écouter ici »
+        // restent au-dessus d'elle au lieu de finir dessous (sans descendre sous le tiers de l'écran).
+        val hautLecture = ZoneLecture.hautBarre
+        val navBas = with(densite) { WindowInsets.navigationBars.getBottom(this).toFloat() }
+        val apercu: Float? = if (depuis == null) null else {
+            val normal = hauteur * 0.5f
+            if (hautLecture == null) normal
+            else maxOf(hauteur * 0.36f, normal - (hauteur - navBas - hautLecture + with(densite) { 8.dp.toPx() }))
+        }
         fun cible() = if (complete || apercu == null) haut else apercu
+        // L'écran du Coran garde le mot touché au-dessus de l'aperçu.
+        if (!recouverte) SideEffect { ZoneLecture.hautApercu = if (complete) null else apercu }
+        DisposableEffect(Unit) { onDispose { ZoneLecture.hautApercu = null } }
         // La première fois, le panneau monte ; ensuite (rotation de l'écran…), il se replace sans animation.
         LaunchedEffect(hauteur, haut) {
             if (!dejaOuverte) {
@@ -157,6 +173,10 @@ fun PanneauFiche(
             } else {
                 decalage.snapTo(cible())
             }
+        }
+        // La barre de lecture apparaît ou disparaît : l'aperçu glisse à sa nouvelle place.
+        LaunchedEffect(apercu) {
+            if (dejaOuverte && !complete && apercu != null && decalage.targetValue != hauteur) decalage.animateTo(apercu, ressort)
         }
 
         fun fermer() {
@@ -321,12 +341,25 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
     }
     val context = LocalContext.current
     val fondCarte = MaterialTheme.colorScheme.surfaceContainerHighest
+    // La position de défilement est notée : « Revenir » (après « Ouvrir dans le Coran ») rouvre la fiche au même endroit.
+    val ecran = remember(motId, depuis) { Ecran.Fiche(motId, depuis) }
+    val defilement = rememberScrollState()
+    val aRetablir = remember(ecran) { ctx.defilementsARetablir.remove(ecran) }
+    LaunchedEffect(ecran) { snapshotFlow { defilement.value }.collect { ctx.defilements[ecran] = it } }
+    DisposableEffect(ecran) { onDispose { ctx.defilements.remove(ecran) } }
+    LaunchedEffect(donnees != null) {
+        // Une fois tout le contenu chargé (sinon la fiche est encore trop courte pour aller aussi bas).
+        if (donnees != null && aRetablir != null) {
+            withFrameNanos { }
+            defilement.scrollTo(aRetablir)
+        }
+    }
 
     Column(
         modifier
             // Le clavier ne cache pas « Ma note » : la zone qui défile s'arrête au-dessus de lui.
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(defilement)
             .padding(horizontal = 20.dp)
             // Rien ne finit sous la barre de lecture (la coque la garde au-dessus de la fiche).
             .padding(bottom = LocalMargeBas.current)
