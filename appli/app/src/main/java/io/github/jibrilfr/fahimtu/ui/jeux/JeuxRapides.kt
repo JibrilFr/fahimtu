@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jibrilfr.fahimtu.donnees.Mot
 import io.github.jibrilfr.fahimtu.donnees.Statut
+import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.BoutonsSuPasSu
 import io.github.jibrilfr.fahimtu.ui.composants.ContenuCarteMot
@@ -115,7 +116,7 @@ fun JeuCartes(mots: List<Mot>, noter: (Resultat) -> Unit, terminer: (FinPartie) 
                         // « Je le connais déjà » seulement pour un mot qui n'est pas déjà su (sinon le lien le retirerait).
                         val dejaSu = carte.connu || carte.statut == Statut.SU
                         ContenuCarteMot(mot, pastille, connuDeja = if (dejaSu) null else {
-                            { ctx.connaitreDeja(mot.id); repondre(true) }
+                            { marquerConnu(ctx, mot.id); repondre(true) }
                         })
                     }
                 }
@@ -130,6 +131,16 @@ fun JeuCartes(mots: List<Mot>, noter: (Resultat) -> Unit, terminer: (FinPartie) 
             }
         }
     }
+}
+
+/**
+ * « Je le connais déjà » pendant une partie : le mot compte comme su. « Annuler » ne remet que ce choix, pas toute
+ * la carte d'avant : la réponse de la partie, enregistrée juste après, est gardée.
+ */
+private fun marquerConnu(ctx: Contexte, motId: Int) {
+    val avant = ctx.progression.carte(motId).connu
+    ctx.progression.enregistrer(ctx.progression.carte(motId).copy(connu = true))
+    ctx.message("Marqué comme su") { ctx.progression.enregistrer(ctx.progression.carte(motId).copy(connu = avant)) }
 }
 
 /** Un gros bouton de réponse (Sprint), avec une icône pour ne pas compter que sur la couleur. */
