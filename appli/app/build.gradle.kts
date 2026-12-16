@@ -101,6 +101,9 @@ dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("dev.chrisbanes.haze:haze:2.2.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
+    // Récitation « comme une appli de musique » : lecteur, notification, focus audio (cahier des charges, §16).
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-session:1.8.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
