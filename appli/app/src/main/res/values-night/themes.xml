@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le même thème de fenêtre, en sombre : fond sombre et icônes de la barre d'état claires. -->
+    <style name="Theme.Fahimtu" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fond_demarrage</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

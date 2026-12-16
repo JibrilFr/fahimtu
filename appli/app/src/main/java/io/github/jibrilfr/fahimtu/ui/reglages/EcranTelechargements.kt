@@ -96,9 +96,8 @@ fun EcranTelechargements() {
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES)) {
             item {
                 Groupe(Modifier.padding(top = 12.dp), titre = "Options") {
-                    Ligne("Wi-Fi uniquement", "Ne télécharge pas avec les données mobiles", Icons.Rounded.Wifi) {
-                        Switch(reglages.wifiSeulement, { v -> ctx.reglages.modifier { it.copy(wifiSeulement = v) } })
-                    }
+                    Ligne("Wi-Fi uniquement", "Ne télécharge pas avec les données mobiles", Icons.Rounded.Wifi,
+                        interrupteur = reglages.wifiSeulement, surInterrupteur = { v -> ctx.reglages.modifier { it.copy(wifiSeulement = v) } })
                     Ligne("Espace utilisé", Telechargements.formaterTaille(espace), Icons.Rounded.CheckCircle)
                 }
             }
