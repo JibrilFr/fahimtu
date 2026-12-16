@@ -19,10 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,7 +84,7 @@ fun EcranAccueil() {
                     Text("$serie jours de suite", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            IconButton(onClick = { ctx.nav.ouvrir(Ecran.Reglages) }) { Icon(Icons.Outlined.Settings, "Réglages") }
+            IconButton(onClick = { ctx.nav.ouvrir(Ecran.Reglages) }) { Icon(Icons.Rounded.Settings, "Réglages") }
         }
         Spacer(Modifier.height(16.dp))
 
@@ -184,7 +184,7 @@ fun EcranAccueil() {
         if (enCours.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { ctx.nav.ouvrir(Ecran.Telechargements) }
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { ctx.ouvrirSons() }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -222,7 +222,7 @@ fun EcranAccueil() {
                     // Le sens n'est pas dévoilé avant la séance : on le découvrira en l'apprenant.
                     Text("n° ${m.rang} · ${m.occurrences} fois dans le Coran", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (garde) Icon(Icons.Filled.Bookmark, "Dans ma liste", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    if (garde) Icon(Icons.Rounded.Bookmark, "Dans ma liste", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }

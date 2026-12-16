@@ -23,22 +23,22 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.BlurOn
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.RecordVoiceOver
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -117,24 +117,24 @@ fun EcranReglages() {
         ) {
             // 1. Ce qui change l'apprentissage, rappel compris.
             Groupe(titre = "Mon apprentissage") {
-                Ligne("Objectif", "Comprendre ${r.objectif} % des mots du Coran", Icons.Outlined.Flag, dessous = {
+                Ligne("Objectif", "Comprendre ${r.objectif} % des mots du Coran", Icons.Rounded.Flag, dessous = {
                     Choix(listOf("80 %", "90 %", "95 %"), listOf(80, 90, 95).indexOf(r.objectif)) { i ->
                         modifier { it.copy(objectif = listOf(80, 90, 95)[i]) }
                     }
                 })
                 val rythmes = listOf(5, 10, 15)
-                Ligne("Rythme", "${r.rythme} nouveaux mots par jour", Icons.Outlined.Speed, dessous = {
+                Ligne("Rythme", "${r.rythme} nouveaux mots par jour", Icons.Rounded.Speed, dessous = {
                     Choix(listOf("5", "10", "15", if (r.rythme in rythmes) "Autre…" else "${r.rythme}"), rythmes.indexOf(r.rythme).let { if (it < 0) 3 else it }) { i ->
                         if (i < 3) modifier { it.copy(rythme = rythmes[i]) } else dialogue = "rythme"
                     }
                 })
-                Ligne("Les pluriels", "Reconnaître les pluriels (cœur → cœurs)", Icons.Outlined.Extension) {
+                Ligne("Les pluriels", "Reconnaître les pluriels (cœur → cœurs)", Icons.Rounded.Extension) {
                     Switch(r.modulePluriels, { v -> modifier { it.copy(modulePluriels = v) } })
                 }
-                Ligne("Les formes des verbes", "Reconnaître les formes (dire → ils disent)", Icons.Outlined.Extension) {
+                Ligne("Les formes des verbes", "Reconnaître les formes (dire → ils disent)", Icons.Rounded.Extension) {
                     Switch(r.moduleFormes, { v -> modifier { it.copy(moduleFormes = v) } })
                 }
-                Ligne("Rappel quotidien", "Un par jour, jamais si ta séance est faite", Icons.Outlined.Notifications, dessous = if (!r.rappelActif) null else {
+                Ligne("Rappel quotidien", "Un par jour, jamais si ta séance est faite", Icons.Rounded.Notifications, dessous = if (!r.rappelActif) null else {
                     {
                         // Automatique par défaut ; « Heure fixe » fait apparaître l'heure, qu'on touche pour la changer.
                         Choix(listOf("Automatique", "Heure fixe"), if (r.rappelHeureFixe == null) 0 else 1) { i ->
@@ -156,20 +156,20 @@ fun EcranReglages() {
                     val h = Rappel.heure(context)
                     val heure = "%d h %02d".format(h / 60, h % 60)
                     if (r.rappelHeureFixe == null) {
-                        Ligne("Vers $heure", "Calculée d'après l'heure de tes séances (18 h au début)", Icons.Outlined.Schedule)
+                        Ligne("Vers $heure", "Calculée d'après l'heure de tes séances (18 h au début)", Icons.Rounded.Schedule)
                     } else {
-                        Ligne(heure, "Touche pour changer l'heure", Icons.Outlined.Schedule, onClick = { dialogue = "heure" })
+                        Ligne(heure, "Touche pour changer l'heure", Icons.Rounded.Schedule, onClick = { dialogue = "heure" })
                     }
                 }
             }
 
             // 2. Ce qu'on voit.
             Groupe(titre = "Affichage") {
-                Ligne("Palette", r.palette.libelle, Icons.Outlined.Palette, onClick = { dialogue = "palette" })
-                Ligne("Mode", null, Icons.Outlined.DarkMode, dessous = {
+                Ligne("Palette", r.palette.libelle, Icons.Rounded.Palette, onClick = { dialogue = "palette" })
+                Ligne("Mode", null, Icons.Rounded.DarkMode, dessous = {
                     Choix(Mode.entries.map { it.libelle }, r.mode.ordinal) { i -> modifier { it.copy(mode = Mode.entries[i]) } }
                 })
-                Ligne("Taille de l'arabe", "${(r.tailleArabe * 100).roundToInt()} %", Icons.Outlined.Translate, dessous = {
+                Ligne("Taille de l'arabe", "${(r.tailleArabe * 100).roundToInt()} %", Icons.Rounded.Translate, dessous = {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Slider(r.tailleArabe, { v -> modifier { it.copy(tailleArabe = (v * 20).roundToInt() / 20f) } }, valueRange = 0.8f..1.6f,
                             modifier = Modifier.weight(1f))
@@ -177,7 +177,7 @@ fun EcranReglages() {
                         TexteArabe("كِتَاب", taille = 22f)
                     }
                 })
-                Ligne("Phonétique", "Avec la réponse, jamais quand tu dois deviner", Icons.Outlined.RecordVoiceOver, dessous = if (!r.phonetique) null else {
+                Ligne("Phonétique", "Avec la réponse, jamais quand tu dois deviner", Icons.Rounded.RecordVoiceOver, dessous = if (!r.phonetique) null else {
                     {
                         Choix(StylePhonetique.entries.map { it.libelle + if (it == StylePhonetique.FRANCAISE) " (kitâb)" else " (kitāb)" },
                             r.stylePhonetique.ordinal) { i -> modifier { it.copy(stylePhonetique = StylePhonetique.entries[i]) } }
@@ -189,35 +189,35 @@ fun EcranReglages() {
 
             // 3. Tout ce qui touche au Coran et aux sons, au même endroit.
             Groupe(titre = "Coran et sons") {
-                Ligne("Traduction", r.traduction.libelle, Icons.Outlined.AutoStories, onClick = { dialogue = "traduction" })
-                Ligne("Récitateur", r.recitateur.libelle, Icons.Outlined.RecordVoiceOver, onClick = { dialogue = "recitateur" })
-                Ligne("Sons hors ligne", "Alphabet, mots récités, récitation du Coran", Icons.Outlined.CloudDownload,
+                Ligne("Traduction", r.traduction.libelle, Icons.Rounded.AutoStories, onClick = { dialogue = "traduction" })
+                Ligne("Récitateur", r.recitateur.libelle, Icons.Rounded.RecordVoiceOver, onClick = { dialogue = "recitateur" })
+                Ligne("Sons hors ligne", "Alphabet, mots récités, récitation du Coran", Icons.Rounded.CloudDownload,
                     onClick = { ctx.nav.ouvrir(Ecran.Telechargements) })
             }
 
             Groupe(titre = "Mes données") {
-                Ligne("Exporter ma progression", "Dans un fichier, pour la garder ou changer de téléphone", Icons.Outlined.Upload, onClick = {
+                Ligne("Exporter ma progression", "Dans un fichier, pour la garder ou changer de téléphone", Icons.Rounded.Upload, onClick = {
                     exporter.launch("fahimtu-progression-${LocalDate.now()}.json")
                 })
-                Ligne("Importer une progression", "Remplace la progression actuelle", Icons.Outlined.Download, onClick = {
+                Ligne("Importer une progression", "Remplace la progression actuelle", Icons.Rounded.Download, onClick = {
                     importer.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
                 })
             }
 
             Groupe(titre = "À propos") {
-                Ligne("Crédits et licences", "Sources des données, polices, code", Icons.Outlined.Info, onClick = { ctx.nav.ouvrir(Ecran.APropos) })
-                Ligne("Signaler une erreur", ctx.base.contact, Icons.Outlined.Flag, onClick = { signalerErreur(context, ctx.base.contact, null) })
+                Ligne("Crédits et licences", "Sources des données, polices, code", Icons.Rounded.Info, onClick = { ctx.nav.ouvrir(Ecran.APropos) })
+                Ligne("Signaler une erreur", ctx.base.contact, Icons.Rounded.Flag, onClick = { signalerErreur(context, ctx.base.contact, null) })
             }
 
             // Ce qu'on ne change presque jamais, en dernier.
             Groupe(titre = "Avancé") {
-                Ligne("Onglet Alphabet", "Pour apprendre à lire", Icons.Outlined.TextFields) {
+                Ligne("Onglet Alphabet", "Pour apprendre à lire", Icons.Rounded.TextFields) {
                     Switch(r.ongletAlphabet, { v -> modifier { it.copy(ongletAlphabet = v) } })
                 }
                 Ligne(
                     "Effets de flou",
                     if (Build.VERSION.SDK_INT < 31) "À partir d'Android 12" else "Coupés en économie d'énergie",
-                    Icons.Outlined.BlurOn,
+                    Icons.Rounded.BlurOn,
                 ) { Switch(r.flou, { v -> modifier { it.copy(flou = v) } }, enabled = Build.VERSION.SDK_INT >= 31) }
             }
         }

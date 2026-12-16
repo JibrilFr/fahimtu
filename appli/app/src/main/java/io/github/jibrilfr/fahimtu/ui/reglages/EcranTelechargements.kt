@@ -2,7 +2,7 @@ package io.github.jibrilfr.fahimtu.ui.reglages
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
@@ -26,15 +26,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -95,16 +96,24 @@ fun EcranTelechargements() {
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES)) {
             item {
                 Groupe(Modifier.padding(top = 12.dp), titre = "Options") {
-                    Ligne("Wi-Fi uniquement", "Ne télécharge pas avec les données mobiles", Icons.Outlined.Wifi) {
+                    Ligne("Wi-Fi uniquement", "Ne télécharge pas avec les données mobiles", Icons.Rounded.Wifi) {
                         Switch(reglages.wifiSeulement, { v -> ctx.reglages.modifier { it.copy(wifiSeulement = v) } })
                     }
-                    Ligne("Espace utilisé", Telechargements.formaterTaille(espace), Icons.Outlined.CheckCircle)
+                    Ligne("Espace utilisé", Telechargements.formaterTaille(espace), Icons.Rounded.CheckCircle)
                 }
             }
             item {
                 Groupe(Modifier.padding(top = 12.dp), titre = "Packs de sons") {
                     catalogue.forEach { p ->
                         val e = etats[p.id]
+                        // Arrivé ici depuis « pack manquant » : la ligne du bon pack clignote quelques fois.
+                        var clignote by remember { mutableStateOf(false) }
+                        LaunchedEffect(ctx.packEnAvant) {
+                            if (ctx.packEnAvant == p.id) {
+                                repeat(3) { clignote = true; kotlinx.coroutines.delay(450); clignote = false; kotlinx.coroutines.delay(300) }
+                                ctx.packEnAvant = null
+                            }
+                        }
                         val installee = t.versionInstallee(p.id)
                         val miseAJour = installee != null && installee < p.version
                         Ligne(
@@ -115,7 +124,8 @@ fun EcranTelechargements() {
                                     if (miseAJour) " · mise à jour disponible" else ""
                                 else -> "${p.description} · ${Telechargements.formaterTaille(p.taille)}"
                             },
-                            if (p.id == "alphabet") Icons.Outlined.TextFields else Icons.Outlined.Headphones,
+                            if (p.id == "alphabet") Icons.Rounded.TextFields else Icons.Rounded.Headphones,
+                            enAvant = clignote,
                         ) {
                             Actions(
                                 etat = e, installe = installee != null, miseAJour = miseAJour,
@@ -129,12 +139,12 @@ fun EcranTelechargements() {
             }
             item {
                 Groupe(Modifier.padding(top = 12.dp), titre = "Récitation du Coran") {
-                    Ligne("Récitateur", r.libelle, Icons.Outlined.RecordVoiceOver, onClick = { choixRecitateur = true })
+                    Ligne("Récitateur", r.libelle, Icons.Rounded.RecordVoiceOver, onClick = { choixRecitateur = true })
                     val cleTout = "rec:${r.name}:tout"
                     Ligne(
                         "Toute la récitation",
                         "${telechargees.size} / 114 sourates sur le téléphone · environ ${when { r.dossier.contains("192") -> "1 Go"; r.dossier.contains("64") -> "350 Mo"; else -> "700 Mo" }} en tout",
-                        Icons.Outlined.LibraryMusic,
+                        Icons.Rounded.LibraryMusic,
                         dessous = {
                             Text(
                                 "Sans téléchargement, la récitation passe par Internet.",
@@ -144,12 +154,12 @@ fun EcranTelechargements() {
                         },
                     ) {
                         if (etats[cleTout]?.enCours == true || etats.keys.any { it.startsWith("rec:${r.name}:") && etats[it]?.enCours == true }) {
-                            IconButton(onClick = { t.supprimerRecitation(r) }) { Icon(Icons.Outlined.Close, "Arrêter et tout supprimer") }
+                            IconButton(onClick = { t.supprimerRecitation(r) }) { Icon(Icons.Rounded.Close, "Arrêter et tout supprimer") }
                         } else {
                             if (telechargees.size < 114) IconButton(onClick = {
                                 siReseauOk { t.telechargerSourates(r, sourates.filter { it.numero !in telechargees }.map { it.numero to it.nbVersets }) }
-                            }) { Icon(Icons.Outlined.CloudDownload, "Tout télécharger") }
-                            if (telechargees.isNotEmpty()) IconButton(onClick = { t.supprimerRecitation(r) }) { Icon(Icons.Outlined.Delete, "Tout supprimer") }
+                            }) { Icon(Icons.Rounded.CloudDownload, "Tout télécharger") }
+                            if (telechargees.isNotEmpty()) IconButton(onClick = { t.supprimerRecitation(r) }) { Icon(Icons.Rounded.Delete, "Tout supprimer") }
                         }
                     }
                 }
@@ -197,13 +207,13 @@ private fun Actions(
                 else CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
             }
             Spacer(Modifier.width(4.dp))
-            IconButton(onClick = annuler) { Icon(Icons.Outlined.Close, "Annuler") }
+            IconButton(onClick = annuler) { Icon(Icons.Rounded.Close, "Annuler") }
         }
         installe -> Row {
-            if (miseAJour) IconButton(onClick = telecharger) { Icon(Icons.Outlined.SystemUpdate, "Mettre à jour") }
-            IconButton(onClick = supprimer) { Icon(Icons.Outlined.Delete, "Supprimer") }
+            if (miseAJour) IconButton(onClick = telecharger) { Icon(Icons.Rounded.SystemUpdate, "Mettre à jour") }
+            IconButton(onClick = supprimer) { Icon(Icons.Rounded.Delete, "Supprimer") }
         }
-        else -> IconButton(onClick = telecharger) { Icon(Icons.Outlined.CloudDownload, "Télécharger") }
+        else -> IconButton(onClick = telecharger) { Icon(Icons.Rounded.CloudDownload, "Télécharger") }
     }
     Spacer(Modifier.height(0.dp))
 }

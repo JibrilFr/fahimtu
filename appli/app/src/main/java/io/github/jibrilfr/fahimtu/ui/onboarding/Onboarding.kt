@@ -26,8 +26,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -90,7 +90,7 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         if (etape > 0) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { etape-- }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Retour") }
+                IconButton(onClick = { etape-- }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
                 Spacer(Modifier.weight(1f))
                 Points(etape - 1, derniere)
                 Spacer(Modifier.weight(1f))
@@ -276,7 +276,7 @@ private fun CarteOption(o: Option) {
                 .clip(if (o.coche) RoundedCornerShape(8.dp) else CircleShape)
                 .background(if (o.choisi) c.primary else c.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
-        ) { if (o.choisi) Icon(Icons.Filled.Check, null, tint = c.onPrimary, modifier = Modifier.size(18.dp)) }
+        ) { if (o.choisi) Icon(Icons.Rounded.Check, null, tint = c.onPrimary, modifier = Modifier.size(18.dp)) }
     }
 }
 

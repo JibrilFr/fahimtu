@@ -24,17 +24,17 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.ArrowDropDown
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Quiz
-import androidx.compose.material.icons.outlined.Style
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -61,15 +61,15 @@ import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
 
 fun TypeJeu.icone(): ImageVector = when (this) {
-    TypeJeu.CARTES -> Icons.Outlined.Style
-    TypeJeu.QUIZ -> Icons.Outlined.Quiz
-    TypeJeu.PAIRES -> Icons.Outlined.SwapHoriz
-    TypeJeu.SPRINT -> Icons.Outlined.Bolt
-    TypeJeu.CONTEXTE -> Icons.Outlined.AutoStories
-    TypeJeu.RACINES -> Icons.Outlined.AccountTree
-    TypeJeu.ECOUTE -> Icons.Outlined.Headphones
-    TypeJeu.PLURIELS -> Icons.Outlined.Layers
-    TypeJeu.FORMES -> Icons.Outlined.Extension
+    TypeJeu.CARTES -> Icons.Rounded.Style
+    TypeJeu.QUIZ -> Icons.Rounded.Quiz
+    TypeJeu.PAIRES -> Icons.Rounded.SwapHoriz
+    TypeJeu.SPRINT -> Icons.Rounded.Bolt
+    TypeJeu.CONTEXTE -> Icons.Rounded.AutoStories
+    TypeJeu.RACINES -> Icons.Rounded.AccountTree
+    TypeJeu.ECOUTE -> Icons.Rounded.Headphones
+    TypeJeu.PLURIELS -> Icons.Rounded.Layers
+    TypeJeu.FORMES -> Icons.Rounded.Extension
 }
 
 /** Nombre minimum de mots pour lancer une partie (il faut au moins 5 mots pour Paires). */
@@ -89,7 +89,7 @@ fun EcranJeux() {
     val audio = remember(reglages) { ctx.audioMotsDisponible() }
 
     fun raison(jeu: TypeJeu): String? = when {
-        jeu == TypeJeu.ECOUTE && !audio -> "Télécharge le pack son « Mots » dans les Réglages"
+        jeu == TypeJeu.ECOUTE && !audio -> "Touche ici pour télécharger le pack son « Mots »"
         jeu == TypeJeu.PLURIELS && !reglages.modulePluriels -> "Active le module Pluriels dans les Réglages"
         jeu == TypeJeu.FORMES && !reglages.moduleFormes -> "Active le module Formes des verbes dans les Réglages"
         mots.size < MOTS_MINIMUM -> null // message global plus bas
@@ -138,7 +138,11 @@ fun EcranJeux() {
             val r = raison(jeu)
             val possible = r == null && mots.size >= MOTS_MINIMUM
             val record = if (jeu == TypeJeu.SPRINT || jeu == TypeJeu.PAIRES) Jeux.record(context, jeu) else null
-            Tuile(jeu, r, record, possible) { ctx.nav.ouvrir(Ecran.Jeu(jeu, source, nombre)) }
+            // Écoute sans pack son : la tuile mène directement au bon pack.
+            val sansSon = jeu == TypeJeu.ECOUTE && !audio
+            Tuile(jeu, r, record, possible || sansSon) {
+                if (sansSon) ctx.ouvrirSons("mots") else ctx.nav.ouvrir(Ecran.Jeu(jeu, source, nombre))
+            }
         }
     }
 }
@@ -160,7 +164,7 @@ private fun ChoixFiltre(filtre: String?, themes: List<String>, choisir: (String?
         selected = filtre != null,
         onClick = { ouvert = true },
         label = { Text(filtre?.let { SourceMots.libelleFiltre(it) } ?: "Filtrer") },
-        trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null) },
+        trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, null) },
     )
     if (ouvert) {
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ouvert = false }) {
@@ -241,7 +245,7 @@ private fun Tuile(jeu: TypeJeu, raison: String?, record: Int?, possible: Boolean
         if (record != null) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.EmojiEvents, null, Modifier.size(16.dp), tint = c.primary)
+                Icon(Icons.Rounded.EmojiEvents, null, Modifier.size(16.dp), tint = c.primary)
                 Spacer(Modifier.width(4.dp))
                 Text(Jeux.formaterRecord(jeu, record), style = MaterialTheme.typography.labelMedium, color = c.primary)
             }

@@ -276,7 +276,7 @@ fun ListeChoix(
             val actif = i == choisi
             val c = MaterialTheme.colorScheme
             Row(
-                Modifier.fillMaxWidth().clip(FormeTuile).background(if (actif) c.primaryContainer else c.surfaceContainerLow)
+                Modifier.fillMaxWidth().clip(FormeTuile).background(if (actif) c.primaryContainer else c.surfaceContainerHigh)
                     .clickable { choisir(i) }.padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

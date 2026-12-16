@@ -81,7 +81,14 @@ fun BarreFlottante(
     val largeursNoms = remember(onglets, styleNom, densite) {
         onglets.associateWith { with(densite) { mesureur.measure(it.libelle, styleNom).size.width.toDp() } }
     }
-    fun largeur(o: Onglet, actif: Boolean): Dp = MARGE * 2 + ICONE + if (actif) ECART + (largeursNoms[o] ?: 0.dp) else 0.dp
+    // Avec 5 onglets, la barre doit tenir dans l'écran même avec le nom le plus long (« Alphabet ») :
+    // les marges des onglets se resserrent si besoin.
+    val ecran = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+    val dispo = ecran - 32.dp - 12.dp - 2.dp
+    val nomLePlusLong = largeursNoms.values.maxOrNull() ?: 0.dp
+    val marge = ((dispo - ICONE * onglets.size - ECART - nomLePlusLong - ESPACE * (onglets.size - 1)) / (2 * onglets.size))
+        .coerceIn(6.dp, MARGE)
+    fun largeur(o: Onglet, actif: Boolean): Dp = marge * 2 + ICONE + if (actif) ECART + (largeursNoms[o] ?: 0.dp) else 0.dp
     fun debut(o: Onglet, actifEnCours: Onglet): Dp =
         onglets.takeWhile { it != o }.fold(0.dp) { acc, it -> acc + largeur(it, it == actifEnCours) + ESPACE }
 
@@ -98,8 +105,17 @@ fun BarreFlottante(
     // Sans rebond : amortissement critique. Pendant le glissement, la capsule colle au doigt.
     val doux = spring<Dp>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
     val colle = spring<Dp>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessHigh)
-    val x by animateDpAsState(cibleX, if (d != null) colle else doux, label = "x")
-    val largeurCapsule by animateDpAsState(cibleLargeur, if (d != null) colle else doux, label = "largeur")
+    // La capsule « pressée » : le bord qui part devant va plus vite que celui de derrière, elle s'étire un peu
+    // pendant le trajet puis reprend sa forme en arrivant.
+    var precedent by remember { mutableStateOf(cibleX) }
+    val versDroite = cibleX >= precedent
+    androidx.compose.runtime.SideEffect { precedent = cibleX }
+    val rapide = spring<Dp>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f)
+    val lent = spring<Dp>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 260f)
+    val gauche by animateDpAsState(cibleX, if (d != null) colle else if (versDroite) lent else rapide, label = "gauche")
+    val droite by animateDpAsState(cibleX + cibleLargeur, if (d != null) colle else if (versDroite) rapide else lent, label = "droite")
+    val x = gauche
+    val largeurCapsule = (droite - gauche).coerceAtLeast(0.dp)
     val soulevee by animateFloatAsState(if (d != null) 1f else 0f, spring(stiffness = Spring.StiffnessMedium), label = "soulevee")
     val forme = CircleShape
 
@@ -165,15 +181,14 @@ fun BarreFlottante(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     Row(
-                        Modifier.padding(start = MARGE).wrapContentWidth(Alignment.Start, unbounded = true),
+                        Modifier.padding(start = marge).wrapContentWidth(Alignment.Start, unbounded = true),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box {
-                            Icon(
-                                onglet.icone,
-                                contentDescription = null,
-                                tint = if (enAvant) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(ICONE),
+                            IconeOnglet(
+                                onglet,
+                                if (enAvant) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                ICONE,
                             )
                             if (onglet == Onglet.MOTS) BadgePlusUn(badgeMots, Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-10).dp))
                         }

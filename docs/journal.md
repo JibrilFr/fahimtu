@@ -2,6 +2,21 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Ergonomie, deuxième passe
+
+Retours de l'utilisateur après essai, tous faits :
+- **Jeux** : d'abord « quels mots ? » en trois choix expliqués (Mes mots : déjà vus ; Mots gardés : avec le marque-page, même pas appris ; Tous les mots : y compris ceux pas encore appris), puis un filtre en option (palier, nature, thème) qui s'applique au choix. Plus de mots inconnus glissés dans « Mes mots ». Quand il n'y a pas assez de mots : un message clair avec « Faire une séance » ou « Jouer avec tous les mots ».
+- **Listes en tuiles espacées** (comme les réglages du Pixel) : chaque ligne est une tuile séparée par un fin espace, grands coins aux deux bouts. Réglages, Sons hors ligne, Ma progression, prochains nouveaux mots (lignes aussi un peu moins hautes), liste des sourates. Un contrôle sous une ligne (curseur, choix) reste dans la même tuile.
+- **Choix en liste à coche** à la place des boutons radio : tuiles espacées, la tuile choisie a une coche et la couleur d'accent ; ouverte en panneau depuis le bas (palette, traduction, récitateur), et dans les Jeux.
+- **Verre dépoli plus visible** : la teinte posée sur le flou est plus légère (barre, barre de lecture, fiche).
+- **Accueil comme la maquette** : grande carte « Tu comprends X % » (chiffre en très grand, pastille « N mots sus »), puis la grosse pilule « Séance du jour / Révision du jour » avec son bouton lecture rond.
+- **Carte de mot comme la maquette** (révision, présentation des nouveaux mots, jeu Cartes) : statut et marque-page en haut, le mot en très grand, le sens, la prononciation avec le bouton son, le verset d'exemple, « Je le connais déjà » ; en bas les deux gros boutons Pas su / Su collés (avec « Revient dans… » en révision seulement). Plus de nombre d'occurrences ni de racine sur les cartes : ils sont sur la fiche.
+- **La leçon « Les petits mots collés »** n'est plus une carte sur l'Accueil : elle ouvre la toute première séance (et reste accessible depuis l'onglet Mots).
+- **Icônes** : toute l'appli passe aux icônes « arrondies » ; barre du bas avec les dessins de la maquette (maison, manette, livre ouvert avec sa reliure), une bulle avec « ع » pour Mots, la lettre « ب » pour Alphabet.
+- **Barre du bas** : elle tient toujours dans l'écran avec 5 onglets (les marges se resserrent si besoin) ; la capsule est « pressée » : le bord avant va plus vite que l'arrière, elle s'étire un peu pendant le trajet.
+- **Coran** : l'onglet s'ouvre sur la liste des sourates, avec en haut « Reprendre : sourate, verset » ; une sourate s'ouvre avec une flèche de retour vers la liste (le bouton retour du téléphone aussi).
+- **Pack son manquant** : le message a un bouton « Ouvrir » qui mène à Sons hors ligne et fait clignoter le bon pack ; la tuile Écoute y mène aussi.
+
 ## 17/12/2026 — Ergonomie : retours sur le téléphone et revue de chaque écran
 
 Après l'essai sur le téléphone, puis une analyse de chaque écran (à quoi il sert, ce qui gêne), tout ce qui suit est fait :
