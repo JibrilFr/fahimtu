@@ -85,33 +85,16 @@ fun EcranTelechargements() {
     }
 
     if (choixRecitateur) {
-        AlertDialog(
-            onDismissRequest = { choixRecitateur = false },
-            title = { Text("Récitateur") },
-            text = {
-                Column {
-                    io.github.jibrilfr.fahimtu.audio.Recitateur.entries.forEach { rec ->
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                                .selectable(rec == r, role = Role.RadioButton) {
-                                    ctx.reglages.modifier { it.copy(recitateur = rec) }; choixRecitateur = false
-                                }.padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(rec == r, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
-                            Text(rec.libelle)
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choixRecitateur = false }) { Text("Fermer") } },
-        )
+        val recs = io.github.jibrilfr.fahimtu.audio.Recitateur.entries
+        io.github.jibrilfr.fahimtu.ui.composants.PanneauChoix("Récitateur", recs.map { it.libelle to null }, recs.indexOf(r), { choixRecitateur = false }) { i ->
+            ctx.reglages.modifier { it.copy(recitateur = recs[i]) }
+        }
     }
     Column(Modifier.fillMaxSize()) {
         BarreTitre("Sons hors ligne") { ctx.nav.fermer() }
-        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES)) {
             item {
-                Groupe(titre = "Options") {
+                Groupe(Modifier.padding(top = 12.dp), titre = "Options") {
                     Ligne("Wi-Fi uniquement", "Ne télécharge pas avec les données mobiles", Icons.Outlined.Wifi) {
                         Switch(reglages.wifiSeulement, { v -> ctx.reglages.modifier { it.copy(wifiSeulement = v) } })
                     }
@@ -119,7 +102,7 @@ fun EcranTelechargements() {
                 }
             }
             item {
-                Groupe(titre = "Packs de sons") {
+                Groupe(Modifier.padding(top = 12.dp), titre = "Packs de sons") {
                     catalogue.forEach { p ->
                         val e = etats[p.id]
                         val installee = t.versionInstallee(p.id)
@@ -145,13 +128,20 @@ fun EcranTelechargements() {
                 }
             }
             item {
-                Groupe(titre = "Récitation du Coran") {
+                Groupe(Modifier.padding(top = 12.dp), titre = "Récitation du Coran") {
                     Ligne("Récitateur", r.libelle, Icons.Outlined.RecordVoiceOver, onClick = { choixRecitateur = true })
                     val cleTout = "rec:${r.name}:tout"
                     Ligne(
                         "Toute la récitation",
                         "${telechargees.size} / 114 sourates sur le téléphone · environ ${when { r.dossier.contains("192") -> "1 Go"; r.dossier.contains("64") -> "350 Mo"; else -> "700 Mo" }} en tout",
                         Icons.Outlined.LibraryMusic,
+                        dessous = {
+                            Text(
+                                "Sans téléchargement, la récitation passe par Internet.",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                            )
+                        },
                     ) {
                         if (etats[cleTout]?.enCours == true || etats.keys.any { it.startsWith("rec:${r.name}:") && etats[it]?.enCours == true }) {
                             IconButton(onClick = { t.supprimerRecitation(r) }) { Icon(Icons.Outlined.Close, "Arrêter et tout supprimer") }
@@ -162,17 +152,12 @@ fun EcranTelechargements() {
                             if (telechargees.isNotEmpty()) IconButton(onClick = { t.supprimerRecitation(r) }) { Icon(Icons.Outlined.Delete, "Tout supprimer") }
                         }
                     }
-                    Text(
-                        "Sans téléchargement, la récitation passe par Internet.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    )
                 }
             }
             items(if (toutes) sourates else sourates.take(3), key = { it.numero }) { s ->
                 val e = etats[t.cleRecitation(r, s.numero)]
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    Modifier.fillMaxWidth().clip(io.github.jibrilfr.fahimtu.ui.composants.FormeTuile).background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

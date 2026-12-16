@@ -109,22 +109,27 @@ fun EcranJeux() {
         item(span = { GridItemSpan(2) }) { TitreEcran("Jeux", Modifier.padding(start = 4.dp, bottom = 4.dp)) }
         item(span = { GridItemSpan(2) }) {
             Column {
-                ChoixSource(source, themes) { source = it }
+                // 1. Quels mots : trois choix expliqués, en tuiles à coche.
+                val bases = SourceMots.BASES
+                io.github.jibrilfr.fahimtu.ui.composants.ListeChoix(
+                    bases.map { it.second to it.third }, bases.indexOfFirst { it.first == SourceMots.base(source) }.coerceAtLeast(0),
+                ) { i -> source = bases[i].first + (SourceMots.filtre(source)?.let { "|$it" } ?: "") }
                 Spacer(Modifier.height(10.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(10, 20).forEachIndexed { i, n ->
-                        SegmentedButton(nombre == n, { nombre = n }, SegmentedButtonDefaults.itemShape(i, 2)) { Text("$n questions") }
+                // 2. Un filtre en option, et le nombre de questions.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ChoixFiltre(SourceMots.filtre(source), themes) { f ->
+                        source = SourceMots.base(source) + (f?.let { "|$it" } ?: "")
                     }
+                    Spacer(Modifier.weight(1f))
+                    SingleChoiceSegmentedButtonRow {
+                        listOf(10, 20).forEachIndexed { i, n ->
+                            SegmentedButton(nombre == n, { nombre = n }, SegmentedButtonDefaults.itemShape(i, 2)) { Text("$n") }
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text("questions", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (mots.size < MOTS_MINIMUM) {
-                    Text(
-                        if (source == "mes") "Il te faut au moins $MOTS_MINIMUM mots vus pour jouer. Fais ta première séance depuis l'Accueil, " +
-                            "ou choisis « Les mots du palier 80 % »."
-                        else "Pas assez de mots ici (${mots.size}). Choisis une autre liste.",
-                        Modifier.padding(top = 12.dp, start = 4.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                if (mots.size < MOTS_MINIMUM) PasAssezDeMots(source, mots.size) { source = it }
             }
         }
         // Les jeux indisponibles (module désactivé, pack son absent) passent en bas.
@@ -146,41 +151,70 @@ private fun TypeJeu.duree(): String = when (this) {
     else -> "~2 min"
 }
 
-/** « Avec : … » : un panneau en sections (mes mots, paliers, natures, thèmes) plutôt qu'une longue liste. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** Le filtre en option : palier, nature ou thème, dans un panneau en sections. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun ChoixSource(source: String, themes: List<String>, choisir: (String) -> Unit) {
+private fun ChoixFiltre(filtre: String?, themes: List<String>, choisir: (String?) -> Unit) {
     var ouvert by remember { mutableStateOf(false) }
-    Row(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable { ouvert = true }.padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("Avec : ", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(SourceMots.libelle(source), style = MaterialTheme.typography.titleSmall)
-        Icon(Icons.Outlined.ArrowDropDown, null)
-    }
+    androidx.compose.material3.FilterChip(
+        selected = filtre != null,
+        onClick = { ouvert = true },
+        label = { Text(filtre?.let { SourceMots.libelleFiltre(it) } ?: "Filtrer") },
+        trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null) },
+    )
     if (ouvert) {
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ouvert = false }) {
             androidx.compose.foundation.lazy.LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
-                fun section(titre: String, cles: List<String>) {
+                fun section(titre: String, cles: List<String?>) {
                     item { Text(titre, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp, start = 4.dp)) }
                     item {
                         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             cles.forEach { k ->
                                 androidx.compose.material3.FilterChip(
-                                    selected = k == source, onClick = { choisir(k); ouvert = false },
-                                    label = { Text(SourceMots.libelle(k)) },
+                                    selected = k == filtre, onClick = { choisir(k); ouvert = false },
+                                    label = { Text(k?.let { SourceMots.libelleFiltre(it) } ?: "Aucun filtre") },
                                 )
                             }
                         }
                     }
                 }
-                section("Mes mots", listOf("mes", "liste"))
+                section("Tous", listOf(null))
                 section("Par palier", listOf("p80", "p90", "p95"))
                 section("Par nature", Categorie.entries.map { "c:${it.name}" })
                 section("Par thème", themes.map { "t:$it" })
+            }
+        }
+    }
+}
+
+/** Pas assez de mots : on dit pourquoi, et on propose quoi faire. */
+@Composable
+private fun PasAssezDeMots(source: String, n: Int, changer: (String) -> Unit) {
+    val ctx = LocalContexte.current
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer).padding(18.dp),
+    ) {
+        Text(
+            when {
+                SourceMots.base(source) == "mes" && SourceMots.filtre(source) == null ->
+                    "Tu n'as pas encore vu assez de mots pour jouer (il en faut $MOTS_MINIMUM)."
+                SourceMots.base(source) == "garde" && SourceMots.filtre(source) == null ->
+                    "Tu as gardé $n mot${if (n > 1) "s" else ""} : il en faut au moins $MOTS_MINIMUM pour jouer."
+                else -> "Seulement $n mot${if (n > 1) "s" else ""} avec ce choix : il en faut au moins $MOTS_MINIMUM."
+            },
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (SourceMots.base(source) == "mes") {
+                androidx.compose.material3.Button(onClick = { ctx.nav.ouvrir(Ecran.Seance(io.github.jibrilfr.fahimtu.ui.TypeSeance.TOUT)) }) {
+                    Text("Faire une séance")
+                }
+            }
+            androidx.compose.material3.OutlinedButton(onClick = { changer("tous" + (SourceMots.filtre(source)?.let { "|$it" } ?: "")) }) {
+                Text("Jouer avec tous les mots")
             }
         }
     }

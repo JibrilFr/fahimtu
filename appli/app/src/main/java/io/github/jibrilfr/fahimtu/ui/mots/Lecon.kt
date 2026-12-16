@@ -67,7 +67,7 @@ fun BarreTitre(titre: String, surRetour: () -> Unit) {
  * C'est la première leçon du parcours.
  */
 @Composable
-fun EcranLeconPetitsMots() {
+fun EcranLeconPetitsMots(surFin: (() -> Unit)? = null) {
     val ctx = LocalContexte.current
     // Une sélection des morceaux les plus utiles, dans l'ordre où on les rencontre.
     val prefixes = listOf("و|CONJ", "ف|REM", "ب|P", "ل|P", "ك|P", "س|FUT", "ال|DET", "أ|INTG", "ي|VOC")
@@ -78,7 +78,8 @@ fun EcranLeconPetitsMots() {
     var exercices by remember { mutableStateOf(false) }
     if (exercices) {
         ExercicesPetitsMots(prefixes.mapNotNull { parCle[it] } + suffixes.mapNotNull { parCle[it] }) {
-            ctx.progression.marquerLecon(LECON_PETITS_MOTS); ctx.message("Leçon terminée"); ctx.nav.fermer()
+            ctx.progression.marquerLecon(LECON_PETITS_MOTS); ctx.message("Leçon terminée")
+            if (surFin != null) surFin() else ctx.nav.fermer()
         }
         return
     }
