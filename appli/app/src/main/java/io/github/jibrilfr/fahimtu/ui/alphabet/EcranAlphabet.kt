@@ -164,8 +164,11 @@ fun EcranAlphabet() {
         menu = MenuLecon(t, r)
     }
 
+    val grille = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { grille.animateScrollToItem(0) }
     Box(Modifier.fillMaxSize().onGloballyPositioned { origine = it.positionInWindow() }) {
         LazyVerticalGrid(
+            state = grille,
             columns = GridCells.Fixed(4),
             modifier = Modifier.fillMaxSize().hazeSource(flou),
             contentPadding = PaddingValues(

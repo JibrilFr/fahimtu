@@ -118,6 +118,12 @@ const val BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلر
 fun pourcentageCompris(lemmes: IntArray?, cartes: Map<Int, Carte>): Int =
     (io.github.jibrilfr.fahimtu.revision.Comprehension.comprisDansTexte(lemmes, cartes) * 100).roundToInt()
 
+/**
+ * Jauge de maîtrise à partir de laquelle un mot est « retenu » et surligné en foncé : il a tenu une dizaine de
+ * jours (la moitié du seuil « Su »). Un mot vu une fois, ou raté, reste surligné en clair.
+ */
+private const val SEUIL_RETENU = 0.5f
+
 /** Hauteur de l'en-tête compact (sous la barre d'état) : le haut de la zone de lecture. */
 private val HAUTEUR_COMPACTE = 56.dp
 
@@ -225,20 +231,22 @@ fun EcranCoran() {
         }
     }
     // Pendant la récitation, l'écran suit le verset récité et le garde entre l'en-tête et la barre de lecture.
-    LaunchedEffect(l?.verset, l?.sourate, l?.enLecture) {
+    // Une fiche ouverte met ce suivi en pause (le mot étudié reste visible) ; il reprend quand elle se ferme.
+    val ficheOuverte = ouvert != null
+    LaunchedEffect(l?.verset, l?.sourate, l?.enLecture, ficheOuverte) {
         if (l == null || l.sourate != sourate || !l.enLecture) return@LaunchedEffect
         positionLue.memoriser(sourate, l.verset)
+        if (ficheOuverte) return@LaunchedEffect
         if (liste.layoutInfo.visibleItemsInfo.none { it.index == l.verset }) liste.scrollToItem(l.verset)
         attendreAffichage()
         val b = bornes.versets[l.verset] ?: return@LaunchedEffect
-        // Fiche ouverte en aperçu : le verset récité se cale au-dessus d'elle, pas dessous.
-        val bas = ZoneLecture.hautApercu ?: ZoneLecture.hautBarre
+        val bas = ZoneLecture.hautBarre
             ?: ((bornes.ecran?.bottom ?: return@LaunchedEffect) - with(densite) { 200.dp.toPx() })
         liste.garderVisible(b, zoneHautFenetre(), bas - marge, enHaut = true)
     }
     // Dans un long verset, on suit aussi le mot récité quand il passe sous la barre de lecture.
     LaunchedEffect(l?.mot) {
-        if (l == null || l.sourate != sourate || !l.enLecture || liste.isScrollInProgress) return@LaunchedEffect
+        if (l == null || l.sourate != sourate || !l.enLecture || ficheOuverte || liste.isScrollInProgress) return@LaunchedEffect
         val m = l.mot ?: return@LaunchedEffect
         if (liste.layoutInfo.visibleItemsInfo.none { it.index == l.verset }) return@LaunchedEffect
         val r = bornes.mots[l.verset to m] ?: return@LaunchedEffect
@@ -373,7 +381,11 @@ private fun EnTete(
         ) {
             Text("Tu comprends $compris % des mots", style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Surligner les mots que je connais", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                Column(Modifier.weight(1f)) {
+                    Text("Surligner les mots que je connais", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                    if (surligner) Text("Mots vus en clair, mots retenus en plus foncé", style = MaterialTheme.typography.labelSmall,
+                        color = c.onSurfaceVariant)
+                }
                 Switch(surligner, { v -> ctx.reglages.modifier { it.copy(surlignerConnus = v) } })
             }
         }
@@ -432,13 +444,15 @@ private fun Verset(
     @Composable
     fun Mot(m: MotCoran) {
         val pos = m.reference.position ?: 0
-        val connu = cartes[m.motId]?.vu == true
+        val carte = cartes[m.motId]
         val enCours = recite?.mot == pos
         val estOuvert = ouvert == pos
+        // Surlignage à deux niveaux, comme la double barre de l'Accueil : mot vu en clair, mot retenu en plus foncé.
         val fond = when {
-            enCours -> c.primary.copy(alpha = 0.3f)
-            surligner && connu -> couleurs.succes.copy(alpha = 0.16f)
-            else -> Color.Transparent
+            enCours -> c.tertiary.copy(alpha = 0.35f)
+            !surligner || carte == null || !carte.vu -> Color.Transparent
+            carte.maitrise >= SEUIL_RETENU -> c.primary.copy(alpha = if (couleurs.sombre) 0.45f else 0.38f)
+            else -> c.primary.copy(alpha = if (couleurs.sombre) 0.22f else 0.14f)
         }
         Text(
             m.forme,
