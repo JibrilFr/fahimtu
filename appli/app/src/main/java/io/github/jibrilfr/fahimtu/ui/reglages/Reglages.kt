@@ -122,7 +122,7 @@ fun EcranReglages() {
                 Ligne("Rythme", "${r.rythme} nouveaux mots par jour", Icons.Outlined.Speed)
                 Slider(
                     value = r.rythme.toFloat(), onValueChange = { v -> modifier { it.copy(rythme = v.roundToInt()) } },
-                    valueRange = 1f..40f, steps = 38, modifier = Modifier.padding(horizontal = 20.dp),
+                    valueRange = 1f..40f, modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 Ligne("Les pluriels", "Module en option", Icons.Outlined.Extension) {
                     Switch(r.modulePluriels, { v -> modifier { it.copy(modulePluriels = v) } })

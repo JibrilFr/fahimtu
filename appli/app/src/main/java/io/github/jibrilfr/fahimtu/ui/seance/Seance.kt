@@ -35,6 +35,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.Button
@@ -215,7 +217,17 @@ private fun ColumnScope.Verso(mot: Mot, enTete: String? = null) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (enTete != null) Text(enTete, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        TexteArabe(mot.arabe, taille = 52f, couleur = LocalCouleurs.current.nature(mot.categorie))
+        val ctx = LocalContexte.current
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TexteArabe(mot.arabe, taille = 52f, couleur = LocalCouleurs.current.nature(mot.categorie))
+            // Le mot récité (pack Mots) : il se joue tout seul à l'apparition de la réponse.
+            if (ctx.audioMotsDisponible()) {
+                LaunchedEffect(mot.id) { ctx.jouerMot(mot.id) }
+                IconButton(onClick = { ctx.jouerMot(mot.id) }) {
+                    Icon(Icons.Filled.VolumeUp, "Écouter", tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
         if (affichage.phonetique) {
             Text(if (affichage.phonetiqueAcademique) mot.phonetiqueAcad else mot.phonetiqueFr,
                 style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
