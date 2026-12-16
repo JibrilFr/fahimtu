@@ -88,11 +88,9 @@ import kotlin.math.roundToInt
 
 const val BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
 
-/** Part des mots d'une sourate que l'utilisateur comprend (mots déjà vus). */
-fun pourcentageCompris(lemmes: IntArray?, cartes: Map<Int, Carte>): Int {
-    if (lemmes == null || lemmes.isEmpty()) return 0
-    return (lemmes.count { cartes[it]?.vu == true } * 100.0 / lemmes.size).roundToInt()
-}
+/** Part des mots d'une sourate que l'utilisateur comprend, même calcul que l'Accueil (voir [Comprehension]). */
+fun pourcentageCompris(lemmes: IntArray?, cartes: Map<Int, Carte>): Int =
+    (io.github.jibrilfr.fahimtu.revision.Comprehension.comprisDansTexte(lemmes, cartes) * 100).roundToInt()
 
 /** Onglet Coran (cahier des charges, §9) : lecture verset par verset, mots qu'on touche, récitation. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)

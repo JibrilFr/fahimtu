@@ -83,6 +83,8 @@ fun ContenuCarteMot(
     autoSon: Boolean = true,
     connuDeja: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** Couleur du mot arabe. Null : la couleur de sa nature. La séance la laisse neutre (décision du 16/12/2026). */
+    couleurArabe: Color? = null,
 ) {
     val ctx = LocalContexte.current
     Column(
@@ -91,7 +93,7 @@ fun ContenuCarteMot(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         EnTeteCarte(mot.id, pastille)
-        TexteArabe(mot.arabe, taille = 64f, couleur = LocalCouleurs.current.nature(mot.categorie), interligne = 1.4f)
+        TexteArabe(mot.arabe, taille = 64f, couleur = couleurArabe ?: LocalCouleurs.current.nature(mot.categorie), interligne = 1.4f)
         Text(mot.sens, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Prononciation(mot, auto = autoSon)
         mot.dejaConnuFr?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
@@ -106,7 +108,8 @@ fun ContenuCarteMot(
                     color = MaterialTheme.colorScheme.onSurface)
             }
         }
-        Spacer(Modifier.height(4.dp))
+        // De la marge sous « Je le connais déjà » : avec une grande police, il reste visible en faisant défiler.
+        Spacer(Modifier.height(16.dp))
     }
 }
 
