@@ -244,14 +244,19 @@ fun EcranCoran() {
         if (r.bottom > bas - marge) liste.animateScrollBy(r.top - (zoneHautFenetre() + marge))
     }
     // Le mot ouvert reste visible entre l'en-tête et l'aperçu de la fiche (qui couvre la moitié basse de l'écran).
-    LaunchedEffect(ouvert) {
+    // L'aperçu remonte un peu pendant une récitation (place de la barre de lecture) : on suit son haut réel.
+    val hautApercu = ZoneLecture.hautApercu
+    LaunchedEffect(ouvert, hautApercu) {
         val r = ouvert ?: return@LaunchedEffect
+        // Fiche agrandie (plus d'aperçu) : rien à garder visible, la lecture ne bouge pas derrière.
+        if (hautApercu == null) return@LaunchedEffect
         positionLue.marquerAstuceVue()
         if (liste.layoutInfo.visibleItemsInfo.none { it.index == r.verset }) liste.scrollToItem(r.verset)
         attendreAffichage()
         val ecran = bornes.ecran ?: return@LaunchedEffect
         val cible = bornes.mots[r.verset to (r.position ?: 0)] ?: bornes.versets[r.verset] ?: return@LaunchedEffect
-        liste.garderVisible(cible, zoneHautFenetre() + marge, ecran.top + ecran.height * 0.5f - marge, enHaut = false)
+        val basVisible = hautApercu ?: (ecran.top + ecran.height * 0.5f)
+        liste.garderVisible(cible, zoneHautFenetre() + marge, basVisible - marge, enHaut = false)
     }
 
     val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 } }

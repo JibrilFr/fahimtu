@@ -2,6 +2,8 @@ package io.github.jibrilfr.fahimtu.ui.jeux
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -151,8 +155,18 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                     noter(r)
                 }
             }
-            // La correction, sous les choix : le mot, sa prononciation (avec le son) et son sens.
-            if (choisi != null && mot != null) Correction(q, mot)
+            // La correction, sous les choix : le mot, sa prononciation (avec le son) et son sens. Elle défile
+            // jusque sous les yeux dès qu'elle apparaît (sinon elle reste sous le bord de l'écran).
+            if (choisi != null && mot != null) {
+                val voir = remember(q) { BringIntoViewRequester() }
+                Correction(q, mot, Modifier.bringIntoViewRequester(voir))
+                LaunchedEffect(q) {
+                    // Une image le temps que la correction (et la traduction du verset) prenne sa place.
+                    withFrameNanos { }
+                    delay(150)
+                    voir.bringIntoView()
+                }
+            }
             Spacer(Modifier.height(8.dp))
         }
         // En bas : le message (✓ ou ✗) et le bouton Suivant, à une place fixe.
@@ -187,12 +201,12 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
 
 /** La correction d'une question : le mot de base (dit comme tel s'il était montré sous une autre forme). */
 @Composable
-private fun Correction(q: Qcm, mot: Mot) {
+private fun Correction(q: Qcm, mot: Mot, modifier: Modifier = Modifier) {
     val e = q.enonce
     // Dans un verset, un pluriel ou une forme de verbe, le mot montré n'est pas le mot de base : on le dit.
     val autreForme = e is Enonce.Verset || (e is Enonce.Arabe && e.texte != mot.arabe)
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
+        modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

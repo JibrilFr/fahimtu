@@ -188,13 +188,28 @@ class Contexte(
 
     fun message(texte: String, annuler: (() -> Unit)? = null) = message(texte, if (annuler != null) "Annuler" else null, annuler)
 
-    fun message(texte: String, libelleAction: String?, action: (() -> Unit)?) {
+    fun message(texte: String, libelleAction: String?, action: (() -> Unit)?) = message(texte, libelleAction, false, action)
+
+    /** [longue] : le message reste une dizaine de secondes (le temps de lire et de revenir). */
+    fun message(texte: String, libelleAction: String?, longue: Boolean, action: (() -> Unit)?) {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            val r = snackbar.showSnackbar(texte, actionLabel = libelleAction, duration = SnackbarDuration.Short)
+            val r = snackbar.showSnackbar(
+                texte, actionLabel = libelleAction,
+                duration = if (longue) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
             if (r == SnackbarResult.ActionPerformed) action?.invoke()
         }
     }
+
+    /**
+     * Position de défilement des écrans ouverts (fiches, liste des versets), notée en continu. « Revenir » après
+     * « Ouvrir dans le Coran » s'en sert pour rouvrir chaque écran à l'endroit exact où on l'avait laissé.
+     */
+    val defilements = mutableMapOf<Ecran, Int>()
+
+    /** Positions à rétablir à la prochaine ouverture de ces écrans (une seule fois). */
+    val defilementsARetablir = mutableMapOf<Ecran, Int>()
 
     /** Le pack à faire clignoter en arrivant sur Sons hors ligne (« alphabet », « mots »). */
     var packEnAvant by mutableStateOf<String?>(null)
@@ -419,7 +434,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             nav.pile.forEachIndexed { i, ecran ->
                 val suivante = nav.pile.getOrNull(i + 1)
                 // Une fiche garde son panneau quand on passe au mot suivant du verset.
-                key(i, if (ecran is Ecran.Fiche) "fiche" else ecran) {
+                key(i, nav.generation, if (ecran is Ecran.Fiche) "fiche" else ecran) {
                     when (ecran) {
                         is Ecran.Fiche -> {
                             // Seule la première fiche, posée sur les onglets, floute ce qui est derrière.

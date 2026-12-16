@@ -30,10 +30,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -103,11 +110,15 @@ fun nomVerset(ctx: Contexte, ref: Reference): String {
 fun ouvrirDansLeCoran(ctx: Contexte, ref: Reference, motId: Int?) {
     val pile = ctx.nav.pile.toList()
     val onglet = ctx.nav.onglet
+    // Où on en était dans chaque écran (fiche, liste des versets) : « Revenir » les rouvre au même endroit.
+    val positions = pile.mapNotNull { e -> ctx.defilements[e]?.let { e to it } }.toMap()
     ctx.ouvrirSourate(ref.sourate, ref.verset)
     if (motId != null && ref.position != null) ctx.nav.ouvrir(Ecran.Fiche(motId, ref))
-    ctx.message("Verset ouvert dans le Coran", "Revenir") {
+    ctx.message("Verset ouvert dans le Coran", "Revenir", longue = true) {
         ctx.nav.fermerTout()
         ctx.nav.onglet = onglet
+        ctx.defilementsARetablir.clear()
+        ctx.defilementsARetablir.putAll(positions)
         pile.forEach { ctx.nav.ouvrir(it) }
     }
 }
@@ -159,24 +170,28 @@ fun BlocVerset(
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 val e = lecture
                 when {
-                    // Lecture de ce verset : son état, et de quoi la mettre en pause ou l'arrêter.
-                    ici && e != null && e.chargement -> {
-                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                        }
-                        Text("Chargement…", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    }
-                    ici && e != null && e.enLecture -> {
-                        IconButton(onClick = { ctx.lecteur.pause() }) {
-                            Icon(Icons.Rounded.Pause, "Mettre en pause", tint = MaterialTheme.colorScheme.primary)
-                        }
-                        Text("Récitation en cours", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    }
+                    // Lecture de ce verset : son état, et de quoi la mettre en pause ou l'arrêter. Le bouton reste le
+                    // même pendant le chargement (un indicateur dedans) : il ne disparaît pas sous le doigt quand le
+                    // son se charge par à-coups, et la pause marche dès le premier instant.
                     ici && e != null && e.erreur == null -> {
-                        IconButton(onClick = { ctx.lecteur.reprendre() }) {
-                            Icon(Icons.Rounded.PlayArrow, "Reprendre", tint = MaterialTheme.colorScheme.primary)
+                        IconButton(onClick = { if (e.enLecture) ctx.lecteur.pause() else ctx.lecteur.reprendre() }) {
+                            when {
+                                e.chargement -> Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                                    Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                                }
+                                e.enLecture -> Icon(Icons.Rounded.Pause, "Mettre en pause", tint = MaterialTheme.colorScheme.primary)
+                                else -> Icon(Icons.Rounded.PlayArrow, "Reprendre", tint = MaterialTheme.colorScheme.primary)
+                            }
                         }
-                        Text("En pause", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            when {
+                                e.chargement -> "Chargement…"
+                                e.enLecture -> "Récitation en cours"
+                                else -> "En pause"
+                            },
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                     else -> TextButton(onClick = { ctx.reciter(ref.sourate, ref.verset, ref.verset) }) {
                         Icon(Icons.Rounded.PlayArrow, null, Modifier.size(20.dp))
@@ -253,9 +268,28 @@ fun EcranVersets(motId: Int) {
             value = VersetsCharges(charges.toList(), refs.size)
         }
     }
+    // Position notée en continu : « Revenir » (après « Ouvrir dans le Coran ») rouvre la liste au même verset.
+    val ecran = remember(motId) { Ecran.Versets(motId) }
+    val liste = rememberLazyListState()
+    val aRetablir = remember(ecran) { ctx.defilementsARetablir.remove(ecran) }
+    var retabli by remember(ecran) { mutableStateOf(aRetablir == null) }
+    LaunchedEffect(ecran) {
+        snapshotFlow { liste.firstVisibleItemIndex * 100_000 + liste.firstVisibleItemScrollOffset.coerceAtMost(99_999) }
+            .collect { if (retabli) ctx.defilements[ecran] = it }
+    }
+    DisposableEffect(ecran) { onDispose { ctx.defilements.remove(ecran) } }
+    // Les versets arrivent par paquets : on attend que celui où on était soit chargé.
+    val pret = aRetablir != null && !retabli && etat.versets.size >= aRetablir / 100_000
+    LaunchedEffect(pret) {
+        if (pret && aRetablir != null) {
+            liste.scrollToItem(aRetablir / 100_000, aRetablir % 100_000)
+            retabli = true
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         BarreTitre("Dans le Coran") { ctx.nav.fermer() }
         LazyColumn(
+            state = liste,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalMargeBas.current),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
