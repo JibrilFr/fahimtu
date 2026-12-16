@@ -71,6 +71,8 @@ class DepotReglages(context: Context) {
             clear()
             o.keys().forEach { k ->
                 when (val v = o.get(k)) {
+                    // JSON écrit 1.0 comme 1 : la taille de l'arabe doit rester un flottant.
+                    is Number if k == "taille_arabe" -> putFloat(k, v.toFloat())
                     is Boolean -> putBoolean(k, v)
                     is Int -> putInt(k, v)
                     is Long -> putInt(k, v.toInt())
@@ -93,7 +95,7 @@ class DepotReglages(context: Context) {
         modulePluriels = prefs.getBoolean("module_pluriels", false),
         moduleFormes = prefs.getBoolean("module_formes", false),
         traduction = enumOu("traduction", Traduction.HAMIDULLAH),
-        tailleArabe = prefs.getFloat("taille_arabe", 1f),
+        tailleArabe = (prefs.all["taille_arabe"] as? Number)?.toFloat() ?: 1f,
         palette = enumOu("palette", Palette.OR),
         mode = enumOu("mode", Mode.AUTO),
         flou = prefs.getBoolean("flou", true),

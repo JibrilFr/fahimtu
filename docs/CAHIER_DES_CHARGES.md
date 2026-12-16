@@ -645,7 +645,7 @@ Taille : il faut **au moins ~2 000 mots** (palier 95 %). On peut prioriser la v�
 | **Audio des mots** | **Découpé** dans la récitation des versets grâce au minutage | Celle de la récitation utilisée | **Retenu** |
 | Audio mot à mot de quran.com | Appartiendrait au Centre de Tafsir saoudien (licence obligatoire) | — | **Écarté** |
 | **Alphabet : base** | Dataset [Pelafalan Huruf Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah) (Hugging Face) : **84 sons** (28 lettres × fatha/kasra/damma), enregistrés par des élèves d'une école de mémorisation du Coran (Pondok Tahfidz Yanbu'ul Qur'an, Indonésie) | **AFL-3.0** (licence libre). L'auteur écrit en indonésien « utilisez-le si besoin ». Déjà utilisé par l'appli open source Kebun Huruf. | **Retenu** |
-| **Alphabet : compléments** | [Mu'alim al-Qur'an](https://mualim-alquran.com/en/about-us) : site gratuit basé sur la Qaida Nourania, prévu aussi pour les francophones | Pas de licence affichée, **aucune interdiction vue**. Une appli open source utilise déjà leurs MP3. | **Retenu** (voyelles longues, soukoun, shadda, tanwin…). Leur écrire pour demander leur accord. |
+| **Alphabet : compléments** | [Mu'alim al-Qur'an](https://mualim-alquran.com/en/about-us) : site gratuit basé sur la Qaida Nourania, prévu aussi pour les francophones | « Copyright, all rights reserved » en bas de leur site (vérifié le 16/12/2026). Une appli open source utilise déjà leurs MP3. | **En attente de leur accord** (voyelles longues, soukoun, shadda, tanwin…) : message prêt dans `docs/messages/mualim-alquran.md`. Rien n'est utilisé avant leur réponse. |
 | Synthèse vocale du téléphone | — | — | **Secours seulement** : elle prononce mal les syllabes isolées (بَ) et les lettres ع, ح, ق |
 
 **Position assumée :** l'app est gratuite et open source. Si une source n'est pas claire, on l'utilise quand même. Si un ayant droit demande d'arrêter, on retire le contenu.
@@ -756,6 +756,10 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 | **6 · Alphabet** | Onglet Alphabet, leçons et exercices | Phase 4 (audio) |
 | **7 · Publication** | Finitions, README, crédits, licences, APK sur GitHub | Tout |
 
+### Où on en est (16/12/2026, au matin)
+
+Toutes les phases sont codées, de 0 à 6. La phase 7 est préparée (README, crédits, GitHub Actions) mais **rien n'est publié** : l'appli est en test. Le détail est dans `docs/journal.md`.
+
 ### Décisions pour la phase 1 (16/12/2026)
 
 - **Révision : FSRS.**
@@ -764,6 +768,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - **Traduction affichée sous les versets d'exemple :** Hamidullah, en attendant le choix avec l'ami.
 - **Identifiant de l'appli :** `io.github.jibrilfr.fahimtu` (la convention pour un projet sans nom de domaine, hébergé sur GitHub ; c'est aussi ce qu'attend F-Droid). Version de test : `io.github.jibrilfr.fahimtu.dev`.
 - **APK pour l'ami (GitHub Actions, clé de signature) :** reporté à la phase 7.
+- **Récitateur par défaut : Alafasy** (décidé le 16/12/2026). **Dépôt des sons : `JibrilFr/fahimtu-audio`**, public, créé le 16/12/2026.
 - **GitHub :** une branche et une pull request par étape. Claude fusionne lui-même chaque PR, **sans supprimer la branche**. Les branches inutiles seront supprimées au moment de la publication.
 
 ---
@@ -776,7 +781,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] **Écouter un échantillon** des extraits du pack Mots et les cas douteux.
 - [ ] **Créer les comptes ou fournir l'email** pour les téléchargements qui l'exigent : le Quranic Arabic Corpus demande un email (la version corrigée sur GitHub l'évite) ; QUL demanderait un compte.
 - [ ] **Envoyer les demandes d'autorisation** que Claude rédigera : Mu'alim al-Qur'an et éventuellement QUL / Islamic Network.
-- [ ] Choisir avec l'ami la **traduction par défaut** et le **récitateur par défaut**.
+- [ ] Choisir avec l'ami la **traduction par défaut** (Hamidullah en attendant). Récitateur par défaut : Alafasy (16/12/2026).
 - [x] ~~Trouver le nom de l'app~~ (15/12/2026) : **Fahimtu** (فَهِمْتُ, « j'ai compris »).
 - [ ] Trouver l'**icône** de l'app.
 - [x] ~~Créer une adresse e-mail pour le projet~~ (15/12/2026) : fahimtu.rule960@passmail.com.
@@ -805,9 +810,9 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] Contrôler le **« sens dans ce verset »** (mot à mot QUL) mot par mot, ou décider de ne pas l'afficher (voir `docs/choix-a-valider.md`, n° 10).
 - [ ] Faire relire les **explications des morceaux** (`donnees/morceaux.json`) et les **noms des sourates** (`donnees/sourates.csv`).
 - [x] ~~Fixer la convention phonétique et coder le générateur~~ (15/12/2026) : `pipeline/phonetique.py`, 43 tests.
-- [ ] **Présélectionner les prises** du dataset alphabet et lister les sons à prendre chez Mu'alim.
-- [ ] Choisir le **récitateur du pack Mots** (selon le minutage disponible) et découper les extraits.
-- [ ] **Rédiger les messages** de demande d'autorisation.
+- [x] ~~Présélectionner les prises du dataset alphabet et lister les sons de Mu'alim~~ (16/12/2026 : `build/audio/alphabet_selection.csv`, `build/audio/mualim_fichiers.csv`).
+- [x] ~~Choisir le récitateur du pack Mots et découper les extraits~~ (16/12/2026 : Alafasy, `pipeline/audio/`).
+- [x] ~~Rédiger les messages de demande d'autorisation~~ (16/12/2026 : `docs/messages/mualim-alquran.md`).
 - [x] ~~Affiner la classification des catégories~~ (15/12/2026) : catégorie majoritaire, plus `donnees/categories_corrections.csv`.
 - [x] ~~Faire une maquette visuelle (Accueil, carte, Coran) dans les 3 palettes~~ : faite le 15/12/2026 ([maquette](https://claude.ai/artifact/3JG7bNk81xSokfdEJwvnXP)). Chaque écran a un réglage « mode » (naturel / clair / sombre). Les chiffres affichés sont réels : avec les 100 mots les plus fréquents, on comprend 57 % du Coran et 38 % des mots d'Al-Fâtiha.
 - [ ] Faire la **maquette de la fiche d'un mot** : l'aperçu et la fiche complète en plein écran.
@@ -824,8 +829,8 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 |---|---|---|
 | Qui relit un échantillon des sens ? | Personne / l'ami / quelqu'un qui maîtrise l'arabe | **En suspens** |
 | Traduction du Coran par défaut | Hamidullah / Maach / Montada | À voir avec l'ami. **Hamidullah en attendant** (16/12/2026). |
-| Récitateur par défaut (Coran) | Alafasy, Al-Minshawi, Abdul Basit… | À voir avec l'ami |
-| Récitateur du pack Mots | Al-Luhaidan (minutage CC0) / récitateur couvert par QUL | Selon la qualité des extraits |
+| ~~Récitateur par défaut (Coran)~~ | Alafasy, Al-Minshawi, Abdul Basit… | **Alafasy**, décidé le 16/12/2026 (minutage mot par mot disponible) |
+| ~~Récitateur du pack Mots~~ | Al-Luhaidan (minutage CC0) / récitateur couvert par QUL | **Alafasy**, découpé avec le minutage de quran.com (16/12/2026) |
 | ~~Algorithme de révision~~ | FSRS / SM-2 simplifié | **FSRS**, décidé le 16/12/2026 |
 | Palette par défaut | Or / Émeraude / Couleurs du téléphone (les trois restent au choix dans les réglages) | Or |
 | Police du texte coranique | Amiri Quran (OFL) / KFGQPC (licence à vérifier) | Amiri Quran |
@@ -1133,3 +1138,72 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
   - نَصْرانِيّ « chrétien » vient de Nazareth ;
   - مُغِيرَة (100:3) relèverait plutôt de غ و ر.
 - **Choix fait :** on garde le classement du corpus, avec une note dans les données. À revoir si on veut les corriger.
+
+### F. Choix de la phase 1 (validés le 16/12/2026)
+
+#### 1. Quand un mot devient « Su »
+- **Choix :** un mot est « Su » quand FSRS estime qu'on s'en souviendra encore dans 3 semaines (stabilité ≥ 21 jours, comme un mot « mûr » dans Anki). Avec les réglages standard de FSRS, ça arrive après la 2e révision réussie : le mot revient 1 jour, puis 7 jours, puis environ 32 jours après. La jauge de maîtrise montre le chemin vers ce seuil.
+- **Autres options :** exiger aussi un nombre minimum de bonnes réponses (par exemple 3), ou un seuil plus long (1 mois).
+
+#### 2. « Tu comprends X % des mots du Coran »
+- **Choix :** on compte tous les mots déjà vus (en cours, sus, et « je le connais déjà »).
+- **Autre option :** ne compter que les mots « Su ». Le chiffre monterait beaucoup plus lentement.
+
+#### 3. La leçon « Les petits mots collés »
+- **Choix :** une leçon à lire, proposée en haut de l'Accueil tant qu'elle n'est pas faite. Elle présente 9 préfixes (وَ, فَ, بِ, لِ, كَ, سَ, ال, أَ, يَا) et 7 pronoms collés, avec les explications de `donnees/morceaux.json`. Le bouton « J'ai compris » la marque comme faite. Les 11 pronoms qui comptent comme des mots (ـهُ, ـهُمْ, ـكُمْ…) passent en tête de la file des nouveaux mots, juste après Ma liste.
+- **Autre option :** des exercices sur les préfixes. Prévu avec les jeux (phase 2) si on le veut.
+
+#### 4. Le petit quiz des nouveaux mots
+- **Choix :** 4 sens au choix. Les 3 mauvaises réponses sont des mots de même nature et de fréquence proche (rang ± 300), avec un sens différent. Seule la première réponse compte : un mot raté démarre avec une mémoire plus faible, mais revient quand même le lendemain.
+
+#### 5. Les révisions de la séance se font dans un seul sens
+- **Choix :** arabe → français, comme prévu au §6. Les deux sens arrivent avec le jeu Cartes (phase 2). Un « Pas su » remet la carte en fin de séance (« tout à l'heure ») ; elle revient ensuite le lendemain.
+
+#### 6. Le verset d'exemple de chaque mot
+- **Choix :** parmi les versets où le mot apparaît, celui dont la traduction de Hamidullah fait environ 90 caractères : assez court pour une carte, assez long pour ne pas être un bout de phrase sorti de son contexte. Calculé par le pipeline (`pipeline/construire.py`, colonne `exemple`).
+
+#### 7. La fiche ouverte depuis l'onglet Mots
+- **Choix :** elle s'ouvre directement en plein écran (§7 : « sa fiche complète »). L'aperçu réduit, au-dessus de la barre, arrivera avec l'onglet Coran (phase 3), où il sert à garder le verset visible.
+- Le bloc « Formes rencontrées » s'affiche si au moins un des deux modules (pluriels, formes des verbes) est activé.
+
+#### 8. L'écran « Télécharger les sons » de l'onboarding
+- **Choix :** il arrivera avec l'audio (phase 4). L'onboarding de la phase 1 a donc 5 questions au lieu de 6. Si l'alphabet n'est pas connu, l'onglet Alphabet est visible avec « Bientôt disponible », comme Jeux et Coran.
+
+#### 9. Le rythme dans les réglages
+- **Choix :** un curseur de 1 à 40 nouveaux mots par jour (la « valeur libre » du §11). L'onboarding garde 5, 10 ou 15.
+
+#### 10. La durée estimée de la séance
+- **Choix :** environ 8 secondes par révision et 40 secondes par nouveau mot (présentation + question du quiz). À ajuster quand on aura mesuré de vraies séances.
+
+#### 11. Organisation technique
+- **Dossier :** le projet Android est dans `appli/`, pas à la racine. À la racine, Gradle aurait utilisé le dossier `build/`, déjà pris par le pipeline (et `gradle clean` l'aurait vidé).
+- **Base de données :** SQLite directement, sans la bibliothèque Room prévue au §15. La base de mots est en lecture seule et la progression n'a que 5 petites tables : Room ajoutait un générateur de code sans rien apporter. La progression est dans une base à part (`progression.db`), les réglages dans les préférences Android.
+- **Police :** Amiri Quran (licence OFL) pour tout l'arabe, mots et versets. Le fichier de police est dans le dépôt (`appli/app/src/main/res/font/`), avec sa licence dans `appli/licences/` : c'est une exception à la règle « données tierces dans `sources/` », parce que l'APK en a besoin pour se construire.
+- **Base de mots dans l'APK :** la base du pipeline (23 Mo) est copiée dans l'APK à la construction, puis sur le téléphone au premier lancement (quelques secondes, avec « Préparation des mots… »). L'APK de test pèse 30 Mo. On pourra l'alléger plus tard (sens anglais, notes de traduction inutiles dans l'appli).
+- **Icône provisoire :** un livre ouvert doré sur fond sombre, en attendant l'icône définitive.
+- **Notifications :** l'autorisation n'est demandée que si l'utilisateur accepte le rappel.
+
+## Audio : minutage et packs Mots / Alphabet (16/12/2026)
+
+Détails et chiffres : `build/audio/RAPPORT.md` ; scripts : `pipeline/audio/`.
+
+#### 12. Source du minutage mot par mot
+- **Choix :** le minutage **par verset** de l'API publique de quran.com (récitation n° 7, Mishary Alafasy). Il est relatif aux fichiers MP3 d'un verset, et ces fichiers sont **identiques octet pour octet** à ceux d'EveryAyah (`Alafasy_128kbps`), que l'appli utilise déjà (§14). Couverture : 99,96 % des mots. Récitateur par défaut : Alafasy.
+- **Autres options :** le minutage par sourate de quran.com (fichiers d'une sourate sans blanc, `download.quranicaudio.com/qdc/...`), aussi produit en réserve mais moins propre ; les segments de QUL (même origine, mais compte obligatoire) ; its3li (CC0, mais récitateur Al-Luhaidan seulement).
+- Même source possible plus tard pour Husary, Minshawi et Abdul Basit (voir le rapport).
+
+#### 13. Le choix de l'extrait de chaque mot (pack Mots)
+- **Choix :** une occurrence où le mot est **seul** (sans morceau collé), de préférence **en fin de verset** ; sinon, on mesure 3 occurrences et on garde celle suivie d'une pause. Les extraits pris au milieu d'un verset (la majorité des mots outils) sont signalés dans `build/audio/mots_douteux.csv` pour une écoute. Les pronoms collés (ـهُ, ـكُمْ…) n'ont pas d'extrait : ils ne se prononcent jamais seuls.
+- **Autre option :** préférer une fin de verset même avec l'article ال collé (ex. « an-nâs » plutôt que « nâs » coupé au milieu d'une phrase).
+
+#### 14. Une seule voix pour tout l'alphabet
+- **Choix :** les 84 sons viennent du **même élève** (Masykur), dont les prises sont toutes valides et parmi les meilleures. Une voix qui change à chaque lettre serait déroutante dans le tableau des lettres. `build/audio/alphabet_selection.csv` donne, pour chaque son, 2 autres prises à écouter si une ne plaît pas.
+- **Autre option :** la meilleure prise de chaque son, quelle que soit la voix (`python pipeline/audio/pack_alphabet.py --par-son`).
+- Bon à savoir : « alif » avec une voyelle est en fait la hamza (أَ إِ أُ).
+
+#### 15. Mu'alim al-Qur'an : pas utilisé pour l'instant
+- **Constat :** leurs conditions d'utilisation disent « Copyright © Mu'alim Al-Qur'an 2023, All rights reserved ». Le cahier des charges disait « aucune interdiction vue ». On a seulement listé leurs fichiers (`build/audio/mualim_fichiers.csv`), sans les télécharger.
+- **Choix :** leur écrire pour demander l'accord avant de les utiliser (déjà prévu au §14).
+
+#### 16. Format des sons
+- **Choix :** MP3 mono 64 kb/s, 44,1 kHz, volume normalisé à -18 LUFS (MP3 plutôt qu'Opus : sûr sur Android 8). Nommage : `mots/{id du mot}.mp3`, `alphabet/{rang de la lettre 01–28}_{a|i|ou}.mp3`.

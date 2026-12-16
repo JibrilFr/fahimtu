@@ -78,12 +78,20 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
     val quitter = { ctx.nav.fermer() }
     when (jeu) {
         TypeJeu.CARTES -> JeuCartes(mots.take(nombre), terminer, quitter)
-        TypeJeu.QUIZ -> JeuQcm(jeu, questionsQuiz(ctx.base, mots.take(nombre), hasard), terminer, quitter)
-        TypeJeu.CONTEXTE -> JeuQcm(jeu, questionsContexte(ctx.base, mots.take(nombre), hasard), terminer, quitter)
-        TypeJeu.RACINES -> JeuQcm(jeu, questionsRacines(ctx.base, mots, nombre, hasard), terminer, quitter)
-        TypeJeu.ECOUTE -> JeuQcm(jeu, questionsEcoute(ctx.base, mots.take(nombre), hasard), terminer, quitter)
-        TypeJeu.PLURIELS -> JeuQcm(jeu, questionsPluriels(ctx.base, mots, nombre, hasard), terminer, quitter)
-        TypeJeu.FORMES -> JeuQcm(jeu, questionsFormes(ctx.base, mots, nombre, hasard), terminer, quitter)
+        TypeJeu.QUIZ, TypeJeu.CONTEXTE, TypeJeu.RACINES, TypeJeu.ECOUTE, TypeJeu.PLURIELS, TypeJeu.FORMES -> {
+            // Les questions sont tirées une fois par partie (pas à chaque recomposition).
+            val questions = remember(numeroPartie) {
+                when (jeu) {
+                    TypeJeu.QUIZ -> questionsQuiz(ctx.base, mots.take(nombre), hasard)
+                    TypeJeu.CONTEXTE -> questionsContexte(ctx.base, mots.take(nombre), hasard)
+                    TypeJeu.RACINES -> questionsRacines(ctx.base, mots, nombre, hasard)
+                    TypeJeu.ECOUTE -> questionsEcoute(ctx.base, mots.filter { ctx.lecteur.fichierMot(it.id).exists() }.take(nombre), hasard)
+                    TypeJeu.PLURIELS -> questionsPluriels(ctx.base, mots, nombre, hasard)
+                    else -> questionsFormes(ctx.base, mots, nombre, hasard)
+                }
+            }
+            JeuQcm(jeu, questions, terminer, quitter)
+        }
         TypeJeu.PAIRES -> JeuPaires(mots, nombre, terminer, quitter)
         TypeJeu.SPRINT -> JeuSprint(mots, hasard, terminer, quitter)
     }

@@ -122,7 +122,7 @@ fun EcranReglages() {
                 Ligne("Rythme", "${r.rythme} nouveaux mots par jour", Icons.Outlined.Speed)
                 Slider(
                     value = r.rythme.toFloat(), onValueChange = { v -> modifier { it.copy(rythme = v.roundToInt()) } },
-                    valueRange = 1f..40f, steps = 38, modifier = Modifier.padding(horizontal = 20.dp),
+                    valueRange = 1f..40f, modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 Ligne("Les pluriels", "Module en option", Icons.Outlined.Extension) {
                     Switch(r.modulePluriels, { v -> modifier { it.copy(modulePluriels = v) } })
@@ -219,7 +219,7 @@ fun EcranReglages() {
         }
         "recitateur" -> ListeChoix(
             "Récitateur",
-            io.github.jibrilfr.fahimtu.audio.Recitateur.entries.map { it.libelle + if (it.minutage != null) " (mots qui s'allument)" else "" },
+            io.github.jibrilfr.fahimtu.audio.Recitateur.entries.map { it.libelle },
             r.recitateur.ordinal, { dialogue = null },
         ) { i -> modifier { it.copy(recitateur = io.github.jibrilfr.fahimtu.audio.Recitateur.entries[i]) } }
         "palette" -> {
