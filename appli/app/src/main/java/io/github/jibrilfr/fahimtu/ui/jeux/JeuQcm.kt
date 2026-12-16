@@ -99,9 +99,11 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, terminer: (FinPartie) -> Unit, qu
             if (choisi != null && mot != null && q.enonce !is Enonce.Arabe) {
                 TexteArabe(mot.arabe, taille = 34f, modifier = Modifier.padding(top = 8.dp))
             }
-            if (choisi != null && mot != null && affichage.phonetique && q.enonce !is Enonce.Phonetique) {
-                Text(if (affichage.phonetiqueAcademique) mot.phonetiqueAcad else mot.phonetiqueFr,
-                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (choisi != null && mot != null) {
+                // Avec la correction : la prononciation et le son (pas pour Écoute, où on vient de l'entendre).
+                if (q.enonce is Enonce.Phonetique || q.enonce is Enonce.Son) {
+                    if (q.enonce is Enonce.Phonetique) io.github.jibrilfr.fahimtu.ui.composants.BoutonSon(mot.id, Modifier.padding(top = 4.dp))
+                } else io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot, Modifier.padding(top = 4.dp))
             }
             Spacer(Modifier.height(8.dp))
             Text(q.consigne, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)

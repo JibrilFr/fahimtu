@@ -218,21 +218,9 @@ private fun ColumnScope.Verso(mot: Mot, enTete: String? = null) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (enTete != null) Text(enTete, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        val ctx = LocalContexte.current
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TexteArabe(mot.arabe, taille = 52f, couleur = LocalCouleurs.current.nature(mot.categorie))
-            // Le mot récité (pack Mots) : il se joue tout seul à l'apparition de la réponse.
-            if (ctx.audioMotsDisponible()) {
-                LaunchedEffect(mot.id) { ctx.jouerMot(mot.id) }
-                IconButton(onClick = { ctx.jouerMot(mot.id) }) {
-                    Icon(Icons.Filled.VolumeUp, "Écouter", tint = MaterialTheme.colorScheme.primary)
-                }
-            }
-        }
-        if (affichage.phonetique) {
-            Text(if (affichage.phonetiqueAcademique) mot.phonetiqueAcad else mot.phonetiqueFr,
-                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        TexteArabe(mot.arabe, taille = 52f, couleur = LocalCouleurs.current.nature(mot.categorie))
+        // La prononciation et le son, qui se joue tout seul quand la réponse apparaît.
+        io.github.jibrilfr.fahimtu.ui.composants.Prononciation(mot, auto = true)
         Spacer(Modifier.height(8.dp))
         Text(mot.sens, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Text("${mot.occurrences} fois dans le Coran", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

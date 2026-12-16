@@ -104,7 +104,7 @@ private fun CarteLettre(l: Lettre) {
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TexteArabe(l.arabe, taille = 72f, couleur = MaterialTheme.colorScheme.primary)
+        TexteArabe(l.arabe, taille = 72f, couleur = MaterialTheme.colorScheme.primary, interligne = 1.3f)
         Text("${l.nom} · « ${l.son.ifEmpty { "—" }} »", style = MaterialTheme.typography.titleMedium)
         Text(l.astuce, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 8.dp))

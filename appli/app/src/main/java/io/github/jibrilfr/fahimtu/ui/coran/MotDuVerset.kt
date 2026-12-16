@@ -105,9 +105,7 @@ fun BlocMotDuVerset(ref: Reference) {
                 Icon(if (garde) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp)); Text(if (garde) "Gardé" else "Garder")
             }
-            OutlinedButton(onClick = { ctx.jouerMot(mot.motId) }) {
-                Icon(Icons.Filled.VolumeUp, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Écouter")
-            }
+            io.github.jibrilfr.fahimtu.ui.composants.BoutonSon(mot.motId, texte = true)
         }
     }
 
