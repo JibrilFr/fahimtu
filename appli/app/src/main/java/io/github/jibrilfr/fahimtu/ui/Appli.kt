@@ -340,8 +340,6 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     // Pastille de l'onglet Mots : les mots gardés pas encore regardés. Ouvrir l'onglet Mots la remet à zéro.
     val cartes by app.progression.cartes.collectAsStateWithLifecycle()
     val gardesNonVus = remember(cartes, contexte.gardesVusJusqua) { contexte.nbGardesNonVus(cartes) }
-    LaunchedEffect(nav.onglet) { if (nav.onglet == Onglet.MOTS) contexte.motsGardesVus() }
-
     BackHandler(enabled = nav.pile.isNotEmpty() || nav.onglet != Onglet.ACCUEIL) {
         // Dans le Coran, le retour ramène d'abord de la sourate à la liste des sourates.
         if (nav.pile.isEmpty() && nav.onglet == Onglet.CORAN && contexte.sourateOuverte) contexte.fermerSourate() else nav.retour()
