@@ -144,7 +144,7 @@ fun EcranCoran() {
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,
-            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp, bottom = 200.dp,
+            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp, bottom = maxOf(200.dp, io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current + 72.dp),
         ),
     ) {
         item(key = "entete") {

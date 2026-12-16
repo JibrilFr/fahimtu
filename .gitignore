@@ -13,3 +13,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Copies de travail des agents
+.claude/worktrees/

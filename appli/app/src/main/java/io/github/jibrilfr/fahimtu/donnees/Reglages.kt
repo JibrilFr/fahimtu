@@ -38,6 +38,8 @@ data class Reglages(
     val palette: Palette = Palette.OR,
     val mode: Mode = Mode.AUTO,
     val flou: Boolean = true,
+    /** Le nom de chaque onglet sous son icône, dans la barre du bas (décidé le 16/12/2026). */
+    val nomsOnglets: Boolean = true,
     val rappelActif: Boolean = false,
     /** Le rappel a déjà été proposé (à la fin de la première séance). */
     val rappelPropose: Boolean = false,
@@ -99,6 +101,7 @@ class DepotReglages(context: Context) {
         palette = enumOu("palette", Palette.OR),
         mode = enumOu("mode", Mode.AUTO),
         flou = prefs.getBoolean("flou", true),
+        nomsOnglets = prefs.getBoolean("noms_onglets", true),
         rappelActif = prefs.getBoolean("rappel_actif", false),
         rappelPropose = prefs.getBoolean("rappel_propose", false),
         rappelHeureFixe = prefs.getInt("rappel_heure_fixe", -1).takeIf { it >= 0 },
@@ -123,6 +126,7 @@ class DepotReglages(context: Context) {
         putString("palette", r.palette.name)
         putString("mode", r.mode.name)
         putBoolean("flou", r.flou)
+        putBoolean("noms_onglets", r.nomsOnglets)
         putBoolean("rappel_actif", r.rappelActif)
         putBoolean("rappel_propose", r.rappelPropose)
         putInt("rappel_heure_fixe", r.rappelHeureFixe ?: -1)
