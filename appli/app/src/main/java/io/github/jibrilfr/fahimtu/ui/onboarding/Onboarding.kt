@@ -60,8 +60,8 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
     var etape by rememberSaveable { mutableIntStateOf(0) }
     var alphabetConnu by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var phonetique by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    var objectif by rememberSaveable { mutableIntStateOf(80) }
-    var rythme by rememberSaveable { mutableIntStateOf(10) }
+    var objectif by rememberSaveable { mutableStateOf<Int?>(null) }
+    var rythme by rememberSaveable { mutableStateOf<Int?>(null) }
     var pluriels by rememberSaveable { mutableStateOf(false) }
     var formes by rememberSaveable { mutableStateOf(false) }
 
@@ -77,8 +77,8 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                 alphabetConnu = alphabetConnu == true,
                 ongletAlphabet = alphabetConnu != true,
                 phonetique = phonetique ?: (alphabetConnu != true),
-                objectif = objectif,
-                rythme = rythme,
+                objectif = objectif ?: 80,
+                rythme = rythme ?: 10,
                 modulePluriels = pluriels,
                 moduleFormes = formes,
             )
@@ -108,54 +108,55 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
         ) { e ->
             when (e) {
                 0 -> Bienvenue(paliers[80] ?: 451) { etape = 1 }
+                // Une réponse = un appui, qui passe à l'étape suivante. Rien n'est coché d'avance.
                 1 -> Question(
                     "Tu connais déjà l'alphabet arabe ?",
                     "Non : un onglet Alphabet apparaît pour l'apprendre. Modifiable à tout moment.",
                     options = listOf(
-                        Option("Oui, je sais lire l'arabe", null, alphabetConnu == true) { alphabetConnu = true },
-                        Option("Non, pas encore", null, alphabetConnu == false) { alphabetConnu = false },
+                        Option("Oui, je sais lire l'arabe", null, alphabetConnu == true) { alphabetConnu = true; etape = 2 },
+                        Option("Non, pas encore", null, alphabetConnu == false) { alphabetConnu = false; etape = 2 },
                     ),
-                    pret = alphabetConnu != null,
-                ) { if (phonetique == null) phonetique = alphabetConnu != true; etape = 2 }
+                )
 
                 2 -> Question(
                     "Afficher la phonétique ?",
                     "Elle s'affiche avec la réponse, jamais quand tu dois deviner.",
                     options = listOf(
-                        Option("Oui", "Ex. : kitâb", phonetique == true) { phonetique = true },
-                        Option("Non", "L'arabe seul", phonetique == false) { phonetique = false },
+                        Option("Oui", "Ex. : kitâb", phonetique == true, recommande = alphabetConnu == false) { phonetique = true; etape = 3 },
+                        Option("Non", "L'arabe seul", phonetique == false) { phonetique = false; etape = 3 },
                     ),
-                    pret = phonetique != null,
-                ) { etape = 3 }
+                )
 
                 3 -> Question(
                     "Ton objectif",
                     "Les mots les plus fréquents d'abord : les premiers rapportent le plus.",
                     options = listOf(80, 90, 95).map { p ->
-                        Option("Comprendre $p % des mots", "${paliers[p]} mots à apprendre", objectif == p) { objectif = p }
+                        Option("Comprendre $p % des mots", "${paliers[p]} mots à apprendre", objectif == p, recommande = p == 80) {
+                            objectif = p; etape = 4
+                        }
                     },
-                    pret = true,
-                ) { etape = 4 }
+                )
 
                 4 -> Question(
                     "Ton rythme",
                     "Nouveaux mots par jour. C'est un objectif, pas une limite.",
                     options = listOf(5, 10, 15).map { r ->
-                        Option("$r mots par jour", "Objectif atteint en ${duree(paliers[objectif] ?: 0, r)}", rythme == r) { rythme = r }
+                        Option("$r mots par jour", "Objectif atteint en ${duree(paliers[objectif ?: 80] ?: 0, r)}", rythme == r,
+                            recommande = r == 10) { rythme = r; etape = 5 }
                     },
-                    pret = true,
-                ) { etape = 5 }
+                )
 
                 else -> Question(
                     "Apprendre aussi les pluriels et les formes des verbes ?",
-                    "Deux modules en option, pour reconnaître قُلُوب (cœurs) ou يَقُولُونَ (ils disent). Les mots outils (et, de, dans…) sont toujours inclus.",
+                    "Deux modules en option, pour reconnaître قُلُوب (cœurs) ou يَقُولُونَ (ils disent). Coche ceux que tu veux, ou aucun. " +
+                        "Les mots outils (et, de, dans…) sont toujours inclus.",
                     options = listOf(
                         Option("Les pluriels", "قَلْب → قُلُوب", pluriels, coche = true) { pluriels = !pluriels },
                         Option("Les formes des verbes", "قَالَ → يَقُولُ, قُلْ…", formes, coche = true) { formes = !formes },
                     ),
-                    pret = true,
                     bouton = "C'est parti",
-                ) { terminer() }
+                    continuer = { terminer() },
+                )
             }
         }
     }
@@ -193,16 +194,22 @@ private fun Bienvenue(mots80: Int, continuer: () -> Unit) {
     }
 }
 
-private class Option(val titre: String, val detail: String?, val choisi: Boolean, val coche: Boolean = false, val action: () -> Unit)
+private class Option(
+    val titre: String,
+    val detail: String?,
+    val choisi: Boolean,
+    val coche: Boolean = false,
+    val recommande: Boolean = false,
+    val action: () -> Unit,
+)
 
 @Composable
 private fun Question(
     titre: String,
     sousTitre: String,
     options: List<Option>,
-    pret: Boolean,
-    bouton: String = "Continuer",
-    continuer: () -> Unit,
+    bouton: String? = null,
+    continuer: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -216,11 +223,13 @@ private fun Question(
                 Spacer(Modifier.height(12.dp))
             }
         }
-        Button(
-            onClick = continuer,
-            enabled = pret,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 56.dp),
-        ) { Text(bouton, style = MaterialTheme.typography.titleMedium) }
+        // Seule la question à cases à cocher (modules) a un bouton pour valider.
+        if (bouton != null) {
+            Button(
+                onClick = continuer,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 56.dp),
+            ) { Text(bouton, style = MaterialTheme.typography.titleMedium) }
+        }
     }
 }
 
@@ -239,11 +248,18 @@ private fun CarteOption(o: Option) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
+            if (o.recommande) {
+                Text(
+                    "Recommandé",
+                    Modifier.padding(bottom = 4.dp).clip(CircleShape).background(c.primary).padding(horizontal = 8.dp, vertical = 2.dp),
+                    color = c.onPrimary, style = MaterialTheme.typography.labelSmall,
+                )
+            }
             Text(o.titre, style = MaterialTheme.typography.titleMedium, color = if (o.choisi) c.onPrimaryContainer else c.onSurface)
             if (o.detail != null) Text(o.detail, style = MaterialTheme.typography.bodyMedium,
                 color = if (o.choisi) c.onPrimaryContainer else c.onSurfaceVariant)
         }
-        Box(
+        if (o.coche) Box(
             Modifier.size(28.dp)
                 .clip(if (o.coche) RoundedCornerShape(8.dp) else CircleShape)
                 .background(if (o.choisi) c.primary else c.surfaceContainerHighest),

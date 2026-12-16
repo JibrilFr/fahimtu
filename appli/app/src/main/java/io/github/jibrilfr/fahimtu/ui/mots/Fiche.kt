@@ -55,6 +55,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -112,6 +117,45 @@ fun PanneauFiche(motId: Int, etatFlou: HazeState?, surFermer: () -> Unit) {
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { fermer() }
         )
         val etatGlisse = rememberDraggableState { d -> scope.launch { decalage.snapTo((decalage.value + d).coerceAtLeast(haut)) } }
+        // Se ferme seulement si on l'a descendue au-delà de la moitié de l'écran (ou lancée fort et déjà bien descendue) :
+        // un petit glissement involontaire la fait simplement remonter.
+        fun relacher(vitesse: Float) {
+            val descente = (decalage.value - haut) / (hauteur - haut)
+            if (descente > 0.5f || (vitesse > 3000f && descente > 0.2f)) fermer()
+            else scope.launch { decalage.animateTo(haut, ressort) }
+        }
+        // Glisser vers le bas n'importe où sur la fiche : le contenu remonte d'abord, puis le panneau descend.
+        val defilementImbrique = remember {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    // Le panneau est descendu et on remonte le doigt : on remonte d'abord le panneau.
+                    if (available.y < 0 && decalage.value > haut) {
+                        val avant = decalage.value
+                        val apres = (avant + available.y).coerceAtLeast(haut)
+                        scope.launch { decalage.snapTo(apres) }
+                        return Offset(0f, apres - avant)
+                    }
+                    return Offset.Zero
+                }
+
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    // Le contenu est tout en haut et on tire encore vers le bas : le panneau suit le doigt.
+                    if (available.y > 0 && source == NestedScrollSource.UserInput) {
+                        scope.launch { decalage.snapTo(decalage.value + available.y) }
+                        return Offset(0f, available.y)
+                    }
+                    return Offset.Zero
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    if (decalage.value > haut + 1f) {
+                        relacher(available.y)
+                        return available
+                    }
+                    return Velocity.Zero
+                }
+            }
+        }
         Column(
             Modifier
                 .offset { IntOffset(0, decalage.value.roundToInt()) }
@@ -119,16 +163,14 @@ fun PanneauFiche(motId: Int, etatFlou: HazeState?, surFermer: () -> Unit) {
                 .height(with(densite) { (hauteur - haut).toDp() })
                 .verre(etatFlou, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), opacite = 0.86f)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+                .nestedScroll(defilementImbrique)
         ) {
             // Poignée : on tire vers le bas pour fermer.
             Box(
                 Modifier.fillMaxWidth().height(32.dp).draggable(
                     etatGlisse,
                     Orientation.Vertical,
-                    onDragStopped = { vitesse ->
-                        if (decalage.value - haut > (hauteur - haut) * 0.25f || vitesse > 1800f) fermer()
-                        else decalage.animateTo(haut, ressort)
-                    },
+                    onDragStopped = { vitesse -> relacher(vitesse) },
                 ),
                 contentAlignment = Alignment.Center,
             ) {
