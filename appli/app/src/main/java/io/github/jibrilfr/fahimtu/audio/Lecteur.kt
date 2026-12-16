@@ -109,6 +109,8 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
     }
 
     private fun creer(v: Int, pret: (MediaPlayer) -> Unit): MediaPlayer = MediaPlayer().apply {
+        // La récitation continue écran éteint (tant que l'appli n'est pas fermée).
+        setWakeMode(context, android.os.PowerManager.PARTIAL_WAKE_LOCK)
         setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         setOnErrorListener { _, _, _ ->
             _etat.value = _etat.value?.copy(enLecture = false, chargement = false, erreur = "Récitation impossible : vérifie ta connexion")
