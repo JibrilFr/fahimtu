@@ -85,6 +85,8 @@ class ServiceTelechargement : Service() {
         val actifs = etats.filterValues { it.enCours }
         val tout = actifs.entries.firstOrNull { it.key.endsWith(":tout") }?.value
         val pause = actifs.values.any { it.attenteWifi }
+        // En mode avion, on ne parle pas de Wi-Fi : il n'y a aucune connexion.
+        val sansConnexion = pause && actifs.values.filter { it.attenteWifi }.all { it.sansConnexion }
         val (texte, avancement) = when {
             tout != null -> "Récitation : ${tout.fait} / ${tout.total} sourates · ${(tout.avancement * 100).roundToInt()} %" to tout.avancement
             actifs.keys.any { it.startsWith("rec:") } -> {
@@ -107,8 +109,20 @@ class ServiceTelechargement : Service() {
         val pourcent = (avancement * 100).roundToInt().coerceIn(0, 100)
         return NotificationCompat.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (pause) "Fahimtu attend le Wi-Fi" else "Fahimtu télécharge…")
-            .setContentText(if (pause) "En pause : le téléchargement reprendra en Wi-Fi" else texte)
+            .setContentTitle(
+                when {
+                    sansConnexion -> "Fahimtu attend une connexion"
+                    pause -> "Fahimtu attend le Wi-Fi"
+                    else -> "Fahimtu télécharge…"
+                },
+            )
+            .setContentText(
+                when {
+                    sansConnexion -> "Pas de connexion : le téléchargement reprendra tout seul"
+                    pause -> "En pause : le téléchargement reprendra en Wi-Fi"
+                    else -> texte
+                },
+            )
             .setProgress(100, pourcent, !pause && pourcent == 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
