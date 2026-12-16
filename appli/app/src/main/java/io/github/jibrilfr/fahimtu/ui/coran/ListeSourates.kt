@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.DownloadDone
+import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +59,14 @@ fun EcranSourates() {
         }
     }
     val etat = rememberLazyListState((actuelle - 3).coerceAtLeast(0))
+    // Les sourates déjà téléchargées pour le récitateur choisi (récitation hors ligne).
+    val revision by ctx.telechargements.revision.collectAsStateWithLifecycle()
+    val recitateur = ctx.reglages.valeur.recitateur
+    val telechargees by androidx.compose.runtime.produceState(emptySet<Int>(), revision, recitateur) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            ctx.base.sourates.filter { ctx.telechargements.sourateTelechargee(recitateur, it.numero, it.nbVersets) }.map { it.numero }.toSet()
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         BarreTitre("Sourates") { ctx.nav.fermer() }
         TextField(
@@ -84,12 +94,17 @@ fun EcranSourates() {
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(s.nom, style = MaterialTheme.typography.titleMedium)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(s.nom, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
+                            if (s.numero in telechargees) Icon(Icons.Outlined.DownloadDone, "Téléchargée", Modifier.padding(start = 6.dp).size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary)
+                        }
                         Text(
                             "${s.sens ?: ""} · ${s.nbVersets} versets" + if (s.numero == actuelle) " · dernière lue" else "",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    s.nomArabe?.let { TexteArabe(it, taille = 20f, interligne = 1.4f, modifier = Modifier.padding(horizontal = 10.dp)) }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("$pct %", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         LinearProgressIndicator(

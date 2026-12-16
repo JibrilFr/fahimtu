@@ -42,7 +42,7 @@ data class Forme(val forme: String, val description: String, val occurrences: In
 
 data class Morceau(val cle: String, val type: String, val arabe: String?, val nom: String, val explication: String)
 
-data class Sourate(val numero: Int, val nom: String, val sens: String?, val nbVersets: Int)
+data class Sourate(val numero: Int, val nom: String, val sens: String?, val nbVersets: Int, val nomArabe: String? = null)
 
 /** Une place dans le Coran : sourate, verset et, si on la connaît, position du mot. */
 data class Reference(val sourate: Int, val verset: Int, val position: Int? = null) {

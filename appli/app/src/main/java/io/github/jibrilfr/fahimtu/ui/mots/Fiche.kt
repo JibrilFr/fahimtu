@@ -185,7 +185,7 @@ fun PanneauFiche(motId: Int, depuis: Reference?, etatFlou: HazeState?, surFermer
         ) {
             // Poignée : on tire vers le bas pour fermer.
             Box(
-                Modifier.fillMaxWidth().height(32.dp).draggable(
+                Modifier.fillMaxWidth().height(44.dp).draggable(
                     etatGlisse,
                     Orientation.Vertical,
                     onDragStopped = { vitesse -> relacher(vitesse) },
@@ -193,6 +193,13 @@ fun PanneauFiche(motId: Int, depuis: Reference?, etatFlou: HazeState?, surFermer
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.width(40.dp).height(5.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)))
+                // Signaler une erreur sur ce mot, toujours à portée de main.
+                val contexteAndroid = LocalContext.current
+                val ctxFiche = LocalContexte.current
+                androidx.compose.material3.IconButton(
+                    onClick = { signalerErreur(contexteAndroid, ctxFiche.base.contact, ctxFiche.base.mot(motId), depuis) },
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+                ) { Icon(Icons.Outlined.Flag, "Signaler une erreur", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
             }
             // Mot suivant du verset : nouveau contenu, défilement remis en haut.
             androidx.compose.runtime.key(motId, depuis) { ContenuFiche(motId, depuis, Modifier.weight(1f)) }
@@ -264,7 +271,8 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         // ---------------------------------------------------------------- actions
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { ctx.garder(motId) }, modifier = Modifier.weight(1f)) {
+            // Depuis le Coran, « Garder » est déjà en haut de la fiche : on ne le répète pas.
+            if (depuis == null) FilledTonalButton(onClick = { ctx.garder(motId) }, modifier = Modifier.weight(1f)) {
                 Icon(if (carte.garde) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(if (carte.garde) "Gardé" else "Garder")
@@ -353,7 +361,7 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         // ---------------------------------------------------------------- dans le Coran
         TitreBloc("Dans le Coran")
         d.occurrences.distinctBy { it.sourate to it.verset }.take(3).forEach { ref ->
-            BlocVerset(ref, Modifier.padding(bottom = 10.dp), tailleArabe = 20f)
+            BlocVerset(ref, Modifier.padding(bottom = 10.dp), tailleArabe = 20f, ouvrable = true)
         }
         if (d.occurrences.size > 3) {
             TextButton(onClick = { ctx.nav.ouvrir(Ecran.Versets(motId)) }) {

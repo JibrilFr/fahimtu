@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.jibrilfr.fahimtu.donnees.BaseMots
 import io.github.jibrilfr.fahimtu.donnees.Mot
 import io.github.jibrilfr.fahimtu.donnees.Reference
@@ -64,6 +66,7 @@ data class Qcm(
 fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
     val ctx = LocalContexte.current
     val affichage = LocalAffichage.current
+    val retour = LocalHapticFeedback.current
     var index by remember(questions) { mutableIntStateOf(0) }
     var choisi by remember(questions) { mutableStateOf<Int?>(null) }
     val resultats = remember(questions) { mutableStateListOf<Resultat>() }
@@ -117,6 +120,7 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, terminer: (FinPartie) -> Unit, qu
                 }
                 BoutonChoix(texte, q.choixArabes, etat) {
                     choisi = i
+                    retour.performHapticFeedback(if (i == q.bon) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
                     resultats.add(Resultat(q.motId, i == q.bon))
                 }
             }

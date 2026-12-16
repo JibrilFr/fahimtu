@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,11 +56,15 @@ fun BlocVerset(
     modifier: Modifier = Modifier,
     tailleArabe: Float = 22f,
     avecTraduction: Boolean = true,
+    /** Toucher le verset l'ouvre dans l'onglet Coran, avec un bouton pour l'écouter. */
+    ouvrable: Boolean = false,
 ) {
     val v = chargerVerset(ref)
+    val ctx = LocalContexte.current
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.7f))
+            .then(if (ouvrable) Modifier.clickable { ctx.ouvrirSourate(ref.sourate, ref.verset) } else Modifier)
             .padding(16.dp)
     ) {
         if (v != null) {
@@ -65,12 +73,20 @@ fun BlocVerset(
                 Text(v.traduction, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
             }
         }
-        Text(
-            "Sourate ${ref.sourate}, verset ${ref.verset}",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+            Text(
+                "Sourate ${ref.sourate}, verset ${ref.verset}" + if (ouvrable) " · ouvrir dans le Coran" else "",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            if (ouvrable) {
+                androidx.compose.material3.IconButton(onClick = { ctx.reciter(ref.sourate, ref.verset, ref.verset) }) {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.PlayArrow, "Écouter ce verset",
+                        tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
     }
 }
 
