@@ -2,6 +2,21 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Corrections de l'audit (8 lots)
+
+Toutes les corrections prioritaires de `docs/audit-ecrans.md` et les décisions du 16/12/2026 (cahier des charges §16), en 8 lots faits en parallèle par des agents (chacun dans sa copie du dépôt), puis relus et fusionnés un par un. Les tests unitaires passent (32) et l'appli compile à chaque fusion.
+- **Préparation** (PR #14) : « Ma liste » devient « Mots gardés » partout ; fonction d'accord au pluriel (`ui/Textes.kt`).
+- **Mots** (PR #15) : la recherche ne fige plus l'appli (index préparé une fois, recherche hors du fil principal) ; « coeur » = « cœur » ; résultats mieux classés ; filtres visibles avec pastilles de couleur ; phonétique dans la liste ; en-tête fixe.
+- **Jeux** (PR #16) : puce « Avec : Mes mots ▾ » et panneau ; jeux indisponibles grisés avec leur raison ; phonétique et son sous les choix arabes ; Cartes sans réponse visible ; « Arrêter la partie ? » ; chrono en pause en arrière-plan ; Paires corrigé.
+- **Barre, thème, messages** (PR #17) : icônes ب et ع dessinées ; nom sous chaque icône (réglage pour le masquer) ; animation de « Garder » (mini-pilule, pastille à chiffre) ; messages au-dessus des barres ; barre d'état et démarrage en sombre ; cuivre pour la palette Or, tuiles visibles en clair, natures sans rouge ; lignes de réglage touchables en entier ; choix gardés entre onglets.
+- **Séance, Accueil, progression** (PR #18) : pourcentage selon la jauge de maîtrise (`revision/Comprehension.kt`) et double barre vus / compris ; première séance mélangée ; leçon des petits mots qu'on peut passer ; carte « Apprends à lire l'arabe » ; réponses enregistrées tout de suite et « Arrêter la séance ? » ; double appui ignoré ; quiz plus exigeant.
+- **Fiche** (PR #19) : clavier qui ne cache plus « Ma note » ; fiches de la famille empilées ; **977 notes nettoyées** de leurs remarques internes (`pipeline/notes.py`, base reconstruite) ; fiche opaque à 92 % ; état de récitation dans la fiche ; « Ouvrir dans le Coran » avec « Revenir » ; arabe isolé dans le français ; aides « ? ».
+- **Coran** (PR #20) : récitation avec Media3 (notification, écran verrouillé, pause pendant un appel) ; verset et mot toujours visibles ; message immédiat hors connexion ; prononciation du mot dans le verset ; recherche de sourates tolérante ; vraie position de lecture gardée.
+- **Alphabet** (PR #21) : leçon enregistrée dès le score ; validation à tout juste avec Recommencer / Revoir / Valider quand même ; « Je connais déjà ces lettres » ; appui long avec flou et menu ; prononciation selon le réglage ; carte « Signes en plus ».
+- **Réglages, sons, premier lancement** (PR #22) : la croix arrête sans effacer, la corbeille demande confirmation ; Wi-Fi uniquement respecté (pause et reprise) ; tailles réelles de la récitation (1,2 à 2,7 Go) ; téléchargement qui continue appli quittée ; rappel honnête sur les notifications ; Alphabet dans « Mon apprentissage » ; crédits en français avec les sons cités.
+- Nouveaux choix à valider : n° 4 à 7 dans `docs/choix-a-valider.md`. Cahier des charges : tailles mesurées de la récitation, écran « Sons hors ligne ».
+- `.claude/worktrees/` ajouté au `.gitignore` (copies de travail des agents).
+
 ## 16/12/2026 — Décisions après l'audit
 
 L'utilisateur a répondu aux 13 questions de l'audit (et à deux idées de plus). Tout est noté dans le cahier des charges (§16, « Décisions après l'audit », et §12 pour l'animation de « Garder ») :
