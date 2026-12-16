@@ -44,6 +44,17 @@ Les choix de la phase 0 ont été validés le 15/12/2026 (cahier des charges, an
 - **Pourquoi c'est à valider :** c'est une information honnête sur le mot à mot de QUL, qui compte avant de publier.
 - **Recommandation :** ne pas l'afficher dans l'appli ; elle reste écrite dans `CREDITS.md` du dépôt. Régler la question avec QUL avant la publication.
 
+## Vérification 4 (16/12/2026)
+
+### 8. Quand un mot compte comme « retenu » dans le surlignage du Coran
+- **Ce qui est fait :** le surlignage a deux niveaux (ta décision) : mot vu en clair, mot retenu en plus foncé. « Retenu » = jauge de maîtrise d'au moins 0,5, c'est-à-dire un mot qui a tenu une dizaine de jours (la moitié du seuil « Su »). Un mot raté retombe en clair.
+- **Autres options :** seulement les mots « Su » (plus strict : peu de mots foncés pendant les premières semaines) ; ou un seuil plus bas (0,3).
+- Le mot en train d'être récité est maintenant surligné dans une autre couleur (la couleur tertiaire), pour ne pas le confondre avec un mot retenu.
+
+### 9. La corbeille de Sons hors ligne demande confirmation
+- **Ce qui est fait :** supprimer un pack (Alphabet, Mots) ou une seule sourate demande maintenant « Supprimer « … » ? », comme « Tout supprimer ». Avant, la suppression était immédiate.
+- **Autre option :** suppression immédiate avec un message « Annuler » (plus rapide, mais il faut rattraper les fichiers).
+
 ## À faire de ton côté (pas des choix)
 
 - **Écouter les sons de l'alphabet** : `build/audio/alphabet_selection.csv` liste, pour chacun des 84 sons, la prise choisie et deux autres. Le plus simple : télécharger le pack Alphabet dans l'appli et parcourir « Toutes les lettres » en a, i, ou.

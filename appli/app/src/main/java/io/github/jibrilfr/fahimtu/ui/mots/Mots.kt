@@ -102,10 +102,18 @@ internal enum class Selection(val libelle: String) { MES_MOTS("Mes mots"), MOTS_
  */
 object DemandeMots {
     internal var selection by mutableStateOf<Selection?>(null)
+    internal var statut: Statut? = null
 
     /** L'onglet Mots s'ouvrira sur les mots gardés, sans recherche ni filtre. */
     fun motsGardes() {
+        statut = null
         selection = Selection.MOTS_GARDES
+    }
+
+    /** L'onglet Mots s'ouvrira sur « Mes mots », filtrés sur ce statut (tuiles « Sus » et « En cours » de Ma progression). */
+    fun mesMots(s: Statut) {
+        statut = s
+        selection = Selection.MES_MOTS
     }
 }
 
@@ -182,9 +190,13 @@ fun EcranMots() {
             requete = ""
             retirerFiltres()
             choisirSelection(demande)
+            statut = DemandeMots.statut
+            DemandeMots.statut = null
             DemandeMots.selection = null
         }
     }
+    // Toucher l'onglet Mots quand on y est déjà : retour en haut de la liste.
+    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etatListe.animateScrollToItem(0) }
 
     // La pastille de l'onglet Mots compte les mots gardés pas encore regardés : les voir la remet à zéro.
     LaunchedEffect(selection) { if (selection == Selection.MOTS_GARDES) ctx.motsGardesVus() }

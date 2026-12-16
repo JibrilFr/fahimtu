@@ -16,6 +16,8 @@ import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,8 +74,10 @@ fun BoutonSon(motId: Int, modifier: Modifier = Modifier, texte: Boolean = false,
                 style = MaterialTheme.typography.labelLarge)
         }
     } else {
+        // Zone tactile d'au moins 48 dp, même quand le cercle est plus petit ; annoncé comme un bouton par TalkBack.
         Box(
-            modifier.size(taille).clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f)).clickable(onClick = action),
+            modifier.minimumInteractiveComponentSize().size(taille).clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f))
+                .clickable(role = Role.Button, onClick = action),
             contentAlignment = Alignment.Center,
         ) { Icon(icone, description, tint = c.onPrimaryContainer, modifier = Modifier.size(taille * 0.55f)) }
     }

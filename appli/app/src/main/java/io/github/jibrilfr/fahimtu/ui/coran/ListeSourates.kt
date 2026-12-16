@@ -52,6 +52,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,6 +99,8 @@ fun EcranSourates(enOnglet: Boolean = false) {
         if (premiereRecherche) { premiereRecherche = false; return@LaunchedEffect }
         etat.scrollToItem(if (requete.isBlank()) ((actuelle ?: 1) - 3).coerceAtLeast(0) else 0)
     }
+    // Toucher l'onglet Coran quand on y est déjà : retour en haut de la liste.
+    if (enOnglet) io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etat.animateScrollToItem(0) }
     // On ferme le clavier dès qu'on fait défiler la liste.
     LaunchedEffect(etat.isScrollInProgress) { if (etat.isScrollInProgress) focus.clearFocus() }
     // Les sourates déjà téléchargées pour le récitateur choisi (récitation hors ligne).
@@ -187,12 +194,25 @@ fun EcranSourates(enOnglet: Boolean = false) {
                 val haut = if (i == 0) 24.dp else 6.dp
                 val bas = if (i == sourates.lastIndex) 24.dp else 6.dp
                 val enCours = s.numero == actuelle
+                // TalkBack lit la tuile en une seule phrase : « Sourate 2, Al-Baqara, La Vache, 286 versets, tu comprends 12 % ».
+                val description = listOfNotNull(
+                    "Sourate ${s.numero}", s.nom, s.sens, nombre(s.nbVersets, "verset"),
+                    "tu comprends $pct %".takeIf { montrerPourcentages },
+                    "récitation téléchargée".takeIf { s.numero in telechargees },
+                    "dernière lue".takeIf { enCours },
+                ).joinToString(", ")
+                val ouvrir = { ctx.ouvrirSourate(s.numero, if (enCours) lue?.verset ?: 0 else 0) }
                 Row(
                     Modifier.fillMaxWidth().padding(bottom = io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES)
                         .clip(RoundedCornerShape(haut, haut, bas, bas))
                         .background(if (enCours) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainer)
+                        .clearAndSetSemantics {
+                            contentDescription = description
+                            role = Role.Button
+                            onClick("Ouvrir la sourate") { ouvrir(); true }
+                        }
                         // La sourate en cours se rouvre là où on en était.
-                        .clickable { ctx.ouvrirSourate(s.numero, if (enCours) lue?.verset ?: 0 else 0) }
+                        .clickable { ouvrir() }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
