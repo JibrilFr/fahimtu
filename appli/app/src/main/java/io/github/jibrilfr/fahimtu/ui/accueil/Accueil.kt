@@ -222,7 +222,7 @@ fun EcranAccueil() {
                     // Le sens n'est pas dévoilé avant la séance : on le découvrira en l'apprenant.
                     Text("n° ${m.rang} · ${m.occurrences} fois dans le Coran", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (garde) Icon(Icons.Rounded.Bookmark, "Dans ma liste", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    if (garde) Icon(Icons.Rounded.Bookmark, "Dans les mots gardés", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }

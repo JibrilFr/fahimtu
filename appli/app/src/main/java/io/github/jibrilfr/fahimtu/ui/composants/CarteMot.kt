@@ -66,7 +66,7 @@ fun EnTeteCarte(motId: Int, pastille: String?) {
         }
         Spacer(Modifier.weight(1f))
         IconButton(onClick = { ctx.garder(motId) }) {
-            Icon(if (garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (garde) "Retirer de ma liste" else "Garder dans ma liste",
+            Icon(if (garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (garde) "Retirer des mots gardés" else "Garder ce mot",
                 tint = if (garde) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
         }
     }

@@ -70,7 +70,7 @@ import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 
 private enum class Tri(val libelle: String) { FREQUENCE("fréquence"), ALPHABETIQUE("alphabétique"), RECENTS("vus récemment") }
 
-private enum class Selection(val libelle: String) { MES_MOTS("Mes mots"), MA_LISTE("Ma liste"), TOUS("Tous les mots") }
+private enum class Selection(val libelle: String) { MES_MOTS("Mes mots"), MA_LISTE("Mots gardés"), TOUS("Tous les mots") }
 
 /** Onglet Mots : le dictionnaire (cahier des charges, §7). */
 @Composable
@@ -225,7 +225,7 @@ fun LigneMot(m: Mot, carte: Carte, onClick: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (carte.garde) Icon(Icons.Rounded.Bookmark, "Dans ma liste", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                if (carte.garde) Icon(Icons.Rounded.Bookmark, "Dans les mots gardés", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                 PastilleStatut(carte.statut)
             }
             if (carte.statut != Statut.NOUVEAU) JaugeMaitrise(carte.maitrise)
