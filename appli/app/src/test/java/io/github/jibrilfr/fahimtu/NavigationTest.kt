@@ -21,7 +21,6 @@ class NavigationTest {
             Ecran.Versets(78),
             Ecran.Jeu(TypeJeu.QUIZ, "tous|p90", 10),
             Ecran.Reglages,
-            Ecran.Sourates,
             Ecran.Telechargements,
             Ecran.LeconAlphabet("lettres_1"),
             Ecran.MaProgression,
