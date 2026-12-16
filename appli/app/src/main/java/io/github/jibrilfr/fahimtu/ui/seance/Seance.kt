@@ -223,7 +223,7 @@ private fun IntroLecon(commencer: () -> Unit, plusTard: () -> Unit, dejaConnue: 
             Spacer(Modifier.height(12.dp))
             Text(
                 "En arabe, de petits mots se collent aux autres : « et », « par », « lui »… Tu les croiseras dans presque " +
-                    "chaque verset. Une courte leçon (3 minutes environ) t'apprend à les reconnaître.",
+                    "chaque verset. Une courte leçon (3 minutes environ) t'apprend à les reconnaître.",
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
