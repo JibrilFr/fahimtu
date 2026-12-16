@@ -105,6 +105,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+/** Remonte la page d'un onglet quand on touche cet onglet alors qu'on y est déjà (pas à l'arrivée sur l'onglet). */
+@Composable
+fun AuRetourEnHaut(remonter: suspend () -> Unit) {
+    val ctx = LocalContexte.current
+    val depart = remember { ctx.retourEnHaut }
+    LaunchedEffect(ctx.retourEnHaut) { if (ctx.retourEnHaut != depart) remonter() }
+}
+
 /** Un « Garder » en train de s'animer : le mot arabe part de [depart] (coordonnées de la fenêtre) vers l'onglet Mots. */
 class Envol(val id: Long, val arabe: String, val depart: Offset, val versPilule: Boolean)
 
@@ -147,6 +155,9 @@ class Contexte(
     /** Les « Garder » en cours d'animation (dessinés par la coque, par-dessus tout). */
     val envols = mutableStateListOf<Envol>()
     private var prochainEnvol = 0L
+
+    /** Incrémenté quand on touche l'onglet où l'on est déjà : sa page remonte en haut (voir [AuRetourEnHaut]). */
+    var retourEnHaut by mutableIntStateOf(0)
 
     /** Incrémenté quand un mot arrive sur l'onglet Mots : l'icône fait un petit bond. */
     var rebondMots by mutableIntStateOf(0)
@@ -222,7 +233,7 @@ class Contexte(
 
     /** « Tu n'as pas ce pack » : un message avec un bouton qui y mène directement. */
     fun packManquant(pack: String, nom: String) =
-        message("Le pack son « $nom » n'est pas téléchargé", "Ouvrir") { ouvrirSons(pack) }
+        message("Le pack son « $nom » n'est pas téléchargé", "Télécharger") { ouvrirSons(pack) }
 
     fun aujourdhui() = Jour.aujourdhui()
 
@@ -418,7 +429,14 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             BarreFlottante(
                 onglets = onglets,
                 choisi = nav.onglet,
-                surChoix = { nav.fermerTout(); nav.onglet = it },
+                surChoix = {
+                    // L'onglet où l'on est déjà : on remonte en haut de la page (dans le Coran, à la liste des sourates).
+                    if (it == nav.onglet && nav.pile.isEmpty()) {
+                        if (it == Onglet.CORAN && contexte.sourateOuverte) contexte.fermerSourate() else contexte.retourEnHaut++
+                    } else {
+                        nav.fermerTout(); nav.onglet = it
+                    }
+                },
                 etatFlou = haze,
                 badgeMots = gardesNonVus,
                 avecNoms = reglages.nomsOnglets,

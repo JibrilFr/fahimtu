@@ -407,6 +407,19 @@ private fun Actions(
     annuler: () -> Unit,
     donneesMobiles: () -> Unit,
 ) {
+    // La corbeille demande confirmation : un pack ou une sourate se retélécharge, mais pas sans Internet.
+    var confirmer by remember { mutableStateOf(false) }
+    if (confirmer) {
+        AlertDialog(
+            onDismissRequest = { confirmer = false },
+            title = { Text("Supprimer « $nom » ?") },
+            text = { Text("Tu pourras le retélécharger plus tard, avec une connexion Internet.") },
+            confirmButton = {
+                TextButton(onClick = { confirmer = false; supprimer() }) { Text("Supprimer", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Annuler") } },
+        )
+    }
     Box(Modifier.width(96.dp), contentAlignment = Alignment.CenterEnd) {
         when {
             etat?.enCours == true -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -426,7 +439,7 @@ private fun Actions(
             etat?.erreur != null -> IconButton(onClick = telecharger) { Icon(Icons.Rounded.Refresh, "Réessayer $nom") }
             installe -> Row {
                 if (miseAJour) IconButton(onClick = telecharger) { Icon(Icons.Rounded.SystemUpdate, "Mettre à jour $nom") }
-                IconButton(onClick = supprimer) { Icon(Icons.Rounded.Delete, "Supprimer $nom") }
+                IconButton(onClick = { confirmer = true }) { Icon(Icons.Rounded.Delete, "Supprimer $nom") }
             }
             else -> IconButton(onClick = telecharger) { Icon(Icons.Rounded.CloudDownload, "Télécharger $nom") }
         }
