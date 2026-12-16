@@ -101,8 +101,9 @@ fun BlocMotDuVerset(ref: Reference) {
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { ctx.garder(mot.motId) }) {
-                Icon(if (garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null, Modifier.size(18.dp))
+            val repere = io.github.jibrilfr.fahimtu.ui.composants.rememberRepere()
+            FilledTonalButton(onClick = { ctx.garder(mot.motId, repere.centre) }) {
+                io.github.jibrilfr.fahimtu.ui.composants.IconeGarder(garde, null, Modifier.size(18.dp), repere = repere)
                 Spacer(Modifier.width(6.dp)); Text(if (garde) "Gardé" else "Garder")
             }
             io.github.jibrilfr.fahimtu.ui.composants.BoutonSon(mot.motId, texte = true)

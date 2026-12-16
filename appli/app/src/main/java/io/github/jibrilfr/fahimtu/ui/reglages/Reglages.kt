@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
@@ -128,13 +129,19 @@ fun EcranReglages() {
                         if (i < 3) modifier { it.copy(rythme = rythmes[i]) } else dialogue = "rythme"
                     }
                 })
-                Ligne("Les pluriels", "Reconnaître les pluriels (cœur → cœurs)", Icons.Rounded.Extension) {
-                    Switch(r.modulePluriels, { v -> modifier { it.copy(modulePluriels = v) } })
-                }
-                Ligne("Les formes des verbes", "Reconnaître les formes (dire → ils disent)", Icons.Rounded.Extension) {
-                    Switch(r.moduleFormes, { v -> modifier { it.copy(moduleFormes = v) } })
-                }
-                Ligne("Rappel quotidien", "Un par jour, jamais si ta séance est faite", Icons.Rounded.Notifications, dessous = if (!r.rappelActif) null else {
+                Ligne("Les pluriels", "Reconnaître les pluriels (cœur → cœurs)", Icons.Rounded.Extension,
+                    interrupteur = r.modulePluriels, surInterrupteur = { v -> modifier { it.copy(modulePluriels = v) } })
+                Ligne("Les formes des verbes", "Reconnaître les formes (dire → ils disent)", Icons.Rounded.Extension,
+                    interrupteur = r.moduleFormes, surInterrupteur = { v -> modifier { it.copy(moduleFormes = v) } })
+                Ligne("Rappel quotidien", "Un par jour, jamais si ta séance est faite", Icons.Rounded.Notifications,
+                    interrupteur = r.rappelActif, surInterrupteur = { v ->
+                        if (v && Build.VERSION.SDK_INT >= 33 && !Rappel.notificationsPermises(context)) {
+                            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            modifier { it.copy(rappelActif = v, rappelPropose = true) }
+                            Rappel.programmer(context)
+                        }
+                    }, dessous = if (!r.rappelActif) null else {
                     {
                         // Automatique par défaut ; « Heure fixe » fait apparaître l'heure, qu'on touche pour la changer.
                         Choix(listOf("Automatique", "Heure fixe"), if (r.rappelHeureFixe == null) 0 else 1) { i ->
@@ -142,16 +149,7 @@ fun EcranReglages() {
                             Rappel.programmer(context)
                         }
                     }
-                }) {
-                    Switch(r.rappelActif, { v ->
-                        if (v && Build.VERSION.SDK_INT >= 33 && !Rappel.notificationsPermises(context)) {
-                            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            modifier { it.copy(rappelActif = v, rappelPropose = true) }
-                            Rappel.programmer(context)
-                        }
-                    })
-                }
+                })
                 if (r.rappelActif) {
                     val h = Rappel.heure(context)
                     val heure = "%d h %02d".format(h / 60, h % 60)
@@ -177,14 +175,16 @@ fun EcranReglages() {
                         TexteArabe("كِتَاب", taille = 22f)
                     }
                 })
-                Ligne("Phonétique", "Avec la réponse, jamais quand tu dois deviner", Icons.Rounded.RecordVoiceOver, dessous = if (!r.phonetique) null else {
+                Ligne("Phonétique", "Avec la réponse, jamais quand tu dois deviner", Icons.Rounded.RecordVoiceOver,
+                    interrupteur = r.phonetique, surInterrupteur = { v -> modifier { it.copy(phonetique = v) } },
+                    dessous = if (!r.phonetique) null else {
                     {
                         Choix(StylePhonetique.entries.map { it.libelle + if (it == StylePhonetique.FRANCAISE) " (kitâb)" else " (kitāb)" },
                             r.stylePhonetique.ordinal) { i -> modifier { it.copy(stylePhonetique = StylePhonetique.entries[i]) } }
                     }
-                }) {
-                    Switch(r.phonetique, { v -> modifier { it.copy(phonetique = v) } })
-                }
+                })
+                Ligne("Noms sous les icônes", "Dans la barre du bas", Icons.Rounded.Title,
+                    interrupteur = r.nomsOnglets, surInterrupteur = { v -> modifier { it.copy(nomsOnglets = v) } })
             }
 
             // 3. Tout ce qui touche au Coran et aux sons, au même endroit.
@@ -211,14 +211,15 @@ fun EcranReglages() {
 
             // Ce qu'on ne change presque jamais, en dernier.
             Groupe(titre = "Avancé") {
-                Ligne("Onglet Alphabet", "Pour apprendre à lire", Icons.Rounded.TextFields) {
-                    Switch(r.ongletAlphabet, { v -> modifier { it.copy(ongletAlphabet = v) } })
-                }
+                Ligne("Onglet Alphabet", "Pour apprendre à lire", Icons.Rounded.TextFields,
+                    interrupteur = r.ongletAlphabet, surInterrupteur = { v -> modifier { it.copy(ongletAlphabet = v) } })
                 Ligne(
                     "Effets de flou",
                     if (Build.VERSION.SDK_INT < 31) "À partir d'Android 12" else "Coupés en économie d'énergie",
                     Icons.Rounded.BlurOn,
-                ) { Switch(r.flou, { v -> modifier { it.copy(flou = v) } }, enabled = Build.VERSION.SDK_INT >= 31) }
+                    interrupteur = r.flou, surInterrupteur = { v -> modifier { it.copy(flou = v) } },
+                    interrupteurActif = Build.VERSION.SDK_INT >= 31,
+                )
             }
         }
     }
