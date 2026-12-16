@@ -72,6 +72,7 @@ import io.github.jibrilfr.fahimtu.donnees.Categorie
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.TypeSeance
+import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
 import io.github.jibrilfr.fahimtu.ui.composants.ListeChoix
 import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
 import io.github.jibrilfr.fahimtu.ui.nombre
@@ -144,7 +145,7 @@ fun EcranJeux() {
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,
-            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp, bottom = 128.dp,
+            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp, bottom = LocalMargeBas.current,
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

@@ -36,7 +36,7 @@ import io.github.jibrilfr.fahimtu.ui.composants.verre
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BarreLecture(etatFlou: HazeState, modifier: Modifier = Modifier) {
+fun BarreLecture(etatFlou: HazeState?, modifier: Modifier = Modifier) {
     val ctx = LocalContexte.current
     val lecture by ctx.lecteur.etat.collectAsStateWithLifecycle()
     val l = lecture ?: return

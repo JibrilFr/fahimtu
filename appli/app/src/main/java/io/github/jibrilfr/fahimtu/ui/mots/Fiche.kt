@@ -271,8 +271,9 @@ fun ContenuFiche(motId: Int, depuis: Reference? = null, modifier: Modifier = Mod
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Depuis le Coran, « Garder » est déjà en haut de la fiche : on ne le répète pas.
-            if (depuis == null) FilledTonalButton(onClick = { ctx.garder(motId) }, modifier = Modifier.weight(1f)) {
-                Icon(if (carte.garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, null, Modifier.size(18.dp))
+            val repere = io.github.jibrilfr.fahimtu.ui.composants.rememberRepere()
+            if (depuis == null) FilledTonalButton(onClick = { ctx.garder(motId, repere.centre) }, modifier = Modifier.weight(1f)) {
+                io.github.jibrilfr.fahimtu.ui.composants.IconeGarder(carte.garde, null, Modifier.size(18.dp), repere = repere)
                 Spacer(Modifier.width(6.dp))
                 Text(if (carte.garde) "Gardé" else "Garder")
             }
