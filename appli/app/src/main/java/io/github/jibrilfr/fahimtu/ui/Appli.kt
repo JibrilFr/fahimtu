@@ -208,10 +208,11 @@ class Contexte(
         val avant = progression.carte(motId)
         if (avant.connu) {
             progression.enregistrer(avant.copy(connu = false))
-            message("Remis dans le parcours") { progression.enregistrer(avant) }
+            // « Annuler » ne remet que le choix « connu » : une réponse donnée entre-temps reste.
+            message("Remis dans le parcours") { progression.enregistrer(progression.carte(motId).copy(connu = avant.connu)) }
         } else {
             progression.enregistrer(avant.copy(connu = true))
-            message("Marqué comme su") { progression.enregistrer(avant) }
+            message("Marqué comme su") { progression.enregistrer(progression.carte(motId).copy(connu = avant.connu)) }
         }
     }
 
@@ -445,7 +446,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                             Onglet.ACCUEIL -> EcranAccueil()
                             Onglet.MOTS -> EcranMots()
                             Onglet.JEUX -> EcranJeux()
-                            Onglet.CORAN -> if (contexte.sourateOuverte) EcranCoran() else EcranSourates(enOnglet = true)
+                            Onglet.CORAN -> if (contexte.sourateOuverte) EcranCoran() else EcranSourates()
                             Onglet.ALPHABET -> io.github.jibrilfr.fahimtu.ui.alphabet.EcranAlphabet()
                         }
                     }
@@ -568,7 +569,6 @@ private fun EcransOuverts(nav: Navigateur, haze: HazeState) {
                             is Ecran.Versets -> EcranVersets(ecran.motId)
                             is Ecran.Jeu -> EcranPartie(ecran.jeu, ecran.source, ecran.nombre)
                             Ecran.Reglages -> EcranReglages()
-                            Ecran.Sourates -> EcranSourates()
                             Ecran.Telechargements -> io.github.jibrilfr.fahimtu.ui.reglages.EcranTelechargements()
                             is Ecran.LeconAlphabet -> io.github.jibrilfr.fahimtu.ui.alphabet.EcranLeconAlphabet(ecran.cle)
                             Ecran.MaProgression -> EcranMaProgression()

@@ -27,7 +27,6 @@ sealed interface Ecran {
     data class Versets(val motId: Int) : Ecran
     data class Jeu(val jeu: TypeJeu, val source: String, val nombre: Int) : Ecran
     data object Reglages : Ecran
-    data object Sourates : Ecran
     data object Telechargements : Ecran
     data class LeconAlphabet(val cle: String) : Ecran
     data object MaProgression : Ecran
@@ -129,7 +128,6 @@ class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> 
             is Ecran.Versets -> listOf("versets", e.motId)
             is Ecran.Jeu -> listOf("jeu", e.jeu.name, e.source, e.nombre)
             Ecran.Reglages -> listOf("reglages")
-            Ecran.Sourates -> listOf("sourates")
             Ecran.Telechargements -> listOf("telechargements")
             is Ecran.LeconAlphabet -> listOf("lecon_alphabet", e.cle)
             Ecran.MaProgression -> listOf("ma_progression")
@@ -149,7 +147,6 @@ class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> 
                 "versets" -> Ecran.Versets(p[1].toInt())
                 "jeu" -> Ecran.Jeu(TypeJeu.valueOf(p[1]), p[2], p[3].toInt())
                 "reglages" -> Ecran.Reglages
-                "sourates" -> Ecran.Sourates
                 "telechargements" -> Ecran.Telechargements
                 "lecon_alphabet" -> Ecran.LeconAlphabet(p[1])
                 "ma_progression" -> Ecran.MaProgression

@@ -89,14 +89,10 @@ private object SouratesTelechargees {
 
 /**
  * L'onglet Coran quand aucune sourate n'est ouverte : les 114 sourates, recherche, % compris pour chacune,
- * dernière lue. (L'ancienne liste en plein écran, ouverte par-dessus les onglets, ne servait plus : retirée.)
- *
- * [enOnglet] ne sert plus (la liste est toujours dans l'onglet) : à retirer avec `Ecran.Sourates` (ui/Navigation.kt)
- * et son appel dans ui/Appli.kt.
+ * dernière lue.
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
-fun EcranSourates(enOnglet: Boolean = true) {
+fun EcranSourates() {
     val ctx = LocalContexte.current
     val context = LocalContext.current
     val focus = LocalFocusManager.current
