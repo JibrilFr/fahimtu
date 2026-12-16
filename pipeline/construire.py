@@ -30,13 +30,16 @@ CREATE TABLE lemme (id INTEGER PRIMARY KEY, arabe TEXT, arabe_nu TEXT, racine_id
                     occurrences INTEGER, couverture_cumulee REAL, palier INTEGER,
                     phonetique_fr TEXT, phonetique_acad TEXT,
                     sens TEXT, confiance TEXT, methode TEXT, verifie INTEGER, sources TEXT,
-                    theme TEXT, deja_connu_fr TEXT, note TEXT, lecon_petits_mots INTEGER);
+                    theme TEXT, deja_connu_fr TEXT, note TEXT, lecon_petits_mots INTEGER,
+                    exemple TEXT);
 CREATE TABLE sens_contexte (lemme_id INTEGER, ordre INTEGER, sens TEXT, part REAL, exemple TEXT);
 CREATE TABLE forme (lemme_id INTEGER, forme TEXT, description TEXT, occurrences INTEGER);
 CREATE TABLE mot (sourate INTEGER, verset INTEGER, position INTEGER, forme TEXT, lemme_id INTEGER,
                   morceaux TEXT, sens_fr TEXT, sens_en TEXT, PRIMARY KEY (sourate, verset, position));
 CREATE TABLE morceau (cle TEXT PRIMARY KEY, type TEXT, arabe TEXT, nom TEXT, explication TEXT);
+CREATE TABLE occurrence (lemme_id INTEGER, sourate INTEGER, verset INTEGER, position INTEGER);
 CREATE INDEX mot_lemme ON mot (lemme_id);
+CREATE INDEX occurrence_lemme ON occurrence (lemme_id);
 CREATE INDEX lemme_racine ON lemme (racine_id);
 CREATE INDEX lemme_nu ON lemme (arabe_nu);
 """
@@ -241,7 +244,7 @@ def main():
         if v:
             stats["verifies"] += 1
             stats["confiance"][v.get("confiance")] = stats["confiance"].get(v.get("confiance"), 0) + 1
-        db.execute("INSERT INTO lemme VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+        db.execute("INSERT INTO lemme VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)", (
             lid, arabe, sans_voyelles(arabe).lstrip("ـ"), racine_id.get(d["racine"]), cat,
             d["occurrences"], round(d["couverture_cumulee"], 6), d["palier"],
             phonetique.transcrire(arabe, "fr", verbe), phonetique.transcrire(arabe, "acad", verbe),
@@ -263,6 +266,28 @@ def main():
         lignes.append((s, a, w, m.forme, id_de[lexique.cle(m)], json.dumps(morceaux_du_mot(m, morceaux, id_de), ensure_ascii=False),
                        qfr.get((s, a, w)), qen.get((s, a, w))))
     db.executemany("INSERT INTO mot VALUES (?, ?, ?, ?, ?, ?, ?, ?)", lignes)
+
+    # Occurrences de chaque mot de base, y compris les pronoms collés (rangés dans les morceaux) :
+    # c'est ce que l'appli lit pour « Dans le Coran » et pour le verset d'exemple.
+    print("Occurrences et versets d'exemple…")
+    occ = set()
+    for s, a, w, _f, lid, js, _fr, _en in lignes:
+        occ.add((lid, s, a, w))
+        for morceau in json.loads(js):
+            if morceau[3] is not None:
+                occ.add((morceau[3], s, a, w))
+    db.executemany("INSERT INTO occurrence VALUES (?, ?, ?, ?)", sorted(occ))
+    # Verset d'exemple : une traduction de Hamidullah d'environ 90 caractères, lisible sur une carte
+    # sans être un bout de phrase sorti de son contexte.
+    longueur = {(s, a): len(t) for s, a, t in db.execute(
+        "SELECT sourate, verset, texte FROM traduction WHERE source = 'Hamidullah'")}
+    meilleur = {}
+    for lid, s, a, w in sorted(occ):
+        cle_tri = (abs(longueur.get((s, a), 10**6) - 90), s, a, w)
+        if lid not in meilleur or cle_tri < meilleur[lid][0]:
+            meilleur[lid] = (cle_tri, f"{s}:{a}:{w}")
+    db.executemany("UPDATE lemme SET exemple = ? WHERE id = ?", [(v[1], lid) for lid, v in meilleur.items()])
+
     db.executemany("INSERT INTO morceau VALUES (?, ?, ?, ?, ?)",
                    [(k, e["type"], e.get("arabe"), e["nom"], e["explication"]) for k, e in morceaux.items()])
     db.commit()
