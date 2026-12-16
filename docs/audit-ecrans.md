@@ -32,6 +32,8 @@ Mise à jour du 16/12/2026 (branche `verification-4`) : 8 remarques passent à �
 
 Les ↪️ « décision » : les icônes de la barre (nom sous chaque icône), le « +1 » de l'onglet Mots (pastille à chiffre et mini-pilule), « Tu comprends X % » (jauge de maîtrise et double barre), « Mots gardés » au lieu de « Ma liste », les choix en arabe des jeux (phonétique et son sous chaque choix) et la validation des leçons d'alphabet (6/6 et « Valider quand même »).
 
+**Mise à jour du 16/12/2026 au soir (PR #31 à #36)** : les 21 remarques mineures listées ci-dessous ont toutes été traitées dans les lots de finitions, et les 5 points « à vérifier à l'écran » ont été regardés ou corrigés (sauf le grand pourcentage de l'Accueil en très grande police, à regarder sur le téléphone). La liste est gardée pour l'historique.
+
 ### Ce qui reste (✖️)
 
 Par écran, du plus gênant au moins gênant.
