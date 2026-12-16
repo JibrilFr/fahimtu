@@ -54,7 +54,7 @@ class Progression(context: Context) {
         _cartes.value = _cartes.value + (carte.motId to carte)
     }
 
-    /** « Garder » : un second appui retire le mot de Ma liste. Renvoie vrai si le mot est maintenant gardé. */
+    /** « Garder » : un second appui retire le mot des Mots gardés. Renvoie vrai si le mot est maintenant gardé. */
     fun basculerGarde(motId: Int): Boolean {
         val c = carte(motId)
         val garde = !c.garde

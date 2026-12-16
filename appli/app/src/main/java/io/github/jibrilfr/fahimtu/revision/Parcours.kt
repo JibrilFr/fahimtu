@@ -16,7 +16,7 @@ class Parcours(
     private fun carte(id: Int) = cartes[id] ?: Carte(id)
 
     /**
-     * La file des nouveaux mots : d'abord ceux de Ma liste (dans l'ordre où on les a gardés),
+     * La file des nouveaux mots : d'abord les Mots gardés (dans l'ordre où on les a gardés),
      * puis les pronoms collés de la première leçon, puis tous les autres par fréquence.
      */
     fun fileNouveaux(): List<Mot> {
