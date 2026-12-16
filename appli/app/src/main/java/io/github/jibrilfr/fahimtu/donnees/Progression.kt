@@ -68,6 +68,15 @@ class Progression(context: Context) {
         })
     }
 
+    /**
+     * Pour « Tes mots les plus difficiles » : combien de fois chaque mot a reçu « Pas su » en révision (cartes).
+     * Les erreurs du petit quiz, le jour où on découvre le mot, ne comptent pas comme des oublis.
+     */
+    fun pasSusEnRevision(): Map<Int, Int> =
+        db.rawQuery("SELECT mot_id, COUNT(*) FROM reponse WHERE type = 'carte' AND note = 1 GROUP BY mot_id", null).use { c ->
+            buildMap { while (c.moveToNext()) put(c.getInt(0), c.getInt(1)) }
+        }
+
     fun noterSeance(jour: Long) {
         db.insert("seance", null, ContentValues().apply { put("debut", System.currentTimeMillis()); put("jour", jour) })
     }
