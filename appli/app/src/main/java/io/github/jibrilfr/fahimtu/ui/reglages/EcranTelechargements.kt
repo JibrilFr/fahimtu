@@ -175,7 +175,7 @@ fun EcranTelechargements() {
             onDismissRequest = { confirmerSuppression = false },
             title = {
                 Text(
-                    if (n == 0) "Effacer la récitation commencée de ${r.libelle} ?"
+                    if (n == 0) "Supprimer la récitation commencée de ${r.libelle} ?"
                     else "Supprimer ${if (n >= 114) "les 114 sourates" else nombre(n, "sourate")} de ${r.libelle} ?",
                 )
             },
@@ -314,7 +314,7 @@ fun EcranTelechargements() {
                                         )
                                     }
                                     if (n > 0 || commence > 0) IconButton(onClick = { confirmerSuppression = true }) {
-                                        Icon(Icons.Rounded.Delete, if (n == 0) "Effacer la récitation commencée" else "Tout supprimer")
+                                        Icon(Icons.Rounded.Delete, if (n == 0) "Supprimer la récitation commencée" else "Tout supprimer")
                                     }
                                 }
                             }
@@ -467,16 +467,16 @@ private fun Actions(
     if (confirmer) {
         AlertDialog(
             onDismissRequest = { confirmer = false },
-            title = { Text(if (installe) "Supprimer « $nom » ?" else "Effacer le début de « $nom » ?") },
+            title = { Text(if (installe) "Supprimer « $nom » ?" else "Supprimer le début de « $nom » ?") },
             text = {
                 Text(
                     if (installe || commence == null) "Tu pourras le retélécharger plus tard, avec une connexion Internet."
-                    else "Les ${formaterTaille(commence)} déjà reçus seront effacés. Tu pourras tout retélécharger plus tard.",
+                    else "Les ${formaterTaille(commence)} déjà reçus seront supprimés. Tu pourras tout retélécharger plus tard.",
                 )
             },
             confirmButton = {
                 TextButton(onClick = { confirmer = false; supprimer() }) {
-                    Text(if (installe) "Supprimer" else "Effacer", color = MaterialTheme.colorScheme.error)
+                    Text("Supprimer", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Annuler") } },
@@ -508,10 +508,10 @@ private fun Actions(
                 if (miseAJour) IconButton(onClick = telecharger) { Icon(Icons.Rounded.SystemUpdate, "Mettre à jour $nom") }
                 IconButton(onClick = { confirmer = true }) { Icon(Icons.Rounded.Delete, "Supprimer $nom") }
             }
-            // Arrêté en route : on reprend là où on en était, ou on efface ce qui est déjà là.
+            // Arrêté en route : on reprend là où on en était, ou on supprime ce qui est déjà là.
             commence != null -> Row {
                 IconButton(onClick = telecharger) { Icon(Icons.Rounded.CloudDownload, "Reprendre le téléchargement de $nom") }
-                IconButton(onClick = { confirmer = true }) { Icon(Icons.Rounded.Delete, "Effacer le début de $nom") }
+                IconButton(onClick = { confirmer = true }) { Icon(Icons.Rounded.Delete, "Supprimer le début de $nom") }
             }
             else -> IconButton(onClick = telecharger) { Icon(Icons.Rounded.CloudDownload, "Télécharger $nom") }
         }

@@ -141,6 +141,10 @@ class EtatSeance(
     var aPerdre by mutableIntStateOf(0)
         private set
 
+    /** Mots déjà enregistrés pendant cette séance (revus, appris au quiz ou marqués « su »). */
+    val dejaEnregistres: Int get() = bilanRevus + bilanAppris + nbConnus
+    private var nbConnus by mutableIntStateOf(0)
+
     // ------------------------------------------------------------------ bilan affiché à la fin
 
     /** Mots différents revus en cartes. */
@@ -179,6 +183,7 @@ class EtatSeance(
         if (!accepte(e)) return
         val avant = ctx.progression.carte(e.motId)
         ctx.progression.enregistrer(avant.copy(connu = true))
+        nbConnus++
         fileCartes.removeAll { it == e.motId }
         cartesFaites++
         if (fileCartes.isEmpty()) ctx.progression.marquerJourActif(aujourdhui)
@@ -188,6 +193,7 @@ class EtatSeance(
 
     private fun annulerConnuCarte(motId: Int, avant: io.github.jibrilfr.fahimtu.revision.Carte) {
         ctx.progression.enregistrer(ctx.progression.carte(motId).copy(connu = avant.connu))
+        nbConnus = (nbConnus - 1).coerceAtLeast(0)
         cartesFaites = (cartesFaites - 1).coerceAtLeast(0)
         if (etape is Etape.Carte || etape == Etape.Fin) {
             // On revient tout de suite sur ce mot.
@@ -214,6 +220,7 @@ class EtatSeance(
         if (!accepte(e)) return
         val avant = ctx.progression.carte(e.motId)
         ctx.progression.enregistrer(avant.copy(connu = true))
+        nbConnus++
         groupe.remove(e.motId)
         nouveauxFaits += 1f
         ctx.message("Marqué comme su") { annulerConnuPresentation(e.motId, avant) }
@@ -222,6 +229,7 @@ class EtatSeance(
 
     private fun annulerConnuPresentation(motId: Int, avant: io.github.jibrilfr.fahimtu.revision.Carte) {
         ctx.progression.enregistrer(ctx.progression.carte(motId).copy(connu = avant.connu))
+        nbConnus = (nbConnus - 1).coerceAtLeast(0)
         nouveauxFaits = (nouveauxFaits - 1f).coerceAtLeast(0f)
         if (etape is Etape.Presentation && indexPresentation <= groupe.size) {
             // Toujours dans les présentations du même groupe : le mot revient tout de suite.

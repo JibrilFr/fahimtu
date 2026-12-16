@@ -153,8 +153,8 @@ fun EcranLeconAlphabet(cle: String) {
                     Text("Tu as répondu à ${nombre(p.reponses, "question")} sur ${questions.size}. " +
                         "Si tu reviens dans l'heure, tu reprendras là où tu en es ; plus tard, les exercices recommenceront au début.")
                 },
-                confirmButton = { TextButton(onClick = { confirmer = false }) { Text("Continuer la leçon") } },
-                dismissButton = { TextButton(onClick = { confirmer = false; ctx.nav.fermer() }) { Text("Arrêter") } },
+                confirmButton = { TextButton(onClick = { confirmer = false; ctx.nav.fermer() }) { Text("Arrêter") } },
+                dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Continuer la leçon") } },
             )
         }
         if (fini) {
