@@ -195,6 +195,19 @@ fun PanneauFiche(
             }
         }
 
+        // Geste retour : la fiche descend en suivant le geste (retour prédictif, Android 14 et plus) ; relâcher la
+        // ferme (elle finit de descendre), annuler la remet en place. Avec le bouton retour, elle descend aussitôt.
+        androidx.activity.compose.PredictiveBackHandler(enabled = !recouverte) { geste ->
+            val depart = decalage.value
+            try {
+                geste.collect { e -> decalage.snapTo(depart + (hauteur - depart) * 0.5f * e.progress) }
+                fermer()
+            } catch (annule: kotlin.coroutines.cancellation.CancellationException) {
+                scope.launch { decalage.animateTo(cible(), ressort) }
+                throw annule
+            }
+        }
+
         fun agrandir() {
             complete = true
             scope.launch { decalage.animateTo(haut, ressort) }
