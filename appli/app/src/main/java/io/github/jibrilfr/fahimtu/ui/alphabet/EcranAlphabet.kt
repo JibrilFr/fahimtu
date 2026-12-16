@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -298,23 +297,27 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
     )
     val jouer = { allumee = true; ctx.jouerSyllabe(l, voyelleGrille) }
     Column(
-        Modifier.aspectRatio(0.8f).clip(RoundedCornerShape(20.dp)).background(fond)
+        // Hauteur naturelle (plus de proportion fixe) : en grands caractères, la case grandit au lieu de couper
+        // les noms du bas ou de faire chevaucher la lettre et son nom. Toutes les cases ont le même contenu en
+        // hauteur, donc la même taille.
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(fond)
             .clickable(onClick = jouer)
             .clearAndSetSemantics {
                 contentDescription = "${l.nomPrecis(acad)}. Écouter « ${l.transcription(voyelleGrille, acad)} »"
                 role = Role.Button
                 onClick { jouer(); true }
             }
-            .padding(4.dp),
+            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
     ) {
+        // La ligne de la lettre laisse déjà beaucoup de place au-dessus ; dessous, un petit écart pour que la
+        // voyelle « i » (sous ج, ح, خ) ne touche pas le nom.
         TexteArabe(if (voyelleGrille == Voyelle.A && !allumee) l.arabe else l.syllabe(voyelleGrille), taille = 30f, interligne = 1.45f)
+        Spacer(Modifier.height(8.dp))
         Text(l.nom(acad), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        // Les lettres fortes qui s'écrivent comme une autre (ح et ه : « hâ' ») : un mot de précision.
-        l.precisionCourte(acad)?.let {
-            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
-        }
+        // Les lettres fortes qui s'écrivent comme une autre (ح et ه : « hâ' ») : un mot de précision. Sa ligne est
+        // gardée vide pour les autres lettres : toutes les lettres d'une rangée restent à la même hauteur.
+        Text(l.precisionCourte(acad) ?: " ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
     }
 }
 

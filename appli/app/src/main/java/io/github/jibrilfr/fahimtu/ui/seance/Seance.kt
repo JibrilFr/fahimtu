@@ -150,13 +150,21 @@ fun EcranSeance(type: TypeSeance) {
             onDismissRequest = { confirmerArret = false },
             title = { Text("Arrêter la séance ?") },
             text = {
+                val n = etat.aPerdre
+                val deja = etat.dejaEnregistres
                 Text(
-                    "Tu n'as pas encore fait le petit quiz sur ${if (etat.aPerdre > 1) "les ${etat.aPerdre} derniers mots" else "le dernier mot"} : " +
-                        "${if (etat.aPerdre > 1) "ils resteront" else "il restera"} à découvrir. Tout le reste est déjà enregistré."
+                    "Tu n'as pas encore fait le petit quiz sur ${if (n > 1) "les $n derniers mots" else "le dernier mot"} : " +
+                        "${if (n > 1) "ils resteront" else "il restera"} à découvrir." +
+                        when {
+                            deja == 0 -> ""
+                            deja == 1 -> " Le mot que tu as déjà fait est enregistré."
+                            else -> " Les $deja mots que tu as déjà faits sont enregistrés."
+                        }
                 )
             },
-            confirmButton = { TextButton(onClick = { confirmerArret = false }) { Text("Continuer la séance") } },
-            dismissButton = { TextButton(onClick = { confirmerArret = false; ctx.nav.fermer() }) { Text("Arrêter") } },
+            // Ordre Material : l'action qui confirme (« Arrêter ») à droite, « Continuer » à gauche.
+            confirmButton = { TextButton(onClick = { confirmerArret = false; ctx.nav.fermer() }) { Text("Arrêter") } },
+            dismissButton = { TextButton(onClick = { confirmerArret = false }) { Text("Continuer la séance") } },
         )
     }
 
