@@ -1,0 +1,52 @@
+# Préparation de l'audio
+
+Méthode et décisions : cahier des charges, §14. Rapport de la dernière préparation : `build/audio/RAPPORT.md`.
+
+## Commandes
+
+```powershell
+python pipeline/audio/minutage.py [--controle]   # 1. minutage mot par mot d'Alafasy -> build/audio/minutage_alafasy.json
+python pipeline/audio/pack_mots.py               # 2. pack Mots  -> build/audio/packs/mots/ + pack-mots-v1.zip
+python pipeline/audio/pack_alphabet.py           # 3. pack Alphabet -> build/audio/packs/alphabet/ + pack-alphabet-v1.zip
+```
+
+Prérequis : Python 3 (bibliothèque standard seulement), `curl` et `ffmpeg` / `ffprobe` dans le PATH,
+et la base `build/fahimtu.sqlite` (voir `pipeline/README.md`).
+
+Les scripts sont relançables : ils ne retéléchargent pas ce qui est déjà dans `sources/audio/`
+et ne réencodent pas un extrait déjà fait (`--force` pour tout refaire). Téléchargements un par un,
+avec une courte pause, sous un User-Agent générique.
+
+## Sources et licences
+
+| Source | Utilisation | Licence / conditions |
+|---|---|---|
+| [API quran.com v4](https://api.quran.com/api/v4) : `recitations/7/by_chapter/{sourate}?fields=segments&per_page=300` | Minutage mot par mot d'Alafasy, relatif au fichier MP3 de chaque verset | Pas de licence explicite sur les données ; API publique et ouverte (Quran.Foundation). On cite quran.com. |
+| idem : `qdc/audio/reciters/7/audio_files?chapter={sourate}&segments=true` | Minutage relatif aux fichiers d'une sourate entière (en réserve) | idem |
+| [EveryAyah](https://everyayah.com/data/Alafasy_128kbps/) : `Alafasy_128kbps/{SSS}{VVV}.mp3` | Audio des versets, découpé pour le pack Mots | Pas de licence formelle ; usage courant : citer le récitateur (Mishary Rashid Alafasy) et EveryAyah |
+| [Hugging Face Reinjin/Pelafalan_Huruf_Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah) : `dataset.zip` | Les 84 sons du pack Alphabet | AFL-3.0 (Academic Free License) : redistribution permise avec la mention de l'auteur et de la licence |
+| [Mu'alim al-Qur'an](https://mualim-alquran.com) | Compléments possibles (voyelles longues, soukoun, shadda, tanwin) : seulement listés, pas téléchargés | Leurs conditions d'utilisation disent « Copyright © Mu'alim Al-Qur'an 2023, All rights reserved » : **demander leur accord avant de les utiliser** |
+
+Les fichiers de `verses.quran.com/Alafasy/mp3/` et ceux d'EveryAyah `Alafasy_128kbps` sont identiques
+octet pour octet (vérifié par SHA-256) : le minutage par verset vaut pour les deux adresses.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `commun_audio.py` | Chemins, téléchargement par curl, appels à ffmpeg, normalisation + encodage MP3, manifeste et zip des packs |
+| `minutage.py` | Télécharge les segments (114 + 114 réponses JSON dans `sources/audio/qurancom/`), contrôle la couverture et écrit les deux fichiers de minutage |
+| `pack_mots.py` | Choisit une occurrence par mot, télécharge les versets nécessaires dans `sources/audio/alafasy/versets/`, découpe, normalise, encode ; listes `mots_selection.csv`, `mots_douteux.csv`, `mots_ignores.csv` |
+| `pack_alphabet.py` | Télécharge et décompresse le dataset, mesure les ~8 900 prises, présélectionne une prise par son, encode ; liste `alphabet_selection.csv` pour la validation à l'oreille |
+
+## Format du minutage (`build/audio/minutage_alafasy.json`)
+
+```json
+{"url_modele": "https://everyayah.com/data/Alafasy_128kbps/{SSS}{VVV}.mp3",
+ "sourates": {"1": {"versets": [[80, 5140, [[1, 80, 960], [2, 970, 1800], …]], …]}}}
+```
+
+`sourates["s"].versets[v-1] = [debut_ms, fin_ms, segments]`, temps relatifs au fichier MP3 **du verset**.
+Chaque segment est `[position_du_mot, debut_ms, fin_ms]` (position comme dans la table `mot`, 1 = premier mot).
+Rare (23 cas) : un segment qui couvre plusieurs mots a un 4e élément, la position du dernier mot couvert.
+`SSS` et `VVV` : numéros de sourate et de verset sur 3 chiffres.

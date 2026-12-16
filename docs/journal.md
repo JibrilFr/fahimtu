@@ -2,6 +2,22 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Phases 4 et 6 : l'audio dans l'appli, l'onglet Alphabet
+
+- **Dépôt public des sons créé : [JibrilFr/fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio)** (README, `packs.json` qui liste les packs avec leur taille et leur empreinte). **Pack Alphabet v1 publié** (84 sons, 494 Ko), à valider à l'oreille.
+- **Téléchargements** (Réglages → Téléchargements) :
+  - packs Alphabet et Mots : taille, télécharger / supprimer, barre d'avancement, mise à jour proposée quand `packs.json` annonce une version plus récente, empreinte SHA-256 vérifiée ;
+  - récitation hors ligne, sourate par sourate ou « Toute la récitation », directement depuis EveryAyah ;
+  - option « Wi-Fi uniquement » (activée par défaut), espace utilisé.
+- **Récitateur au choix** dans les Réglages : Alafasy (par défaut, les mots s'allument), Al-Husary, Al-Minshawi, Abdul Basit. Lecture du fichier téléchargé s'il existe, sinon en ligne.
+- **Onboarding** : nouvelle dernière étape « Télécharger les sons pour le hors ligne ? » (Oui / Plus tard).
+- **Bouton Écouter** sur la fiche d'un mot ; sans pack, une icône de téléchargement mène aux Téléchargements. Le jeu Écoute s'active quand le pack Mots est là.
+- **Onglet Alphabet** (phase 6) :
+  - « Leçons » : 13 familles de formes (ا ; ب ت ث ; ج ح خ ; …), chacune avec le son de chaque lettre en a / i / ou, ses 4 formes, une astuce de prononciation, puis 6 exercices (entendre et choisir la syllabe, lire une syllabe) ; puis « Voyelles et signes » (voyelles courtes et longues, soukoun, shadda, tanwin) ; puis « Lire de vrais mots » (10 mots du palier 80 % à lire) ;
+  - « Toutes les lettres » : la grille des 28 lettres de droite à gauche, sélecteur a · i · ou, la case s'allume et joue le son ;
+  - à la fin : « Bravo, tu sais lire ! » et « Masquer l'onglet ».
+- Corrigé : l'appli plantait au téléchargement (autorisation de lire l'état du réseau manquante).
+
 ## 16/12/2026 — Phase 3 : l'onglet Coran
 
 - **Lecture par sourate**, verset par verset, la traduction choisie dessous (Hamidullah par défaut) ; un bouton cache les traductions. Basmala en tête des sourates (sauf 1 et 9).
