@@ -2,6 +2,13 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Phase 7 : publication préparée (rien n'est publié)
+
+- **README** réécrit (ce que fait l'appli, comment la construire) et **CREDITS.md** complété : sons (EveryAyah et les récitateurs, dataset de l'alphabet), minutage de quran.com, police Amiri, Haze, Compose, FSRS.
+- **GitHub Actions** (`.github/workflows/apk.yml`) : construit et teste l'APK, le signe si la clé est fournie, et le publie dans les Releases **seulement quand on pousse une étiquette `v…`** (ou à la main). Aucune étiquette n'a été poussée.
+- **Signature** : `appli/app/build.gradle.kts` lit la clé dans des variables d'environnement (jamais dans Git). Pas de clé créée.
+- **Version finale vérifiée** : l'APK optimisé pèse 10 Mo (30 Mo pour la version de test) ; installé sur l'émulateur, il fonctionne (onboarding, séance).
+
 ## 16/12/2026 — Phase 5 : les modules Pluriels et Formes des verbes
 
 - Quand un module est activé, **la présentation d'un nouveau mot et le dos des cartes montrent ses formes réellement présentes dans le Coran** : les 2 pluriels les plus fréquents d'un nom, les 3 formes les plus fréquentes d'un verbe, avec une étiquette lisible (« présent, ils », « passé, nous (passif) ») et leur nombre d'occurrences.

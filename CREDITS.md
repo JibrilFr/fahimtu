@@ -11,5 +11,24 @@ Les données brutes ne sont pas dans ce dépôt : `pipeline/telecharger.py` les 
 | [Kazimirski, *Dictionnaire arabe-français*](https://archive.org/details/dictionnairearab01bibeuoft) (1860) | Contrôle du sens des racines | Domaine public. Texte numérisé par archive.org. |
 | [Arabic Almanac](https://ejtaal.net/aa) ([ejtaal/mr](https://github.com/ejtaal/mr)) | Index des pages de Kazimirski par racine (outil de préparation, rien n'est embarqué) | Pas de licence déclarée |
 | [Wiktionnaire français](https://fr.wiktionary.org) | Sens de ~320 racines arabes | CC BY-SA 4.0 |
+| [quran.com](https://quran.com) (API v4) | Minutage mot par mot de la récitation d'Alafasy (pour allumer chaque mot pendant la récitation, et découper le pack Mots) ; texte d'Hamidullah pour réparer le verset 6:24 | Conditions de la Quran Foundation ; utilisé seulement pendant la préparation des données. |
+
+## Sons
+
+Les sons sont publiés dans un dépôt à part, [JibrilFr/fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio), et téléchargés par l'appli à la demande.
+
+| Source | Ce qu'on en utilise | Licence ou conditions |
+|---|---|---|
+| [EveryAyah](https://everyayah.com) | Récitations verset par verset : Mishary Rashid Alafasy, Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi, Abdul Basit Abdul Samad. Pack Mots découpé dans la récitation d'Alafasy. | Pas de licence formelle ; usage courant en citant le récitateur et EveryAyah. Retrait sur simple demande. |
+| [Pelafalan Huruf Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah) (Hugging Face) | Les 84 sons de l'alphabet (28 lettres × a, i, ou) | AFL-3.0 |
+
+## Code et polices tiers
+
+| Élément | Licence |
+|---|---|
+| Police [Amiri Quran](https://github.com/aliftype/amiri) (Khaled Hosny) | SIL Open Font License 1.1 (`appli/licences/police-Amiri-OFL.txt`) |
+| [Haze](https://github.com/chrisbanes/haze) (Chris Banes), verre dépoli | Apache 2.0 |
+| Jetpack Compose, Material 3, AndroidX (Google) | Apache 2.0 |
+| [FSRS](https://github.com/open-spaced-repetition) : formules et paramètres par défaut, réécrits en Kotlin | MIT |
 
 Nos propres fichiers (`donnees/`) sont sous la même licence que le code, GPL-3.0.
