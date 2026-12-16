@@ -22,39 +22,6 @@ Les choix de la phase 0 ont été validés le 15/12/2026 (cahier des charges, an
 - **Pourquoi c'est à valider :** au §13 on avait écarté l'API de quran.com, mais pour une autre raison (elle exige un serveur pour l'appli elle-même). Les conditions de la Quran Foundation ne mentionnent pas clairement ce type de réutilisation. C'est la même position que pour EveryAyah : on cite la source et on retire sur demande.
 - **Autre option :** le minutage libre (CC0) d'Al-Luhaidan, mais alors seul ce récitateur aurait les mots qui s'allument.
 
-## Après les corrections de l'audit (16/12/2026)
-
-### 4. « dieu » ne trouve pas Allah dans la recherche
-- **Ce qui est fait :** la recherche est corrigée, mais le sens d'Allah dans nos données est seulement « Allah ». En tapant « dieu », on trouve ilâh (« divinité ») en premier, pas Allah.
-- **Recommandation :** écrire le sens « Allah (Dieu) », pour que « dieu » le trouve aussi.
-- **Autre option :** laisser « Allah » seul.
-
-### 5. Les nuances retirées des notes de mots
-- **Ce qui est fait :** 977 notes contenaient des remarques de travail (sources, méthode) ; elles sont rangées à part et ne s'affichent plus. Les remarques qui comparaient les traductions ont suivi, et quelques nuances utiles ont disparu avec elles (par exemple « En 5:56, il s'agit de « prendre pour allié » »).
-- **Recommandation :** une passe plus tard pour récrire ces nuances sans citer les sources, en commençant par les mots les plus fréquents.
-- **Autre option :** les laisser de côté.
-
-### 6. Deux lettres qui s'écrivent pareil dans l'Alphabet
-- **Ce qui est fait :** l'Alphabet suit le réglage Phonétique (décidé le 16/12/2026). En écriture « française », ح et ه s'appellent tous deux « hâ' », et ت et ط tous deux « tâ' ». Les exercices évitent de proposer deux choix qui s'écrivent pareil, mais en lisant la grille, on ne voit pas la différence.
-- **Recommandation :** dans l'Alphabet seulement, ajouter une courte précision à côté des lettres « fortes » (« h du fond de la gorge », « t appuyé »), en gardant l'écriture française.
-- **Autre option :** montrer l'écriture savante (ḥ, ṭ) pour ces lettres-là, même en mode français.
-
-### 7. La mention de licence de QUL dans les crédits
-- **Ce qui est fait :** dans l'écran À propos, la phrase « Licence non confirmée par QUL à ce jour » a été retirée, comme une note interne.
-- **Pourquoi c'est à valider :** c'est une information honnête sur le mot à mot de QUL, qui compte avant de publier.
-- **Recommandation :** ne pas l'afficher dans l'appli ; elle reste écrite dans `CREDITS.md` du dépôt. Régler la question avec QUL avant la publication.
-
-## Vérification 4 (16/12/2026)
-
-### 8. Quand un mot compte comme « retenu » dans le surlignage du Coran
-- **Ce qui est fait :** le surlignage a deux niveaux (ta décision) : mot vu en clair, mot retenu en plus foncé. « Retenu » = jauge de maîtrise d'au moins 0,5, c'est-à-dire un mot qui a tenu une dizaine de jours (la moitié du seuil « Su »). Un mot raté retombe en clair.
-- **Autres options :** seulement les mots « Su » (plus strict : peu de mots foncés pendant les premières semaines) ; ou un seuil plus bas (0,3).
-- Le mot en train d'être récité est maintenant surligné dans une autre couleur (la couleur tertiaire), pour ne pas le confondre avec un mot retenu.
-
-### 9. La corbeille de Sons hors ligne demande confirmation
-- **Ce qui est fait :** supprimer un pack (Alphabet, Mots) ou une seule sourate demande maintenant « Supprimer « … » ? », comme « Tout supprimer ». Avant, la suppression était immédiate.
-- **Autre option :** suppression immédiate avec un message « Annuler » (plus rapide, mais il faut rattraper les fichiers).
-
 ## À faire de ton côté (pas des choix)
 
 - **Écouter les sons de l'alphabet** : `build/audio/alphabet_selection.csv` liste, pour chacun des 84 sons, la prise choisie et deux autres. Le plus simple : télécharger le pack Alphabet dans l'appli et parcourir « Toutes les lettres » en a, i, ou.
