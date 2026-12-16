@@ -12,6 +12,9 @@ fun ar(arabe: String) = "‎$arabe‎"
  * La prononciation s'écrit de deux façons, comme partout dans l'appli (réglage Phonétique) : « française »
  * (dj, h, ch…, celle de `pipeline/phonetique.py`) ou « académique » (ǧ, ḥ, š…).
  * [lieeApres] : la lettre se lie à la suivante (sinon, comme ا د ذ ر ز و, elle n'a que 2 formes).
+ * [precisionFr] : pour une lettre « forte » qui s'écrit comme une autre en écriture française (ح et ه : « h »,
+ * ط et ت : « t »…), une courte précision (« h du fond de la gorge », « t appuyé ») ; [precisionCourteFr] pour la
+ * grille. L'écriture académique n'en a pas besoin : elle les distingue déjà (ḥ, ṭ…).
  */
 data class Lettre(
     val numero: Int,
@@ -23,6 +26,8 @@ data class Lettre(
     /** Conseil de prononciation. {â}, {î}, {oû} : voyelles longues, écrites selon le réglage. */
     private val astuceBrute: String,
     val lieeApres: Boolean = true,
+    private val precisionFr: String? = null,
+    private val precisionCourteFr: String? = null,
 ) {
     val isolee get() = arabe
     val debut get() = if (lieeApres) "${arabe}ـ" else arabe
@@ -32,6 +37,18 @@ data class Lettre(
     fun nom(acad: Boolean) = if (acad) nomAcad else nomFr
     fun son(acad: Boolean) = if (acad) sonAcad else sonFr
     fun astuce(acad: Boolean) = styler(astuceBrute, acad)
+
+    /** « h du fond de la gorge », seulement en écriture française. */
+    fun precision(acad: Boolean): String? = if (acad) null else precisionFr
+
+    /** « gorge », « appuyé » : la précision en un mot, sous le nom dans la grille. */
+    fun precisionCourte(acad: Boolean): String? = if (acad) null else precisionCourteFr
+
+    /** Le nom suivi de sa précision : « hâ' (h du fond de la gorge) ». */
+    fun nomPrecis(acad: Boolean) = nom(acad) + (precision(acad)?.let { " ($it)" } ?: "")
+
+    /** La lecture d'une syllabe suivie de la précision : « ta (t appuyé) ». */
+    fun transcriptionPrecise(voyelle: Voyelle, acad: Boolean) = transcription(voyelle, acad) + (precision(acad)?.let { " ($it)" } ?: "")
 
     /**
      * La syllabe avec une voyelle : a, i ou ou. Un alif qui porte une voyelle prend la hamza : أَ, إِ, أُ
@@ -73,7 +90,8 @@ val LETTRES = listOf(
     Lettre(3, "ت", "tâ'", "tāʾ", "t", "t", "Comme le t français. Deux points dessus."),
     Lettre(4, "ث", "thâ'", "ṯāʾ", "th", "ṯ", "Le « th » anglais de « think ». Trois points dessus."),
     Lettre(5, "ج", "djîm", "ǧīm", "dj", "ǧ", "« dj », comme dans « djinn »."),
-    Lettre(6, "ح", "hâ'", "ḥāʾ", "h", "ḥ", "Un h soufflé du fond de la gorge, comme pour embuer une vitre."),
+    Lettre(6, "ح", "hâ'", "ḥāʾ", "h", "ḥ", "Un h soufflé du fond de la gorge, comme pour embuer une vitre.",
+        precisionFr = "h du fond de la gorge", precisionCourteFr = "gorge"),
     Lettre(7, "خ", "khâ'", "ḫāʾ", "kh", "ḫ", "Un r raclé, comme la jota espagnole ou le « ch » allemand de « Bach »."),
     Lettre(8, "د", "dâl", "dāl", "d", "d", "Comme le d français.", lieeApres = false),
     Lettre(9, "ذ", "dhâl", "ḏāl", "dh", "ḏ", "Le « th » anglais de « this ».", lieeApres = false),
@@ -81,10 +99,14 @@ val LETTRES = listOf(
     Lettre(11, "ز", "zây", "zāy", "z", "z", "Comme le z français.", lieeApres = false),
     Lettre(12, "س", "sîn", "sīn", "s", "s", "Comme le s de « sel »."),
     Lettre(13, "ش", "chîn", "šīn", "ch", "š", "Comme le ch de « chat »."),
-    Lettre(14, "ص", "sâd", "ṣād", "s", "ṣ", "Un s « emphatique » : la langue s'aplatit, le son est plus grave."),
-    Lettre(15, "ض", "dâd", "ḍād", "d", "ḍ", "Un d emphatique, grave. La lettre propre à l'arabe."),
-    Lettre(16, "ط", "tâ'", "ṭāʾ", "t", "ṭ", "Un t emphatique, grave."),
-    Lettre(17, "ظ", "dhâ'", "ẓāʾ", "dh", "ẓ", "Le « th » de « this », en emphatique (grave)."),
+    Lettre(14, "ص", "sâd", "ṣād", "s", "ṣ", "Un s « emphatique » : la langue s'aplatit, le son est plus grave.",
+        precisionFr = "s appuyé", precisionCourteFr = "appuyé"),
+    Lettre(15, "ض", "dâd", "ḍād", "d", "ḍ", "Un d emphatique, grave. La lettre propre à l'arabe.",
+        precisionFr = "d appuyé", precisionCourteFr = "appuyé"),
+    Lettre(16, "ط", "tâ'", "ṭāʾ", "t", "ṭ", "Un t emphatique, grave.",
+        precisionFr = "t appuyé", precisionCourteFr = "appuyé"),
+    Lettre(17, "ظ", "dhâ'", "ẓāʾ", "dh", "ẓ", "Le « th » de « this », en emphatique (grave).",
+        precisionFr = "dh appuyé", precisionCourteFr = "appuyé"),
     Lettre(18, "ع", "‘ayn", "ʿayn", "‘", "ʿ", "Une contraction du fond de la gorge. Sans équivalent en français : écoute bien."),
     Lettre(19, "غ", "ghayn", "ġayn", "gh", "ġ", "Le r grasseyé du français, comme dans « Paris »."),
     Lettre(20, "ف", "fâ'", "fāʾ", "f", "f", "Comme le f français. Un point dessus."),
@@ -105,8 +127,10 @@ data class Famille(val cle: String, val titre: String, val lettres: List<Int>, p
 
     fun explication(acad: Boolean) = explicationBrute(acad)
 
-    /** Les noms des lettres : « bâ', tâ', thâ' ». */
-    fun noms(acad: Boolean) = lettres.joinToString(", ") { lettre(it).nom(acad) }
+    /** Les noms des lettres : « bâ', tâ', thâ' » ; « hâ' (gorge) » pour une lettre forte en écriture française. */
+    fun noms(acad: Boolean) = lettres.joinToString(", ") { n ->
+        lettre(n).let { l -> l.nom(acad) + (l.precisionCourte(acad)?.let { " ($it)" } ?: "") }
+    }
 }
 
 private fun n(numero: Int, acad: Boolean) = lettre(numero).nom(acad)

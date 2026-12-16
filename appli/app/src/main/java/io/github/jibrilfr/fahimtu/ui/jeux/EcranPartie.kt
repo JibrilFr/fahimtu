@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -41,10 +43,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -69,13 +73,16 @@ import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.composants.etatSon
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
 /**
  * Une partie, du premier coup à l'écran de fin (score, mots ratés, Rejouer).
  * Chaque réponse est enregistrée tout de suite ([noter]) : quitter en cours de route ne fait rien perdre.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
     val ctx = LocalContexte.current
@@ -106,9 +113,37 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
         FinDePartie(jeu, f, record, avant, rejouer = { fin = null; record = null; numeroPartie++ }, quitter = { ctx.nav.fermer() })
         return
     }
-    // Chaque partie tire ses mots au hasard (graine différente à chaque « Rejouer »).
+    // Chaque partie tire ses mots au hasard (graine différente à chaque « Rejouer »). Les mots et les questions
+    // sont préparés hors du fil principal, pendant un court chargement : pas d'à-coup au début de la partie.
     val hasard = remember(numeroPartie) { Random(System.nanoTime()) }
-    val mots = remember(numeroPartie) { SourceMots.tirage(source, SourceMots.mots(source, ctx.base, avant), hasard) }
+    val preparation by produceState<Preparation?>(null, numeroPartie) {
+        value = null
+        value = withContext(Dispatchers.Default) {
+            val mots = SourceMots.tirage(source, SourceMots.mots(source, ctx.base, avant), hasard)
+            val questions = when (jeu) {
+                TypeJeu.QUIZ -> questionsQuiz(ctx.base, mots.take(nombre), hasard)
+                TypeJeu.CONTEXTE -> questionsContexte(ctx.base, mots.take(nombre), hasard)
+                TypeJeu.RACINES -> questionsRacines(ctx.base, mots, nombre, hasard)
+                TypeJeu.ECOUTE -> questionsEcoute(ctx.base, mots.filter { ctx.lecteur.fichierMot(it.id).exists() }.take(nombre), hasard)
+                TypeJeu.PLURIELS -> questionsPluriels(ctx.base, mots, nombre, hasard)
+                TypeJeu.FORMES -> questionsFormes(ctx.base, mots, nombre, hasard)
+                TypeJeu.CARTES, TypeJeu.PAIRES, TypeJeu.SPRINT -> emptyList()
+            }
+            Preparation(numeroPartie, mots, questions)
+        }
+    }
+    val p = preparation?.takeIf { it.numeroPartie == numeroPartie }
+    if (p == null) {
+        // Le temps de tirer les mots et les questions (un instant) : le cadre du jeu, et un indicateur seulement si
+        // ça dure (pas de clignotement quand c'est immédiat).
+        CadreJeu(jeu.titre, null, quitter) {
+            var indicateur by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { delay(200); indicateur = true }
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { if (indicateur) LoadingIndicator() }
+        }
+        return
+    }
+    val mots = p.mots
     val noter: (Resultat) -> Unit = { r ->
         reponses.add(r)
         Jeux.appliquer(ctx, listOf(r))
@@ -119,24 +154,16 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
     }
     when (jeu) {
         TypeJeu.CARTES -> JeuCartes(mots.take(nombre), noter, terminer, quitter)
-        TypeJeu.QUIZ, TypeJeu.CONTEXTE, TypeJeu.RACINES, TypeJeu.ECOUTE, TypeJeu.PLURIELS, TypeJeu.FORMES -> {
-            // Les questions sont tirées une fois par partie (pas à chaque recomposition).
-            val questions = remember(numeroPartie) {
-                when (jeu) {
-                    TypeJeu.QUIZ -> questionsQuiz(ctx.base, mots.take(nombre), hasard)
-                    TypeJeu.CONTEXTE -> questionsContexte(ctx.base, mots.take(nombre), hasard)
-                    TypeJeu.RACINES -> questionsRacines(ctx.base, mots, nombre, hasard)
-                    TypeJeu.ECOUTE -> questionsEcoute(ctx.base, mots.filter { ctx.lecteur.fichierMot(it.id).exists() }.take(nombre), hasard)
-                    TypeJeu.PLURIELS -> questionsPluriels(ctx.base, mots, nombre, hasard)
-                    else -> questionsFormes(ctx.base, mots, nombre, hasard)
-                }
-            }
-            JeuQcm(jeu, questions, noter, terminer, quitter)
-        }
+        // Les questions sont tirées une fois par partie (pas à chaque recomposition).
+        TypeJeu.QUIZ, TypeJeu.CONTEXTE, TypeJeu.RACINES, TypeJeu.ECOUTE, TypeJeu.PLURIELS, TypeJeu.FORMES ->
+            key(numeroPartie) { JeuQcm(jeu, p.questions, noter, terminer, quitter) }
         TypeJeu.PAIRES -> JeuPaires(mots, nombre, confirmer, noter, terminer, quitter)
         TypeJeu.SPRINT -> JeuSprint(mots, hasard, confirmer, noter, terminer, quitter)
     }
 }
+
+/** Les mots et les questions d'une partie, préparés hors du fil principal. */
+private class Preparation(val numeroPartie: Int, val mots: List<Mot>, val questions: List<Qcm>)
 
 /**
  * Un chrono en millisecondes qui ne tourne que quand l'appli est au premier plan et que la partie n'est pas

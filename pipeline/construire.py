@@ -17,6 +17,7 @@ import lexique
 import notes
 import phonetique
 import racines as rac
+import typographie
 
 SCHEMA = """
 CREATE TABLE meta (cle TEXT PRIMARY KEY, valeur TEXT);
@@ -50,7 +51,8 @@ LICENCES = {
     "Quranic Arabic Corpus": "Morphologie : Quranic Arabic Corpus (corpus.quran.com), licence GNU GPL. "
                              "Version corrigée de mustafa0x/quran-morphology.",
     "QuranEnc": "Traductions françaises : QuranEnc (quranenc.com) — Hamidullah, Rachid Maach, Montada (Noor "
-                "International), Al-Mukhtasar. Reproduites sans modification, avec citation de la source.",
+                "International), Al-Mukhtasar. Reproduites sans modification du texte, avec citation de la source ; "
+                "seule la typographie est harmonisée (espaces avant la ponctuation, guillemets).",
     "QUL": "Mot à mot français et anglais : Quranic Universal Library (qul.tarteel.ai). Licence non confirmée "
            "par QUL à ce jour.",
     "Kazimirski": "Dictionnaire arabe-français de A. de Biberstein Kazimirski (1860), domaine public, "
@@ -151,6 +153,39 @@ def charger_erreurs():
         return {(r["source"], int(r["sourate"]), int(r["verset"])): r for r in csv.DictReader(f, delimiter=";")}
 
 
+# ---------------------------------------------------------------- versets d'exemple
+LONGUEUR_IDEALE = 90   # caractères de la traduction : lisible sur une carte
+VOISINAGE = 50         # mots de rangs proches, donc souvent vus dans la même séance
+
+
+def choisir_exemples(occ, longueur):
+    """Un verset d'exemple par mot de base : {lemme_id: « sourate:verset:position »}.
+
+    Le verset idéal a une traduction d'environ LONGUEUR_IDEALE caractères. Deux mots de rangs proches (vus dans
+    la même séance) ne reçoivent pas le même verset s'ils en ont un autre, et un verset déjà pris coûte un peu,
+    pour varier les exemples. Les mots qui ont le moins de versets choisissent en premier."""
+    par_lemme = {}
+    for lid, s, a, w in sorted(occ):
+        par_lemme.setdefault(lid, []).append((s, a, w))
+    pris = {}  # (sourate, verset) -> rangs des mots qui l'ont pris
+    choix = {}
+    for lid in sorted(par_lemme, key=lambda l: (len({(s, a) for s, a, _ in par_lemme[l]}), l)):
+        def cout(o):
+            s, a, w = o
+            c = abs(longueur.get((s, a), 10**6) - LONGUEUR_IDEALE)
+            rangs = pris.get((s, a))
+            if rangs:
+                ecart = min(abs(lid - r) for r in rangs)
+                if ecart <= VOISINAGE:
+                    c += 10**4 * (VOISINAGE + 1 - ecart)
+                c += 15 * len(rangs)
+            return (c, s, a, w)
+        s, a, w = min(par_lemme[lid], key=cout)
+        pris.setdefault((s, a), []).append(lid)
+        choix[lid] = f"{s}:{a}:{w}"
+    return choix
+
+
 # ---------------------------------------------------------------- construction
 def main():
     BUILD.mkdir(exist_ok=True)
@@ -201,11 +236,12 @@ def main():
             err = erreurs.get((cle, s, a))
             if err and err.get("action") == "remplacer":
                 # erreur de la source réparée avec le vrai texte du traducteur (provenance dans le CSV)
-                lignes_tr.append((nom, s, a, err["texte_corrige"], v.get("footnotes") or None))
+                lignes_tr.append((nom, s, a, typographie.nettoyer(err["texte_corrige"]), v.get("footnotes") or None))
             elif err:
                 lignes_tr.append((nom, s, a, None, "Traduction indisponible : " + err["probleme"]))
             else:
-                lignes_tr.append((nom, s, a, v["translation"], v.get("footnotes") or None))
+                # Typographie harmonisée (espaces, guillemets), sans toucher aux mots : voir typographie.py.
+                lignes_tr.append((nom, s, a, typographie.nettoyer(v["translation"]), v.get("footnotes") or None))
         db.executemany("INSERT INTO traduction VALUES (?, ?, ?, ?, ?)", lignes_tr)
 
     print("Racines…")
@@ -290,13 +326,9 @@ def main():
     # Verset d'exemple : une traduction de Hamidullah d'environ 90 caractères, lisible sur une carte
     # sans être un bout de phrase sorti de son contexte.
     longueur = {(s, a): len(t) for s, a, t in db.execute(
-        "SELECT sourate, verset, texte FROM traduction WHERE source = 'Hamidullah'")}
-    meilleur = {}
-    for lid, s, a, w in sorted(occ):
-        cle_tri = (abs(longueur.get((s, a), 10**6) - 90), s, a, w)
-        if lid not in meilleur or cle_tri < meilleur[lid][0]:
-            meilleur[lid] = (cle_tri, f"{s}:{a}:{w}")
-    db.executemany("UPDATE lemme SET exemple = ? WHERE id = ?", [(v[1], lid) for lid, v in meilleur.items()])
+        "SELECT sourate, verset, texte FROM traduction WHERE source = 'Hamidullah'") if t}
+    db.executemany("UPDATE lemme SET exemple = ? WHERE id = ?",
+                   [(ex, lid) for lid, ex in choisir_exemples(occ, longueur).items()])
 
     # Minutage mot par mot de la récitation d'Alafasy (préparé par pipeline/audio/minutage.py) :
     # temps relatifs au fichier MP3 de chaque verset. Sert à allumer chaque mot pendant la récitation.

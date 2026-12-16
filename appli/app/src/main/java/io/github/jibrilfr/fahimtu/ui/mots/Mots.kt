@@ -58,6 +58,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -133,7 +138,7 @@ private data class Criteres(
 }
 
 /** La liste à afficher. Hors du fil principal : la recherche parcourt les 4 805 mots. */
-private fun calculer(index: List<MotIndexe>, cartes: Map<Int, Carte>, k: Criteres): List<Mot> {
+private fun calculer(index: List<MotIndexe>, cartes: Map<Int, Carte>, moments: Map<Int, Long>, k: Criteres): List<Mot> {
     // La recherche cherche toujours dans tout le dictionnaire.
     if (k.requete.isNotBlank()) return Recherche.chercher(index, k.requete)
     val retenus = index.filter { i ->
@@ -151,10 +156,13 @@ private fun calculer(index: List<MotIndexe>, cartes: Map<Int, Carte>, k: Critere
         Tri.FREQUENCE -> retenus // l'index suit déjà la fréquence (identifiant = rang)
         Tri.ARABE -> retenus.sortedBy { it.cleArabe }
         Tri.SENS -> retenus.sortedBy { it.cleSens }
-        Tri.RECENTS -> retenus.sortedByDescending { i ->
-            val c = cartes[i.mot.id]
-            c?.dernierJour ?: c?.gardeLe?.div(86_400_000) ?: -1
-        }
+        // Le jour d'abord, puis, pour les mots du même jour, le moment de la dernière réponse.
+        Tri.RECENTS -> retenus.sortedWith(
+            compareByDescending<MotIndexe> { i ->
+                val c = cartes[i.mot.id]
+                c?.dernierJour ?: c?.gardeLe?.div(86_400_000) ?: -1
+            }.thenByDescending { i -> moments[i.mot.id] ?: cartes[i.mot.id]?.gardeLe ?: -1 }
+        )
         Tri.AJOUT -> retenus.sortedByDescending { cartes[it.mot.id]?.gardeLe ?: -1 }
     }
     return tries.map { it.mot }
@@ -205,12 +213,15 @@ fun EcranMots() {
     val criteres = Criteres(requete.trim(), selection, statut, categorie, theme, tri)
     var liste by remember {
         // Premier affichage : calcul direct si les mots sont prêts (quelques millisecondes), pour retrouver la position.
-        mutableStateOf(if (ctx.base.indexRecherchePret) calculer(ctx.base.indexRecherche, cartes, criteres) else null)
+        mutableStateOf(
+            if (ctx.base.indexRecherchePret) calculer(ctx.base.indexRecherche, cartes, ctx.progression.derniersMoments, criteres) else null
+        )
     }
     var criteresAffiches by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(criteres, cartes) {
         if (criteres.requete.isNotEmpty() && liste != null) delay(DELAI_FRAPPE)
-        val nouvelle = withContext(Dispatchers.Default) { calculer(ctx.base.indexRecherche, cartes, criteres) }
+        val moments = ctx.progression.derniersMoments
+        val nouvelle = withContext(Dispatchers.Default) { calculer(ctx.base.indexRecherche, cartes, moments, criteres) }
         liste = nouvelle
         // Nouvelle recherche ou nouveaux filtres : on revient en haut. Un mot gardé ou révisé ne fait pas bouger la liste.
         val signature = criteres.toString()
@@ -467,8 +478,21 @@ fun LigneMot(m: Mot, carte: Carte, onClick: () -> Unit) {
         affichage.phonetiqueAcademique -> m.phonetiqueAcad
         else -> m.phonetiqueFr
     }
+    // Avec TalkBack, la ligne se lit en une seule phrase : « qalb, cœur, 132 fois dans le Coran, en cours ».
+    val phrase = listOfNotNull(
+        m.phonetiqueFr.takeIf { it.isNotBlank() },
+        m.sens,
+        "${m.occurrences} fois dans le Coran",
+        carte.statut.libelle.lowercase(),
+        "dans les mots gardés".takeIf { carte.garde },
+    ).joinToString(", ")
     Row(
         Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(20.dp))
+            .clearAndSetSemantics {
+                contentDescription = phrase
+                role = Role.Button
+                onClick(label = "Ouvrir la fiche") { onClick(); true }
+            }
             .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
