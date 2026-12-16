@@ -2,6 +2,17 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 16/12/2026 — Retours sur la phase 1
+
+Après le premier essai sur le téléphone :
+- **Onboarding** : chaque réponse passe directement à l'étape suivante, rien n'est coché d'avance, plus de bouton « Continuer ». Étiquette « Recommandé » sur 80 % et 10 mots par jour (et sur la phonétique si l'alphabet n'est pas connu). Les modules gardent leurs cases à cocher et le bouton « C'est parti ».
+- **Fiche d'un mot** : on la tire vers le bas depuis n'importe où (le contenu remonte d'abord tout en haut). Elle ne se ferme qu'au-delà de la moitié de l'écran, ou lancée fort après un bon quart ; sinon elle remonte.
+- **Barre du bas** :
+  - la taille de chaque onglet est calculée d'avance : la capsule va directement à sa place et à sa taille finales, sans rebond ;
+  - comme la barre « Liquid Glass » d'iOS, on glisse le doigt sur la barre : la capsule se soulève, suit le doigt (petite vibration à chaque onglet) et ouvre l'onglet où on la lâche.
+- **Rappel** : choix « Automatique | Heure fixe ». En automatique, l'heure prévue est affichée ; en heure fixe, on touche l'heure pour la changer (OK / Annuler).
+- **Fenêtres de choix** (palette, traduction) : toute la ligne est cliquable.
+
 ## 16/12/2026 — Phase 1 : le socle de l'appli
 
 - **Projet Android créé dans `appli/`** : Kotlin, Jetpack Compose, Material 3 Expressive (BOM 2026.12.00, Material 3 1.5.0), Haze 2.2 pour le verre dépoli, Gradle 9.9.4, AGP 9.5.3, compilé pour Android 17.2, minimum Android 8.
