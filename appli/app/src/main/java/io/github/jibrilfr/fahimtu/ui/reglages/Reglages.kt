@@ -219,7 +219,7 @@ fun EcranReglages() {
         }
         "recitateur" -> ListeChoix(
             "Récitateur",
-            io.github.jibrilfr.fahimtu.audio.Recitateur.entries.map { it.libelle + if (it.minutage != null) " (mots qui s'allument)" else "" },
+            io.github.jibrilfr.fahimtu.audio.Recitateur.entries.map { it.libelle },
             r.recitateur.ordinal, { dialogue = null },
         ) { i -> modifier { it.copy(recitateur = io.github.jibrilfr.fahimtu.audio.Recitateur.entries[i]) } }
         "palette" -> {

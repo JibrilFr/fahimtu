@@ -20,13 +20,14 @@ import java.io.File
 
 /**
  * Les récitateurs proposés : un fichier MP3 par verset sur EveryAyah (cahier des charges, §14).
- * Seul Alafasy a un minutage mot par mot : avec lui, chaque mot s'allume quand il est prononcé.
+ * Chacun a son minutage mot par mot (quran.com, mêmes fichiers) : chaque mot s'allume quand il est prononcé.
  */
 enum class Recitateur(val libelle: String, val dossier: String, val minutage: String?) {
     ALAFASY("Mishary Alafasy", "Alafasy_128kbps", "alafasy"),
-    HUSARY("Mahmoud Khalil Al-Husary", "Husary_128kbps", null),
-    MINSHAWI("Mohamed Siddiq Al-Minshawi", "Minshawy_Murattal_128kbps", null),
-    ABDUL_BASIT("Abdul Basit Abdul Samad", "Abdul_Basit_Murattal_192kbps", null);
+    // Al-Husary en 64 kb/s : c'est ce fichier-là qui correspond exactement au minutage.
+    HUSARY("Mahmoud Khalil Al-Husary", "Husary_64kbps", "husary"),
+    MINSHAWI("Mohamed Siddiq Al-Minshawi", "Minshawy_Murattal_128kbps", "minshawi"),
+    ABDUL_BASIT("Abdul Basit Abdul Samad", "Abdul_Basit_Murattal_192kbps", "abdul_basit");
 
     fun url(sourate: Int, verset: Int) = "https://everyayah.com/data/$dossier/%03d%03d.mp3".format(sourate, verset)
 

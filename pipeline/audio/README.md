@@ -36,6 +36,7 @@ octet pour octet (vérifié par SHA-256) : le minutage par verset vaut pour les 
 |---|---|
 | `commun_audio.py` | Chemins, téléchargement par curl, appels à ffmpeg, normalisation + encodage MP3, manifeste et zip des packs |
 | `minutage.py` | Télécharge les segments (114 + 114 réponses JSON dans `sources/audio/qurancom/`), contrôle la couverture et écrit les deux fichiers de minutage |
+| `minutage_autres.py` | (ajouté par l'agent de l'appli) même minutage pour Husary, Minshawi et Abdul Basit -> `build/audio/minutage_{nom}.json` |
 | `pack_mots.py` | Choisit une occurrence par mot, télécharge les versets nécessaires dans `sources/audio/alafasy/versets/`, découpe, normalise, encode ; listes `mots_selection.csv`, `mots_douteux.csv`, `mots_ignores.csv` |
 | `pack_alphabet.py` | Télécharge et décompresse le dataset, mesure les ~8 900 prises, présélectionne une prise par son, encode ; liste `alphabet_selection.csv` pour la validation à l'oreille |
 
