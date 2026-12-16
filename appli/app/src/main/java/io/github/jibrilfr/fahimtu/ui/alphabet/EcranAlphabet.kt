@@ -421,6 +421,9 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
                         shape = RoundedCornerShape(24.dp)
                         clip = true
                     }
+                    // Fond opaque sous la tuile (une leçon faite a un fond translucide) : sinon l'ombre se voit
+                    // au travers, en cadre plus foncé autour d'un rectangle clair.
+                    .background(c.background)
                     .pointerInput(Unit) { detectTapGestures { fermer() } },
             ) { ContenuTuile(m.tuile) }
             Surface(
