@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -41,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +90,8 @@ private class Disque(
     val packs: Map<String, Long>,
     /** Sourates complètes du récitateur choisi → place qu'elles prennent. */
     val sourates: Map<Int, Long>,
+    /** Sourates commencées puis arrêtées (versets déjà reçus, gardés pour reprendre) → place qu'elles prennent. */
+    val commencees: Map<Int, Long>,
     val espace: Long,
     val libre: Long,
 )
@@ -115,21 +119,33 @@ fun EcranTelechargements() {
     // Lire ~6 000 fichiers prend du temps : hors du fil principal. Null tant que ce n'est pas lu (pas de faux « 0 / 114 »).
     val disque by produceState<Disque?>(null, revision, r, catalogue) {
         value = withContext(Dispatchers.IO) {
+            val recitation = t.recitationSurLeTelephone(r, listeSourates)
             Disque(
                 packs = catalogue.filter { t.installe(it.id) }.associate { it.id to t.taille(t.dossierPack(it.id)) },
-                sourates = t.souratesSurLeTelephone(r, listeSourates),
+                sourates = recitation.completes,
+                commencees = recitation.commencees,
                 espace = t.espaceTotal(),
                 libre = t.placeLibre(),
             )
         }
     }
     val surTelephone = disque?.sourates.orEmpty()
+    val commencees = disque?.commencees.orEmpty()
+
+    // Arrivé ici depuis « pack manquant » : le pack à faire clignoter est lu une fois, puis oublié tout de suite.
+    // Même si on repart avant la fin du clignotement, il ne clignotera plus à la visite suivante.
+    val packAClignoter = remember { ctx.packEnAvant }
+    DisposableEffect(Unit) {
+        ctx.packEnAvant = null
+        onDispose { }
+    }
     val tailleEstimee = { s: Int, n: Int -> Telechargements.tailleSourate(r, s, n) }
     val resteATelecharger = listeSourates.filter { it.first !in surTelephone }.sumOf { (s, n) -> tailleEstimee(s, n) }
 
     /**
-     * Lance un téléchargement de [octets] : vérifie d'abord la place libre, puis « Wi-Fi uniquement ».
-     * Sans Wi-Fi, il démarre quand même, en pause : il commencera dès le retour du Wi-Fi (ou « Télécharger quand même »).
+     * Lance un téléchargement de [octets] : vérifie d'abord la place libre, puis le réseau.
+     * Sans réseau permis, il démarre quand même, en pause : il commencera dès le retour de la connexion (ou du Wi-Fi,
+     * ou après « Télécharger quand même »). En mode avion, on ne propose pas les données mobiles : il n'y en a pas.
      */
     fun lancer(octets: Long, cle: String, action: () -> Unit) {
         val manque = t.placeManquante(octets)
@@ -138,7 +154,9 @@ fun EcranTelechargements() {
             return
         }
         action()
-        if (reglages.wifiSeulement && !t.wifi()) {
+        if (!t.connecte()) {
+            ctx.message("Pas de connexion : le téléchargement commencera dès que le réseau reviendra.")
+        } else if (reglages.wifiSeulement && !t.wifi()) {
             ctx.message("Pas de Wi-Fi : le téléchargement commencera dès que tu seras en Wi-Fi.", "Télécharger quand même") {
                 t.autoriserMobile(cle)
             }
@@ -155,9 +173,16 @@ fun EcranTelechargements() {
         val n = surTelephone.size
         AlertDialog(
             onDismissRequest = { confirmerSuppression = false },
-            title = { Text("Supprimer ${if (n >= 114) "les 114 sourates" else nombre(n, "sourate")} de ${r.libelle} ?") },
+            title = {
+                Text(
+                    if (n == 0) "Effacer la récitation commencée de ${r.libelle} ?"
+                    else "Supprimer ${if (n >= 114) "les 114 sourates" else nombre(n, "sourate")} de ${r.libelle} ?",
+                )
+            },
             text = {
-                Text("Cela libère ${formaterTaille(surTelephone.values.sum())}. Sans téléchargement, la récitation passera par Internet.")
+                // Les sourates commencées partent aussi : on compte leur place.
+                val libere = surTelephone.values.sum() + commencees.values.sum()
+                Text("Cela libère ${formaterTaille(libere)}. Sans téléchargement, la récitation passera par Internet.")
             },
             confirmButton = {
                 TextButton(onClick = { confirmerSuppression = false; t.supprimerRecitation(r) }) {
@@ -181,10 +206,9 @@ fun EcranTelechargements() {
                         val e = etats[p.id]
                         // Arrivé ici depuis « pack manquant » : la ligne du bon pack clignote quelques fois.
                         var clignote by remember { mutableStateOf(false) }
-                        LaunchedEffect(ctx.packEnAvant) {
-                            if (ctx.packEnAvant == p.id) {
+                        LaunchedEffect(Unit) {
+                            if (packAClignoter == p.id) {
                                 repeat(3) { clignote = true; kotlinx.coroutines.delay(450); clignote = false; kotlinx.coroutines.delay(300) }
-                                ctx.packEnAvant = null
                             }
                         }
                         val installee = if (disque?.packs?.containsKey(p.id) == true) t.versionInstallee(p.id) else null
@@ -223,11 +247,15 @@ fun EcranTelechargements() {
                     val eTout = etats[cleTout]
                     val enRoute = etats.any { (k, v) -> k.startsWith("rec:${r.name}:") && v.enCours }
                     val n = surTelephone.size
+                    // Les versets reçus avant un arrêt (la croix) restent sur le téléphone : on montre cette place.
+                    val commence = commencees.values.sum()
                     Ligne(
                         "Toute la récitation",
                         when {
                             disque == null -> "…"
                             n >= 114 -> "Sur ton téléphone · ${formaterTaille(surTelephone.values.sum())}"
+                            n == 0 && commence > 0 ->
+                                "Commencé · ${formaterTaille(commence)} sur ton téléphone · encore environ ${formaterTaille(resteATelecharger)}"
                             n == 0 -> "À télécharger · environ ${formaterTaille(resteATelecharger)}"
                             else -> "$n / 114 sourates sur ton téléphone · encore environ ${formaterTaille(resteATelecharger)}"
                         },
@@ -245,8 +273,11 @@ fun EcranTelechargements() {
                                             strokeCap = StrokeCap.Round,
                                         )
                                         Text(
-                                            if (eTout.attenteWifi) "En pause : en attente du Wi-Fi · ${eTout.fait} / ${eTout.total}"
-                                            else "${eTout.fait} / ${eTout.total} sourates · $pct %",
+                                            when {
+                                                eTout.attenteWifi && eTout.sansConnexion -> "En pause : pas de connexion · ${eTout.fait} / ${eTout.total}"
+                                                eTout.attenteWifi -> "En pause : en attente du Wi-Fi · ${eTout.fait} / ${eTout.total}"
+                                                else -> "${eTout.fait} / ${eTout.total} sourates · $pct %"
+                                            },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.primary,
                                         )
@@ -263,10 +294,11 @@ fun EcranTelechargements() {
                         Box(Modifier.width(96.dp), contentAlignment = Alignment.CenterEnd) {
                             Row {
                                 if (enRoute) {
-                                    if (eTout?.attenteWifi == true) IconButton(onClick = { t.autoriserMobile(cleTout) }) {
+                                    // Les données mobiles seulement si elles existent : pas en mode avion.
+                                    if (eTout?.attenteWifi == true && !eTout.sansConnexion) IconButton(onClick = { t.autoriserMobile(cleTout) }) {
                                         Icon(Icons.Rounded.SignalCellularAlt, "Télécharger avec les données mobiles")
                                     }
-                                    // La croix arrête seulement : les sourates déjà téléchargées restent.
+                                    // La croix arrête seulement : les sourates et les versets déjà reçus restent, pour reprendre.
                                     IconButton(onClick = { t.arreterRecitation(r) }) { Icon(Icons.Rounded.Close, "Arrêter le téléchargement") }
                                 } else if (disque != null) {
                                     if (n < 114) IconButton(onClick = {
@@ -274,10 +306,16 @@ fun EcranTelechargements() {
                                     }) {
                                         Icon(
                                             if (eTout?.erreur != null) Icons.Rounded.Refresh else Icons.Rounded.CloudDownload,
-                                            if (eTout?.erreur != null) "Réessayer" else "Tout télécharger",
+                                            when {
+                                                eTout?.erreur != null -> "Réessayer"
+                                                n > 0 || commence > 0 -> "Reprendre le téléchargement"
+                                                else -> "Tout télécharger"
+                                            },
                                         )
                                     }
-                                    if (n > 0) IconButton(onClick = { confirmerSuppression = true }) { Icon(Icons.Rounded.Delete, "Tout supprimer") }
+                                    if (n > 0 || commence > 0) IconButton(onClick = { confirmerSuppression = true }) {
+                                        Icon(Icons.Rounded.Delete, if (n == 0) "Effacer la récitation commencée" else "Tout supprimer")
+                                    }
                                 }
                             }
                         }
@@ -313,7 +351,12 @@ fun EcranTelechargements() {
                     Column(Modifier.weight(1f)) {
                         Text(if (deplie) "Replier la liste" else "Afficher les 114 sourates", style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            if (disque == null) "…" else nombre(surTelephone.size, "sourate téléchargée", "sourates téléchargées"),
+                            when {
+                                disque == null -> "…"
+                                commencees.isEmpty() -> nombre(surTelephone.size, "sourate téléchargée", "sourates téléchargées")
+                                else -> nombre(surTelephone.size, "sourate téléchargée", "sourates téléchargées") + " · " +
+                                    nombre(commencees.size, "commencée", "commencées")
+                            },
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -324,6 +367,7 @@ fun EcranTelechargements() {
                 val cle = t.cleRecitation(r, s.numero)
                 val e = etats[cle]
                 val installee = s.numero in surTelephone
+                val commencee = if (installee) null else commencees[s.numero]
                 val forme = if (i == sourates.lastIndex) RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp) else FormeTuile
                 Row(
                     Modifier.fillMaxWidth().clip(forme).background(MaterialTheme.colorScheme.surfaceContainerLow)
@@ -332,11 +376,14 @@ fun EcranTelechargements() {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text("${s.numero}. ${s.nom}", style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        LigneEtat(e, installee, surTelephone[s.numero] ?: tailleEstimee(s.numero, s.nbVersets), suite = "", Modifier, estimee = !installee)
+                        LigneEtat(
+                            e, installee, surTelephone[s.numero] ?: tailleEstimee(s.numero, s.nbVersets), suite = "", Modifier,
+                            estimee = !installee, commence = commencee,
+                        )
                     }
                     Spacer(Modifier.width(8.dp))
                     Actions(
-                        nom = s.nom, etat = e, installe = installee, miseAJour = false,
+                        nom = s.nom, etat = e, installe = installee, miseAJour = false, commence = commencee,
                         telecharger = { lancer(tailleEstimee(s.numero, s.nbVersets), cle) { t.telechargerSourate(r, s.numero, s.nbVersets) } },
                         supprimer = { t.supprimerSourate(r, s.numero, s.nbVersets) },
                         annuler = { t.annuler(cle) },
@@ -373,7 +420,10 @@ internal fun descriptionRecitateur(r: Recitateur): String? = when (r.name) {
     else -> null
 }
 
-/** L'état d'un pack ou d'une sourate, en une ligne : « Sur ton téléphone · 26 Mo », « À télécharger · 26 Mo »… */
+/**
+ * L'état d'un pack ou d'une sourate, en une ligne : « Sur ton téléphone · 26 Mo », « À télécharger · 26 Mo »…
+ * [commence] : la place des versets déjà reçus d'une sourate arrêtée en route (« Commencé · 11 Mo sur ton téléphone »).
+ */
 @Composable
 private fun LigneEtat(
     e: EtatTelechargement?,
@@ -382,13 +432,16 @@ private fun LigneEtat(
     suite: String,
     modifier: Modifier,
     estimee: Boolean = false,
+    commence: Long? = null,
 ) {
     val c = MaterialTheme.colorScheme
     val (texte, couleur) = when {
         e?.erreur != null -> e.erreur to c.error
+        e?.attenteWifi == true && e.sansConnexion -> "En pause : pas de connexion" to c.primary
         e?.attenteWifi == true -> "En pause : en attente du Wi-Fi" to c.primary
         e?.enCours == true -> "Téléchargement… ${(e.avancement * 100).roundToInt()} %" to c.primary
         installe -> "Sur ton téléphone · ${formaterTaille(taille)}$suite" to c.onSurfaceVariant
+        commence != null -> "Commencé · ${formaterTaille(commence)} sur ton téléphone" to c.onSurfaceVariant
         else -> "À télécharger · ${if (estimee) "environ " else ""}${formaterTaille(taille)}" to c.onSurfaceVariant
     }
     val anime by animateColorAsState(couleur, label = "etat")
@@ -406,16 +459,25 @@ private fun Actions(
     supprimer: () -> Unit,
     annuler: () -> Unit,
     donneesMobiles: () -> Unit,
+    /** Place des versets déjà reçus, si le téléchargement a été arrêté en route (null sinon). */
+    commence: Long? = null,
 ) {
     // La corbeille demande confirmation : un pack ou une sourate se retélécharge, mais pas sans Internet.
     var confirmer by remember { mutableStateOf(false) }
     if (confirmer) {
         AlertDialog(
             onDismissRequest = { confirmer = false },
-            title = { Text("Supprimer « $nom » ?") },
-            text = { Text("Tu pourras le retélécharger plus tard, avec une connexion Internet.") },
+            title = { Text(if (installe) "Supprimer « $nom » ?" else "Effacer le début de « $nom » ?") },
+            text = {
+                Text(
+                    if (installe || commence == null) "Tu pourras le retélécharger plus tard, avec une connexion Internet."
+                    else "Les ${formaterTaille(commence)} déjà reçus seront effacés. Tu pourras tout retélécharger plus tard.",
+                )
+            },
             confirmButton = {
-                TextButton(onClick = { confirmer = false; supprimer() }) { Text("Supprimer", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { confirmer = false; supprimer() }) {
+                    Text(if (installe) "Supprimer" else "Effacer", color = MaterialTheme.colorScheme.error)
+                }
             },
             dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Annuler") } },
         )
@@ -423,7 +485,12 @@ private fun Actions(
     Box(Modifier.width(96.dp), contentAlignment = Alignment.CenterEnd) {
         when {
             etat?.enCours == true -> Row(verticalAlignment = Alignment.CenterVertically) {
-                if (etat.attenteWifi) {
+                if (etat.attenteWifi && etat.sansConnexion) {
+                    // Mode avion : rien à proposer, le téléchargement reprendra tout seul avec le réseau.
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.CloudOff, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else if (etat.attenteWifi) {
                     IconButton(onClick = donneesMobiles) { Icon(Icons.Rounded.SignalCellularAlt, "Télécharger $nom avec les données mobiles") }
                 } else {
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
@@ -440,6 +507,11 @@ private fun Actions(
             installe -> Row {
                 if (miseAJour) IconButton(onClick = telecharger) { Icon(Icons.Rounded.SystemUpdate, "Mettre à jour $nom") }
                 IconButton(onClick = { confirmer = true }) { Icon(Icons.Rounded.Delete, "Supprimer $nom") }
+            }
+            // Arrêté en route : on reprend là où on en était, ou on efface ce qui est déjà là.
+            commence != null -> Row {
+                IconButton(onClick = telecharger) { Icon(Icons.Rounded.CloudDownload, "Reprendre le téléchargement de $nom") }
+                IconButton(onClick = { confirmer = true }) { Icon(Icons.Rounded.Delete, "Effacer le début de $nom") }
             }
             else -> IconButton(onClick = telecharger) { Icon(Icons.Rounded.CloudDownload, "Télécharger $nom") }
         }

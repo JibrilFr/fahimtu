@@ -32,7 +32,6 @@ import java.time.ZoneId
 object Rappel {
     private const val CANAL = "rappel_quotidien"
     private const val HEURE_PAR_DEFAUT = 18 * 60
-    private const val FENETRE_MS = 15 * 60 * 1000L
 
     /** Heure du rappel en minutes après minuit. */
     fun heure(context: Context): Int {
@@ -62,7 +61,9 @@ object Rappel {
         val dejaSonne = prefs(context).getLong("dernier_rappel", -1) == LocalDate.now().toEpochDay()
         if (!moment.isAfter(LocalDateTime.now()) || dejaSonne) moment = moment.plusDays(1)
         val ms = moment.atZone(zone).toInstant().toEpochMilli()
-        alarmes.setWindow(AlarmManager.RTC_WAKEUP, ms, FENETRE_MS, intention)
+        // Une alarme autorisée en veille profonde (Doze), sans la permission des alarmes exactes : Android peut la
+        // décaler de quelques minutes pour regrouper les réveils, mais plus jusqu'à la fin de la veille (setWindow).
+        alarmes.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, intention)
     }
 
     fun creerCanal(context: Context) {
