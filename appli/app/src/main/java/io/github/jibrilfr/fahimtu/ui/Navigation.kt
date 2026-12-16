@@ -2,6 +2,7 @@ package io.github.jibrilfr.fahimtu.ui
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -60,7 +61,17 @@ class Navigateur {
         if (pile.isNotEmpty()) pile.removeAt(pile.lastIndex)
     }
 
-    fun fermerTout() = pile.clear()
+    /**
+     * Change à chaque « tout fermer » : un écran rouvert aussitôt à la même place (« Ouvrir dans le Coran »,
+     * « Revenir ») repart de zéro au lieu de reprendre l'état de l'ancien (fiche agrandie au lieu de l'aperçu…).
+     */
+    var generation by mutableIntStateOf(0)
+        private set
+
+    fun fermerTout() {
+        if (pile.isNotEmpty()) generation++
+        pile.clear()
+    }
 
     /** Remplace l'écran du dessus (mot suivant du verset dans la fiche). */
     fun remplacer(e: Ecran) {

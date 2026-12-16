@@ -44,6 +44,9 @@ import io.github.jibrilfr.fahimtu.ui.composants.verre
 object ZoneLecture {
     /** Haut de la barre de lecture, en pixels dans la fenêtre ; null si elle n'est pas affichée. */
     var hautBarre by mutableStateOf<Float?>(null)
+
+    /** Haut de l'aperçu de la fiche (ouverte depuis le Coran), en pixels dans la fenêtre ; null sans aperçu. */
+    var hautApercu by mutableStateOf<Float?>(null)
 }
 
 /** Lecture / pause / reprise après une erreur : la même action pour tous les boutons Lecture du Coran. */
