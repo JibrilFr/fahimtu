@@ -5,6 +5,7 @@ import io.github.jibrilfr.fahimtu.donnees.Mot
 import io.github.jibrilfr.fahimtu.donnees.Recherche
 import io.github.jibrilfr.fahimtu.donnees.Statut
 import io.github.jibrilfr.fahimtu.revision.Carte
+import io.github.jibrilfr.fahimtu.revision.Comprehension
 import io.github.jibrilfr.fahimtu.revision.Fsrs
 import io.github.jibrilfr.fahimtu.revision.Jour
 import io.github.jibrilfr.fahimtu.revision.Parcours
@@ -74,17 +75,95 @@ class RevisionTest {
     )
 
     @Test
-    fun `la file met Ma liste d'abord puis la lecon puis la frequence`() {
+    fun `la file met les mots gardes d'abord puis la frequence avec les petits mots glisses`() {
         val mots = listOf(mot(1, 50), mot(2, 40), mot(3, 30, lecon = true), mot(4, 20), mot(5, 10, palier = null))
         val cartes = mapOf(
             5 to Carte(5, gardeLe = 2000), 4 to Carte(4, gardeLe = 1000),
             1 to Carte(1).apprise(true, 0),
         )
         val p = Parcours(mots, 150, cartes, 1)
-        assertEquals(listOf(4, 5, 3, 2), p.fileNouveaux().map { it.id })
-        assertEquals(50.0 / 150, p.couverture(), 1e-9)
+        assertEquals(listOf(4, 5, 2, 3), p.fileNouveaux().map { it.id })
+        assertEquals(50.0 / 150, p.vus(), 1e-9)
         assertEquals(3, p.restantsPourObjectif(80))
         assertEquals(listOf(1), p.aReviser().map { it.id })
+    }
+
+    @Test
+    fun `la premiere seance melange les petits mots colles 2 sur 5 au plus`() {
+        // 10 mots courants (1 à 10) et 6 petits mots collés (11 à 16).
+        val autres = (1..10).map { mot(it, 1000 - it) }
+        val petits = (11..16).map { mot(it, 900 - it, lecon = true) }
+        val p = Parcours(autres + petits, 20_000, emptyMap(), 1)
+        val file = p.fileNouveaux()
+        assertEquals(16, file.size)
+        // Le premier mot est un mot courant (il a un son), et le premier groupe a 2 petits mots collés.
+        assertTrue(!file[0].leconPetitsMots)
+        assertEquals(2, file.take(5).count { it.leconPetitsMots })
+        // Jamais plus de 2 petits mots collés sur 5 mots qui se suivent, tant qu'il reste des mots courants.
+        file.take(15).windowed(5).forEach { g -> assertTrue("groupe $g", g.count { it.leconPetitsMots } <= 2) }
+        // Chaque liste garde son ordre de fréquence.
+        assertEquals((1..10).toList(), file.filter { !it.leconPetitsMots }.map { it.id })
+        assertEquals((11..16).toList(), file.filter { it.leconPetitsMots }.map { it.id })
+    }
+
+    @Test
+    fun `tu comprends compte chaque mot selon sa jauge et ses occurrences`() {
+        val mots = listOf(mot(1, 600), mot(2, 300), mot(3, 100))
+        // Jamais vu : 0.
+        assertEquals(0.0, Comprehension.compris(mots, emptyMap()), 1e-9)
+        // Tout juste appris : il compte un peu, mais pas en entier.
+        val appris = Carte(1).apprise(reussieAuQuiz = true, aujourdhui = 0)
+        val c1 = Comprehension.compris(mots, mapOf(1 to appris))
+        assertTrue("tout juste appris : $c1", c1 > 0.0 && c1 < 0.6 * 0.2)
+        assertEquals(0.6 * appris.maitrise, c1, 1e-6)
+        // « Je le connais déjà » : en entier.
+        assertEquals(0.6, Comprehension.compris(mots, mapOf(1 to Carte(1, connu = true))), 1e-9)
+        // Su (stabilité au-delà de 21 jours) : en entier, comme un mot connu.
+        val su = Carte(2, stabilite = 40.0, difficulte = 5.0, vuLe = 0, dernierJour = 0)
+        assertEquals(0.3, Comprehension.compris(mots, mapOf(2 to su)), 1e-9)
+        // Raté : il retombe presque à zéro.
+        var rate = Carte(1).apprise(true, 0)
+        rate = rate.revisee(true, 1).revisee(true, rate.revisee(true, 1).echeance!!)
+        val avant = Comprehension.compris(mots, mapOf(1 to rate))
+        rate = rate.revisee(false, rate.echeance!! + 30)
+        val apres = Comprehension.compris(mots, mapOf(1 to rate))
+        assertTrue("raté : $avant -> $apres", apres < avant / 2 && apres < 0.6 * 0.15)
+        // « Vus » compte en entier tout mot rencontré.
+        assertEquals(0.6, Comprehension.vus(mots, mapOf(1 to appris)), 1e-9)
+        // Dans un texte, chaque occurrence compte : 1 1 1 3 → 3/4 de mots connus.
+        val connus = mapOf(1 to Carte(1, connu = true))
+        assertEquals(0.75, Comprehension.comprisDansTexte(intArrayOf(1, 1, 1, 3), connus), 1e-9)
+        // Le parcours donne le même chiffre.
+        assertEquals(0.6, Parcours(mots, 1000, connus, 1).compris(), 1e-9)
+    }
+
+    @Test
+    fun `le quiz propose des mauvaises reponses plausibles`() {
+        val pronoms = listOf(
+            Mot(17, "ـهُ", "ه", null, Categorie.OUTIL, 637, 80, "hou", "hu", "lui, cela", null, null, null, true, null),
+            Mot(23, "ـهُمْ", "هم", null, Categorie.OUTIL, 464, 80, "houm", "hum", "eux", null, null, null, true, null),
+            Mot(28, "ـكُمْ", "كم", null, Categorie.OUTIL, 395, 80, "koum", "kum", "vous", null, null, null, true, null),
+            Mot(40, "ـنا", "نا", null, Categorie.OUTIL, 300, 80, "nâ", "nā", "nous", null, null, null, true, null),
+            Mot(45, "ـكَ", "ك", null, Categorie.OUTIL, 290, 80, "ka", "ka", "toi", null, null, null, true, null),
+        )
+        val autres = listOf(
+            Mot(20, "هُوَ", "هو", null, Categorie.OUTIL, 481, 80, "houwa", "huwa", "il, lui", null, null, null, false, null),
+            Mot(21, "يَوْم", "يوم", null, Categorie.NOM, 475, 80, "yawm", "yawm", "jour", null, null, null, false, null),
+            Mot(24, "أَرْض", "ارض", null, Categorie.NOM, 461, 80, "ard", "arḍ", "terre", null, null, null, false, null),
+            Mot(3000, "رَمَضَان", "رمضان", null, Categorie.PROPRE, 1, null, "ramadân", "ramaḍān", "Ramadan", null, null, null, false, null),
+        )
+        val tous = pronoms + autres
+        repeat(20) { graine ->
+            val choix = io.github.jibrilfr.fahimtu.revision.ChoixQuiz.choix(pronoms[0], tous, listOf(17, 21, 24), kotlin.random.Random(graine))
+            assertEquals(4, choix.size)
+            assertTrue(pronoms[0] in choix)
+            // « il, lui » serait aussi une bonne réponse pour « lui, cela » : jamais proposé.
+            assertTrue(choix.none { it.id == 20 })
+            // Un mot rare, d'une autre nature, se devinerait par élimination.
+            assertTrue(choix.none { it.id == 3000 })
+            // Pour un pronom collé, les mauvaises réponses sont surtout d'autres pronoms collés.
+            assertTrue("$choix", choix.count { it.leconPetitsMots } >= 3)
+        }
     }
 
     @Test

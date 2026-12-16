@@ -16,7 +16,10 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Upcoming
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import io.github.jibrilfr.fahimtu.ui.nombre
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +46,7 @@ import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 import io.github.jibrilfr.fahimtu.ui.mots.DemandeMots
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 
-/** Écran « Ma progression » : les trois paliers et le détail des mots. */
+/** Écran « Ma progression » : ce que tu comprends, tes objectifs (80, 90, 95 %) et le détail des mots. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EcranMaProgression() {
@@ -55,29 +58,52 @@ fun EcranMaProgression() {
     Column(Modifier.fillMaxSize()) {
         BarreTitre("Ma progression") { ctx.nav.fermer() }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
-            listOf(80, 90, 95).forEach { p ->
-                val total = parcours.motsDuPalier(p)
-                val vus = total - parcours.restantsPourObjectif(p)
-                Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                    Row {
-                        Text(
-                            "Palier $p %" + if (p == reglages.objectif) " · ton objectif" else "",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = if (p == reglages.objectif) FontWeight.SemiBold else FontWeight.Normal,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text("$vus / $total mots", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    LinearWavyProgressIndicator(progress = { if (total == 0) 0f else vus / total.toFloat() }, modifier = Modifier.fillMaxWidth())
+            // ---------------------------------------------------------------- ce que tu comprends
+            val compris = remember(parcours) { parcours.compris() }
+            val vus = remember(parcours) { parcours.vus() }
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Tu comprends ${pourcent(compris)} % des mots du Coran", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold)
+                BarreComprehension(compris, vus, reglages.objectif)
+                LegendeComprehension(compris, vus)
+                Text(
+                    "Chaque mot compte selon sa jauge de maîtrise et le nombre de fois où il revient dans le Coran : " +
+                        "un mot tout juste appris compte un peu, un mot su ou que tu connaissais déjà compte en entier, " +
+                        "un mot oublié retombe presque à zéro. « Vus » : les mots que tu as déjà rencontrés au moins une fois.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            // ---------------------------------------------------------------- les objectifs : 80, 90, 95 %
+            Spacer(Modifier.height(16.dp))
+            Groupe(titre = "Tes objectifs") {
+                listOf(80, 90, 95).forEach { p ->
+                    val total = parcours.motsDuPalier(p)
+                    val vusPalier = total - parcours.restantsPourObjectif(p)
+                    val tonObjectif = p == reglages.objectif
+                    Ligne(
+                        "Comprendre $p % du Coran" + if (tonObjectif) " · ton objectif" else "",
+                        "${nombre(vusPalier, "mot vu", "mots vus")} sur $total",
+                        enAvant = tonObjectif,
+                        dessous = {
+                            LinearProgressIndicator(
+                                progress = { if (total == 0) 0f else vusPalier / total.toFloat() },
+                                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 14.dp),
+                            )
+                        },
+                    )
                 }
             }
             Spacer(Modifier.height(16.dp))
             Groupe(titre = "Tes mots") {
-                Ligne("Sus", "Retenus pour au moins trois semaines", Icons.Rounded.CheckCircle, LocalCouleurs.current.succes) {
+                Ligne("Sus", "Retenus au moins trois semaines, ou déjà connus : ils comptent en entier", Icons.Rounded.CheckCircle, LocalCouleurs.current.succes) {
                     Text("${parcours.compte(Statut.SU)}", style = MaterialTheme.typography.titleMedium)
                 }
-                Ligne("En cours", "Ils reviennent en révision", Icons.Rounded.Schedule) {
+                Ligne("En cours", "Ils comptent un peu plus à chaque révision réussie", Icons.Rounded.Schedule) {
                     Text("${parcours.compte(Statut.EN_COURS)}", style = MaterialTheme.typography.titleMedium)
                 }
                 Ligne("À venir", "Pas encore vus", Icons.Rounded.Upcoming, MaterialTheme.colorScheme.tertiary) {
@@ -89,6 +115,7 @@ fun EcranMaProgression() {
                     ctx.nav.fermerTout(); ctx.nav.onglet = Onglet.MOTS
                 }) {
                     Text("${cartes.values.count(Carte::garde)}", style = MaterialTheme.typography.titleMedium)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             // ---------------------------------------------------------------- semaine par semaine
@@ -127,28 +154,21 @@ fun EcranMaProgression() {
             }
 
             // ---------------------------------------------------------------- les mots les plus ratés
-            val difficiles = cartes.values.filter { it.oublis > 0 && !it.connu }.sortedByDescending { it.oublis }.take(8)
+            // Seuls les « Pas su » en révision comptent : une erreur au quiz, le jour de la découverte, n'est pas un oubli.
+            val pasSus = remember(cartes) { ctx.progression.pasSusEnRevision() }
+            val difficiles = pasSus.entries.filter { cartes[it.key]?.connu != true }.sortedByDescending { it.value }.take(8)
             if (difficiles.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 Groupe(titre = "Tes mots les plus difficiles") {
-                    difficiles.forEach { c ->
-                        val m = ctx.base.mot(c.motId) ?: return@forEach
-                        Ligne(m.sens, "${c.oublis} oubli${if (c.oublis > 1) "s" else ""}", onClick = { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }) {
+                    difficiles.forEach { (id, n) ->
+                        val m = ctx.base.mot(id) ?: return@forEach
+                        Ligne(m.sens, "Pas su ${nombre(n, "fois", "fois")} en révision", onClick = { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }) {
                             TexteArabe(m.arabe, taille = 22f)
                         }
                     }
                 }
             }
-
-            Spacer(Modifier.height(16.dp))
-            Text(
-                "Un mot vu compte comme compris. Il devient « Su » quand tu t'en souviens encore après trois semaines.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.Center) {}
         }
     }
 }
