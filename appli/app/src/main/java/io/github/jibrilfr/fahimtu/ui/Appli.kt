@@ -66,10 +66,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -720,10 +722,13 @@ private fun PleinEcran(
             throw annule
         }
     }
+    // Le fond et le contenu ne s'effacent pas ensemble : à l'ouverture, le fond couvre d'abord l'écran de derrière,
+    // puis le contenu apparaît ; à la fermeture, le contenu s'efface d'abord, puis le fond. Jamais deux textes
+    // lisibles l'un sur l'autre.
+    val fond = MaterialTheme.colorScheme.background
     Surface(
         Modifier.fillMaxSize().graphicsLayer {
             val a = apparition.value
-            alpha = a
             translationY = (1f - a) * 48.dp.toPx()
             val p = retour.value
             if (p > 0f) {
@@ -734,11 +739,16 @@ private fun PleinEcran(
                 clip = true
             }
         },
-        color = MaterialTheme.colorScheme.background,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         // Les écrans plein écran laissent leur propre place en bas (pas de barre des onglets ici).
         CompositionLocalProvider(LocalMargeBas provides WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp) {
-            Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .drawBehind { drawRect(fond, alpha = (apparition.value / FOND_OPAQUE).coerceIn(0f, 1f)) }
+                    .graphicsLayer { alpha = ((apparition.value - CONTENU_VISIBLE) / (1f - CONTENU_VISIBLE)).coerceIn(0f, 1f) }
+            ) {
                 contenu()
                 VoileHaut()
                 // En train de s'effacer : plus aucun toucher n'atteint l'écran (il ne doit plus rien déclencher).
@@ -751,3 +761,7 @@ private fun PleinEcran(
 }
 
 private const val DUREE_SORTIE = 220
+/** Le fond d'un écran plein écran est opaque dès ce point de l'apparition (de 0 à 1)… */
+private const val FOND_OPAQUE = 0.45f
+/** … et son contenu ne commence à se montrer qu'à partir de celui-ci (le fond cache alors presque tout derrière). */
+private const val CONTENU_VISIBLE = 0.35f
