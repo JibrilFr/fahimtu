@@ -22,8 +22,31 @@ Les choix de la phase 0 ont été validés le 15/12/2026 (cahier des charges, an
 - **Pourquoi c'est à valider :** au §13 on avait écarté l'API de quran.com, mais pour une autre raison (elle exige un serveur pour l'appli elle-même). Les conditions de la Quran Foundation ne mentionnent pas clairement ce type de réutilisation. C'est la même position que pour EveryAyah : on cite la source et on retire sur demande.
 - **Autre option :** le minutage libre (CC0) d'Al-Luhaidan, mais alors seul ce récitateur aurait les mots qui s'allument.
 
+## Après les corrections de l'audit (16/12/2026)
+
+### 4. « dieu » ne trouve pas Allah dans la recherche
+- **Ce qui est fait :** la recherche est corrigée, mais le sens d'Allah dans nos données est seulement « Allah ». En tapant « dieu », on trouve ilâh (« divinité ») en premier, pas Allah.
+- **Recommandation :** écrire le sens « Allah (Dieu) », pour que « dieu » le trouve aussi.
+- **Autre option :** laisser « Allah » seul.
+
+### 5. Les nuances retirées des notes de mots
+- **Ce qui est fait :** 977 notes contenaient des remarques de travail (sources, méthode) ; elles sont rangées à part et ne s'affichent plus. Les remarques qui comparaient les traductions ont suivi, et quelques nuances utiles ont disparu avec elles (par exemple « En 5:56, il s'agit de « prendre pour allié » »).
+- **Recommandation :** une passe plus tard pour récrire ces nuances sans citer les sources, en commençant par les mots les plus fréquents.
+- **Autre option :** les laisser de côté.
+
+### 6. Deux lettres qui s'écrivent pareil dans l'Alphabet
+- **Ce qui est fait :** l'Alphabet suit le réglage Phonétique (décidé le 16/12/2026). En écriture « française », ح et ه s'appellent tous deux « hâ' », et ت et ط tous deux « tâ' ». Les exercices évitent de proposer deux choix qui s'écrivent pareil, mais en lisant la grille, on ne voit pas la différence.
+- **Recommandation :** dans l'Alphabet seulement, ajouter une courte précision à côté des lettres « fortes » (« h du fond de la gorge », « t appuyé »), en gardant l'écriture française.
+- **Autre option :** montrer l'écriture savante (ḥ, ṭ) pour ces lettres-là, même en mode français.
+
+### 7. La mention de licence de QUL dans les crédits
+- **Ce qui est fait :** dans l'écran À propos, la phrase « Licence non confirmée par QUL à ce jour » a été retirée, comme une note interne.
+- **Pourquoi c'est à valider :** c'est une information honnête sur le mot à mot de QUL, qui compte avant de publier.
+- **Recommandation :** ne pas l'afficher dans l'appli ; elle reste écrite dans `CREDITS.md` du dépôt. Régler la question avec QUL avant la publication.
+
 ## À faire de ton côté (pas des choix)
 
 - **Écouter les sons de l'alphabet** : `build/audio/alphabet_selection.csv` liste, pour chacun des 84 sons, la prise choisie et deux autres. Le plus simple : télécharger le pack Alphabet dans l'appli et parcourir « Toutes les lettres » en a, i, ou.
 - **Écouter un échantillon du pack Mots** (les cas douteux sont dans `build/audio/mots_douteux.csv`).
+- **Faire relire par quelqu'un qui lit l'arabe** : la prononciation des mots telle qu'elle est dans le verset (calculée par règles, dans l'aperçu d'un mot du Coran), les alifs voyellés de l'Alphabet (أَ, إِ, أُ) et la carte « Signes en plus ».
 - **Envoyer le message à Mu'alim al-Qur'an** : `docs/messages/mualim-alquran.md`. Leurs sons compléteraient la leçon « Voyelles et signes », qui n'a pour l'instant que les sons des voyelles courtes.
