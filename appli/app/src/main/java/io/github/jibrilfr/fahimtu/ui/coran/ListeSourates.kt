@@ -105,7 +105,7 @@ fun EcranSourates(enOnglet: Boolean = false) {
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
         )
-        LazyColumn(state = etat, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (enOnglet) 200.dp else 16.dp)) {
+        LazyColumn(state = etat, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (enOnglet) io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current else 16.dp)) {
             itemsIndexed(sourates, key = { _, s -> s.numero }) { i, s ->
                 val pct = pourcentageCompris(ctx.base.lemmesParSourate[s.numero], cartes)
                 // Tuiles espacées, comme les réglages du Pixel : grands coins aux deux bouts de la liste.

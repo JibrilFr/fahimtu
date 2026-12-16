@@ -65,9 +65,10 @@ fun EnTeteCarte(motId: Int, pastille: String?) {
             )
         }
         Spacer(Modifier.weight(1f))
-        IconButton(onClick = { ctx.garder(motId) }) {
-            Icon(if (garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (garde) "Retirer des mots gardés" else "Garder ce mot",
-                tint = if (garde) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+        val repere = rememberRepere()
+        IconButton(onClick = { ctx.garder(motId, repere.centre) }) {
+            IconeGarder(garde, if (garde) "Retirer des mots gardés" else "Garder ce mot",
+                teinte = if (garde) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, repere = repere)
         }
     }
 }

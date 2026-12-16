@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Thème de la fenêtre seulement : tout le reste est dessiné en Compose. -->
+    <!-- Thème de la fenêtre seulement : tout le reste est dessiné en Compose.
+         La version sombre est dans values-night : avec le mode choisi dans l'appli (UiModeManager, Android 12+),
+         l'écran de démarrage et le fond de la fenêtre sont sombres dès le lancement, sans éclair blanc. -->
     <style name="Theme.Fahimtu" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/fond_demarrage</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

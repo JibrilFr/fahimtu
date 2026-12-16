@@ -5,6 +5,20 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,6 +86,13 @@ data class Affichage(
 
 val LocalAffichage = compositionLocalOf { Affichage() }
 
+/**
+ * La place à laisser en bas d'une liste pour qu'elle ne finisse pas sous les barres du bas (barre des onglets,
+ * barre de lecture, barre de navigation du téléphone). Calculée par la coque d'après la vraie hauteur des barres :
+ * à utiliser à la place d'une marge fixe (`contentPadding = PaddingValues(bottom = LocalMargeBas.current)`).
+ */
+val LocalMargeBas = compositionLocalOf { 128.dp }
+
 // --------------------------------------------------------------------- arabe
 
 /** Texte arabe vocalisé, en Amiri Quran, à la taille réglée par l'utilisateur. */
@@ -129,7 +150,8 @@ private fun economieEnergie(): Boolean {
 
 /**
  * Verre dépoli : floute ce qui passe derrière l'élément (source [etat]) et le teinte avec la surface.
- * Sans flou (réglage, économie d'énergie, Android 11 et moins), un aplat translucide.
+ * Sans flou (réglage, économie d'énergie, Android 11 et moins), un aplat opaque : plus simple et plus lisible
+ * qu'un fond transparent qui laisserait voir l'écran de derrière, net.
  */
 @Composable
 fun Modifier.verre(etat: HazeState?, forme: Shape, opacite: Float = 0.48f): Modifier {
@@ -145,7 +167,51 @@ fun Modifier.verre(etat: HazeState?, forme: Shape, opacite: Float = 0.48f): Modi
     }
     val base = this.clip(forme)
     return if (flou) base.hazeBlur(input = HazeInput.Sources(etat), style = style)
-    else base.background(surface.copy(alpha = 0.97f))
+    else base.background(surface)
+}
+
+// --------------------------------------------------------------------- « Garder »
+
+/** Retient où un élément se trouve à l'écran (centre, en coordonnées de la fenêtre), sans recomposer. */
+class Repere {
+    var centre: Offset? = null
+}
+
+@Composable
+fun rememberRepere(): Repere = remember { Repere() }
+
+/** Note dans [repere] le centre de l'élément, en coordonnées de la fenêtre. */
+fun Modifier.repere(repere: Repere): Modifier = onGloballyPositioned { repere.centre = it.boundsInWindow().center }
+
+/**
+ * Le marque-page de « Garder » : plein quand le mot est gardé. Il se remplit avec un petit rebond.
+ * Passe un [repere] et donne `repere.centre` à `garder` : le mot s'envole de là vers l'onglet Mots.
+ */
+@Composable
+fun IconeGarder(
+    garde: Boolean,
+    description: String?,
+    modifier: Modifier = Modifier,
+    teinte: Color = LocalContentColor.current,
+    repere: Repere? = null,
+) {
+    val echelle = remember { Animatable(1f) }
+    var avant by remember { mutableStateOf(garde) }
+    LaunchedEffect(garde) {
+        if (garde && !avant) {
+            echelle.snapTo(0.6f)
+            echelle.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = 520f))
+        }
+        avant = garde
+    }
+    Icon(
+        if (garde) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+        description,
+        modifier
+            .then(if (repere != null) Modifier.repere(repere) else Modifier)
+            .graphicsLayer { scaleX = echelle.value; scaleY = echelle.value },
+        tint = teinte,
+    )
 }
 
 // --------------------------------------------------------------------- statut et maîtrise
@@ -224,17 +290,31 @@ object GroupeScope {
         couleurIcone: Color = MaterialTheme.colorScheme.primary,
         onClick: (() -> Unit)? = null,
         enAvant: Boolean = false,
+        /**
+         * Une ligne à interrupteur : sa valeur. Toute la ligne se touche (comme sur les Pixel) et TalkBack la lit
+         * comme un seul interrupteur, avec son titre et son état.
+         */
+        interrupteur: Boolean? = null,
+        surInterrupteur: ((Boolean) -> Unit)? = null,
+        interrupteurActif: Boolean = true,
         dessous: (@Composable ColumnScope.() -> Unit)? = null,
         fin: @Composable RowScope.() -> Unit = {},
     ) {
         val fond by androidx.compose.animation.animateColorAsState(
             if (enAvant) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, label = "tuile",
         )
+        val action = when {
+            interrupteur != null && surInterrupteur != null -> Modifier.toggleable(
+                value = interrupteur, enabled = interrupteurActif, role = Role.Switch, onValueChange = surInterrupteur,
+            )
+            onClick != null -> Modifier.clickable(onClick = onClick)
+            else -> Modifier
+        }
         Column(Modifier.fillMaxWidth().clip(FormeTuile).background(fond)) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                    .then(action)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -252,7 +332,11 @@ object GroupeScope {
                     if (sousTitre != null) Text(sousTitre, style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                // Un écart fixe : avec une grande police, le texte ne touche plus l'interrupteur.
+                Spacer(Modifier.width(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = fin)
+                // L'interrupteur ne réagit pas seul : c'est la ligne entière qui bascule (un seul élément pour TalkBack).
+                if (interrupteur != null) Switch(checked = interrupteur, onCheckedChange = null, enabled = interrupteurActif)
             }
             if (dessous != null) dessous()
         }
@@ -310,7 +394,8 @@ fun PanneauChoix(
     pastilles: List<Color?>? = null,
     choisir: (Int) -> Unit,
 ) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = fermer) {
+    // Fond du panneau = fond de l'écran : les tuiles de choix, plus claires, s'en détachent comme ailleurs.
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = fermer, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
             Text(titre, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, bottom = 16.dp))
             ListeChoix(options, choisi, pastilles = pastilles) { choisir(it); fermer() }

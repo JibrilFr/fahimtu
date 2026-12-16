@@ -74,7 +74,7 @@ fun EcranAccueil() {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding()
-            .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 128.dp)
+            .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current)
     ) {
         // ---------------------------------------------------------------- en-tête
         Row(verticalAlignment = Alignment.CenterVertically) {

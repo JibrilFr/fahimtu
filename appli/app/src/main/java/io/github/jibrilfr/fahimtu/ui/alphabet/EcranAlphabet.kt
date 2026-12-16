@@ -91,7 +91,7 @@ fun EcranAlphabet() {
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp, end = 16.dp,
-            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp, bottom = 128.dp,
+            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp, bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current,
         ),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
