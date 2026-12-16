@@ -22,6 +22,14 @@ Les choix de la phase 0 ont été validés le 15/12/2026 (cahier des charges, an
 - **Pourquoi c'est à valider :** au §13 on avait écarté l'API de quran.com, mais pour une autre raison (elle exige un serveur pour l'appli elle-même). Les conditions de la Quran Foundation ne mentionnent pas clairement ce type de réutilisation. C'est la même position que pour EveryAyah : on cite la source et on retire sur demande.
 - **Autre option :** le minutage libre (CC0) d'Al-Luhaidan, mais alors seul ce récitateur aurait les mots qui s'allument.
 
+## Finitions (16/12/2026, soir)
+
+### 4. La typographie des traductions de QuranEnc
+- **Ce qui est fait :** les traductions des versets avaient des espaces mal placées (« chamelle: », « un jour . ») et des guillemets pas fermés. Le pipeline harmonise maintenant la typographie (espaces, guillemets « »), sans changer une seule lettre ni un seul mot. La mention de licence de QuranEnc dit : « sans modification du texte ; seule la typographie est harmonisée ».
+- **Pourquoi c'est à valider :** les conditions de QuranEnc demandent de reproduire leurs traductions sans modification. Harmoniser les espaces est minime, mais c'est techniquement un changement.
+- **Recommandation :** garder l'harmonisation, et le mentionner dans le message à QuranEnc (on leur signale déjà l'erreur du verset 6:24).
+- **Autre option :** ne pas toucher aux traductions de QuranEnc (Hamidullah) et garder leurs espaces telles quelles.
+
 ## À faire de ton côté (pas des choix)
 
 - **Écouter les sons de l'alphabet** : `build/audio/alphabet_selection.csv` liste, pour chacun des 84 sons, la prise choisie et deux autres. Le plus simple : télécharger le pack Alphabet dans l'appli et parcourir « Toutes les lettres » en a, i, ou.
