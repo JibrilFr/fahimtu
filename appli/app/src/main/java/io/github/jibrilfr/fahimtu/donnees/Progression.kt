@@ -49,18 +49,37 @@ class Progression(context: Context) {
 
     fun carte(motId: Int): Carte = _cartes.value[motId] ?: Carte(motId)
 
-    fun enregistrer(carte: Carte) {
+    fun enregistrer(carte: Carte) = synchronized(verrouCartes) {
         db.insertWithOnConflict("carte", null, carte.valeurs(), SQLiteDatabase.CONFLICT_REPLACE)
         _cartes.value = _cartes.value + (carte.motId to carte)
     }
 
-    /** « Garder » : un second appui retire le mot des Mots gardés. Renvoie vrai si le mot est maintenant gardé. */
+    /**
+     * « Garder » : un second appui retire le mot des Mots gardés. Renvoie vrai si le mot est maintenant gardé.
+     * L'écran change tout de suite (mémoire) ; l'écriture dans la base se fait à part, hors du fil de l'écran,
+     * pour que l'animation du « Garder » ne saccade pas.
+     */
     fun basculerGarde(motId: Int): Boolean {
         val c = carte(motId)
         val garde = !c.garde
-        enregistrer(c.copy(gardeLe = if (garde) System.currentTimeMillis() else null))
+        synchronized(verrouCartes) {
+            _cartes.value = _cartes.value + (motId to c.copy(gardeLe = if (garde) System.currentTimeMillis() else null))
+        }
+        ecritures.execute {
+            // On écrit la carte telle qu'elle est au moment d'écrire : si elle a changé entre-temps (réponse en
+            // séance, « Annuler »), c'est la dernière version qui part dans la base, jamais une plus ancienne.
+            synchronized(verrouCartes) {
+                _cartes.value[motId]?.let { db.insertWithOnConflict("carte", null, it.valeurs(), SQLiteDatabase.CONFLICT_REPLACE) }
+            }
+        }
         return garde
     }
+
+    /** Les écritures faites hors du fil de l'écran, une par une, dans l'ordre. */
+    private val ecritures = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    /** Une carte s'écrit dans la base et en mémoire d'un seul tenant : jamais une ancienne version par-dessus une nouvelle. */
+    private val verrouCartes = Any()
 
     fun noterReponse(motId: Int, note: Int, type: String, jour: Long) {
         db.insert("reponse", null, ContentValues().apply {
