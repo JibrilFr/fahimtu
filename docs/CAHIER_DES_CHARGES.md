@@ -785,7 +785,7 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [x] ~~Installer Android Studio et GitHub CLI~~ (fait par Claude via winget le 15/12/2026).
 - [x] ~~Ouvrir Android Studio une fois et suivre l'assistant « Standard »~~ (fait le 15/12/2026).
 - [x] ~~Connecter GitHub CLI à ton compte~~ (fait le 15/12/2026).
-- [ ] **Activer le débogage sans fil** sur le téléphone et l'appairer avec le PC (une fois, Claude guide).
+- [x] ~~Activer le débogage sans fil et appairer le téléphone~~ (16/12/2026, Samsung sous Android 17).
 - [ ] **Sauvegarder la clé de signature** de l'appli quand elle sera créée.
 - [ ] *(Optionnel)* Trouver quelqu'un qui maîtrise l'arabe pour **relire un échantillon** d'une cinquantaine de mots.
 
@@ -813,7 +813,8 @@ Une **seule sortie complète**, construite dans cet ordre (ajustable) :
 - [ ] Faire la **maquette de la fiche d'un mot** : l'aperçu et la fiche complète en plein écran.
 - [ ] Vérifier la **licence de la police KFGQPC**.
 - [ ] Vérifier si **Android 17 apporte un flou d'arrière-plan natif** utilisable dans Compose. Sinon : Haze.
-- [ ] Mettre en place la **version « dev »** qui cohabite avec la version officielle (phase 1), puis **GitHub Actions** (APK signé publié dans les Releases, phase 7).
+- [x] ~~Mettre en place la version « dev »~~ (16/12/2026 : « Fahimtu (dev) », `io.github.jibrilfr.fahimtu.dev`).
+- [ ] Mettre en place **GitHub Actions** (APK signé publié dans les Releases, phase 7).
 
 ---
 

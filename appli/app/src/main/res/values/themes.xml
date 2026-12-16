@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème de la fenêtre seulement : tout le reste est dessiné en Compose. -->
+    <style name="Theme.Fahimtu" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fond_demarrage</item>
+    </style>
+</resources>

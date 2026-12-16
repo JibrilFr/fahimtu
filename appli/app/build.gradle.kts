@@ -1,0 +1,96 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+/**
+ * Copie la base de mots produite par le pipeline (`build/fahimtu.sqlite`, à la racine du dépôt)
+ * dans les assets de l'appli. Elle n'est pas dans Git : on la construit avec
+ * `python pipeline/construire.py`.
+ */
+abstract class CopierBaseMots : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val base: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val sortie: DirectoryProperty
+
+    @TaskAction
+    fun copier() {
+        val dossier = sortie.get().asFile
+        dossier.deleteRecursively()
+        dossier.mkdirs()
+        base.get().asFile.copyTo(dossier.resolve("fahimtu.sqlite"), overwrite = true)
+    }
+}
+
+val copierBaseMots = tasks.register<CopierBaseMots>("copierBaseMots") {
+    base.set(rootProject.layout.projectDirectory.file("../build/fahimtu.sqlite"))
+    sortie.set(layout.buildDirectory.dir("generated/baseMots"))
+}
+
+android {
+    namespace = "io.github.jibrilfr.fahimtu"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        applicationId = "io.github.jibrilfr.fahimtu"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+        manifestPlaceholders["nomAppli"] = "Fahimtu"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        debug {
+            // La version installée depuis le PC cohabite avec la version officielle.
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["nomAppli"] = "Fahimtu (dev)"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copierBaseMots, CopierBaseMots::sortie)
+    }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
+    implementation(composeBom)
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("dev.chrisbanes.haze:haze:2.2.0")
+    implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    testImplementation("junit:junit:4.13.2")
+}
+
