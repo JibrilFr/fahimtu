@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
@@ -174,13 +177,18 @@ fun EcranReglages() {
                     })
                 }
                 if (r.rappelActif) {
+                    // Automatique par défaut ; « Heure fixe » fait apparaître l'heure, qu'on touche pour la changer.
+                    Choix(listOf("Automatique", "Heure fixe"), if (r.rappelHeureFixe == null) 0 else 1) { i ->
+                        modifier { it.copy(rappelHeureFixe = if (i == 0) null else (it.rappelHeureFixe ?: Rappel.heure(context))) }
+                        Rappel.programmer(context)
+                    }
                     val h = Rappel.heure(context)
-                    Ligne(
-                        "Heure",
-                        (if (r.rappelHeureFixe == null) "Automatique : " else "Fixe : ") + "%d h %02d".format(h / 60, h % 60),
-                        Icons.Outlined.Schedule,
-                        onClick = { dialogue = "heure" },
-                    )
+                    val heure = "%d h %02d".format(h / 60, h % 60)
+                    if (r.rappelHeureFixe == null) {
+                        Ligne("Vers $heure", "Calculée d'après l'heure de tes séances (18 h au début)", Icons.Outlined.Schedule)
+                    } else {
+                        Ligne(heure, "Touche pour changer l'heure", Icons.Outlined.Schedule, onClick = { dialogue = "heure" })
+                    }
                 }
             }
 
@@ -226,14 +234,9 @@ fun EcranReglages() {
                     TextButton(onClick = {
                         modifier { it.copy(rappelHeureFixe = etat.hour * 60 + etat.minute) }
                         Rappel.programmer(context); dialogue = null
-                    }) { Text("Heure fixe") }
+                    }) { Text("OK") }
                 },
-                dismissButton = {
-                    TextButton(onClick = {
-                        modifier { it.copy(rappelHeureFixe = null) }
-                        Rappel.programmer(context); dialogue = null
-                    }) { Text("Automatique") }
-                },
+                dismissButton = { TextButton(onClick = { dialogue = null }) { Text("Annuler") } },
             )
         }
     }
@@ -285,8 +288,13 @@ private fun ListeChoix(
         text = {
             Column {
                 options.forEachIndexed { i, o ->
-                    Row(Modifier.fillMaxWidth().clip(CircleShape).padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(choisi == i, { choisir(i); fermer() })
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .selectable(selected = choisi == i, role = Role.RadioButton) { choisir(i); fermer() }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(choisi == i, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
                         pastilles?.getOrNull(i)?.let { c ->
                             Box(Modifier.size(18.dp).clip(CircleShape).background(c))
                             Spacer(Modifier.size(10.dp))
