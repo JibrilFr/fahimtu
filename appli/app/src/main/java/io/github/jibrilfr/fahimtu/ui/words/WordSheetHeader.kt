@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +46,7 @@ import io.github.jibrilfr.fahimtu.ui.components.MasteryGauge
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.components.StatusChip
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
 
@@ -100,9 +100,9 @@ private fun categoryLine(word: Word, root: Root?, withCount: Boolean): String {
     val category = word.category.label.replaceFirstChar(Char::uppercase)
     val n = word.occurrences
     val line = when {
-        root != null && withCount -> pluralStringResource(R.plurals.words_sheet_category_root_count, n, n, category, root.letters)
+        root != null && withCount -> pluralText(R.plurals.words_sheet_category_root_count, n, n, category, root.letters)
         root != null -> stringResource(R.string.words_sheet_category_root, category, root.letters)
-        withCount -> pluralStringResource(R.plurals.words_sheet_category_count, n, n, category)
+        withCount -> pluralText(R.plurals.words_sheet_category_count, n, n, category)
         else -> category
     }
     return line.isolateArabic()

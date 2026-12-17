@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,6 +44,7 @@ import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.games.ChoiceButton
 import io.github.jibrilfr.fahimtu.ui.games.ChoiceState
 import io.github.jibrilfr.fahimtu.ui.games.GameFrame
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlin.random.Random
 
 /**
@@ -123,7 +123,7 @@ fun AlphabetLessonScreen(key: String, modifier: Modifier = Modifier) {
                 title = { Text(stringResource(R.string.alphabet_quit_title)) },
                 text = {
                     Text(
-                        pluralStringResource(
+                        pluralText(
                             R.plurals.alphabet_quit_text,
                             currentRound.answerCount,
                             currentRound.answerCount,

@@ -41,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +65,7 @@ import io.github.jibrilfr.fahimtu.ui.components.InlineSearchField
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.rememberFloatingSearchState
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -375,7 +375,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                             if (l.size >= WordSearch.MAX_RESULTS) {
                                 stringResource(R.string.words_search_first_results, l.size)
                             } else {
-                                pluralStringResource(R.plurals.words_search_count, l.size, l.size)
+                                pluralText(R.plurals.words_search_count, l.size, l.size)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -443,7 +443,7 @@ private fun KeptWordsBanner(count: Int, onShow: () -> Unit) {
         Icon(Icons.Rounded.Bookmark, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(
-            pluralStringResource(R.plurals.words_kept_banner, count, count),
+            pluralText(R.plurals.words_kept_banner, count, count),
             style = MaterialTheme.typography.bodyMedium,
             color = c.onPrimaryContainer,
             modifier = Modifier.weight(1f)

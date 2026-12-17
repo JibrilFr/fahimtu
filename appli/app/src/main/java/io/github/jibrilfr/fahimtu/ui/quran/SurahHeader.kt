@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -52,6 +51,7 @@ import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.RecitationState
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.pluralText
 
 /**
  * The large header of the open surah, first item of the reading list: actions (back, go to verse, translation),
@@ -110,7 +110,7 @@ internal fun SurahHeader(
             listOfNotNull(
                 meaning,
                 stringResource(R.string.quran_header_surah_number, number),
-                pluralStringResource(R.plurals.quran_verse_count, verseCount, verseCount)
+                pluralText(R.plurals.quran_verse_count, verseCount, verseCount)
             ).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             color = c.onSurfaceVariant,

@@ -46,7 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,6 +68,7 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.rememberFloatingSearchState
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -235,7 +235,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                 val bottom = if (i == surahs.lastIndex) 24.dp else 6.dp
                 val isCurrent = s.number == current
                 // TalkBack reads the tile in a single sentence: « Sourate 2, Al-Baqara, La Vache, 286 versets, tu comprends 12 % ».
-                val verseCount = pluralStringResource(R.plurals.quran_verse_count, s.verseCount, s.verseCount)
+                val verseCount = pluralText(R.plurals.quran_verse_count, s.verseCount, s.verseCount)
                 val lastReadLabel = stringResource(R.string.quran_list_last_read)
                 val description = listOfNotNull(
                     stringResource(R.string.cd_quran_tile_surah, s.number),

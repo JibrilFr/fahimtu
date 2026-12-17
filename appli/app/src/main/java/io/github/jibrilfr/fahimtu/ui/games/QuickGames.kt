@@ -51,7 +51,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +67,8 @@ import io.github.jibrilfr.fahimtu.ui.components.CardFront
 import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
+import io.github.jibrilfr.fahimtu.ui.pluralText
+import io.github.jibrilfr.fahimtu.ui.quantityText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.random.Random
 import kotlinx.coroutines.delay
@@ -285,7 +286,7 @@ fun PairsGame(
                         results.toList(),
                         Games.formatRecord(resources, GameType.PAIRS, tenths),
                         tenths,
-                        detail = resources.getQuantityString(R.plurals.games_pairs_detail, total, total),
+                        detail = resources.quantityText(R.plurals.games_pairs_detail, total, total),
                         recordSize = total
                     )
                 )
@@ -500,7 +501,7 @@ private fun RunningSprintGame(
             currentOnFinish(
                 GameResult(
                     results.toList(),
-                    resources.getQuantityString(R.plurals.games_points, score, score),
+                    resources.quantityText(R.plurals.games_points, score, score),
                     score,
                     detail = resources.getString(R.string.games_sprint_detail)
                 )
@@ -528,7 +529,7 @@ private fun RunningSprintGame(
         onQuit,
         modifier,
         trailing = results.count { it.correct }.let { points ->
-            pluralStringResource(R.plurals.games_sprint_trailing, points, remaining, points)
+            pluralText(R.plurals.games_sprint_trailing, points, remaining, points)
         }
     ) {
         // Reserved place: the line moves nothing when it appears.

@@ -18,6 +18,7 @@ import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
+import io.github.jibrilfr.fahimtu.ui.quantityText
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -108,7 +109,7 @@ class DownloadService : Service() {
 
             active.keys.any { it.startsWith("rec:") } -> {
                 val n = active.keys.count { it.startsWith("rec:") }
-                resources.getQuantityString(R.plurals.notif_download_surahs, n, n) to
+                resources.quantityText(R.plurals.notif_download_surahs, n, n) to
                     active.filterKeys { it.startsWith("rec:") }.values.minOf { it.progress }
             }
 

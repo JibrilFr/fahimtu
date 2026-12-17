@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,6 +37,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.MasteryGauge
 import io.github.jibrilfr.fahimtu.ui.components.StatusChip
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /** A word in a list (Words tab, attached words lesson): Arabic, pronunciation, meaning, status and mastery. */
@@ -50,7 +50,7 @@ fun WordRow(word: Word, card: ReviewCard, onClick: () -> Unit, modifier: Modifie
         else -> word.frenchPhonetic
     }
     // With TalkBack, the row reads as a single sentence: « qalb, cœur, 132 fois dans le Coran, en cours ».
-    val occurrences = pluralStringResource(R.plurals.words_occurrences, word.occurrences, word.occurrences)
+    val occurrences = pluralText(R.plurals.words_occurrences, word.occurrences, word.occurrences)
     val sentence = listOfNotNull(
         word.frenchPhonetic.takeIf { it.isNotBlank() },
         word.meaning,

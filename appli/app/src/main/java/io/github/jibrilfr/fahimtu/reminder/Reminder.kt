@@ -21,6 +21,7 @@ import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
 import io.github.jibrilfr.fahimtu.review.StudyDay
+import io.github.jibrilfr.fahimtu.ui.quantityText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -130,7 +131,7 @@ object Reminder {
         if (!notificationsAllowed(context)) return
         val due = app.progress.cards.value.values.count { it.isDue(today) }
         val text = if (due > 0) {
-            context.resources.getQuantityString(R.plurals.notif_reminder_text_due, due, due)
+            context.resources.quantityText(R.plurals.notif_reminder_text_due, due, due)
         } else {
             context.getString(R.string.notif_reminder_text_new)
         }

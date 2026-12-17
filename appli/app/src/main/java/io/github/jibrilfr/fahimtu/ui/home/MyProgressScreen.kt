@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,6 +48,7 @@ import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
 import io.github.jibrilfr.fahimtu.ui.words.TipIcon
@@ -97,7 +97,7 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                     val yourGoal = p == settings.goal
                     TileRow(
                         stringResource(if (yourGoal) R.string.home_progress_your_goal else R.string.home_progress_goal, p),
-                        subtitle = pluralStringResource(R.plurals.home_progress_goal_seen, seenInGoal, seenInGoal, total),
+                        subtitle = pluralText(R.plurals.home_progress_goal_seen, seenInGoal, seenInGoal, total),
                         highlighted = yourGoal,
                         below = {
                             LinearProgressIndicator(
@@ -236,7 +236,7 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                     }
                     Text(
                         if (streak >= 1) {
-                            pluralStringResource(R.plurals.home_progress_weeks_text_streak, streak, streak)
+                            pluralText(R.plurals.home_progress_weeks_text_streak, streak, streak)
                         } else {
                             stringResource(R.string.home_progress_weeks_text)
                         },
@@ -258,7 +258,7 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                         val w = ctx.database.word(id) ?: return@forEach
                         TileRow(
                             w.meaning,
-                            subtitle = pluralStringResource(R.plurals.home_progress_missed, n, n),
+                            subtitle = pluralText(R.plurals.home_progress_missed, n, n),
                             onClick = { ctx.nav.open(Screen.WordSheet(w.id)) }
                         ) {
                             ArabicText(w.arabic, size = 22f)

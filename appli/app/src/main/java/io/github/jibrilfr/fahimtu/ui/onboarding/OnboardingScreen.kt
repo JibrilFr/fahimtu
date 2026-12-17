@@ -48,7 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -67,6 +66,7 @@ import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.Downloads
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import java.util.Locale
 import kotlin.math.ceil
@@ -207,7 +207,7 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
                     stringResource(R.string.onboarding_pace_text),
                     options = listOf(5, 10, 15).map { r ->
                         ChoiceOption(
-                            pluralStringResource(R.plurals.onboarding_pace_option, r, r),
+                            pluralText(R.plurals.onboarding_pace_option, r, r),
                             stringResource(R.string.onboarding_pace_detail, durationLabel(tiers[goal ?: 80] ?: 0, r)),
                             pace == r,
                             recommended = r == 10
@@ -296,9 +296,9 @@ private fun formatThousands(n: Int): String = String.format(Locale.FRANCE, "%,d"
 private fun durationLabel(words: Int, pace: Int): String {
     val days = ceil(words / pace.toDouble()).toInt()
     return when {
-        days < 14 -> pluralStringResource(R.plurals.onboarding_duration_days, days, days)
-        days < 60 -> ceil(days / 7.0).toInt().let { pluralStringResource(R.plurals.onboarding_duration_weeks, it, it) }
-        else -> ceil(days / 30.0).toInt().let { pluralStringResource(R.plurals.onboarding_duration_months, it, it) }
+        days < 14 -> pluralText(R.plurals.onboarding_duration_days, days, days)
+        days < 60 -> ceil(days / 7.0).toInt().let { pluralText(R.plurals.onboarding_duration_weeks, it, it) }
+        else -> ceil(days / 30.0).toInt().let { pluralText(R.plurals.onboarding_duration_months, it, it) }
     }
 }
 
@@ -316,7 +316,7 @@ private fun WelcomeStep(wordsFor80: Int, onContinue: () -> Unit) {
             Text(stringResource(R.string.onboarding_app_meaning), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(40.dp))
             Text(
-                pluralStringResource(R.plurals.onboarding_welcome_words, wordsFor80, wordsFor80),
+                pluralText(R.plurals.onboarding_welcome_words, wordsFor80, wordsFor80),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center
             )

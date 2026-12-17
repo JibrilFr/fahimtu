@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -33,6 +32,7 @@ import io.github.jibrilfr.fahimtu.data.Palette
 import io.github.jibrilfr.fahimtu.data.Translation
 import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.ui.components.ChoiceSheet
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlin.math.roundToInt
 
 /** The dialogs and choice sheets the Settings pages can open. */
@@ -67,7 +67,7 @@ internal fun SettingsDialogs(
         SettingsDialog.PACE -> {
             var value by remember { mutableFloatStateOf(settings.pace.toFloat()) }
             val n = value.roundToInt()
-            val words = pluralStringResource(R.plurals.settings_pace_dialog_words, n, n)
+            val words = pluralText(R.plurals.settings_pace_dialog_words, n, n)
             AlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.settings_pace_dialog_title)) },

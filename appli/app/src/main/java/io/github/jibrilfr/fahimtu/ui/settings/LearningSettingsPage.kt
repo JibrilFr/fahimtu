@@ -17,7 +17,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -26,6 +25,7 @@ import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppSettings
 import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
+import io.github.jibrilfr.fahimtu.ui.pluralText
 
 /**
  * The "Mon apprentissage" page: what changes the learning (goal, pace, optional modules, Alphabet tab, reminder).
@@ -65,7 +65,7 @@ internal fun LearningSettingsPage(
         HighlightableSetting(SettingItem.PACE, blinking) { highlighted ->
             TileRow(
                 stringResource(R.string.settings_pace),
-                subtitle = pluralStringResource(R.plurals.settings_pace_summary, settings.pace, settings.pace),
+                subtitle = pluralText(R.plurals.settings_pace_summary, settings.pace, settings.pace),
                 icon = Icons.Rounded.Speed,
                 highlighted = highlighted,
                 below = {

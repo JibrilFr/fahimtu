@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -62,6 +61,7 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import java.io.IOException
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
@@ -380,7 +380,7 @@ private fun SettingsSectionList(
         }
         TileRow(
             stringResource(SettingsSection.LEARNING.titleRes),
-            subtitle = pluralStringResource(R.plurals.settings_summary_learning, settings.pace, settings.goal, settings.pace, reminder),
+            subtitle = pluralText(R.plurals.settings_summary_learning, settings.pace, settings.goal, settings.pace, reminder),
             icon = Icons.Rounded.School,
             onClick = { onOpenSection(SettingsSection.LEARNING) }
         )
