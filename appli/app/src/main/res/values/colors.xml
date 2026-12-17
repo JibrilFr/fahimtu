@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="fond_demarrage">#FFEDE4D2</color>
-    <color name="icone_fond">#FF14161F</color>
-    <color name="icone_or">#FFD9B26A</color>
+    <color name="icone_fond">#FF0F1117</color>
+    <color name="icone_or">#FFE2BE78</color>
 </resources>

@@ -2,6 +2,13 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Icône de l'appli
+
+Après plusieurs séries de maquettes (coufique, naskh, roqaa, le nom entier, la lettre seule), l'utilisateur a choisi **فهم** (« compréhension », même racine que Fahimtu) en **naskh**, police Amiri Bold, **or (#E2BE78) sur fond nuit (#0F1117)**, à une taille entre deux maquettes (76 px dans un carré de 132 px).
+- Le mot est transformé en tracé vectoriel par `pipeline/logo_icone.py` (HarfBuzz pour l'assemblage des lettres, fontTools pour les contours) : l'icône ne dépend d'aucune police dans l'appli.
+- Icône adaptative Android : fond, premier plan (`ic_launcher_premier_plan.xml`) et version monochrome pour les thèmes d'icônes (`ic_launcher_monochrome.xml`).
+- La police Amiri Bold (OFL) est téléchargée dans `sources/polices/`, hors de Git ; elle est citée dans `CREDITS.md`.
+
 ## 16/12/2026 (soir) — Finitions : dernières remarques et nouvelles demandes
 
 L'utilisateur a validé les choix n° 4 à 9 et demandé de corriger toutes les remarques restantes, plus quelques finitions (cahier des charges §16, « Décisions du 16/12/2026 au soir », PR #30). Quatre lots en parallèle puis deux vérifications sur l'émulateur :
