@@ -15,6 +15,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -412,15 +414,27 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     // La barre de lecture reste visible et utilisable au-dessus d'une fiche ; les écrans plein écran la cachent
     // (et elle attend qu'un écran qu'on ferme ait fini de s'effacer, au lieu d'apparaître net par-dessus).
     val lectureVisible = lecture != null && (dessus == null || dessus is Ecran.Fiche) && nav.sortants.isEmpty()
+    // Une sourate ouverte dans l'onglet Coran : sa place en bas est réservée à la pilule « Écouter » (ou à la barre
+    // de lecture). La pilule ne se montre que sans récitation et sans rien par-dessus (une fiche la cache).
+    val sourateALEcran = nav.onglet == Onglet.CORAN && contexte.sourateOuverte
+    val piluleVisible = sourateALEcran && lecture == null && dessus == null && nav.sortants.isEmpty()
+    var hauteurPilule by remember { mutableStateOf(48.dp) }
     val basBarre = navBas + 12.dp
-    // La barre de lecture garde toujours la même place, juste au-dessus de la barre des onglets.
+    // La barre de lecture (ou la pilule) garde toujours la même place, juste au-dessus de la barre des onglets.
     val basLecture = basBarre + hauteurBarre + 8.dp
-    val hautDesBarres = if (lecture != null) basLecture + hauteurLecture + 8.dp else basLecture
+    val hautDesBarres = when {
+        lecture != null -> basLecture + hauteurLecture + 8.dp
+        sourateALEcran -> basLecture + hauteurPilule + 8.dp
+        else -> basLecture
+    }
     // Zone protégée autour de la barre des onglets : sous la barre jusqu'au bas de l'écran, et une marge d'une
     // demi-barre au-dessus, sur toute la largeur. Un toucher là ne va jamais au contenu de derrière.
-    val hautZoneProtegee = basBarre + hauteurBarre * 1.5f
+    val hautZoneOnglets = basBarre + hauteurBarre * 1.5f
+    // Avec la pilule « Écouter », la zone monte jusqu'un peu au-dessus d'elle : viser la pilule n'ouvre pas un mot.
+    val hautZoneProtegee = if (piluleVisible) maxOf(hautZoneOnglets, basLecture + hauteurPilule + 8.dp) else hautZoneOnglets
     // Les listes laissent cette place en bas pour ne pas finir sous les barres (ni dans la zone protégée).
-    val margeBas = maxOf(hautDesBarres + 16.dp, hautZoneProtegee + 8.dp)
+    // (Calculée sans la pilule : sa place est déjà dans hautDesBarres, et la marge ne bouge pas quand elle se cache.)
+    val margeBas = maxOf(hautDesBarres + 16.dp, hautZoneOnglets + 8.dp)
     // Les messages se posent juste au-dessus des barres visibles, jamais dessus.
     val basMessage = when {
         dessus == null -> hautDesBarres
@@ -494,13 +508,32 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             EcransOuverts(nav, haze)
 
             // Récitation en cours : la petite barre de lecture, au-dessus des onglets… et au-dessus d'une fiche ouverte.
-            if (lectureVisible) {
-                io.github.jibrilfr.fahimtu.ui.coran.BarreLecture(
-                    if (dessus == null) haze else null,
-                    Modifier.align(Alignment.BottomCenter)
-                        .padding(bottom = basLecture, start = 16.dp, end = 16.dp)
-                        .onSizeChanged { hauteurLecture = with(densite) { it.height.toDp() } },
-                )
+            // Sourate ouverte sans récitation : la pilule « Écouter » à la même place ; la barre la remplace en douceur.
+            val basDeLecture = when {
+                lectureVisible -> BasDeLecture.BARRE
+                piluleVisible -> BasDeLecture.PILULE
+                else -> BasDeLecture.RIEN
+            }
+            AnimatedContent(
+                targetState = basDeLecture,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = basLecture, start = 16.dp, end = 16.dp),
+                contentAlignment = Alignment.BottomCenter,
+                transitionSpec = {
+                    (fadeIn(tween(220, delayMillis = 60)) + scaleIn(tween(220, delayMillis = 60), initialScale = 0.92f))
+                        .togetherWith(fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.92f))
+                },
+                label = "basDeLecture",
+            ) { quoi ->
+                when (quoi) {
+                    BasDeLecture.BARRE -> io.github.jibrilfr.fahimtu.ui.coran.BarreLecture(
+                        if (dessus == null) haze else null,
+                        Modifier.onSizeChanged { hauteurLecture = with(densite) { it.height.toDp() } },
+                    )
+                    BasDeLecture.PILULE -> io.github.jibrilfr.fahimtu.ui.coran.PiluleEcoute(
+                        haze, Modifier.onSizeChanged { hauteurPilule = with(densite) { it.height.toDp() } },
+                    )
+                    BasDeLecture.RIEN -> Unit
+                }
             }
 
             // Les messages passent devant tout, fiche comprise.
@@ -513,6 +546,9 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
         }
     }
 }
+
+/** Ce qui occupe la place au-dessus de la barre des onglets : la barre de lecture, la pilule « Écouter », ou rien. */
+private enum class BasDeLecture { RIEN, PILULE, BARRE }
 
 /**
  * Changement d'onglet : vers un onglet à droite, l'écran actuel glisse un peu vers la gauche en s'effaçant, puis le

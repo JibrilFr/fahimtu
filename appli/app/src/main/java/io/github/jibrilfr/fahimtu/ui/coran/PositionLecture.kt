@@ -7,9 +7,10 @@ import androidx.compose.runtime.setValue
 import io.github.jibrilfr.fahimtu.donnees.Reference
 
 /**
- * La vraie position de lecture du Coran, celle que propose « Reprendre » (audit, liste des sourates) :
- * elle ne change qu'après avoir **lu un peu** (fait défiler la sourate ou écouté sa récitation).
- * Ouvrir une sourate par erreur ne l'efface donc plus. Null tant qu'on n'a rien lu.
+ * La vraie position de lecture du Coran, celle que propose « Reprendre » (liste des sourates) : une seule position,
+ * lecture ou écoute, la plus récente l'emporte. En lecture, un verset compte quand il reste affiché quelques
+ * secondes (voir `EcranCoran`) ; en écoute, elle suit le verset récité (voir `ecouterCoran`).
+ * Ouvrir une sourate par erreur ne l'efface donc pas. Null tant qu'on n'a rien lu.
  *
  * Gardée à part de la position d'affichage (`Contexte.positionCoran`), qui suit la sourate ouverte.
  */
