@@ -104,7 +104,8 @@ object Integrite {
  * aussi aux lancements suivants, jusqu'à la mise à jour ou jusqu'à ce que l'utilisateur la ferme.
  * « Télécharger » récupère l'APK dans le cache de l'appli, vérifie sa taille et son empreinte, puis ouvre
  * l'installeur d'Android. Le fichier reste là tant que la version n'est pas installée : « Installer » le relance.
- * La version de test (« -dev ») ne vérifie rien toute seule : elle n'est jamais publiée.
+ * La version de test (« -dev ») ne cherche jamais les mises à jour de l'appli officielle, ni toute seule ni à la
+ * demande, et ne télécharge rien : elle n'est jamais publiée et se met à jour à la main.
  */
 class MisesAJour(private val context: Context, private val reglages: DepotReglages) {
     private val prefs: SharedPreferences = context.getSharedPreferences("mises_a_jour", Context.MODE_PRIVATE)
@@ -151,6 +152,8 @@ class MisesAJour(private val context: Context, private val reglages: DepotReglag
 
     /** Demande à GitHub la dernière version. Ne lève jamais d'erreur : une panne donne [ResultatVerification.SansConnexion] ou [ResultatVerification.Indisponible]. */
     suspend fun verifier(): ResultatVerification = withContext(Dispatchers.IO) {
+        // La version de test ne demande rien à GitHub.
+        if (versionDeTest) return@withContext ResultatVerification.Indisponible
         val resultat = try {
             val json = lireJson(ADRESSE)
             if (json == null) ResultatVerification.Indisponible else lireRelease(json)
@@ -204,6 +207,8 @@ class MisesAJour(private val context: Context, private val reglages: DepotReglag
      * l'écran change : le travail appartient à l'appli, pas à l'écran.
      */
     fun telecharger(n: NouvelleVersion): Job {
+        // La version de test ne télécharge jamais l'appli officielle.
+        if (versionDeTest) return Job().apply { complete() }
         val etat = _telechargement.value
         tache?.let { if (it.isActive && etat is EtatTelechargement.EnCours && etat.version == n.version) return it }
         tache?.cancel()
