@@ -420,8 +420,8 @@ Exercices courts réutilisant le moteur des jeux : entendre et choisir la lettre
 - **Leçons** : la progression (« 12 / 28 lettres »), puis les 3 étapes. Chaque famille de lettres est une tuile (faite, en cours, à venir). La toucher ouvre sa leçon : le son de chaque lettre, ses formes, puis les exercices.
 - **Toutes les lettres** (ajouté le 15/12/2026) : un **tableau des 28 lettres**, accessible à tout moment, même avant les leçons.
   - **Grille de cases** dans l'ordre alphabétique traditionnel, puisque c'est un tableau de référence. Chaque case contient la lettre en grand et son nom en dessous (alif, bâ', tâ'…).
-  - **Toucher une case joue le son** de la lettre, prononcée avec « a » (ba, ta…).
-  - Un petit sélecteur **« a · i · ou »** au-dessus de la grille fait entendre la lettre avec les autres voyelles (bi, bou). Ce sont les 84 sons du pack Alphabet (28 lettres × 3 voyelles).
+  - Un sélecteur **« Nom · a · i · ou »** au-dessus de la grille (décidé le 17/12/2026). **« Nom »**, en premier et choisi par défaut : toucher une case fait entendre le **nom de la lettre** (« alif », « bâ' »…), pack Noms des lettres. **a · i · ou** : la lettre avec chaque voyelle (ba, bi, bou), les 84 sons du pack Alphabet (28 lettres × 3 voyelles).
+  - Dans les leçons, le nom de chaque lettre se fait entendre aussi (le nom ou son rond son).
   - La case touchée s'allume pendant le son.
 
 **À la fin** (décidé le 15/12/2026) : « Bravo, tu sais lire ! » avec un bouton **« Masquer l'onglet »**. L'onglet ne disparaît pas tout seul, et on peut le remettre dans les Réglages pour réviser.
@@ -648,6 +648,7 @@ Dans `donnees/sens/`, chaque mot a deux notes : `note`, une **astuce pour l'util
 | **Audio des mots** | **Découpé** dans la récitation des versets grâce au minutage | Celle de la récitation utilisée | **Retenu** |
 | Audio mot à mot de quran.com | Appartiendrait au Centre de Tafsir saoudien (licence obligatoire) | — | **Écarté** |
 | **Alphabet : base** | Dataset [Pelafalan Huruf Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah) (Hugging Face) : **84 sons** (28 lettres × fatha/kasra/damma), enregistrés par des élèves d'une école de mémorisation du Coran (Pondok Tahfidz Yanbu'ul Qur'an, Indonésie) | **AFL-3.0** (licence libre). L'auteur écrit en indonésien « utilisez-le si besoin ». Déjà utilisé par l'appli open source Kebun Huruf. | **Retenu** |
+| **Alphabet : noms des lettres** (décidé le 17/12/2026, l'utilisateur a choisi cette voix à l'écoute) | Enregistrement [« Arabic alphabet »](https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg) de Wikimedia Commons, voix d'Ibraheem alex (Wikipédia en arabe) : les 28 noms à la suite, découpés en un fichier par lettre | **GFDL** 1.2 ou ultérieure : pack séparé (« Noms des lettres », Release `noms-v1`) pour garder cette licence à part ; crédits et texte de la licence dans le zip | **Retenu** |
 | **Alphabet : compléments** | [Mu'alim al-Qur'an](https://mualim-alquran.com/en/about-us) : site gratuit basé sur la Qaida Nourania, prévu aussi pour les francophones | « Copyright, all rights reserved » en bas de leur site (vérifié le 16/12/2026). Une appli open source utilise déjà leurs MP3. | **En attente de leur accord** (voyelles longues, soukoun, shadda, tanwin…) : message prêt dans `docs/messages/mualim-alquran.md`. Rien n'est utilisé avant leur réponse. |
 | Synthèse vocale du téléphone | — | — | **Secours seulement** : elle prononce mal les syllabes isolées (بَ) et les lettres ع, ح, ق |
 

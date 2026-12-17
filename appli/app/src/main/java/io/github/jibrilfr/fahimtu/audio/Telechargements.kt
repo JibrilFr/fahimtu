@@ -72,8 +72,8 @@ private class FichierAbime : Exception()
 private class ErreurServeur(val code: Int) : Exception()
 
 /**
- * Téléchargements : les packs Alphabet et Mots (dépôt `JibrilFr/fahimtu-audio`), et la récitation complète
- * sourate par sourate, directement depuis EveryAyah. Tout reste sur le téléphone.
+ * Téléchargements : les packs Alphabet (avec celui des noms des lettres) et Mots (dépôt `JibrilFr/fahimtu-audio`),
+ * et la récitation complète sourate par sourate, directement depuis EveryAyah. Tout reste sur le téléphone.
  *
  * Règles (audit du 16/12/2026) :
  * - chaque fichier arrive d'abord dans un fichier temporaire (`.part`), sa taille est vérifiée (et son empreinte
@@ -161,6 +161,8 @@ class Telechargements(private val context: Context) {
     /** « Télécharger quand même » : ce téléchargement peut passer par les données mobiles, cette fois seulement. */
     fun autoriserMobile(cle: String) {
         mobileAutorise += cle
+        // Les noms des lettres arrivent avec l'Alphabet : ils suivent le même choix.
+        if (cle == ALPHABET) mobileAutorise += NOMS
         relance.update { it + 1 }
     }
 
@@ -249,7 +251,13 @@ class Telechargements(private val context: Context) {
 
     // ------------------------------------------------------------------ packs
 
+    /** Le pack des noms, s'il manque ou s'il a une mise à jour : il se télécharge avec le pack Alphabet. */
+    fun nomsAPrendre(): Pack? = catalogue.value.firstOrNull { it.id == NOMS }
+        ?.takeIf { p -> versionInstallee(NOMS)?.let { it < p.version } ?: true }
+
     fun telechargerPack(pack: Pack) {
+        // Le pack Alphabet entraîne le petit pack des noms des lettres (licence à part, d'où deux packs).
+        if (pack.id == ALPHABET) nomsAPrendre()?.let { telechargerPack(it) }
         lancer(pack.id) {
             val zip = File(context.cacheDir, "${pack.id}.zip")
             try {
@@ -567,6 +575,10 @@ class Telechargements(private val context: Context) {
 
     companion object {
         private const val DEPOT = "https://github.com/JibrilFr/fahimtu-audio"
+
+        /** Les packs de l'onglet Alphabet : les syllabes (a, i, ou) et les noms des lettres. */
+        const val ALPHABET = "alphabet"
+        const val NOMS = "noms"
         private const val INDEX = "https://raw.githubusercontent.com/JibrilFr/fahimtu-audio/main/packs.json"
 
         /** Marge gardée libre sur le téléphone après un téléchargement. */
@@ -576,6 +588,9 @@ class Telechargements(private val context: Context) {
         val CATALOGUE_PAR_DEFAUT = listOf(
             Pack("alphabet", "Alphabet", "Les 28 lettres, avec a, i, ou", 1, "$DEPOT/releases/download/alphabet-v1/pack-alphabet-v1.zip", 494_145,
                 "dfbd0ad7ab738565bfd3c3d40a13ba325e97b4f21ce84e8eb0accbad136d1826"),
+            // Voix d'Ibraheem alex (Wikipédia en arabe, Wikimedia Commons), licence GFDL : voir CREDITS.md.
+            Pack("noms", "Noms des lettres", "Le nom de chaque lettre : alif, bâ', tâ'…", 1, "$DEPOT/releases/download/noms-v1/pack-noms-v1.zip",
+                240_931, "2969894c1e0f92161d1caa6f33196e5f1ee5ad7f790203dfa641373579ee2041"),
             Pack("mots", "Mots", "Un extrait récité par mot (Alafasy)", 1, "$DEPOT/releases/download/mots-v1/pack-mots-v1.zip", 25_756_852,
                 "19080904d1198e21fa076b4a96add52b3f047a6c41a2981649091d7a9e0b5ac4"),
         )

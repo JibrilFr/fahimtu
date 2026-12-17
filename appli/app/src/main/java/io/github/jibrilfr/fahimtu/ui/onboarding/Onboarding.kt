@@ -189,9 +189,9 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                 )
 
                 else -> {
-                    // Le pack Alphabet seulement pour ceux qui apprennent à lire ; la taille vient du catalogue.
+                    // Les packs Alphabet et Noms des lettres seulement pour ceux qui apprennent à lire ; la taille vient du catalogue.
                     val packs = remember(alphabetConnu) {
-                        app.telechargements.catalogue.value.filter { it.id != "alphabet" || alphabetConnu != true }
+                        app.telechargements.catalogue.value.filter { (it.id != "alphabet" && it.id != "noms") || alphabetConnu != true }
                     }
                     val taille = Telechargements.formaterTaille(packs.sumOf { it.taille })
                     val attendreWifi = remember { app.reglages.valeur.wifiSeulement && !app.telechargements.wifi() }

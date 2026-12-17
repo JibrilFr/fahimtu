@@ -29,6 +29,7 @@ import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 
 private const val DEPOT = "https://github.com/JibrilFr/fahimtu"
 private const val DEPOT_AUDIO = "https://github.com/JibrilFr/fahimtu-audio"
+private const val COMMONS_NOMS = "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg"
 
 /**
  * Résumé en français des licences dont le texte brut est long ou en anglais. Le texte complet reste
@@ -123,8 +124,17 @@ fun EcranAPropos() {
                         "Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l’école " +
                             "Pondok Tahfidz Yanbu’ul Qur’an (Indonésie), licence AFL-3.0.",
                     )
-                    TextButton(onClick = { ouvrir(context, DEPOT_AUDIO) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
-                        Text("Les packs de sons sur GitHub")
+                }
+                Tuile {
+                    Credit(
+                        "Noms des lettres",
+                        "Voix d’Ibraheem alex (Wikipédia en arabe), enregistrement « Arabic alphabet » de Wikimedia Commons, " +
+                            "licence GNU Free Documentation License (GFDL) 1.2 ou ultérieure. Découpé en un fichier par lettre " +
+                            "et mis au même volume ; le texte de la licence est dans le pack.",
+                    )
+                    Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
+                        TextButton(onClick = { ouvrir(context, COMMONS_NOMS) }) { Text("L’enregistrement sur Wikimedia Commons") }
+                        TextButton(onClick = { ouvrir(context, DEPOT_AUDIO) }) { Text("Les packs de sons sur GitHub") }
                     }
                 }
             }
