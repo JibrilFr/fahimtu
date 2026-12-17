@@ -243,7 +243,7 @@ class Telechargements(private val context: Context) {
             detail.contains("ENOSPC") || detail.contains("No space", ignoreCase = true) -> "Plus assez de place sur ton téléphone."
             e is ErreurServeur -> "Le serveur ne répond pas. Réessaie plus tard."
             e is IOException -> "Pas de connexion. Réessaie plus tard."
-            else -> "Le téléchargement n'a pas marché. Réessaie."
+            else -> "Le téléchargement n’a pas marché. Réessaie."
         }
     }
 
@@ -385,7 +385,7 @@ class Telechargements(private val context: Context) {
                             resultat || enfant.isCancelled
                         }
                         if (!ok) {
-                            erreur = etats.value[cle]?.erreur ?: "Le téléchargement n'a pas marché. Réessaie."
+                            erreur = etats.value[cle]?.erreur ?: "Le téléchargement n’a pas marché. Réessaie."
                             break
                         }
                     }

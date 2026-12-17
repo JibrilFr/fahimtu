@@ -129,8 +129,8 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                 // Une réponse = un appui, qui passe à l'étape suivante. Rien n'est coché d'avance.
                 1 -> Question(
                     e, derniere,
-                    "Tu connais déjà l'alphabet arabe ?",
-                    "Non : un onglet Alphabet apparaît pour l'apprendre. Modifiable à tout moment.",
+                    "Tu connais déjà l’alphabet arabe ?",
+                    "Non : un onglet Alphabet apparaît pour l’apprendre. Modifiable à tout moment.",
                     options = listOf(
                         Option("Oui, je sais le lire", null, alphabetConnu == true) { alphabetConnu = true; etape = 2 },
                         Option("Non, pas encore", null, alphabetConnu == false) { alphabetConnu = false; etape = 2 },
@@ -140,17 +140,17 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                 2 -> Question(
                     e, derniere,
                     "Afficher la phonétique ?",
-                    "La phonétique, c'est l'arabe écrit avec nos lettres : كِتَاب se lit « kitâb ». Elle s'affiche avec la réponse, jamais quand tu dois deviner.",
+                    "La phonétique, c’est l’arabe écrit avec nos lettres : كِتَاب se lit « kitâb ». Elle s’affiche avec la réponse, jamais quand tu dois deviner.",
                     options = listOf(
                         Option("Oui", "Ex. : kitâb", phonetique == true, recommande = alphabetConnu == false) { phonetique = true; etape = 3 },
-                        Option("Non", "L'arabe seul", phonetique == false) { phonetique = false; etape = 3 },
+                        Option("Non", "L’arabe seul", phonetique == false) { phonetique = false; etape = 3 },
                     ),
                 )
 
                 3 -> Question(
                     e, derniere,
                     "Ton objectif",
-                    "Les mots les plus fréquents d'abord : les premiers rapportent le plus.",
+                    "Les mots les plus fréquents d’abord : les premiers rapportent le plus.",
                     options = listOf(80, 90, 95).map { p ->
                         val mots = paliers[p] ?: 0
                         Option(
@@ -164,7 +164,7 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                 4 -> Question(
                     e, derniere,
                     "Ton rythme",
-                    "Nouveaux mots par jour. C'est un objectif, pas une limite.",
+                    "Nouveaux mots par jour. C’est un objectif, pas une limite.",
                     options = listOf(5, 10, 15).map { r ->
                         Option("$r mots par jour", "Objectif atteint en ${duree(paliers[objectif ?: 80] ?: 0, r)}", rythme == r,
                             recommande = r == 10) { rythme = r; etape = 5 }
@@ -197,13 +197,13 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
                     Question(
                         e, derniere,
                         "Télécharger les sons pour le hors ligne ?",
-                        (if (packs.any { it.id == "alphabet" }) "Les lettres de l'alphabet et les mots récités" else "Les mots récités") +
+                        (if (packs.any { it.id == "alphabet" }) "Les lettres de l’alphabet et les mots récités" else "Les mots récités") +
                             ", environ $taille. Sinon : Réglages → Sons hors ligne, quand tu veux.",
                         options = listOf(
                             Option(
                                 "Oui, télécharger",
                                 // « Wi-Fi uniquement » est actif par défaut : sans Wi-Fi, on attend au lieu d'utiliser le forfait.
-                                if (attendreWifi) "Pas de Wi-Fi pour l'instant : ça commencera tout seul dès que tu seras en Wi-Fi"
+                                if (attendreWifi) "Pas de Wi-Fi pour l’instant : ça commencera tout seul dès que tu seras en Wi-Fi"
                                 else "En arrière-plan, pendant que tu commences",
                                 false, recommande = true,
                             ) {
@@ -242,7 +242,7 @@ private fun Bienvenue(mots80: Int, continuer: () -> Unit) {
         ) {
             TexteArabe("فَهِمْتُ", taille = 64f, couleur = MaterialTheme.colorScheme.primary)
             Text("Fahimtu", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Text("« j'ai compris »", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("« j’ai compris »", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(40.dp))
             Text(
                 "$mots80 mots suffisent pour comprendre 80 % des mots du Coran",
