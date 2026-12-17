@@ -1,0 +1,3 @@
+# Outils de développement Python (pas nécessaires pour lancer le pipeline). Voir docs/qualite.md.
+#   python -m pip install -r requirements-dev.txt
+ruff==0.17.8

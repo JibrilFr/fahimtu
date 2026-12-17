@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jlleitschuh.gradle.ktlint")
 }
 
 /**
@@ -80,6 +81,24 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Android Lint (./gradlew lintDebug) : les avertissements déjà présents sont mis de côté dans
+    // lint-baseline.xml ; seuls les nouveaux problèmes font échouer la vérification (docs/qualite.md).
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = false
+        // Les nouvelles versions des bibliothèques sont proposées par Dependabot (.github/dependabot.yml).
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
+}
+
+// ktlint : règles dans .editorconfig (racine du dépôt). Le code pas encore reformaté est mis de côté
+// dans ktlint-baseline.xml (à supprimer une fois tout le code reformaté, voir docs/qualite.md).
+ktlint {
+    version.set("2.0.0")
+    baseline.set(file("ktlint-baseline.xml"))
 }
 
 androidComponents {
@@ -107,5 +126,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+
+    // Règles ktlint propres à Jetpack Compose.
+    ktlintRuleset("io.nlopez.compose.rules:ktlint:0.7.0")
 }
 
