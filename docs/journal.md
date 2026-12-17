@@ -2,6 +2,13 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Fiche d'un mot réorganisée, police Kitab, petites finitions
+
+- **Fiche d'un mot** (demande de l'utilisateur, inspirée de Muslimine) : en haut, une petite ligne « Al-Baqara · 2:2 · mot 2 » avec deux boutons ronds (signaler, écouter) ; le mot dans une carte grise, ses morceaux colorés dans le mot même (le mot est dessiné d'un seul bloc puis repeint par bandes, pour que les voyelles ne se détachent jamais), la phonétique, le sens dans le verset et le sens de base ; les morceaux en tuiles ; la carte « Forme de base » ; une barre fixe en bas (Garder, mot précédent, Mot suivant) ; puis une séparation « Détails » (comprendre le mot, sens selon le contexte, formes, racine, famille, versets, note).
+- **Police arabe** : Kitab (OFL, Quran Academy et Khaled Hosny, faite pour le texte de Tanzil) remplace Amiri Quran : voyelles collées aux lettres, plus lisible en petit. Les polices des grandes applis (KFGQPC, QPC, Me Quran) ne sont pas redistribuables. Kitab est agrandie de 10 % pour garder la même taille de lettre.
+- **Petites finitions** : le tri « vus récemment » tient compte de « Je le connais déjà » (nouvelle colonne `connu_le`, migration douce de la base de progression) ; apostrophes typographiques dans la base (reconstruite) et l'interface ; bouton son toujours dans un rond (composant `RondSon`, deux tailles).
+- Contrôle rapide sur l'émulateur de la nouvelle fiche depuis le Coran. Nouvelle version installée sur le téléphone.
+
 ## 17/12/2026 — Icône de l'appli
 
 Après plusieurs séries de maquettes (coufique, naskh, roqaa, le nom entier, la lettre seule), l'utilisateur a choisi **فهم** (« compréhension », même racine que Fahimtu) en **naskh**, police Amiri Bold, **or (#E2BE78) sur fond nuit (#0F1117)**, à une taille entre deux maquettes (76 px dans un carré de 132 px).
