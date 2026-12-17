@@ -2,6 +2,11 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Mises à jour dans l'appli, version 0.3.0
+
+- **Vérification des mises à jour** (PR #53) : une fois par jour, au lancement, l'appli demande à l'API de GitHub la dernière Release (rien d'autre n'est envoyé) ; si elle est plus récente, une carte sur l'Accueil propose de la télécharger. L'APK est téléchargé dans le cache de l'appli, vérifié (taille, empreinte sha256 donnée par GitHub), puis l'installeur d'Android s'ouvre ; si on annule, « Installer » le relance sans retélécharger. Dans À propos : la version, l'interrupteur « Vérifier les mises à jour » (activé par défaut) et « Vérifier maintenant ». Rien d'automatique dans la version de test. Nouvelle permission `REQUEST_INSTALL_PACKAGES`.
+- **Version 0.3.0** (versionCode 3) publiée : la première qui sait se mettre à jour toute seule. La 0.2.0 et la 0.1.0 doivent encore être mises à jour à la main vers la 0.3.0.
+
 ## 17/12/2026 — Sélecteur de l'onglet Mots, version 0.2.0
 
 - **Sélecteur de l'onglet Mots** : « Tous les mots » devient « Tous » ; les trois choix gardent la même hauteur quand un libellé passe à la ligne ; toucher un choix affiche une infobulle qui explique ce qu'il montre (elle reste jusqu'au prochain toucher ou défilement). Nouveau composant `ui/composants/InfoBulle.kt`.
