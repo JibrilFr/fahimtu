@@ -64,6 +64,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.ReviewCard
@@ -86,26 +87,26 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun GameScreen(game: GameType, source: String, count: Int, modifier: Modifier = Modifier) {
+fun GameScreen(
+    game: GameType,
+    source: String,
+    count: Int,
+    modifier: Modifier = Modifier,
+    viewModel: GameViewModel = viewModel(factory = GameViewModel.factory(LocalAppContext.current.app, game, source, count))
+) {
     val ctx = LocalAppContext.current
-    val context = LocalContext.current
-    var gameNumber by remember { mutableIntStateOf(0) }
-    var result by remember { mutableStateOf<GameResult?>(null) }
-    var newRecord by remember { mutableStateOf<NewRecord?>(null) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmQuit by remember { mutableStateOf(false) }
-    // The cards before the game: to know which missed words will really come back sooner in the review.
-    val cardsBefore = remember(gameNumber) { ctx.progress.cards.value }
-    val answers = remember(gameNumber) { mutableStateListOf<WordResult>() }
 
     // Quit: if answers have already been given, we ask first.
     val onQuit: () -> Unit = {
-        if (answers.isNotEmpty()) {
+        if (state.answered) {
             confirmQuit = true
         } else {
             ctx.nav.close()
         }
     }
-    BackHandler(enabled = result == null && ctx.nav.stack.lastOrNull() is Screen.Game) { onQuit() }
+    BackHandler(enabled = state.result == null && ctx.nav.stack.lastOrNull() is Screen.Game) { onQuit() }
     if (confirmQuit) {
         AlertDialog(
             onDismissRequest = { confirmQuit = false },
@@ -121,42 +122,23 @@ fun GameScreen(game: GameType, source: String, count: Int, modifier: Modifier = 
         )
     }
 
-    val r = result
+    val r = state.result
     if (r != null) {
-        GameEnd(game, r, newRecord, cardsBefore, modifier = modifier, onReplay = {
-            result = null
-            newRecord = null
-            gameNumber++
-        }, onQuit = { ctx.nav.close() })
+        GameEnd(
+            game,
+            r,
+            state.newRecord,
+            state.cardsBefore,
+            modifier = modifier,
+            onReplay = viewModel::replay,
+            onQuit = { ctx.nav.close() }
+        )
         return
     }
     // Each game draws its words at random (different seed on each « Rejouer »). The words and the questions
-    // are prepared off the main thread, during a short loading: no stutter at the start of the game.
-    val random = remember(gameNumber) { Random(System.nanoTime()) }
-    val preparation by produceState<GamePreparation?>(null, gameNumber) {
-        value = null
-        value = withContext(Dispatchers.Default) {
-            val words = WordSource.draw(source, WordSource.words(source, ctx.database, cardsBefore), random)
-            val questions = when (game) {
-                GameType.QUIZ -> quizQuestions(ctx.database, words.take(count), random)
-
-                GameType.CONTEXT -> contextQuestions(ctx.database, words.take(count), random)
-
-                GameType.ROOTS -> rootQuestions(ctx.database, words, count, random)
-
-                GameType.LISTENING ->
-                    listeningQuestions(ctx.database, words.filter { ctx.player.wordFile(it.id).exists() }.take(count), random)
-
-                GameType.PLURALS -> pluralQuestions(ctx.database, words, count, random)
-
-                GameType.VERB_FORMS -> verbFormQuestions(ctx.database, words, count, random)
-
-                GameType.CARDS, GameType.PAIRS, GameType.SPRINT -> emptyList()
-            }
-            GamePreparation(gameNumber, words, questions)
-        }
-    }
-    val p = preparation?.takeIf { it.gameNumber == gameNumber }
+    // are prepared off the main thread (ViewModel), during a short loading: no stutter at the start of the game.
+    val gameNumber = state.gameNumber
+    val p = state.preparation?.takeIf { it.gameNumber == gameNumber }
     if (p == null) {
         // The time to draw the words and the questions (an instant): the game frame, and an indicator only if
         // it lasts (no flicker when it is immediate).
@@ -172,13 +154,10 @@ fun GameScreen(game: GameType, source: String, count: Int, modifier: Modifier = 
     }
     val words = p.words
     val onAnswer: (WordResult) -> Unit = { answer ->
-        answers.add(answer)
+        viewModel.onAnswer()
         Games.applyResults(ctx, listOf(answer))
     }
-    val onFinish: (GameResult) -> Unit = { end ->
-        newRecord = end.recordValue?.let { Games.submitRecord(context, game, it, end.recordSize) }
-        result = end
-    }
+    val onFinish: (GameResult) -> Unit = viewModel::finish
     when (game) {
         GameType.CARDS -> CardsGame(words.take(count), onAnswer, onFinish, onQuit, modifier)
 
@@ -188,12 +167,9 @@ fun GameScreen(game: GameType, source: String, count: Int, modifier: Modifier = 
 
         GameType.PAIRS -> PairsGame(words, count, confirmQuit, onAnswer, onFinish, onQuit, modifier)
 
-        GameType.SPRINT -> SprintGame(words, random, confirmQuit, onAnswer, onFinish, onQuit, modifier)
+        GameType.SPRINT -> SprintGame(words, p.random, confirmQuit, onAnswer, onFinish, onQuit, modifier)
     }
 }
-
-/** The words and the questions of a game, prepared off the main thread. */
-private class GamePreparation(val gameNumber: Int, val words: List<Word>, val questions: List<GameQuestion>)
 
 /**
  * A stopwatch in milliseconds that only runs while the app is in the foreground and the game is not

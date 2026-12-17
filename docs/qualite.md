@@ -5,7 +5,7 @@ Ces outils vérifient le code automatiquement. Ils tournent sur GitHub à chaque
 
 | Outil | Pour quoi | Réglages |
 |---|---|---|
-| Tests unitaires (JUnit) | La logique de l'appli donne les bons résultats | `appli/app/src/test/` |
+| Tests unitaires (JUnit) | La logique de l'appli donne les bons résultats (ViewModels compris : voir `docs/architecture.md`) | `appli/app/src/test/` |
 | Tests d'interface (Compose) | Les parcours importants marchent dans la vraie appli, sur un émulateur | `appli/app/src/androidTest/` |
 | Android Lint | Erreurs propres à Android (ressources, compatibilité, Compose…) | `lint { … }` dans `appli/app/build.gradle.kts` |
 | ktlint (+ règles Compose) | Mise en forme du Kotlin, bonnes pratiques Compose | `.editorconfig` à la racine |

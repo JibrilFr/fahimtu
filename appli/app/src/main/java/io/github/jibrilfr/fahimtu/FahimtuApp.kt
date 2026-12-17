@@ -27,6 +27,12 @@ class FahimtuApp : Application() {
     /** The word database, null until it is ready (copy on first launch: a few seconds). */
     val database: StateFlow<WordDatabase?> = mutableDatabase.asStateFlow()
 
+    /**
+     * The word database, for the ViewModels of the screens: they are only created once it is ready (the main shell
+     * only shows up then).
+     */
+    val readyDatabase: WordDatabase get() = checkNotNull(mutableDatabase.value) { "Word database not ready" }
+
     private val mutableDatabaseError = MutableStateFlow(false)
 
     /** True if preparing the words failed (full storage, for example): the app offers to try again. */
