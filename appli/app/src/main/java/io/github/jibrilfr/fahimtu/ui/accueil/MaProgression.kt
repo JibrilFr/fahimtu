@@ -12,6 +12,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce
+import io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS
+import io.github.jibrilfr.fahimtu.ui.mots.NOM_ASTUCE
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Upcoming
@@ -121,6 +128,26 @@ fun EcranMaProgression() {
                 }) {
                     Text("${cartes.values.count(Carte::garde)}", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            // ---------------------------------------------------------------- l'astuce de départ, une fois faite
+            // Une ligne discrète pour la revoir (tant qu'elle n'est pas faite, elle est sur l'Accueil).
+            val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
+            if (LECON_PETITS_MOTS in lecons) {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp))
+                        .clickable(onClickLabel = "Revoir l’astuce") { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(IconeAstuce, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text("Astuce de départ : ${NOM_ASTUCE.lowercase()}", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Rounded.Check, "faite", tint = LocalCouleurs.current.succes, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("Revoir", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
             // ---------------------------------------------------------------- semaine par semaine
