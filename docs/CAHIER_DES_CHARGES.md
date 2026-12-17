@@ -814,6 +814,16 @@ Finitions demandées par l'utilisateur :
 - Coran : un seul toucher sur un autre mot ouvre sa fiche, même quand une fiche est déjà ouverte.
 - Toutes les remarques mineures restantes de l'audit sont à corriger.
 
+### Publication (décidée le 17/12/2026)
+
+- Le dépôt `JibrilFr/fahimtu` devient **public**, avec l'APK signé en Release (version 0.1.0, première version publique).
+- La base de mots déjà construite est publiée en Release du dépôt des sons (`fahimtu-audio`, étiquette `base-v1`) ; GitHub Actions la récupère par la variable `BASE_URL`.
+- Le mot à mot français de QUL est publié en citant la source ; une demande d'autorisation leur est envoyée, et on retire les données s'ils refusent (même position que pour EveryAyah et le minutage de quran.com, validée aussi).
+- La typographie harmonisée des traductions de QuranEnc est gardée, et mentionnée dans le message à QuranEnc.
+- Police arabe : **Kitab** (validée).
+- Les branches de travail déjà fusionnées sont supprimées.
+- La clé de signature est créée par l'utilisateur (mot de passe choisi par lui) avec `appli/creer-cle-signature.ps1`, et gardée dans `Documents\Fahimtu-cle\` ; il doit la sauvegarder ailleurs.
+
 ---
 
 ## 17. Tâches manuelles et à faire plus tard
