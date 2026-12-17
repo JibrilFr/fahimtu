@@ -1,5 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.components
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.data.AppUpdater
 import io.github.jibrilfr.fahimtu.data.NewVersion
 import io.github.jibrilfr.fahimtu.data.UpdateDownloadState
@@ -54,7 +56,10 @@ import kotlinx.coroutines.launch
 fun openLink(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    } catch (_: Exception) {}
+    } catch (e: ActivityNotFoundException) {
+        // No browser on the phone: very rare, nothing else can open the address.
+        AppLog.warn("No browser to open $url", e)
+    }
 }
 
 /**
@@ -205,7 +210,11 @@ fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier, prominent:
                 TextButton(onClick = {
                     permissionNeeded = null
                     pending = v
-                    updater.openInstallPermission(context)
+                    // Android screen missing (some phones): same message as a missing installer, with the GitHub page.
+                    if (!updater.openInstallPermission(context)) {
+                        pending = null
+                        installerMissing = true
+                    }
                 }) { Text("Ouvrir les réglages") }
             },
             dismissButton = { TextButton(onClick = { permissionNeeded = null }) { Text("Annuler") } }

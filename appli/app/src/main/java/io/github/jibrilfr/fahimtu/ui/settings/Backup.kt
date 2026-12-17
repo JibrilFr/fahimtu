@@ -5,17 +5,40 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.countLabel
+import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 /** A backup read and checked, ready to import, with what is needed to summarize it. */
 internal class ParsedBackup(val json: String, val seenWords: Int, val exportedAt: Long?)
+
+/**
+ * Reads the file chosen by the user with [read], then checks it with [parseBackup]. Null if it cannot be read or is
+ * not a complete Fahimtu backup (the screen then says so): the cause is logged, the progress is untouched.
+ */
+internal fun readBackup(read: () -> String): ParsedBackup? = try {
+    parseBackup(read())
+} catch (e: IOException) {
+    AppLog.warn("Backup file could not be read", e)
+    null
+} catch (e: SecurityException) {
+    AppLog.warn("Backup file not accessible", e)
+    null
+} catch (e: JSONException) {
+    AppLog.warn("Backup file is not valid JSON", e)
+    null
+} catch (e: IllegalArgumentException) {
+    AppLog.warn("Backup file is not a Fahimtu backup", e)
+    null
+}
 
 /**
  * Reads and checks a backup, without changing anything: the format, then each element the import will read.
