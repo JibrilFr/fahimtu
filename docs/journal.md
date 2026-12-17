@@ -2,6 +2,12 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Sélecteur de l'onglet Mots, version 0.2.0
+
+- **Sélecteur de l'onglet Mots** : « Tous les mots » devient « Tous » ; les trois choix gardent la même hauteur quand un libellé passe à la ligne ; toucher un choix affiche une infobulle qui explique ce qu'il montre (elle reste jusqu'au prochain toucher ou défilement). Nouveau composant `ui/composants/InfoBulle.kt`.
+- **Version 0.2.0** (versionCode 2) : nouvelle Release publique avec tout ce qui a été fait depuis la 0.1.0. La base de mots utilisée est maintenant `base-v2` (Release du dépôt `fahimtu-audio`, variable `BASE_URL` mise à jour).
+- APK de dev mis à disposition de l'utilisateur dans un brouillon de Release (visible par lui seul), le premier brouillon ayant été supprimé après installation.
+
 ## 17/12/2026 — Leçons plus claires, onglet Mots, pluriels et formes, lecteur du Coran
 
 Retours de l'utilisateur, tous faits (PR #46 à #50) :
