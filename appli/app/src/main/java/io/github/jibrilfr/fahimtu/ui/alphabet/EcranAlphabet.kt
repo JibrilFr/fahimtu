@@ -1,10 +1,16 @@
 package io.github.jibrilfr.fahimtu.ui.alphabet
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,25 +27,28 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Spellcheck
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -56,11 +65,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -73,11 +84,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -91,11 +108,15 @@ import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
+import io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES
+import io.github.jibrilfr.fahimtu.ui.composants.FormeTuile
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
 import io.github.jibrilfr.fahimtu.ui.composants.flouActif
+import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.math.roundToInt
@@ -114,9 +135,10 @@ fun Contexte.jouerSyllabe(l: Lettre, v: Voyelle) {
     if (f != null) lecteur.jouerFichier(f) else packManquant("alphabet", "Alphabet")
 }
 
-/** Ce qu'affiche la tuile d'une leçon (dans la grille, et soulevée par l'appui long). */
-private data class Tuile(
+/** Une des 15 leçons de l'onglet, numérotées de 1 à 15 dans l'ordre où on les fait. */
+private data class Lecon(
     val cle: String,
+    val numero: Int,
     val ecran: Ecran,
     val titre: String,
     /** Le titre est en arabe (les familles de lettres). */
@@ -125,17 +147,41 @@ private data class Tuile(
     val sousTitre: String?,
     /** Un aperçu en arabe, assez grand pour se lire. */
     val apercu: String?,
-    val etat: String,
-    val faite: Boolean,
-    val icone: ImageVector?,
-    /** Ce que lit TalkBack. */
+    /** Le nom court, pour la carte de progression : « dâl, dhâl », « Voyelles et signes ». */
+    val nomCourt: String,
+    /** Ce que lit TalkBack après « Leçon 4, ». */
     val description: String,
 )
 
-/** L'appui long sur une tuile : la tuile, et où elle se trouve (coordonnées de la fenêtre). */
-private class MenuLecon(val tuile: Tuile, val cadre: Rect)
+/** Les étapes regroupent les leçons : les 28 lettres, puis les voyelles et signes, puis la lecture de mots. */
+private class Etape(val numero: Int, val titre: String, val lecons: List<Lecon>)
 
-/** Retient où se trouve une tuile, sans recomposer. */
+private enum class EtatLecon(val libelle: String) { FAITE("Faite"), MAINTENANT("À faire maintenant"), A_VENIR("À venir") }
+
+private fun etapes(acad: Boolean): List<Etape> {
+    val n = FAMILLES.size
+    return listOf(
+        Etape(1, "Les 28 lettres", FAMILLES.map { f ->
+            val noms = f.noms(acad)
+            Lecon(cleFamille(f), f.rang, Ecran.LeconAlphabet(f.cle), f.titre, titreArabe = true, sousTitre = noms, apercu = null,
+                nomCourt = noms, description = "lettres $noms")
+        }),
+        Etape(2, "Voyelles et signes", listOf(
+            Lecon(LECON_VOYELLES, n + 1, Ecran.LeconAlphabet("voyelles"), "Voyelles courtes et longues, soukoun, shadda, tanwin",
+                titreArabe = false, sousTitre = null, apercu = "بَ بِ بُ · بَا · بْ · بّ · بٌ",
+                nomCourt = "Voyelles et signes", description = "voyelles courtes et longues, soukoun, shadda, tanwin"),
+        )),
+        Etape(3, "Lire des mots", listOf(
+            Lecon(LECON_MOTS, n + 2, Ecran.LeconAlphabet("mots"), TITRE_LECON_MOTS, titreArabe = false, sousTitre = null,
+                apercu = "رَبّ · يَوْم · كِتَاب", nomCourt = "Lire des mots", description = TITRE_LECON_MOTS.lowercase()),
+        )),
+    )
+}
+
+/** L'appui long sur une leçon : la leçon, son état, et où se trouve sa ligne (coordonnées de la fenêtre). */
+private class MenuLecon(val lecon: Lecon, val etat: EtatLecon, val cadre: Rect)
+
+/** Retient où se trouve une ligne, sans recomposer. */
 private class Cadre {
     var rect: Rect? = null
 }
@@ -153,14 +199,16 @@ fun EcranAlphabet() {
     val flou = rememberHazeState()
     var menu by remember { mutableStateOf<MenuLecon?>(null) }
     var origine by remember { mutableStateOf(Offset.Zero) }
+    // Ouverture des étapes, choisie à la main : 0 = selon la progression (l'étape en cours est ouverte), 1 = ouverte, 2 = repliée.
+    var choixEtapes by rememberSaveable { mutableStateOf(IntArray(3)) }
     BackHandler(enabled = menu != null) { menu = null }
 
-    val basculer: (Tuile) -> Unit = { t ->
-        if (t.cle in lecons) ctx.progression.retirerLecon(t.cle) else ctx.progression.marquerLecon(t.cle)
+    val basculer: (Lecon) -> Unit = { l ->
+        if (l.cle in lecons) ctx.progression.retirerLecon(l.cle) else ctx.progression.marquerLecon(l.cle)
     }
-    val ouvrirMenu: (Tuile, Rect) -> Unit = { t, r ->
+    val ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit = { l, e, r ->
         haptique.performHapticFeedback(HapticFeedbackType.LongPress)
-        menu = MenuLecon(t, r)
+        menu = MenuLecon(l, e, r)
     }
 
     val grille = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -206,48 +254,26 @@ fun EcranAlphabet() {
                 }
             }
             if (vue == 0) {
-                val faites = FAMILLES.filter { cleFamille(it) in lecons }
-                val lettresSues = faites.sumOf { it.lettres.size }
-                val tout = faites.size == FAMILLES.size && LECON_VOYELLES in lecons && LECON_MOTS in lecons
+                val etapes = etapes(acad)
+                val toutes = etapes.flatMap { it.lecons }
+                // La prochaine leçon à faire : la première pas encore faite, dans l'ordre.
+                val prochaine = toutes.firstOrNull { it.cle !in lecons }
                 item(span = { GridItemSpan(4) }) {
                     Column {
-                        if (tout) FinAlphabet()
-                        TitreEtape("1. Les 28 lettres", "$lettresSues / 28 lettres")
+                        CarteProgression(prochaine, faites = toutes.count { it.cle in lecons }, total = toutes.size)
+                        if (prochaine == null) FinAlphabet()
                     }
                 }
-                items(FAMILLES, span = { GridItemSpan(2) }) { f ->
-                    val cle = cleFamille(f)
-                    val faite = cle in lecons
-                    val premiereAFaire = FAMILLES.firstOrNull { cleFamille(it) !in lecons } == f
-                    val etat = if (faite) "Faite" else if (premiereAFaire) "À faire maintenant" else "À venir"
-                    val noms = f.noms(acad)
-                    TuileLecon(
-                        Tuile(cle, Ecran.LeconAlphabet(f.cle), f.titre, titreArabe = true, sousTitre = noms, apercu = null, etat = etat,
-                            faite = faite, icone = null, description = "Leçon ${f.rang}, lettres $noms. $etat."),
-                        cachee = menu?.tuile?.cle == cle, ouvrirMenu = ouvrirMenu, basculer = basculer,
-                    )
-                }
-                item(span = { GridItemSpan(4) }) { TitreEtape("2. Voyelles et signes", null) }
-                item(span = { GridItemSpan(4) }) {
-                    val faite = LECON_VOYELLES in lecons
-                    val etat = if (faite) "Faite" else "À faire"
-                    TuileLecon(
-                        Tuile(LECON_VOYELLES, Ecran.LeconAlphabet("voyelles"), "Voyelles courtes et longues, soukoun, shadda, tanwin", titreArabe = false,
-                            sousTitre = null, apercu = "بَ بِ بُ · بَا · بْ · بّ · بٌ", etat = etat, faite = faite, icone = Icons.Rounded.Spellcheck,
-                            description = "Voyelles courtes et longues, soukoun, shadda, tanwin. $etat."),
-                        cachee = menu?.tuile?.cle == LECON_VOYELLES, ouvrirMenu = ouvrirMenu, basculer = basculer,
-                    )
-                }
-                item(span = { GridItemSpan(4) }) { TitreEtape("3. Lire des mots", null) }
-                item(span = { GridItemSpan(4) }) {
-                    val faite = LECON_MOTS in lecons
-                    val etat = if (faite) "Faite" else "À faire"
-                    TuileLecon(
-                        Tuile(LECON_MOTS, Ecran.LeconAlphabet("mots"), TITRE_LECON_MOTS, titreArabe = false, sousTitre = null,
-                            apercu = "رَبّ · يَوْم · كِتَاب", etat = etat, faite = faite, icone = Icons.Rounded.MenuBook,
-                            description = "$TITRE_LECON_MOTS. $etat."),
-                        cachee = menu?.tuile?.cle == LECON_MOTS, ouvrirMenu = ouvrirMenu, basculer = basculer,
-                    )
+                etapes.forEachIndexed { i, etape ->
+                    item(span = { GridItemSpan(4) }) {
+                        val enCours = prochaine != null && etape.lecons.any { it.cle == prochaine.cle }
+                        val ouverte = when (choixEtapes[i]) { 1 -> true; 2 -> false; else -> enCours }
+                        BlocEtape(
+                            etape, lecons, prochaine, ouverte,
+                            basculerOuverture = { choixEtapes = choixEtapes.copyOf().also { it[i] = if (ouverte) 2 else 1 } },
+                            cachee = menu?.lecon?.cle, ouvrirMenu = ouvrirMenu, basculer = basculer,
+                        )
+                    }
                 }
             } else {
                 item(span = { GridItemSpan(4) }) {
@@ -269,7 +295,7 @@ fun EcranAlphabet() {
             MenuAppuiLong(
                 m, origine, flou,
                 fermer = { menu = null },
-                basculer = { basculer(m.tuile); menu = null },
+                basculer = { basculer(m.lecon); menu = null },
             )
         }
     }
@@ -321,71 +347,205 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
     }
 }
 
+/**
+ * En haut des leçons, une carte fine : où on en est (« Leçon 4 sur 15 ») avec une barre de progression, et le
+ * bouton « Continuer » qui ouvre la prochaine leçon à faire. Quand tout est fait, une seule ligne avec une coche.
+ */
 @Composable
-private fun TitreEtape(titre: String, detail: String?) {
-    Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 2.dp, start = 4.dp), verticalAlignment = Alignment.Bottom) {
-        Text(titre, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
+    val ctx = LocalContexte.current
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(c.surfaceContainerLow)
+            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (prochaine == null) {
+            Icon(Icons.Rounded.CheckCircle, null, tint = LocalCouleurs.current.succes)
+            Spacer(Modifier.width(12.dp))
+            Text("Toutes les leçons sont faites", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text("$total / $total", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+        } else {
+            Column(
+                Modifier.weight(1f).clearAndSetSemantics {
+                    contentDescription = "Leçon ${prochaine.numero} sur $total : ${prochaine.nomCourt}. " +
+                        "${nombre(faites, "leçon faite", "leçons faites")} sur $total."
+                },
+            ) {
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Leçon ${prochaine.numero} sur $total") }
+                        withStyle(SpanStyle(color = c.onSurfaceVariant)) { append(" · ${prochaine.nomCourt}") }
+                    },
+                    style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { faites / total.toFloat() },
+                    modifier = Modifier.fillMaxWidth().height(4.dp),
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Button(onClick = { ctx.nav.ouvrir(prochaine.ecran) }, contentPadding = PaddingValues(start = 16.dp, end = 10.dp)) {
+                Text("Continuer")
+                Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp))
+            }
+        }
     }
 }
 
 /**
- * La tuile d'une leçon. Toucher l'ouvre ; un appui long ouvre le petit menu « Marquer comme faite » ou
- * « Marquer à refaire » (la même action est proposée à TalkBack). [cachee] : la tuile est soulevée par le menu.
+ * Une étape : un en-tête qui se touche pour ouvrir ou replier (« Étape 1 · Les 28 lettres · 3/13 »), puis ses
+ * leçons, en lignes groupées comme les réglages.
+ */
+@Composable
+private fun BlocEtape(
+    etape: Etape,
+    lecons: Set<String>,
+    prochaine: Lecon?,
+    ouverte: Boolean,
+    basculerOuverture: () -> Unit,
+    cachee: String?,
+    ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit,
+    basculer: (Lecon) -> Unit,
+) {
+    val c = MaterialTheme.colorScheme
+    val succes = LocalCouleurs.current.succes
+    val faites = etape.lecons.count { it.cle in lecons }
+    val total = etape.lecons.size
+    val finie = faites == total
+    val rotation by animateFloatAsState(if (ouverte) 180f else 0f, label = "fleche")
+    Column {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = basculerOuverture)
+                .clearAndSetSemantics {
+                    heading()
+                    contentDescription = "Étape ${etape.numero}, ${etape.titre}, ${nombre(faites, "leçon faite", "leçons faites")} sur $total"
+                    stateDescription = if (ouverte) "ouverte" else "repliée"
+                    role = Role.Button
+                    onClick(label = if (ouverte) "Replier" else "Ouvrir") { basculerOuverture(); true }
+                }
+                .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Étape ${etape.numero} · ${etape.titre}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            if (finie) {
+                Icon(Icons.Rounded.CheckCircle, null, tint = succes, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+            }
+            Text("$faites/$total", style = MaterialTheme.typography.bodyMedium, color = if (finie) succes else c.onSurfaceVariant)
+            Spacer(Modifier.width(4.dp))
+            Icon(Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant, modifier = Modifier.rotate(rotation))
+        }
+        AnimatedVisibility(ouverte, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Column(
+                Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(24.dp)),
+                verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES),
+            ) {
+                etape.lecons.forEach { l ->
+                    val etat = when {
+                        l.cle in lecons -> EtatLecon.FAITE
+                        l.cle == prochaine?.cle -> EtatLecon.MAINTENANT
+                        else -> EtatLecon.A_VENIR
+                    }
+                    LigneLecon(l, etat, cachee = cachee == l.cle, ouvrirMenu = ouvrirMenu, basculer = basculer)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * La ligne d'une leçon. Toucher l'ouvre ; un appui long ouvre le petit menu « Marquer comme faite » ou
+ * « Marquer à refaire » (la même action est proposée à TalkBack). [cachee] : la ligne est soulevée par le menu.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TuileLecon(tuile: Tuile, cachee: Boolean, ouvrirMenu: (Tuile, Rect) -> Unit, basculer: (Tuile) -> Unit) {
+private fun LigneLecon(lecon: Lecon, etat: EtatLecon, cachee: Boolean, ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit, basculer: (Lecon) -> Unit) {
     val ctx = LocalContexte.current
     val cadre = remember { Cadre() }
-    val ouvrir = { ctx.nav.ouvrir(tuile.ecran) }
-    val appuiLong = { cadre.rect?.let { ouvrirMenu(tuile, it) }; Unit }
-    val action = libelleMenu(tuile.faite)
+    val ouvrir = { ctx.nav.ouvrir(lecon.ecran) }
+    val appuiLong = { cadre.rect?.let { ouvrirMenu(lecon, etat, it) }; Unit }
+    val action = libelleMenu(etat == EtatLecon.FAITE)
     Box(
         Modifier.fillMaxWidth()
             .onGloballyPositioned { cadre.rect = it.boundsInWindow() }
             .graphicsLayer { alpha = if (cachee) 0f else 1f }
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FormeTuile)
             .combinedClickable(onClick = ouvrir, onLongClick = appuiLong, onLongClickLabel = action)
             .clearAndSetSemantics {
-                contentDescription = tuile.description
+                contentDescription = "Leçon ${lecon.numero}, ${lecon.description}. ${etat.libelle}."
                 role = Role.Button
                 onClick(label = "Ouvrir la leçon") { ouvrir(); true }
                 onLongClick(label = action) { appuiLong(); true }
-                customActions = listOf(CustomAccessibilityAction(action) { basculer(tuile); true })
+                customActions = listOf(CustomAccessibilityAction(action) { basculer(lecon); true })
             },
     ) {
-        ContenuTuile(tuile)
+        ContenuLigne(lecon, etat, FormeTuile)
     }
 }
 
 private fun libelleMenu(faite: Boolean) = if (faite) "Marquer à refaire" else "Marquer comme faite"
 
+/** Le dessin d'une ligne : numéro dans un rond, lettres et noms, état à droite. La prochaine leçon est mise en avant. */
 @Composable
-private fun ContenuTuile(tuile: Tuile) {
+private fun ContenuLigne(lecon: Lecon, etat: EtatLecon, forme: Shape) {
     val c = MaterialTheme.colorScheme
+    val succes = LocalCouleurs.current.succes
+    val enAvant = etat == EtatLecon.MAINTENANT
+    val texte = if (enAvant) c.onPrimaryContainer else c.onSurface
+    val texteSecondaire = if (enAvant) c.onPrimaryContainer else c.onSurfaceVariant
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(if (tuile.faite) c.primaryContainer.copy(alpha = 0.6f) else c.surfaceContainerLow)
-            .padding(16.dp),
+        Modifier.fillMaxWidth().clip(forme).background(if (enAvant) c.primaryContainer else c.surfaceContainerLow)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (tuile.icone != null) { Icon(tuile.icone, null, tint = c.primary); Spacer(Modifier.width(12.dp)) }
-        Column(Modifier.weight(1f)) {
-            if (tuile.titreArabe) TexteArabe(tuile.titre, taille = 28f, alignement = TextAlign.Left)
-            else Text(tuile.titre, style = MaterialTheme.typography.titleSmall)
-            tuile.sousTitre?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1) }
-            tuile.apercu?.let { TexteArabe(it, taille = 24f, alignement = TextAlign.Left, interligne = 1.7f) }
-            Text(tuile.etat, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        val (fondRond, texteRond) = when (etat) {
+            EtatLecon.FAITE -> succes.copy(alpha = 0.18f) to succes
+            EtatLecon.MAINTENANT -> c.primary to c.onPrimary
+            EtatLecon.A_VENIR -> c.surfaceContainerHighest to c.onSurfaceVariant
         }
-        Icon(if (tuile.faite) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
-            tint = if (tuile.faite) c.primary else c.outline, modifier = Modifier.size(20.dp))
+        // En grande police, le rond s'élargit au lieu de couper le numéro.
+        Box(
+            Modifier.widthIn(min = 32.dp).heightIn(min = 32.dp).clip(CircleShape).background(fondRond).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("${lecon.numero}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = texteRond)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            if (lecon.titreArabe) TexteArabe(lecon.titre, taille = 26f, couleur = texte, alignement = TextAlign.Left, interligne = 1.6f)
+            else Text(lecon.titre, style = MaterialTheme.typography.titleSmall, color = texte)
+            lecon.sousTitre?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = texteSecondaire) }
+            lecon.apercu?.let { TexteArabe(it, taille = 22f, couleur = texte, alignement = TextAlign.Left, interligne = 1.7f) }
+        }
+        Spacer(Modifier.width(12.dp))
+        when (etat) {
+            EtatLecon.FAITE -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.CheckCircle, null, tint = succes, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(etat.libelle, style = MaterialTheme.typography.labelLarge, color = succes)
+            }
+            EtatLecon.MAINTENANT -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.PlayArrow, null, tint = c.onPrimaryContainer, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(2.dp))
+                // « À faire maintenant » passe sur deux lignes plutôt que de serrer les noms des lettres.
+                Text(etat.libelle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+                    color = c.onPrimaryContainer, textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 84.dp))
+            }
+            EtatLecon.A_VENIR -> Text(etat.libelle, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+        }
     }
 }
 
 /**
  * L'appui long, comme sur une icône de l'écran d'accueil d'Android : tout le reste de l'écran devient flou,
- * la tuile reste nette et se soulève un peu, et un petit menu s'ouvre juste en dessous (au-dessus s'il n'y a
+ * la ligne de la leçon reste nette et se soulève un peu, et un petit menu s'ouvre juste en dessous (au-dessus s'il n'y a
  * pas la place). Toucher ailleurs ou le retour le referme.
  */
 @Composable
@@ -416,26 +576,26 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
     val cadre = m.cadre.translate(-origine)
     val margeBas = LocalMargeBas.current
     val haut = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val faite = m.tuile.faite
+    val faite = m.etat == EtatLecon.FAITE
     var dessous by remember { mutableStateOf(true) }
     Layout(
         content = {
-            // La tuile, nette, soulevée : un peu plus grande, avec une ombre.
+            // La ligne, nette, soulevée : un peu plus grande (la ligne est large : à peine), avec une ombre.
             Box(
                 Modifier
                     .graphicsLayer {
                         val a = apparition.value
-                        val echelle = 1f + 0.05f * a
+                        val echelle = 1f + 0.03f * a
                         scaleX = echelle; scaleY = echelle
                         shadowElevation = 14.dp.toPx() * a.coerceIn(0f, 1f)
-                        shape = RoundedCornerShape(24.dp)
+                        shape = RoundedCornerShape(20.dp)
                         clip = true
                     }
-                    // Fond opaque sous la tuile (une leçon faite a un fond translucide) : sinon l'ombre se voit
-                    // au travers, en cadre plus foncé autour d'un rectangle clair.
+                    // Fond opaque sous la ligne : sinon l'ombre se voit au travers, en cadre plus foncé autour d'un
+                    // rectangle clair.
                     .background(c.background)
                     .pointerInput(Unit) { detectTapGestures { fermer() } },
-            ) { ContenuTuile(m.tuile) }
+            ) { ContenuLigne(m.lecon, m.etat, RoundedCornerShape(20.dp)) }
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = c.surfaceContainerHigh,
