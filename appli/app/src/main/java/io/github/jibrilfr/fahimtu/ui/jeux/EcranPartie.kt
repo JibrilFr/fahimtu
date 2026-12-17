@@ -65,14 +65,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.ReviewCard
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.EtatSon
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.RondSon
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.composants.etatSon
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
+import io.github.jibrilfr.fahimtu.ui.components.SoundState
+import io.github.jibrilfr.fahimtu.ui.components.soundState
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -85,14 +85,14 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val context = LocalContext.current
     var numeroPartie by remember { mutableIntStateOf(0) }
     var fin by remember { mutableStateOf<FinPartie?>(null) }
     var record by remember { mutableStateOf<Record?>(null) }
     var confirmer by remember { mutableStateOf(false) }
     // Les cartes avant la partie : pour savoir quels mots ratés reviendront vraiment plus tôt en révision.
-    val avant = remember(numeroPartie) { ctx.progression.cards.value }
+    val avant = remember(numeroPartie) { ctx.progress.cards.value }
     val reponses = remember(numeroPartie) { mutableStateListOf<Resultat>() }
 
     // Quitter : si des réponses ont déjà été données, on demande d'abord.
@@ -100,10 +100,10 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
         if (reponses.isNotEmpty()) {
             confirmer = true
         } else {
-            ctx.nav.fermer()
+            ctx.nav.close()
         }
     }
-    BackHandler(enabled = fin == null && ctx.nav.pile.lastOrNull() is Ecran.Jeu) { quitter() }
+    BackHandler(enabled = fin == null && ctx.nav.stack.lastOrNull() is Screen.Game) { quitter() }
     if (confirmer) {
         AlertDialog(
             onDismissRequest = { confirmer = false },
@@ -112,7 +112,7 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmer = false
-                    ctx.nav.fermer()
+                    ctx.nav.close()
                 }) { Text("Arrêter") }
             },
             dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Continuer à jouer") } }
@@ -125,7 +125,7 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
             fin = null
             record = null
             numeroPartie++
-        }, quitter = { ctx.nav.fermer() })
+        }, quitter = { ctx.nav.close() })
         return
     }
     // Chaque partie tire ses mots au hasard (graine différente à chaque « Rejouer »). Les mots et les questions
@@ -134,14 +134,14 @@ fun EcranPartie(jeu: TypeJeu, source: String, nombre: Int) {
     val preparation by produceState<Preparation?>(null, numeroPartie) {
         value = null
         value = withContext(Dispatchers.Default) {
-            val mots = SourceMots.tirage(source, SourceMots.mots(source, ctx.base, avant), hasard)
+            val mots = SourceMots.tirage(source, SourceMots.mots(source, ctx.database, avant), hasard)
             val questions = when (jeu) {
-                TypeJeu.QUIZ -> questionsQuiz(ctx.base, mots.take(nombre), hasard)
-                TypeJeu.CONTEXTE -> questionsContexte(ctx.base, mots.take(nombre), hasard)
-                TypeJeu.RACINES -> questionsRacines(ctx.base, mots, nombre, hasard)
-                TypeJeu.ECOUTE -> questionsEcoute(ctx.base, mots.filter { ctx.lecteur.wordFile(it.id).exists() }.take(nombre), hasard)
-                TypeJeu.PLURIELS -> questionsPluriels(ctx.base, mots, nombre, hasard)
-                TypeJeu.FORMES -> questionsFormes(ctx.base, mots, nombre, hasard)
+                TypeJeu.QUIZ -> questionsQuiz(ctx.database, mots.take(nombre), hasard)
+                TypeJeu.CONTEXTE -> questionsContexte(ctx.database, mots.take(nombre), hasard)
+                TypeJeu.RACINES -> questionsRacines(ctx.database, mots, nombre, hasard)
+                TypeJeu.ECOUTE -> questionsEcoute(ctx.database, mots.filter { ctx.player.wordFile(it.id).exists() }.take(nombre), hasard)
+                TypeJeu.PLURIELS -> questionsPluriels(ctx.database, mots, nombre, hasard)
+                TypeJeu.FORMES -> questionsFormes(ctx.database, mots, nombre, hasard)
                 TypeJeu.CARTES, TypeJeu.PAIRES, TypeJeu.SPRINT -> emptyList()
             }
             Preparation(numeroPartie, mots, questions)
@@ -269,7 +269,7 @@ fun BoutonChoix(
     fin: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    val succes = LocalCouleurs.current.succes
+    val succes = LocalAppColors.current.success
     val c = MaterialTheme.colorScheme
     val (fond, bord) = when (etat) {
         EtatChoix.NEUTRE -> c.surfaceContainerHigh to Color.Transparent
@@ -290,7 +290,7 @@ fun BoutonChoix(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), horizontalAlignment = if (arabe) Alignment.CenterHorizontally else Alignment.Start) {
-            if (arabe) TexteArabe(texte, taille = 30f, interligne = 1.6f) else Text(texte, style = MaterialTheme.typography.bodyLarge)
+            if (arabe) ArabicText(texte, size = 30f, lineHeightFactor = 1.6f) else Text(texte, style = MaterialTheme.typography.bodyLarge)
             if (sousTexte != null) {
                 Text(sousTexte, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
             }
@@ -309,7 +309,7 @@ enum class EtatChoix { NEUTRE, BON, FAUX, ETEINT }
 /** Le message sous les choix une fois la réponse donnée : ✓ ou ✗ et une phrase (la couleur ne suffit pas). */
 @Composable
 fun MessageReponse(bon: Boolean, texte: String, modifier: Modifier = Modifier) {
-    val couleur = if (bon) LocalCouleurs.current.succes else MaterialTheme.colorScheme.error
+    val couleur = if (bon) LocalAppColors.current.success else MaterialTheme.colorScheme.error
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(if (bon) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = couleur, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(8.dp))
@@ -326,8 +326,8 @@ private fun FinDePartie(
     rejouer: () -> Unit,
     quitter: () -> Unit
 ) {
-    val ctx = LocalContexte.current
-    val rates = fin.resultats.filter { !it.reussi }.map { it.motId }.distinct().mapNotNull { ctx.base.word(it) }
+    val ctx = LocalAppContext.current
+    val rates = fin.resultats.filter { !it.reussi }.map { it.motId }.distinct().mapNotNull { ctx.database.word(it) }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -399,7 +399,7 @@ private fun FinDePartie(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
             )
-            rates.forEach { m -> LigneRate(m) { ctx.nav.ouvrir(Ecran.Fiche(m.id)) } }
+            rates.forEach { m -> LigneRate(m) { ctx.nav.open(Screen.WordSheet(m.id)) } }
         }
     }
 }
@@ -407,26 +407,26 @@ private fun FinDePartie(
 /** Un mot raté : l'arabe, son sens, sa prononciation et, si le pack est là, son son. */
 @Composable
 private fun LigneRate(m: Word, onClick: () -> Unit) {
-    val ctx = LocalContexte.current
-    val affichage = LocalAffichage.current
-    val revision by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
-    val son = remember(m.id, revision) { ctx.etatSon(m.id) == EtatSon.DISPONIBLE }
+    val ctx = LocalAppContext.current
+    val affichage = LocalDisplayOptions.current
+    val revision by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
+    val son = remember(m.id, revision) { ctx.soundState(m.id) == SoundState.AVAILABLE }
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 8.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TexteArabe(m.arabic, taille = 26f, couleur = LocalCouleurs.current.nature(m.category), modifier = Modifier.width(96.dp))
+        ArabicText(m.arabic, size = 26f, color = LocalAppColors.current.categoryColor(m.category), modifier = Modifier.width(96.dp))
         Column(Modifier.weight(1f)) {
             Text(m.meaning, style = MaterialTheme.typography.bodyLarge)
-            if (affichage.phonetique) {
+            if (affichage.phonetics) {
                 Text(
-                    if (affichage.phonetiqueAcademique) m.academicPhonetic else m.frenchPhonetic,
+                    if (affichage.academicPhonetics) m.academicPhonetic else m.frenchPhonetic,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        if (son) RondSon({ ctx.jouerMot(m.id) }, "Écouter ${m.meaning}")
+        if (son) SoundCircle({ ctx.playWord(m.id) }, "Écouter ${m.meaning}")
     }
 }

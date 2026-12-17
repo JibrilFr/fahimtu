@@ -56,15 +56,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.data.Word
-import io.github.jibrilfr.fahimtu.ui.Contexte
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.BoutonsSuPasSu
-import io.github.jibrilfr.fahimtu.ui.composants.ContenuCarteMot
-import io.github.jibrilfr.fahimtu.ui.composants.FormeCarte
-import io.github.jibrilfr.fahimtu.ui.composants.RectoCarte
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.CardFront
+import io.github.jibrilfr.fahimtu.ui.components.CardShape
+import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
+import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
@@ -72,7 +72,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     var index by remember { mutableIntStateOf(0) }
     val resultats = remember { mutableStateListOf<Resultat>() }
     if (mots.isEmpty()) {
@@ -105,14 +105,14 @@ fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie)
                         rotationY = rotation
                         cameraDistance = 14f * density
                     }
-                    .clip(FormeCarte).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clip(CardShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable(remember { MutableInteractionSource() }, null, enabled = !retournee) { retournee = true },
                 contentAlignment = Alignment.Center
             ) {
-                val carte = ctx.progression.card(mot.id)
+                val carte = ctx.progress.card(mot.id)
                 val pastille = carte.status.label
                 if (rotation <= 90f) {
-                    RectoCarte(
+                    CardFront(
                         {
                             if (versArabe) {
                                 Text(
@@ -123,7 +123,7 @@ fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie)
                                     textAlign = TextAlign.Center
                                 )
                             } else {
-                                TexteArabe(mot.arabic, taille = 72f, interligne = 1.4f)
+                                ArabicText(mot.arabic, size = 72f, lineHeightFactor = 1.4f)
                             }
                         },
                         if (versArabe) "Quel est le mot arabe ? Touche pour voir" else "Que veut dire ce mot ? Touche pour voir",
@@ -134,10 +134,10 @@ fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie)
                     Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
                         // « Je le connais déjà » seulement pour un mot qui n'est pas déjà su (sinon le lien le retirerait).
                         val dejaSu = carte.alreadyKnown || carte.status == Status.LEARNED
-                        ContenuCarteMot(
+                        WordCardContent(
                             mot,
                             pastille,
-                            connuDeja = if (dejaSu) {
+                            onKnowAlready = if (dejaSu) {
                                 null
                             } else {
                                 {
@@ -155,7 +155,13 @@ fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie)
                 }
             } else {
                 // Dans les jeux, seuls les ratés comptent : pas de « revient dans… ».
-                BoutonsSuPasSu(null, null, pasSu = { repondre(false) }, su = { repondre(true) }, modifier = Modifier.padding(bottom = 8.dp))
+                RecallButtons(
+                    null,
+                    null,
+                    onDontKnow = { repondre(false) },
+                    onKnow = { repondre(true) },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
             }
         }
     }
@@ -165,10 +171,10 @@ fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie)
  * « Je le connais déjà » pendant une partie : le mot compte comme su. « Annuler » ne remet que ce choix, pas toute
  * la carte d'avant : la réponse de la partie, enregistrée juste après, est gardée.
  */
-private fun marquerConnu(ctx: Contexte, motId: Int) {
-    val avant = ctx.progression.card(motId).alreadyKnown
-    ctx.progression.save(ctx.progression.card(motId).copy(alreadyKnown = true))
-    ctx.message("Marqué comme su") { ctx.progression.save(ctx.progression.card(motId).copy(alreadyKnown = avant)) }
+private fun marquerConnu(ctx: AppContext, motId: Int) {
+    val avant = ctx.progress.card(motId).alreadyKnown
+    ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = true))
+    ctx.showMessage("Marqué comme su") { ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = avant)) }
 }
 
 /** Un gros bouton de réponse (Sprint), avec une icône pour ne pas compter que sur la couleur. */
@@ -244,7 +250,7 @@ fun JeuPaires(
                         resultats.toList(),
                         Jeux.formaterRecord(TypeJeu.PAIRES, dixiemes),
                         dixiemes,
-                        detail = "pour relier ${nombre(total, "paire")}",
+                        detail = "pour relier ${countLabel(total, "paire")}",
                         tailleRecord = total
                     )
                 )
@@ -299,7 +305,7 @@ fun JeuPaires(
                         faux = erreur?.first == g.id,
                         modifier = Modifier.weight(1f),
                         onClick = { toucher(Cote.ARABE, g.id) }
-                    ) { TexteArabe(g.arabic, taille = 28f, interligne = 1.6f) }
+                    ) { ArabicText(g.arabic, size = 28f, lineHeightFactor = 1.6f) }
                     CasePaire(
                         trouve = d.id in trouves,
                         choisi = choix == (Cote.SENS to d.id),
@@ -331,7 +337,7 @@ private fun CasePaire(
     contenu: @Composable () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val succes = LocalCouleurs.current.succes
+    val succes = LocalAppColors.current.success
     // Une paire trouvée s'efface (contour vert, sans fond) : les cases encore à jouer restent les plus visibles.
     val fond by animateColorAsState(
         when {
@@ -409,7 +415,7 @@ private fun JeuSprintLance(
     terminer: (FinPartie) -> Unit,
     quitter: () -> Unit
 ) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val retour = LocalHapticFeedback.current
     val duree = 60_000L
     // Le chrono s'arrête quand l'appli passe en arrière-plan (et pendant « Arrêter la partie ? »).
@@ -423,14 +429,14 @@ private fun JeuSprintLance(
     val question = remember(index) {
         val mot = mots[index % mots.size]
         val juste = hasard.nextBoolean()
-        val sens = if (juste) mot.meaning else Jeux.leurres(ctx.base, mot, hasard, 1).firstOrNull()?.meaning ?: mot.meaning
+        val sens = if (juste) mot.meaning else Jeux.leurres(ctx.database, mot, hasard, 1).firstOrNull()?.meaning ?: mot.meaning
         Triple(mot, sens, juste || sens == mot.meaning)
     }
     val fini = ecoule >= duree
     LaunchedEffect(fini) {
         if (fini) {
             val score = resultats.count { it.reussi }
-            terminer(FinPartie(resultats.toList(), nombre(score, "point"), score, detail = "bonnes réponses en 60 secondes"))
+            terminer(FinPartie(resultats.toList(), countLabel(score, "point"), score, detail = "bonnes réponses en 60 secondes"))
         }
     }
 
@@ -446,13 +452,13 @@ private fun JeuSprintLance(
     }
 
     val restant = (duree - ecoule).coerceAtLeast(0) / 1000
-    val couleurs = LocalCouleurs.current
+    val couleurs = LocalAppColors.current
     val c = MaterialTheme.colorScheme
     CadreJeu(
         TypeJeu.SPRINT.titre,
         ecoule / duree.toFloat(),
         quitter,
-        droite = "$restant s · ${nombre(resultats.count { it.reussi }, "point")}"
+        droite = "$restant s · ${countLabel(resultats.count { it.reussi }, "point")}"
     ) {
         // Place réservée : la ligne ne fait rien bouger quand elle apparaît.
         Box(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(vertical = 4.dp), contentAlignment = Alignment.CenterStart) {
@@ -467,7 +473,7 @@ private fun JeuSprintLance(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            TexteArabe(question.first.arabic, taille = 56f)
+            ArabicText(question.first.arabic, size = 56f)
             Spacer(Modifier.height(20.dp))
             Text("veut dire", color = c.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
@@ -480,7 +486,7 @@ private fun JeuSprintLance(
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GrosBouton("Faux", Icons.Rounded.Close, c.error.copy(alpha = 0.14f), c.error, Modifier.weight(1f)) { repondre(false) }
-            GrosBouton("Vrai", Icons.Rounded.Check, couleurs.succes.copy(alpha = 0.18f), couleurs.succes, Modifier.weight(1f)) {
+            GrosBouton("Vrai", Icons.Rounded.Check, couleurs.success.copy(alpha = 0.18f), couleurs.success, Modifier.weight(1f)) {
                 repondre(true)
             }
         }

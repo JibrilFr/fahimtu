@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.composants
+package io.github.jibrilfr.fahimtu.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,114 +49,130 @@ import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import kotlin.math.roundToInt
 
-/** Retient où se trouve un élément dans la fenêtre, sans recomposer (pour soulever une carte à l'appui long). */
-class CadreFenetre {
+/** Remembers where an element is in the window, without recomposing (to lift a card on long press). */
+class WindowBounds {
     var rect: Rect? = null
 }
 
 /**
- * L'appui long sur une carte, comme sur les leçons de l'Alphabet (et les icônes de l'écran d'accueil d'Android) :
- * tout le reste de l'écran devient flou ([flou] : la source Haze de l'écran), la carte reste nette et se soulève
- * un peu, et un petit menu d'une action s'ouvre juste en dessous (au-dessus s'il n'y a pas la place). Toucher
- * ailleurs le referme ; le retour aussi (à brancher par l'écran avec un `BackHandler`).
+ * The long press on a card, as on the Alphabet lessons (and the icons of Android's home screen): the rest of the
+ * screen gets blurred ([blurSource]: the Haze source of the screen), the card stays sharp and lifts a little, and a
+ * small one-action menu opens just below it (above it if there is no room). Touching elsewhere closes it; so does
+ * back (to be wired by the screen with a `BackHandler`).
  *
- * [cadre] : la place de la carte dans la fenêtre ; [origine] : celle de la boîte qui contient ce menu.
- * [contenu] dessine la carte, à l'identique de la vraie.
+ * [bounds]: the place of the card in the window; [origin]: the place of the box that contains this menu.
+ * [content] draws the card, identical to the real one.
  */
 @Composable
-fun MenuAppuiLong(
-    cadre: Rect,
-    origine: Offset,
-    flou: HazeState,
-    forme: Shape,
-    libelle: String,
-    icone: ImageVector,
-    fermer: () -> Unit,
-    agir: () -> Unit,
-    contenu: @Composable () -> Unit,
+fun LongPressMenu(
+    bounds: Rect,
+    origin: Offset,
+    blurSource: HazeState,
+    shape: Shape,
+    label: String,
+    icon: ImageVector,
+    onDismiss: () -> Unit,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val apparition = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { apparition.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) }
-    val avecFlou = flouActif()
-    val fond = c.background
-    val style = remember(fond) {
+    val appearance = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { appearance.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) }
+    val withBlur = isBlurEnabled()
+    val background = c.background
+    val style = remember(background) {
         HazeBlurStyle {
             blurRadius(18.dp)
-            backgroundColor(fond)
-            colorEffects(listOf(HazeColorEffect.tint(fond.copy(alpha = 0.25f))))
+            backgroundColor(background)
+            colorEffects(listOf(HazeColorEffect.tint(background.copy(alpha = 0.25f))))
         }
     }
-    // Le voile : flou (ou simplement assombri si le flou est coupé). Le toucher referme le menu.
-    Box(
-        Modifier.fillMaxSize()
-            .graphicsLayer { alpha = apparition.value.coerceIn(0f, 1f) }
-            .then(if (avecFlou) Modifier.hazeBlur(input = HazeInput.Sources(flou), style = style) else Modifier.background(c.scrim.copy(alpha = 0.32f)))
-            .pointerInput(Unit) { detectTapGestures { fermer() } }
-            .clearAndSetSemantics {
-                contentDescription = "Fermer le menu"
-                onClick { fermer(); true }
-            },
-    )
-    val place = cadre.translate(-origine)
-    val margeBas = LocalMargeBas.current
-    val haut = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    var dessous by remember { mutableStateOf(true) }
-    Layout(
-        content = {
-            // La carte, nette, soulevée : un peu plus grande, avec une ombre.
-            Box(
-                Modifier
-                    .graphicsLayer {
-                        val a = apparition.value
-                        val echelle = 1f + 0.04f * a
-                        scaleX = echelle; scaleY = echelle
-                        shadowElevation = 14.dp.toPx() * a.coerceIn(0f, 1f)
-                        shape = forme
-                        clip = true
+    val place = bounds.translate(-origin)
+    val bottomPadding = LocalBottomPadding.current
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    var below by remember { mutableStateOf(true) }
+    Box(modifier.fillMaxSize()) {
+        // The veil: blurred (or simply darkened if the blur is off). Touching it closes the menu.
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { alpha = appearance.value.coerceIn(0f, 1f) }
+                .then(
+                    if (withBlur) {
+                        Modifier.hazeBlur(input = HazeInput.Sources(blurSource), style = style)
+                    } else {
+                        Modifier.background(c.scrim.copy(alpha = 0.32f))
                     }
-                    // Fond opaque sous la carte : sinon l'ombre se voit au travers d'un fond translucide.
-                    .background(c.background)
-                    .pointerInput(Unit) { detectTapGestures { fermer() } },
-            ) { contenu() }
-            Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-                color = c.surfaceContainerHigh,
-                shadowElevation = 6.dp,
-                modifier = Modifier.graphicsLayer {
-                    val a = apparition.value.coerceIn(0f, 1f)
-                    alpha = a
-                    scaleX = 0.85f + 0.15f * a; scaleY = 0.85f + 0.15f * a
-                    transformOrigin = TransformOrigin(0.1f, if (dessous) 0f else 1f)
-                },
-            ) {
-                Row(
-                    Modifier.clickable(onClick = agir).padding(start = 16.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(icone, null, tint = c.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Text(libelle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                )
+                .pointerInput(Unit) { detectTapGestures { onDismiss() } }
+                .clearAndSetSemantics {
+                    contentDescription = "Fermer le menu"
+                    onClick {
+                        onDismiss()
+                        true
+                    }
                 }
+        )
+        Layout(
+            content = {
+                // The card, sharp and lifted: a little bigger, with a shadow.
+                Box(
+                    Modifier
+                        .graphicsLayer {
+                            val a = appearance.value
+                            val scale = 1f + 0.04f * a
+                            scaleX = scale
+                            scaleY = scale
+                            shadowElevation = 14.dp.toPx() * a.coerceIn(0f, 1f)
+                            this.shape = shape
+                            clip = true
+                        }
+                        // Opaque background under the card: otherwise the shadow shows through a translucent background.
+                        .background(c.background)
+                        .pointerInput(Unit) { detectTapGestures { onDismiss() } }
+                ) { content() }
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = c.surfaceContainerHigh,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier.graphicsLayer {
+                        val a = appearance.value.coerceIn(0f, 1f)
+                        alpha = a
+                        scaleX = 0.85f + 0.15f * a
+                        scaleY = 0.85f + 0.15f * a
+                        transformOrigin = TransformOrigin(0.1f, if (below) 0f else 1f)
+                    }
+                ) {
+                    Row(
+                        Modifier.clickable(onClick = onAction).padding(start = 16.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(icon, null, tint = c.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        ) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            val card = measurables[0].measure(
+                Constraints.fixed(place.width.roundToInt().coerceAtLeast(0), place.height.roundToInt().coerceAtLeast(0))
+            )
+            val margin = 16.dp.roundToPx()
+            val gap = 10.dp.roundToPx()
+            val menu = measurables[1].measure(Constraints(maxWidth = (width - 2 * margin).coerceAtLeast(0)))
+            layout(width, height) {
+                card.place(place.left.roundToInt(), place.top.roundToInt())
+                // Just below the card; above it if the menu would go under the bottom bars.
+                val yBelow = place.bottom.roundToInt() + gap
+                val fitsBelow = yBelow + menu.height <= height - bottomPadding.roundToPx()
+                val y = if (fitsBelow) yBelow else (place.top.roundToInt() - gap - menu.height).coerceAtLeast(top.roundToPx())
+                val x = place.left.roundToInt().coerceIn(margin, (width - margin - menu.width).coerceAtLeast(margin))
+                below = fitsBelow
+                menu.place(x, y)
             }
-        },
-        modifier = Modifier.fillMaxSize(),
-    ) { mesures, contraintes ->
-        val largeur = contraintes.maxWidth
-        val hauteur = contraintes.maxHeight
-        val carte = mesures[0].measure(Constraints.fixed(place.width.roundToInt().coerceAtLeast(0), place.height.roundToInt().coerceAtLeast(0)))
-        val marge = 16.dp.roundToPx()
-        val ecart = 10.dp.roundToPx()
-        val menu = mesures[1].measure(Constraints(maxWidth = (largeur - 2 * marge).coerceAtLeast(0)))
-        layout(largeur, hauteur) {
-            carte.place(place.left.roundToInt(), place.top.roundToInt())
-            // Juste en dessous de la carte ; au-dessus si le menu passerait sous les barres du bas.
-            val yDessous = place.bottom.roundToInt() + ecart
-            val enDessous = yDessous + menu.height <= hauteur - margeBas.roundToPx()
-            val y = if (enDessous) yDessous else (place.top.roundToInt() - ecart - menu.height).coerceAtLeast(haut.roundToPx())
-            val x = place.left.roundToInt().coerceIn(marge, (largeur - marge - menu.width).coerceAtLeast(marge))
-            dessous = enDessous
-            menu.place(x, y)
         }
     }
 }

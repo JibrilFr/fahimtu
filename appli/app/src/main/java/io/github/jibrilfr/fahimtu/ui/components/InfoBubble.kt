@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.composants
+package io.github.jibrilfr.fahimtu.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -46,46 +46,46 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 
-/** Hauteur de la petite flèche qui relie la bulle au choix touché. */
-private val HAUTEUR_FLECHE = 7.dp
+/** Height of the small arrow that links the bubble to the touched choice. */
+private val ARROW_HEIGHT = 7.dp
 
 /**
- * Petite bulle d'explication, juste sous l'élément du [BoxScope] où on la place, sur toute sa largeur.
- * Elle se superpose à l'écran (fenêtre à part) : rien ne bouge en dessous.
+ * A small explanation bubble, just below the element of the [BoxScope] where it is placed, over its whole width.
+ * It is drawn above the screen (separate window): nothing moves below.
  *
- * [texte] à `null` la cache. [pointe] place la flèche, de 0 (bord de début) à 1 (bord de fin) : par exemple
- * le milieu du choix touché dans un sélecteur. Elle reste affichée jusqu'au prochain toucher, n'importe où
- * (sur la bulle comme à côté), ou jusqu'au retour : ce toucher ne fait que la fermer, il ne déclenche rien
- * d'autre. [surFermer] remet alors [texte] à `null`. TalkBack lit la phrase quand la bulle apparaît.
+ * [text] at `null` hides it. [pointer] places the arrow, from 0 (start edge) to 1 (end edge): for example the middle
+ * of the touched choice in a selector. It stays until the next touch, anywhere (on the bubble as next to it), or
+ * until back: that touch only closes it, it triggers nothing else. [onDismiss] then sets [text] back to `null`.
+ * TalkBack reads the sentence when the bubble appears.
  */
 @Composable
-fun BoxScope.InfoBulle(texte: String?, pointe: Float, surFermer: () -> Unit) {
+fun BoxScope.InfoBubble(text: String?, pointer: Float, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val visible = remember { MutableTransitionState(false) }
-    visible.targetState = texte != null
-    // Le dernier texte reste affiché pendant que la bulle s'efface.
-    var dernierTexte by remember { mutableStateOf("") }
-    var dernierePointe by remember { mutableFloatStateOf(0.5f) }
-    if (texte != null) {
-        dernierTexte = texte
-        dernierePointe = pointe
+    visible.targetState = text != null
+    // The last text stays shown while the bubble fades out.
+    var lastText by remember { mutableStateOf("") }
+    var lastPointer by remember { mutableFloatStateOf(0.5f) }
+    if (text != null) {
+        lastText = text
+        lastPointer = pointer
     }
-    var largeur by remember { mutableIntStateOf(0) }
-    val ecart = with(LocalDensity.current) { 2.dp.roundToPx() }
+    var width by remember { mutableIntStateOf(0) }
+    val gap = with(LocalDensity.current) { 2.dp.roundToPx() }
 
-    Box(Modifier.matchParentSize().onSizeChanged { largeur = it.width }) {
-        if (largeur > 0 && (visible.currentState || visible.targetState)) {
+    Box(modifier.matchParentSize().onSizeChanged { width = it.width }) {
+        if (width > 0 && (visible.currentState || visible.targetState)) {
             Popup(
-                popupPositionProvider = remember(ecart) { SousLAncre(ecart) },
-                onDismissRequest = surFermer,
-                // Fenêtre « focusable » : un toucher à côté ou le retour ferment la bulle sans rien déclencher d'autre.
-                properties = PopupProperties(focusable = true),
+                popupPositionProvider = remember(gap) { BelowAnchor(gap) },
+                onDismissRequest = onDismiss,
+                // "Focusable" window: a touch next to it or back close the bubble without triggering anything else.
+                properties = PopupProperties(focusable = true)
             ) {
                 AnimatedVisibility(
                     visibleState = visible,
                     enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 5 },
-                    exit = fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 8 },
+                    exit = fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 8 }
                 ) {
-                    Bulle(dernierTexte, dernierePointe, with(LocalDensity.current) { largeur.toDp() }, surFermer)
+                    Bubble(lastText, lastPointer, with(LocalDensity.current) { width.toDp() }, onDismiss)
                 }
             }
         }
@@ -93,45 +93,48 @@ fun BoxScope.InfoBulle(texte: String?, pointe: Float, surFermer: () -> Unit) {
 }
 
 @Composable
-private fun Bulle(texte: String, pointe: Float, largeur: Dp, surFermer: () -> Unit) {
-    val fond = MaterialTheme.colorScheme.inverseSurface
-    val forme = RoundedCornerShape(14.dp)
+private fun Bubble(text: String, pointer: Float, width: Dp, onDismiss: () -> Unit) {
+    val background = MaterialTheme.colorScheme.inverseSurface
+    val shape = RoundedCornerShape(14.dp)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(
-        Modifier.width(largeur)
-            // Toucher la bulle la ferme aussi.
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = surFermer)
+        Modifier.width(width)
+            // Touching the bubble closes it too.
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
     ) {
-        Canvas(Modifier.fillMaxWidth().height(HAUTEUR_FLECHE)) {
-            val demi = HAUTEUR_FLECHE.toPx()
-            val f = if (rtl) 1f - pointe else pointe
-            // La flèche ne déborde pas des coins arrondis.
-            val x = (size.width * f).coerceIn(14.dp.toPx() + demi, size.width - 14.dp.toPx() - demi)
+        Canvas(Modifier.fillMaxWidth().height(ARROW_HEIGHT)) {
+            val half = ARROW_HEIGHT.toPx()
+            val f = if (rtl) 1f - pointer else pointer
+            // The arrow does not go past the rounded corners.
+            val x = (size.width * f).coerceIn(14.dp.toPx() + half, size.width - 14.dp.toPx() - half)
             val p = Path().apply {
-                moveTo(x - demi, size.height + 0.5f)
+                moveTo(x - half, size.height + 0.5f)
                 lineTo(x, 0f)
-                lineTo(x + demi, size.height + 0.5f)
+                lineTo(x + half, size.height + 0.5f)
                 close()
             }
-            drawPath(p, fond)
+            drawPath(p, background)
         }
         Text(
-            texte,
+            text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.inverseOnSurface,
-            modifier = Modifier.fillMaxWidth().background(fond, forme).padding(horizontal = 14.dp, vertical = 10.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.fillMaxWidth().background(background, shape).padding(horizontal = 14.dp, vertical = 10.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite }
         )
     }
 }
 
-/** Place la bulle juste sous l'ancre, alignée sur son bord gauche, sans sortir de l'écran. */
-private class SousLAncre(private val ecart: Int) : PopupPositionProvider {
+/** Places the bubble just below the anchor, aligned on its left edge, without leaving the screen. */
+private class BelowAnchor(private val gap: Int) : PopupPositionProvider {
     override fun calculatePosition(
-        anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize,
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize
     ): IntOffset {
         val x = anchorBounds.left.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
-        val y = (anchorBounds.bottom + ecart).coerceAtMost((windowSize.height - popupContentSize.height).coerceAtLeast(0))
+        val y = (anchorBounds.bottom + gap).coerceAtMost((windowSize.height - popupContentSize.height).coerceAtLeast(0))
         return IntOffset(x, y)
     }
 }

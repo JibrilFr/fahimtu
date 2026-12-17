@@ -40,30 +40,30 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.review.ReviewCard
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.Onglet
-import io.github.jibrilfr.fahimtu.ui.composants.Groupe
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.Tab
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.TileGroup
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 import io.github.jibrilfr.fahimtu.ui.mots.DemandeMots
 import io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce
 import io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS
 import io.github.jibrilfr.fahimtu.ui.mots.NOM_ASTUCE
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /** Écran « Ma progression » : ce que tu comprends, tes objectifs (80, 90, 95 %) et le détail des mots. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EcranMaProgression() {
-    val ctx = LocalContexte.current
-    val cartes by ctx.progression.cards.collectAsStateWithLifecycle()
-    val reglages by ctx.reglages.settings.collectAsStateWithLifecycle()
-    val parcours = remember(cartes) { LearningPath(ctx.base.words, ctx.base.totalOccurrences, cartes, ctx.aujourdhui()) }
+    val ctx = LocalAppContext.current
+    val cartes by ctx.progress.cards.collectAsStateWithLifecycle()
+    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
+    val parcours = remember(cartes) { LearningPath(ctx.database.words, ctx.database.totalOccurrences, cartes, ctx.today()) }
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Ma progression") { ctx.nav.fermer() }
+        BarreTitre("Ma progression") { ctx.nav.close() }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
             // ---------------------------------------------------------------- ce que tu comprends
             val compris = remember(parcours) { parcours.understood() }
@@ -91,16 +91,16 @@ fun EcranMaProgression() {
 
             // ---------------------------------------------------------------- les objectifs : 80, 90, 95 %
             Spacer(Modifier.height(16.dp))
-            Groupe(titre = "Tes objectifs") {
+            TileGroup(title = "Tes objectifs") {
                 listOf(80, 90, 95).forEach { p ->
                     val total = parcours.wordsInGoal(p)
                     val vusPalier = total - parcours.remainingForGoal(p)
                     val tonObjectif = p == reglages.goal
-                    Ligne(
+                    TileRow(
                         "Comprendre $p % du Coran" + if (tonObjectif) " · ton objectif" else "",
-                        "${nombre(vusPalier, "mot vu", "mots vus")} sur $total",
-                        enAvant = tonObjectif,
-                        dessous = {
+                        "${countLabel(vusPalier, "mot vu", "mots vus")} sur $total",
+                        highlighted = tonObjectif,
+                        below = {
                             LinearProgressIndicator(
                                 progress = { if (total == 0) 0f else vusPalier / total.toFloat() },
                                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 14.dp)
@@ -110,43 +110,43 @@ fun EcranMaProgression() {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Groupe(titre = "Tes mots") {
+            TileGroup(title = "Tes mots") {
                 // « Sus » et « En cours » ouvrent l'onglet Mots filtré sur ce statut.
-                Ligne(
+                TileRow(
                     "Sus",
                     "Retenus au moins trois semaines, ou déjà connus : ils comptent en entier",
                     Icons.Rounded.CheckCircle,
-                    LocalCouleurs.current.succes,
+                    LocalAppColors.current.success,
                     onClick = {
                         DemandeMots.mesMots(Status.LEARNED)
-                        ctx.nav.fermerTout()
-                        ctx.nav.onglet = Onglet.MOTS
+                        ctx.nav.closeAll()
+                        ctx.nav.tab = Tab.WORDS
                     }
                 ) {
                     Text("${parcours.count(Status.LEARNED)}", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Ligne(
+                TileRow(
                     "En cours",
                     "Ils comptent un peu plus à chaque révision réussie",
                     Icons.Rounded.Schedule,
                     onClick = {
                         DemandeMots.mesMots(Status.LEARNING)
-                        ctx.nav.fermerTout()
-                        ctx.nav.onglet = Onglet.MOTS
+                        ctx.nav.closeAll()
+                        ctx.nav.tab = Tab.WORDS
                     }
                 ) {
                     Text("${parcours.count(Status.LEARNING)}", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Ligne("À venir", "Pas encore vus", Icons.Rounded.Upcoming, MaterialTheme.colorScheme.tertiary) {
+                TileRow("À venir", "Pas encore vus", Icons.Rounded.Upcoming, MaterialTheme.colorScheme.tertiary) {
                     Text("${parcours.count(Status.NEW)}", style = MaterialTheme.typography.titleMedium)
                 }
-                Ligne("Mots gardés", "Les mots que tu as gardés avec le marque-page", Icons.Rounded.Bookmark, onClick = {
+                TileRow("Mots gardés", "Les mots que tu as gardés avec le marque-page", Icons.Rounded.Bookmark, onClick = {
                     // L'onglet Mots s'ouvre directement sur « Mots gardés ».
                     DemandeMots.motsGardes()
-                    ctx.nav.fermerTout()
-                    ctx.nav.onglet = Onglet.MOTS
+                    ctx.nav.closeAll()
+                    ctx.nav.tab = Tab.WORDS
                 }) {
                     Text("${cartes.values.count(ReviewCard::kept)}", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -154,11 +154,11 @@ fun EcranMaProgression() {
             }
             // ---------------------------------------------------------------- l'astuce de départ, une fois faite
             // Une ligne discrète pour la revoir (tant qu'elle n'est pas faite, elle est sur l'Accueil).
-            val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
+            val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
             if (LECON_PETITS_MOTS in lecons) {
                 Row(
                     Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp))
-                        .clickable(onClickLabel = "Revoir l’astuce") { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }
+                        .clickable(onClickLabel = "Revoir l’astuce") { ctx.nav.open(Screen.AttachedWordsLesson) }
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -171,23 +171,23 @@ fun EcranMaProgression() {
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Rounded.Check, "faite", tint = LocalCouleurs.current.succes, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Check, "faite", tint = LocalAppColors.current.success, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(12.dp))
                     Text("Revoir", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
             // ---------------------------------------------------------------- semaine par semaine
-            val joursActifs by ctx.progression.activeDays.collectAsStateWithLifecycle()
-            val aujourdhui = ctx.aujourdhui()
+            val joursActifs by ctx.progress.activeDays.collectAsStateWithLifecycle()
+            val aujourdhui = ctx.today()
             val serie = LearningPath.streak(joursActifs, aujourdhui)
             Spacer(Modifier.height(16.dp))
-            Groupe(titre = "Ces 8 dernières semaines") {
+            TileGroup(title = "Ces 8 dernières semaines") {
                 val semaines = (7 downTo 0).map { k ->
                     val debut = aujourdhui - 7 * k - 6
                     cartes.values.count { c -> !c.alreadyKnown && c.seenOn != null && c.seenOn in debut..(debut + 6) }
                 }
                 val max = (semaines.maxOrNull() ?: 0).coerceAtLeast(1)
-                Tuile {
+                Tile {
                     Row(
                         Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 20.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -231,15 +231,19 @@ fun EcranMaProgression() {
 
             // ---------------------------------------------------------------- les mots les plus ratés
             // Seuls les « Pas su » en révision comptent : une erreur au quiz, le jour de la découverte, n'est pas un oubli.
-            val pasSus = remember(cartes) { ctx.progression.reviewMisses() }
+            val pasSus = remember(cartes) { ctx.progress.reviewMisses() }
             val difficiles = pasSus.entries.filter { cartes[it.key]?.alreadyKnown != true }.sortedByDescending { it.value }.take(8)
             if (difficiles.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
-                Groupe(titre = "Tes mots les plus difficiles") {
+                TileGroup(title = "Tes mots les plus difficiles") {
                     difficiles.forEach { (id, n) ->
-                        val m = ctx.base.word(id) ?: return@forEach
-                        Ligne(m.meaning, "Pas su ${nombre(n, "fois", "fois")} en révision", onClick = { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }) {
-                            TexteArabe(m.arabic, taille = 22f)
+                        val m = ctx.database.word(id) ?: return@forEach
+                        TileRow(
+                            m.meaning,
+                            "Pas su ${countLabel(n, "fois", "fois")} en révision",
+                            onClick = { ctx.nav.open(Screen.WordSheet(m.id)) }
+                        ) {
+                            ArabicText(m.arabic, size = 22f)
                         }
                     }
                 }
