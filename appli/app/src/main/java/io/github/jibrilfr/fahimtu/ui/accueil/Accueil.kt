@@ -258,6 +258,9 @@ fun EcranAccueil() {
                 )
             }
 
+            // ---------------------------------------------------------------- nouvelle version sur GitHub
+            io.github.jibrilfr.fahimtu.ui.composants.CarteMiseAJour(reglages.verifierMisesAJour)
+
             // ---------------------------------------------------------------- apprendre à lire l'arabe
             if (!reglages.alphabetConnu && !reglages.ongletAlphabet) CarteAlphabet()
 

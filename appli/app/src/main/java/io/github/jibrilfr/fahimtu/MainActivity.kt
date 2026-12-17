@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity() {
         barresSysteme(sombre)
         // L'heure automatique du rappel suit les séances : on la recalcule à chaque ouverture.
         Rappel.programmer(this)
+        // Une nouvelle version sur GitHub ? Au plus une fois par jour, en arrière-plan, sans rien afficher en cas d'échec.
+        if (savedInstanceState == null) appli.misesAJour.verifierSiBesoin()
         setContent { Appli(appli) }
     }
 

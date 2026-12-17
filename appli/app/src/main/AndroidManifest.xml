@@ -13,6 +13,9 @@
     <!-- Téléchargement des sons : service de premier plan, pour qu'un long téléchargement continue appli quittée. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- Mise à jour depuis GitHub : l'appli ouvre l'installeur d'Android avec l'APK téléchargé. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:name=".FahimtuApp"
         android:allowBackup="true"
@@ -60,5 +63,16 @@
             android:name=".audio.ServiceTelechargement"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- Donne à l'installeur d'Android l'accès à l'APK de la mise à jour, et à rien d'autre. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.mise-a-jour"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/chemins_mise_a_jour" />
+        </provider>
     </application>
 </manifest>

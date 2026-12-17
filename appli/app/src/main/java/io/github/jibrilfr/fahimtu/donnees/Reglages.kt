@@ -50,6 +50,8 @@ data class Reglages(
     val traductionsVisibles: Boolean = true,
     /** Téléchargements seulement en Wi-Fi. */
     val wifiSeulement: Boolean = true,
+    /** Une fois par jour, demander à GitHub s'il existe une nouvelle version (décision du 17/12/2026). */
+    val verifierMisesAJour: Boolean = true,
 )
 
 class DepotReglages(context: Context) {
@@ -109,6 +111,7 @@ class DepotReglages(context: Context) {
         surlignerConnus = prefs.getBoolean("surligner_connus", true),
         traductionsVisibles = prefs.getBoolean("traductions_visibles", true),
         wifiSeulement = prefs.getBoolean("wifi_seulement", true),
+        verifierMisesAJour = prefs.getBoolean("verifier_mises_a_jour", true),
     )
 
     private fun ecrire(r: Reglages) = prefs.edit {
@@ -134,6 +137,7 @@ class DepotReglages(context: Context) {
         putBoolean("surligner_connus", r.surlignerConnus)
         putBoolean("traductions_visibles", r.traductionsVisibles)
         putBoolean("wifi_seulement", r.wifiSeulement)
+        putBoolean("verifier_mises_a_jour", r.verifierMisesAJour)
     }
 
     private inline fun <reified E : Enum<E>> enumOu(cle: String, defaut: E): E =
