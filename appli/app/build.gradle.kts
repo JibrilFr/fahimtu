@@ -125,6 +125,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    // The real org.json in unit tests (android.jar only has empty stubs): reading backups, damaged or not.
+    testImplementation("org.json:json:20250517")
 
     // ktlint rules specific to Jetpack Compose.
     ktlintRuleset("io.nlopez.compose.rules:ktlint:0.7.0")

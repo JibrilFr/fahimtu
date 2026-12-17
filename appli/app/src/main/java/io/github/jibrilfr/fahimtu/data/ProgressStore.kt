@@ -3,13 +3,18 @@ package io.github.jibrilfr.fahimtu.data
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
 import io.github.jibrilfr.fahimtu.review.ReviewCard
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 /**
@@ -183,10 +188,29 @@ class ProgressStore(context: Context) {
         return root.toString(1)
     }
 
-    /** Replaces all the progress with the file's. Returns the settings it contained. */
+    /**
+     * Replaces all the progress with the file's. Returns the settings it contained.
+     * Throws [ImportFailedException] if the file cannot be read or written: then nothing has changed (one transaction).
+     */
     fun importJson(text: String): JSONObject? {
-        val root = JSONObject(text)
-        require(root.optString("format") == "fahimtu-progression") { "Ce fichier n’est pas une progression Fahimtu." }
+        val root = try {
+            JSONObject(text).also { replaceAll(it) }
+        } catch (e: JSONException) {
+            throw ImportFailedException(e)
+        } catch (e: IllegalArgumentException) {
+            throw ImportFailedException(e)
+        } catch (e: SQLiteException) {
+            throw ImportFailedException(e)
+        }
+        mutableCards.value = readCards()
+        mutableActiveDays.value = readActiveDays()
+        mutableLessons.value = readLessons()
+        lastAnswerTimes = readLastAnswerTimes()
+        return root.optJSONObject("reglages")
+    }
+
+    private fun replaceAll(root: JSONObject) {
+        require(root.optString("format") == "fahimtu-progression") { "Not a Fahimtu progress file" }
         val d = db
         d.transaction {
             listOf("carte", "reponse", "seance", "jour_actif", "lecon").forEach { d.delete(it, null, null) }
@@ -230,11 +254,6 @@ class ProgressStore(context: Context) {
                 }
             }
         }
-        mutableCards.value = readCards()
-        mutableActiveDays.value = readActiveDays()
-        mutableLessons.value = readLessons()
-        lastAnswerTimes = readLastAnswerTimes()
-        return root.optJSONObject("reglages")
     }
 
     // ------------------------------------------------------------------ reading
@@ -293,6 +312,25 @@ class ProgressStore(context: Context) {
         }
         a
     }
+}
+
+/** The import of a backup failed (unreadable file, or write refused): the progress has not changed. */
+class ImportFailedException(cause: Throwable) : Exception(cause)
+
+/** A backup larger than this is not one (years of answers weigh a few megabytes): refused before filling the memory. */
+internal const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
+
+/** Reads a backup file as text. Throws an [IOException] if it is larger than [maxBytes]. */
+internal fun readBackupText(input: InputStream, maxBytes: Int = MAX_BACKUP_BYTES): String {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val n = input.read(buffer)
+        if (n < 0) break
+        out.write(buffer, 0, n)
+        if (out.size() > maxBytes) throw IOException("File too large to be a backup")
+    }
+    return out.toByteArray().decodeToString()
 }
 
 /** The database row of a card (column names of `progression.db`). */

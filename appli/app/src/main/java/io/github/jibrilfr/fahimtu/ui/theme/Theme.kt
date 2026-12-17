@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Palette
 import io.github.jibrilfr.fahimtu.data.ThemeMode
@@ -58,8 +59,9 @@ fun applyWindowNightMode(context: Context, mode: ThemeMode) {
     }
     try {
         ui.setApplicationNightMode(wanted)
-    } catch (_: Exception) {
-        // Some phones refuse: the window then follows the phone's mode, as before.
+    } catch (e: RuntimeException) {
+        // Some phones refuse: the window then follows the phone's mode, as before (only the splash screen differs).
+        AppLog.warn("Window night mode not applied", e)
     }
 }
 

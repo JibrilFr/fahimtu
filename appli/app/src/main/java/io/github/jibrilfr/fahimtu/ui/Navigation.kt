@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.games.GameType
 
@@ -151,7 +152,11 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
             restore = { saved ->
                 val lines = (saved as List<*>).map { it as String }
                 val tab = Tab.fromStoredName(lines.firstOrNull()) ?: Tab.HOME
-                Navigator(tab, lines.drop(1).mapNotNull { decode(it) })
+                // A screen saved by an older version and no longer understood is skipped: the others come back.
+                val screens = lines.drop(1).mapNotNull { line ->
+                    decode(line).also { if (it == null) AppLog.warn("Saved screen skipped: $line") }
+                }
+                Navigator(tab, screens)
             }
         )
 
@@ -189,7 +194,7 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
             Screen.About -> listOf("a_propos")
         }.joinToString(SEPARATOR.toString())
 
-        /** The reverse of [encode]; null if the line is not understood. */
+        /** The reverse of [encode]; null if the line is not understood (missing part, unknown name, not a number). */
         fun decode(text: String): Screen? = try {
             val p = text.split(SEPARATOR)
             when (p[0]) {
@@ -218,7 +223,11 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
 
                 else -> null
             }
-        } catch (_: RuntimeException) {
+        } catch (_: IndexOutOfBoundsException) {
+            null
+        } catch (_: NumberFormatException) {
+            null
+        } catch (_: NoSuchElementException) {
             null
         }
     }
