@@ -1,0 +1,30 @@
+name: Idée ou amélioration
+description: Proposer une nouvelle fonction ou une amélioration de l'appli.
+title: "[Idée] "
+labels: ["idée"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci pour ton idée ! Avant de proposer, tu peux jeter un œil au [cahier des charges](https://github.com/JibrilFr/fahimtu/blob/main/docs/CAHIER_DES_CHARGES.md) : la question a peut-être déjà été tranchée.
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Ce qui te manque ou ce qui est pénible aujourd'hui.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Ce que tu proposes
+      description: Comment tu verrais la chose dans l'appli.
+    validations:
+      required: true
+  - type: textarea
+    id: autres
+    attributes:
+      label: Autres pistes
+      description: D'autres façons d'y arriver auxquelles tu as pensé.
+    validations:
+      required: false

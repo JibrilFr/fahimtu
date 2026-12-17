@@ -1,0 +1,53 @@
+name: Bug dans l'appli
+description: L'appli plante, un écran s'affiche mal, un bouton ne fait rien, un téléchargement échoue.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Merci de signaler ce bug ! Plus tu donnes de détails, plus vite on pourra le corriger.
+  - type: input
+    id: version
+    attributes:
+      label: Version de l'appli
+      description: Dans Réglages, « À propos ».
+      placeholder: "ex. 0.4.1"
+    validations:
+      required: true
+  - type: input
+    id: telephone
+    attributes:
+      label: Téléphone et version d'Android
+      placeholder: "ex. Samsung Galaxy A52, Android 14"
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      description: Ce que tu as fait, dans l'ordre.
+      placeholder: |
+        1. Ouvrir l'onglet Coran
+        2. Toucher un mot
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: constate
+    attributes:
+      label: Ce qui se passe
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qui était attendu
+    validations:
+      required: true
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture d'écran ou vidéo
+      description: Glisse-la ici si tu en as une.
+    validations:
+      required: false
