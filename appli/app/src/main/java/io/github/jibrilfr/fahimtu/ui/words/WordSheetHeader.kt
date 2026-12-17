@@ -27,12 +27,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Root
 import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.data.Word
@@ -44,6 +46,7 @@ import io.github.jibrilfr.fahimtu.ui.components.MasteryGauge
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.components.StatusChip
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
 
@@ -68,7 +71,14 @@ internal fun TopLine(text: String, description: String, onReport: () -> Unit, so
                 .border(1.dp, c.outlineVariant, CircleShape)
                 .clickable(role = Role.Button, onClick = onReport),
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Outlined.Flag, "Signaler une erreur", tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
+        ) {
+            Icon(
+                Icons.Outlined.Flag,
+                stringResource(R.string.cd_words_sheet_report),
+                tint = c.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+        }
         sound()
     }
 }
@@ -85,11 +95,18 @@ internal fun GreyCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 /** « Nom · racine ك ت ب » (and « · 260 fois » with [withCount]). */
-private fun categoryLine(word: Word, root: Root?, withCount: Boolean): String = buildString {
-    append(word.category.label.replaceFirstChar(Char::uppercase))
-    root?.let { append(" · racine ").append(it.letters) }
-    if (withCount) append(" · ").append(word.occurrences).append(" fois")
-}.isolateArabic()
+@Composable
+private fun categoryLine(word: Word, root: Root?, withCount: Boolean): String {
+    val category = word.category.label.replaceFirstChar(Char::uppercase)
+    val n = word.occurrences
+    val line = when {
+        root != null && withCount -> pluralText(R.plurals.words_sheet_category_root_count, n, n, category, root.letters)
+        root != null -> stringResource(R.string.words_sheet_category_root, category, root.letters)
+        withCount -> pluralText(R.plurals.words_sheet_category_count, n, n, category)
+        else -> category
+    }
+    return line.isolateArabic()
+}
 
 /** The pronunciation of the base form, if it is shown. */
 @Composable
@@ -111,10 +128,8 @@ private fun StatusAndMastery(card: ReviewCard) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StatusChip(card.status)
         if (card.status != Status.NEW) {
-            MasteryGauge(
-                card.mastery,
-                Modifier.width(48.dp).semantics { contentDescription = "Maîtrise : ${(card.mastery * 100).roundToInt()} %" }
-            )
+            val description = stringResource(R.string.cd_words_sheet_mastery, (card.mastery * 100).roundToInt())
+            MasteryGauge(card.mastery, Modifier.width(48.dp).semantics { contentDescription = description })
         }
     }
 }
@@ -152,7 +167,7 @@ internal fun BaseFormCard(word: Word, card: ReviewCard, root: Root?) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }) {
-                SmallCapsLabel("Forme de base")
+                SmallCapsLabel(stringResource(R.string.words_sheet_base_form))
                 Text(word.meaning.isolateArabic(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
                 Text(categoryLine(word, root, withCount = true), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
@@ -175,7 +190,7 @@ internal fun ColumnScope.MemoryAids(word: Word) {
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Lightbulb, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Tu connais sûrement déjà ce mot : $it".isolateArabic(), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.common_known_in_french, it).isolateArabic(), style = MaterialTheme.typography.bodyMedium)
         }
     }
     word.note?.let { note ->

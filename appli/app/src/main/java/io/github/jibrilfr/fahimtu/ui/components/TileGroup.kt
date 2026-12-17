@@ -32,9 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 
 /**
  * A group of rows, like the Pixel settings: each row is a tile, separated from the next one by a thin gap; the group
@@ -168,7 +170,7 @@ fun ChoiceList(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                    if (active) Icon(Icons.Rounded.Done, "Choisi", tint = c.onPrimaryContainer)
+                    if (active) Icon(Icons.Rounded.Done, stringResource(R.string.cd_common_selected), tint = c.onPrimaryContainer)
                 }
                 Spacer(Modifier.width(12.dp))
                 dots?.getOrNull(i)?.let { dot ->

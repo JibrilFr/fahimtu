@@ -17,13 +17,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppSettings
 import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
-import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.pluralText
 
 /**
  * The "Mon apprentissage" page: what changes the learning (goal, pace, optional modules, Alphabet tab, reminder).
@@ -43,28 +45,31 @@ internal fun LearningSettingsPage(
 ) {
     val context = LocalContext.current
     TileGroup {
+        val goals = listOf(80, 90, 95)
+        val goalLabels = goals.map { stringResource(R.string.common_percent, it) }
         HighlightableSetting(SettingItem.GOAL, blinking) { highlighted ->
             TileRow(
-                "Objectif",
-                subtitle = "Comprendre ${settings.goal} % des mots du Coran",
+                stringResource(R.string.settings_goal),
+                subtitle = stringResource(R.string.settings_goal_summary, settings.goal),
                 icon = Icons.Rounded.Flag,
                 highlighted = highlighted,
                 below = {
-                    ChoiceRow(listOf("80 %", "90 %", "95 %"), listOf(80, 90, 95).indexOf(settings.goal)) { i ->
-                        onUpdate { it.copy(goal = listOf(80, 90, 95)[i]) }
+                    ChoiceRow(goalLabels, goals.indexOf(settings.goal)) { i ->
+                        onUpdate { it.copy(goal = goals[i]) }
                     }
                 }
             )
         }
         val paces = listOf(5, 10, 15)
+        val paceLabels = paces.map { it.toString() } + stringResource(R.string.settings_pace_other)
         HighlightableSetting(SettingItem.PACE, blinking) { highlighted ->
             TileRow(
-                "Rythme",
-                subtitle = countLabel(settings.pace, "nouveau mot", "nouveaux mots") + " par jour",
+                stringResource(R.string.settings_pace),
+                subtitle = pluralText(R.plurals.settings_pace_summary, settings.pace, settings.pace),
                 icon = Icons.Rounded.Speed,
                 highlighted = highlighted,
                 below = {
-                    ChoiceRow(listOf("5", "10", "15", "Autre…"), paces.indexOf(settings.pace).let { if (it < 0) 3 else it }) { i ->
+                    ChoiceRow(paceLabels, paces.indexOf(settings.pace).let { if (it < 0) 3 else it }) { i ->
                         if (i < 3) onUpdate { it.copy(pace = paces[i]) } else onOpenDialog(SettingsDialog.PACE)
                     }
                 }
@@ -75,13 +80,13 @@ internal fun LearningSettingsPage(
     // the games and the word sheet.
     Column {
         Text(
-            "Aller plus loin",
+            stringResource(R.string.settings_more_title),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 20.dp, top = 8.dp).semantics { heading() }
         )
         Text(
-            "Ces formes s’ajoutent à tes séances, aux jeux et à la fiche des mots.",
+            stringResource(R.string.settings_more_text),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp)
@@ -89,8 +94,8 @@ internal fun LearningSettingsPage(
         TileGroup {
             HighlightableSetting(SettingItem.PLURALS, blinking) { highlighted ->
                 TileRow(
-                    "Les pluriels",
-                    subtitle = "cœur → cœurs",
+                    stringResource(R.string.settings_plurals),
+                    subtitle = stringResource(R.string.settings_plurals_example),
                     icon = Icons.Rounded.Layers,
                     highlighted = highlighted,
                     checked = settings.pluralsModule,
@@ -99,8 +104,8 @@ internal fun LearningSettingsPage(
             }
             HighlightableSetting(SettingItem.VERB_FORMS, blinking) { highlighted ->
                 TileRow(
-                    "Les formes des verbes",
-                    subtitle = "il a dit → il dit",
+                    stringResource(R.string.settings_verb_forms),
+                    subtitle = stringResource(R.string.settings_verb_forms_example),
                     icon = Icons.Rounded.Transform,
                     highlighted = highlighted,
                     checked = settings.formsModule,
@@ -113,18 +118,19 @@ internal fun LearningSettingsPage(
         // Decision of 16/12/2026: here rather than in "Avancé", so that a beginner finds it.
         HighlightableSetting(SettingItem.ALPHABET_TAB, blinking) { highlighted ->
             TileRow(
-                "Onglet Alphabet",
-                subtitle = "Pour apprendre à lire l’arabe, lettre par lettre",
+                stringResource(R.string.settings_alphabet_tab),
+                subtitle = stringResource(R.string.settings_alphabet_tab_summary),
                 icon = Icons.Rounded.TextFields,
                 highlighted = highlighted,
                 checked = settings.alphabetTab,
                 onCheckedChange = { v -> onUpdate { it.copy(alphabetTab = v) } }
             )
         }
+        val reminderModes = listOf(stringResource(R.string.settings_reminder_auto), stringResource(R.string.settings_reminder_fixed))
         HighlightableSetting(SettingItem.REMINDER, blinking) { highlighted ->
             TileRow(
-                "Rappel quotidien",
-                subtitle = "Un par jour, jamais si ta séance est faite",
+                stringResource(R.string.settings_reminder),
+                subtitle = stringResource(R.string.settings_reminder_summary),
                 icon = Icons.Rounded.Notifications,
                 highlighted = highlighted,
                 checked = reminderShown,
@@ -134,7 +140,7 @@ internal fun LearningSettingsPage(
                 } else {
                     {
                         // Automatic by default; "Heure fixe" opens the time picker right away.
-                        ChoiceRow(listOf("Auto", "Heure fixe"), if (settings.reminderFixedTime == null) 0 else 1) { i ->
+                        ChoiceRow(reminderModes, if (settings.reminderFixedTime == null) 0 else 1) { i ->
                             if (i == 0) {
                                 onUpdate { it.copy(reminderFixedTime = null) }
                                 Reminder.schedule(context)
@@ -149,29 +155,29 @@ internal fun LearningSettingsPage(
         if (notificationsOff) {
             // The button under the text, not beside it: the title fits on one line.
             TileRow(
-                "Les notifications sont coupées",
-                subtitle = "Sans elles, le rappel ne peut pas sonner. Autorise-les dans les réglages du téléphone.",
+                stringResource(R.string.settings_notifications_off),
+                subtitle = stringResource(R.string.settings_notifications_off_summary),
                 icon = Icons.Rounded.NotificationsOff,
                 iconColor = MaterialTheme.colorScheme.error,
                 below = {
                     TextButton(
                         onClick = { Reminder.openNotificationSettings(context) },
                         modifier = Modifier.padding(start = 56.dp, bottom = 6.dp)
-                    ) { Text("Ouvrir les réglages du téléphone") }
+                    ) { Text(stringResource(R.string.settings_open_phone_settings)) }
                 }
             )
         }
         if (reminderShown) {
             if (settings.reminderFixedTime == null) {
                 TileRow(
-                    "Vers $reminderTimeText",
-                    subtitle = "Calculée d’après l’heure de tes séances (18 h au début)",
+                    stringResource(R.string.settings_reminder_around, reminderTimeText),
+                    subtitle = stringResource(R.string.settings_reminder_around_summary),
                     icon = Icons.Rounded.Schedule
                 )
             } else {
                 TileRow(
-                    "À $reminderTimeText",
-                    subtitle = "Touche pour changer l’heure",
+                    stringResource(R.string.settings_reminder_at, reminderTimeText),
+                    subtitle = stringResource(R.string.settings_reminder_at_summary),
                     icon = Icons.Rounded.Schedule,
                     onClick = { onOpenDialog(SettingsDialog.REMINDER_TIME) }
                 )

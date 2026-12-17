@@ -38,12 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.AppLog
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppUpdater
 import io.github.jibrilfr.fahimtu.data.NewVersion
 import io.github.jibrilfr.fahimtu.data.UpdateDownloadState
@@ -86,13 +88,13 @@ fun UpdateCard(checkEnabled: Boolean, modifier: Modifier = Modifier) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f).padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                "Nouvelle version ${version.version}",
+                stringResource(R.string.update_card_title, version.version),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onAlertContainer
             )
             Text(
-                "Installe-la pour avoir les dernières corrections.",
+                stringResource(R.string.update_card_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onAlertContainer
             )
@@ -103,7 +105,7 @@ fun UpdateCard(checkEnabled: Boolean, modifier: Modifier = Modifier) {
             )
         }
         IconButton(onClick = { ctx.app.updater.dismiss(version.version) }) {
-            Icon(Icons.Rounded.Close, "Plus tard", tint = colors.onAlertContainer)
+            Icon(Icons.Rounded.Close, stringResource(R.string.cd_update_later), tint = colors.onAlertContainer)
         }
     }
 }
@@ -153,45 +155,47 @@ fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier, prominent:
     Column(modifier) {
         if (version.apk == null) {
             // No APK in the published version: only the GitHub page is left.
-            TextButton(onClick = { openLink(context, version.page) }) { Text("Voir sur GitHub") }
+            TextButton(onClick = { openLink(context, version.page) }) { Text(stringResource(R.string.update_see_on_github)) }
             return@Column
         }
         val errorColor = prominent?.text ?: MaterialTheme.colorScheme.error
         when (forThisVersion) {
             is UpdateDownloadState.InProgress -> MainAction(
-                "Téléchargement… ${(forThisVersion.progress * 100).toInt()} %",
+                stringResource(R.string.update_downloading, (forThisVersion.progress * 100).toInt()),
                 prominent,
                 enabled = false
             ) {}
 
-            is UpdateDownloadState.Ready -> MainAction("Installer", prominent) { install(version.version) }
+            is UpdateDownloadState.Ready -> MainAction(stringResource(R.string.update_install), prominent) { install(version.version) }
 
             is UpdateDownloadState.Failed -> {
                 Text(
-                    "Le téléchargement n’a pas abouti. Vérifie ta connexion, ou télécharge-la depuis GitHub.",
+                    stringResource(R.string.update_download_failed),
                     style = MaterialTheme.typography.bodySmall,
                     color = errorColor,
                     modifier = Modifier.padding(start = if (prominent == null) 12.dp else 0.dp, top = 4.dp, bottom = 4.dp)
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    MainAction("Réessayer", prominent) { downloadThenInstall(version, updater, scope, ::install) }
+                    MainAction(stringResource(R.string.common_retry), prominent) { downloadThenInstall(version, updater, scope, ::install) }
                     TextButton(onClick = { openLink(context, version.page) }) {
-                        Text("Ouvrir sur GitHub", color = prominent?.text ?: Color.Unspecified)
+                        Text(stringResource(R.string.update_open_on_github), color = prominent?.text ?: Color.Unspecified)
                     }
                 }
             }
 
-            else -> MainAction("Télécharger", prominent) { downloadThenInstall(version, updater, scope, ::install) }
+            else -> MainAction(stringResource(R.string.common_download), prominent) {
+                downloadThenInstall(version, updater, scope, ::install)
+            }
         }
         if (installerMissing) {
             Text(
-                "L’installeur n’a pas pu s’ouvrir. Télécharge la version depuis GitHub.",
+                stringResource(R.string.update_installer_missing),
                 style = MaterialTheme.typography.bodySmall,
                 color = errorColor,
                 modifier = Modifier.padding(start = if (prominent == null) 12.dp else 0.dp, top = 4.dp)
             )
             TextButton(onClick = { openLink(context, version.page) }) {
-                Text("Ouvrir sur GitHub", color = prominent?.text ?: Color.Unspecified)
+                Text(stringResource(R.string.update_open_on_github), color = prominent?.text ?: Color.Unspecified)
             }
         }
     }
@@ -199,12 +203,9 @@ fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier, prominent:
     permissionNeeded?.let { v ->
         AlertDialog(
             onDismissRequest = { permissionNeeded = null },
-            title = { Text("Autoriser l’installation") },
+            title = { Text(stringResource(R.string.update_permission_title)) },
             text = {
-                Text(
-                    "Pour installer la mise à jour, Android doit autoriser Fahimtu à installer des applis : " +
-                        "active « Autoriser cette source », puis reviens ici."
-                )
+                Text(stringResource(R.string.update_permission_text))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -215,9 +216,9 @@ fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier, prominent:
                         pending = null
                         installerMissing = true
                     }
-                }) { Text("Ouvrir les réglages") }
+                }) { Text(stringResource(R.string.update_open_settings)) }
             },
-            dismissButton = { TextButton(onClick = { permissionNeeded = null }) { Text("Annuler") } }
+            dismissButton = { TextButton(onClick = { permissionNeeded = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 }

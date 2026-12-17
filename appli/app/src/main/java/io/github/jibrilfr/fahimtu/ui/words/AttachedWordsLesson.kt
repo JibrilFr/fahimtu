@@ -46,10 +46,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Morpheme
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
@@ -65,10 +67,10 @@ import io.github.jibrilfr.fahimtu.ui.session.SessionProgressBar
 const val ATTACHED_WORDS_LESSON = "petits_mots"
 
 /**
- * The lesson on the small attached words is a « tip to see once » (decision of 17/12/2026): the same name and the
- * same light-bulb icon everywhere (before the session, Words tab, word sheet, My progress), without a lesson number.
+ * The lesson on the small attached words is a « tip to see once » (decision of 17/12/2026): the same name
+ * (`R.string.words_attached_tip_name`) and the same light-bulb icon everywhere (before the session, Words tab, word
+ * sheet, My progress), without a lesson number.
  */
-const val TIP_NAME = "Les petits mots collés"
 val TipIcon: ImageVector get() = Icons.Rounded.Lightbulb
 
 /** Correct answers out of 5 needed to pass the lesson. */
@@ -103,7 +105,7 @@ fun AttachedWordsLessonScreen(modifier: Modifier = Modifier) {
     }
 
     Column(modifier.fillMaxSize()) {
-        TitleBar(TIP_NAME, onBack = { ctx.nav.close() })
+        TitleBar(stringResource(R.string.words_attached_tip_name), onBack = { ctx.nav.close() })
         LazyColumn(
             Modifier.weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)
@@ -111,23 +113,19 @@ fun AttachedWordsLessonScreen(modifier: Modifier = Modifier) {
             item { TipBadge(Modifier.padding(bottom = 12.dp), done = done) }
             item {
                 Text(
-                    "En arabe, beaucoup de petits mots s’écrivent collés au mot suivant ou au mot précédent. " +
-                        "Par exemple وَٱلْكِتَٰبِ, c’est وَ (et) + ٱلْ (le) + كِتَٰب (livre) : « et le Livre ». " +
-                        "Les reconnaître, c’est comprendre beaucoup de mots d’un coup. Cette petite leçon te les " +
-                        "montre une fois pour toutes.",
+                    stringResource(R.string.words_attached_intro),
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
-            item { SectionTitle("Collés au début du mot") }
+            item { SectionTitle(stringResource(R.string.words_attached_prefixes)) }
             items(prefixes.mapNotNull { byKey[it] }) { MorphemeRow(it) }
-            item { SectionTitle("Collés à la fin du mot") }
+            item { SectionTitle(stringResource(R.string.words_attached_suffixes)) }
             items(suffixes.mapNotNull { byKey[it] }) { MorphemeRow(it) }
             if (pronouns.isNotEmpty()) {
-                item { SectionTitle("Les pronoms à apprendre") }
+                item { SectionTitle(stringResource(R.string.words_attached_pronouns)) }
                 item {
                     Text(
-                        "Après une préposition (لَهُ « pour lui », بِهِمْ « par eux »), ces pronoms comptent comme des mots. " +
-                            "Tu les apprendras au fil de tes premières séances.",
+                        stringResource(R.string.words_attached_pronouns_text),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -143,7 +141,10 @@ fun AttachedWordsLessonScreen(modifier: Modifier = Modifier) {
                 .padding(bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 12.dp)
         ) {
             Button(onClick = { exercises = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(if (done) "Refaire les exercices" else "J’ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(if (done) R.string.words_attached_redo else R.string.words_attached_start),
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
             if (!done) {
                 // For those who already know them: the tip is marked done and is no longer offered.
@@ -153,7 +154,7 @@ fun AttachedWordsLessonScreen(modifier: Modifier = Modifier) {
                         ctx.nav.close()
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Je les connais déjà") }
+                ) { Text(stringResource(R.string.words_attached_already_known)) }
             }
         }
     }
@@ -170,7 +171,7 @@ fun TipBadge(modifier: Modifier = Modifier, done: Boolean = false) {
         Icon(TipIcon, null, tint = c.onTertiaryContainer, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
         Text(
-            if (done) "Astuce vue · à revoir quand tu veux" else "Astuce à voir une fois · 3 min",
+            stringResource(if (done) R.string.words_attached_badge_done else R.string.words_attached_badge),
             style = MaterialTheme.typography.labelMedium,
             color = c.onTertiaryContainer
         )
@@ -219,13 +220,13 @@ private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> U
 
     Column(modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = backToLesson) { Icon(Icons.Rounded.Close, "Revenir à la leçon") }
+            IconButton(onClick = backToLesson) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_words_attached_back_to_lesson)) }
             SessionProgressBar(
                 if (finished) 1f else index / questions.size.toFloat(),
                 Modifier.weight(1f).padding(horizontal = 8.dp)
             )
             Text(
-                if (finished) "" else "${index + 1} / ${questions.size}",
+                if (finished) "" else stringResource(R.string.words_attached_question_number, index + 1, questions.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(end = 12.dp)
@@ -239,21 +240,21 @@ private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> U
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        "$correct / ${questions.size}",
+                        stringResource(R.string.words_attached_score, correct, questions.size),
                         style = MaterialTheme.typography.displayMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        if (passed) "Bravo, leçon réussie !" else "Pas encore tout à fait",
+                        stringResource(if (passed) R.string.words_attached_passed else R.string.words_attached_not_yet),
                         style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         if (passed) {
-                            "Tu reconnais les petits mots collés : ils vont t’aider dans presque chaque verset."
+                            stringResource(R.string.words_attached_passed_text)
                         } else {
-                            "Il faut $PASS_THRESHOLD bonnes réponses sur ${questions.size} pour valider la leçon. Relis-la ou réessaie."
+                            stringResource(R.string.words_attached_failed_text, PASS_THRESHOLD, questions.size)
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -262,14 +263,14 @@ private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> U
                 }
                 if (passed) {
                     Button(onClick = finish, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text("Terminer", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.words_attached_finish), style = MaterialTheme.typography.titleMedium)
                     }
                 } else {
                     Button(onClick = { attempt++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text("Recommencer", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.common_restart), style = MaterialTheme.typography.titleMedium)
                     }
                     OutlinedButton(onClick = backToLesson, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
-                        Text("Revoir la leçon")
+                        Text(stringResource(R.string.common_review_lesson))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -282,7 +283,7 @@ private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> U
                     Spacer(Modifier.height(16.dp))
                     ArabicText(answer.arabic ?: "", size = 56f)
                     Text(
-                        "Que veut dire ce petit mot collé ?",
+                        stringResource(R.string.words_attached_question),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
@@ -319,7 +320,7 @@ private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> U
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)
                     ) {
-                        Text("Suivant", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.common_next), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }

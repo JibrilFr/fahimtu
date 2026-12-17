@@ -38,6 +38,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
@@ -50,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.AudioPlayer
 import io.github.jibrilfr.fahimtu.audio.WordPlayback
 import io.github.jibrilfr.fahimtu.data.Morpheme
@@ -65,7 +68,6 @@ import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
-import io.github.jibrilfr.fahimtu.ui.words.TIP_NAME
 import io.github.jibrilfr.fahimtu.ui.words.TipIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -204,14 +206,14 @@ fun VerseWordContent(loaded: LoadedVerseWord, base: Word?, modifier: Modifier = 
         val here = word.meaningHere?.trimEnd(',', ';', '.', ' ')?.takeIf { it.isNotBlank() }
         Spacer(Modifier.height(6.dp))
         Text(
-            if (here != null) "« $here »" else base?.meaning.orEmpty(),
+            if (here != null) stringResource(R.string.quran_word_meaning_here, here) else base?.meaning.orEmpty(),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center
         )
         // The word-by-word can differ from the usual meaning (« Tous les compliments » versus « louange »): we give both.
         if (here != null && base != null) {
             Text(
-                "Sens de base : ${base.meaning}".isolateArabic(),
+                stringResource(R.string.quran_base_meaning, base.meaning).isolateArabic(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -227,6 +229,7 @@ fun VerseSoundButton(ref: Reference, wordId: Int, modifier: Modifier = Modifier,
     val ctx = LocalAppContext.current
     val c = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
     // The same circle as the sound button of the app (SoundButton), which plays here the word cut out of the recitation.
     Box(
         modifier.minimumInteractiveComponentSize().size(size).clip(CircleShape)
@@ -236,11 +239,14 @@ fun VerseSoundButton(ref: Reference, wordId: Int, modifier: Modifier = Modifier,
                     when (ctx.player.playWordInVerse(ref, ctx.settings.current.reciter)) {
                         WordPlayback.STARTED -> Unit
 
-                        WordPlayback.OFFLINE -> ctx.showMessage(AudioPlayer.NO_CONNECTION, "Ouvrir") { ctx.openSoundDownloads() }
+                        WordPlayback.OFFLINE -> ctx.showMessage(
+                            resources.getString(AudioPlayer.NO_CONNECTION),
+                            resources.getString(R.string.quran_open)
+                        ) { ctx.openSoundDownloads() }
 
                         WordPlayback.NO_TIMING -> {
                             ctx.playWord(wordId)
-                            ctx.showMessage("Ce mot n'a pas de minutage : tu entends sa forme de base")
+                            ctx.showMessage(resources.getString(R.string.quran_word_no_timing))
                         }
                     }
                 }
@@ -249,7 +255,7 @@ fun VerseSoundButton(ref: Reference, wordId: Int, modifier: Modifier = Modifier,
     ) {
         Icon(
             Icons.AutoMirrored.Rounded.VolumeUp,
-            "Écouter ce mot dans le verset",
+            stringResource(R.string.cd_quran_listen_word_in_verse),
             tint = c.onPrimaryContainer,
             modifier = Modifier.size(size * 0.55f)
         )
@@ -257,36 +263,56 @@ fun VerseSoundButton(ref: Reference, wordId: Int, modifier: Modifier = Modifier,
 }
 
 /** The role of a part, in one word: Article, Préposition, Pronom… (the base word: its category). */
+@Composable
 private fun partRole(p: WordPart, morpheme: Morpheme?, partWord: Word?): String = when (p.role) {
-    "prefixe" -> when (p.key?.substringAfter('|')) {
-        "DET" -> "Article"
-        "P" -> if (morpheme?.name?.contains("serment") == true) "Serment" else "Préposition"
-        "COM" -> "Préposition"
-        "CONJ", "REM", "CIRC" -> "Liaison"
-        "SUP" -> "Renfort"
-        "PRP" -> "But"
-        "EMPH" -> "Insistance"
-        "IMPV" -> "Ordre"
-        "RSLT", "CAUS" -> "Conséquence"
-        "FUT" -> "Futur"
-        "INTG" -> "Question"
-        "EQ" -> "Alternative"
-        "VOC" -> "Appel"
-        "ATT" -> "Attention"
-        else -> "Préfixe"
-    }
+    "prefixe" -> stringResource(
+        when (p.key?.substringAfter('|')) {
+            "DET" -> R.string.quran_part_article
 
-    "suffixe" -> when {
-        p.key?.startsWith("PRON") == true -> "Pronom"
-        p.key == "ADDR" -> "Adresse"
-        p.key == "DIST" -> "Éloignement"
-        p.key == "EMPH" -> "Insistance"
-        p.key == "ATT" -> "Attention"
-        p.key == "VOC" -> "Appel"
-        else -> "Suffixe"
-    }
+            // « serment »: in the name of the morpheme (database content), not a displayed text.
+            "P" -> if (morpheme?.name?.contains("serment") == true) R.string.quran_part_oath else R.string.quran_part_preposition
 
-    else -> (partWord?.category?.label ?: "mot").replaceFirstChar(Char::uppercase)
+            "COM" -> R.string.quran_part_preposition
+
+            "CONJ", "REM", "CIRC" -> R.string.quran_part_link
+
+            "SUP" -> R.string.quran_part_reinforcement
+
+            "PRP" -> R.string.quran_part_purpose
+
+            "EMPH" -> R.string.quran_part_emphasis
+
+            "IMPV" -> R.string.quran_part_order
+
+            "RSLT", "CAUS" -> R.string.quran_part_consequence
+
+            "FUT" -> R.string.quran_part_future
+
+            "INTG" -> R.string.quran_part_question
+
+            "EQ" -> R.string.quran_part_alternative
+
+            "VOC" -> R.string.quran_part_call
+
+            "ATT" -> R.string.quran_part_attention
+
+            else -> R.string.quran_part_prefix
+        }
+    )
+
+    "suffixe" -> stringResource(
+        when {
+            p.key?.startsWith("PRON") == true -> R.string.quran_part_pronoun
+            p.key == "ADDR" -> R.string.quran_part_address
+            p.key == "DIST" -> R.string.quran_part_distance
+            p.key == "EMPH" -> R.string.quran_part_emphasis
+            p.key == "ATT" -> R.string.quran_part_attention
+            p.key == "VOC" -> R.string.quran_part_call
+            else -> R.string.quran_part_suffix
+        }
+    )
+
+    else -> (partWord?.category?.label ?: stringResource(R.string.quran_part_word)).replaceFirstChar(Char::uppercase)
 }
 
 /**
@@ -348,10 +374,12 @@ fun UnderstandWord(word: QuranWord, modifier: Modifier = Modifier, title: @Compo
         if (p.role == "mot") {
             // The marks of the base word (« PERF+PASS »: past, passive).
             p.key.orEmpty().split('+').mapNotNull { k -> byKey[k] }.map { m ->
-                p to "${m.name.replaceFirstChar(Char::uppercase)} : ${m.explanation}"
+                p to stringResource(R.string.quran_mark_explanation, m.name.replaceFirstChar(Char::uppercase), m.explanation)
             }
         } else {
-            listOfNotNull(p.key?.let { byKey[it] }?.let { m -> p to "« ${m.name} » : ${m.explanation}" })
+            listOfNotNull(
+                p.key?.let { byKey[it] }?.let { m -> p to stringResource(R.string.quran_attached_explanation, m.name, m.explanation) }
+            )
         }
     }
     if (lines.isEmpty()) return
@@ -376,7 +404,12 @@ fun UnderstandWord(word: QuranWord, modifier: Modifier = Modifier, title: @Compo
             TextButton(onClick = { ctx.nav.open(Screen.AttachedWordsLesson) }) {
                 Icon(TipIcon, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("${if (seen) "Revoir" else "Voir"} l’astuce « $TIP_NAME »")
+                Text(
+                    stringResource(
+                        if (seen) R.string.quran_tip_review else R.string.quran_tip_see,
+                        stringResource(R.string.words_attached_tip_name)
+                    )
+                )
             }
         }
     }

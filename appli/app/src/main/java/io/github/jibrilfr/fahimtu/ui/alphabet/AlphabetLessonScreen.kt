@@ -28,9 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
@@ -38,14 +41,11 @@ import io.github.jibrilfr.fahimtu.ui.components.LARGE_SOUND_BUTTON_SIZE
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.games.ChoiceButton
 import io.github.jibrilfr.fahimtu.ui.games.ChoiceState
 import io.github.jibrilfr.fahimtu.ui.games.GameFrame
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlin.random.Random
-
-/** The name of the word reading lesson (stage 3). */
-const val WORDS_LESSON_TITLE = "Lire de vrais mots du Coran"
 
 /**
  * The ongoing exercises of a lesson. They stay in memory after leaving the lesson: if you come back within the
@@ -79,10 +79,11 @@ fun AlphabetLessonScreen(key: String, modifier: Modifier = Modifier) {
     val doneLessons by ctx.progress.lessons.collectAsStateWithLifecycle()
     val isDone = lessonKey in doneLessons
     val title = when {
-        family != null -> "Leçon ${family.lessonNumber} · ${family.names(academic)}"
-        key == "voyelles" -> "Voyelles et signes"
-        else -> WORDS_LESSON_TITLE
+        family != null -> stringResource(R.string.alphabet_lesson_title_family, family.lessonNumber, family.names(academic))
+        key == "voyelles" -> stringResource(R.string.alphabet_vowels_and_signs)
+        else -> stringResource(R.string.alphabet_words_lesson_title)
     }
+    val resources = LocalResources.current
     // The phone's back only acts here if the lesson is in the foreground (not under Sons hors ligne).
     val isOnTop = ctx.nav.stack.lastOrNull() == Screen.AlphabetLesson(key)
     var round by remember { mutableStateOf(ongoingRound(lessonKey)) }
@@ -97,12 +98,12 @@ fun AlphabetLessonScreen(key: String, modifier: Modifier = Modifier) {
 
     val currentRound = round
     if (inExercises && currentRound != null) {
-        val questions = remember(currentRound.seed, academic) {
+        val questions = remember(currentRound.seed, academic, resources) {
             val random = Random(currentRound.seed)
             when {
-                family != null -> familyQuestions(ctx, family, random, academic)
-                key == "voyelles" -> vowelQuestions(random, academic)
-                else -> wordQuestions(ctx, random, academic)
+                family != null -> familyQuestions(ctx, resources, family, random, academic)
+                key == "voyelles" -> vowelQuestions(resources, random, academic)
+                else -> wordQuestions(ctx, resources, random, academic)
             }
         }
         val finished = currentRound.index >= questions.size
@@ -119,20 +120,24 @@ fun AlphabetLessonScreen(key: String, modifier: Modifier = Modifier) {
         if (confirmQuit) {
             AlertDialog(
                 onDismissRequest = { confirmQuit = false },
-                title = { Text("Arrêter la leçon ?") },
+                title = { Text(stringResource(R.string.alphabet_quit_title)) },
                 text = {
                     Text(
-                        "Tu as répondu à ${countLabel(currentRound.answerCount, "question")} sur ${questions.size}. " +
-                            "Si tu reviens dans l’heure, tu reprendras là où tu en es ; plus tard, les exercices recommenceront au début."
+                        pluralText(
+                            R.plurals.alphabet_quit_text,
+                            currentRound.answerCount,
+                            currentRound.answerCount,
+                            questions.size
+                        )
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = {
                         confirmQuit = false
                         ctx.nav.close()
-                    }) { Text("Arrêter") }
+                    }) { Text(stringResource(R.string.common_stop)) }
                 },
-                dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text("Continuer la leçon") } }
+                dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(stringResource(R.string.alphabet_quit_dismiss)) } }
             )
         }
         if (finished) {
@@ -175,43 +180,53 @@ fun AlphabetLessonScreen(key: String, modifier: Modifier = Modifier) {
             }
         }
         // « Je connais déjà »: the lesson is done at once. A done lesson can become to do again.
+        val toRedoMessage = stringResource(R.string.alphabet_lesson_to_redo)
+        val markedDoneMessage = stringResource(R.string.alphabet_lesson_marked_done)
         TextButton(
             onClick = {
                 if (isDone) {
                     ctx.progress.unmarkLesson(lessonKey)
-                    ctx.showMessage("Leçon à refaire")
+                    ctx.showMessage(toRedoMessage)
                 } else {
                     ctx.progress.markLessonDone(lessonKey)
                     rounds.remove(lessonKey)
-                    ctx.showMessage("Leçon marquée comme faite")
+                    ctx.showMessage(markedDoneMessage)
                     ctx.nav.close()
                 }
             },
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             Text(
-                when {
-                    isDone -> "Marquer à refaire"
-                    family != null && family.letterNumbers.size == 1 -> "Je connais déjà cette lettre"
-                    family != null -> "Je connais déjà ces lettres"
-                    key == "voyelles" -> "Je connais déjà ces signes"
-                    else -> "Je sais déjà lire ces mots"
-                }
+                stringResource(
+                    when {
+                        isDone -> R.string.alphabet_mark_to_redo
+                        family != null && family.letterNumbers.size == 1 -> R.string.alphabet_know_letter
+                        family != null -> R.string.alphabet_know_letters
+                        key == "voyelles" -> R.string.alphabet_know_signs
+                        else -> R.string.alphabet_know_words
+                    }
+                )
             )
         }
         if (currentRound != null && currentRound.answerCount > 0) {
             Button(onClick = { inExercises = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text("Reprendre à la question ${currentRound.index + 1}", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.alphabet_resume_question, currentRound.index + 1),
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
             TextButton(onClick = { startNewRound() }, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                Text("Recommencer les exercices")
+                Text(stringResource(R.string.alphabet_restart_exercises))
             }
         } else {
             Button(
                 onClick = { if (currentRound == null) startNewRound() else inExercises = true },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)
             ) {
-                Text(if (family != null || key == "voyelles") "Exercices" else "Commencer", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(if (family != null || key == "voyelles") R.string.alphabet_exercises else R.string.common_start),
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         }
     }
@@ -238,7 +253,11 @@ private fun QuestionScreen(
         ) {
             Spacer(Modifier.height(16.dp))
             if (question.sound != null) {
-                SoundCircle({ ctx.player.playFile(question.sound) }, "Réécouter", size = LARGE_SOUND_BUTTON_SIZE)
+                SoundCircle(
+                    { ctx.player.playFile(question.sound) },
+                    stringResource(R.string.cd_common_listen_again),
+                    size = LARGE_SOUND_BUTTON_SIZE
+                )
             }
             question.arabic?.let { ArabicText(it, size = 60f) }
             Spacer(Modifier.height(8.dp))
@@ -281,7 +300,9 @@ private fun QuestionScreen(
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)
             ) {
-                Text(if (round.selected == question.correctIndex) "Bien joué !" else "Continuer")
+                Text(
+                    stringResource(if (round.selected == question.correctIndex) R.string.alphabet_well_done else R.string.common_continue)
+                )
             }
         }
     }
@@ -318,15 +339,15 @@ private fun LessonResult(
             Text("$correctCount / $total", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(8.dp))
             Text(
-                if (allCorrect) "Bravo, leçon faite !" else "Pas encore validée",
+                stringResource(if (allCorrect) R.string.alphabet_result_success else R.string.alphabet_result_not_validated),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center
             )
             Text(
                 when {
-                    allCorrect -> "Tout est juste."
-                    alreadyDone -> "Il faut $total bonnes réponses sur $total pour valider. Cette leçon reste marquée comme faite."
-                    else -> "Il faut $total bonnes réponses sur $total pour valider la leçon. Encore un essai ?"
+                    allCorrect -> stringResource(R.string.alphabet_result_all_correct)
+                    alreadyDone -> stringResource(R.string.alphabet_result_needed_already_done, total)
+                    else -> stringResource(R.string.alphabet_result_needed, total)
                 },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -336,24 +357,29 @@ private fun LessonResult(
         }
         if (allCorrect) {
             Button(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
-                Text("Continuer")
+                Text(stringResource(R.string.common_continue))
             }
         } else {
-            Button(onClick = onRestart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Recommencer") }
+            Button(onClick = onRestart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.common_restart))
+            }
             OutlinedButton(onClick = onReview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 8.dp)) {
-                Text("Revoir la leçon")
+                Text(stringResource(R.string.common_review_lesson))
             }
             if (alreadyDone) {
-                TextButton(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) { Text("Fermer") }
+                TextButton(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                    Text(stringResource(R.string.alphabet_close))
+                }
             } else {
+                val markedDoneMessage = stringResource(R.string.alphabet_lesson_marked_done)
                 TextButton(
                     onClick = {
                         ctx.progress.markLessonDone(lessonKey)
-                        ctx.showMessage("Leçon marquée comme faite")
+                        ctx.showMessage(markedDoneMessage)
                         ctx.nav.close()
                     },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-                ) { Text("Valider quand même") }
+                ) { Text(stringResource(R.string.alphabet_validate_anyway)) }
             }
         }
     }

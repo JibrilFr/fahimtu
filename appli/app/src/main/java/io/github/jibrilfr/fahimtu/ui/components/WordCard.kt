@@ -30,12 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -68,7 +70,7 @@ private fun CardHeader(wordId: Int, badge: String?) {
         IconButton(onClick = { ctx.keepWord(wordId, marker.center) }) {
             KeepIcon(
                 kept,
-                if (kept) "Retirer des mots gardés" else "Garder ce mot",
+                stringResource(if (kept) R.string.cd_common_unkeep_word else R.string.cd_common_keep_word),
                 tint = if (kept) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 marker = marker
             )
@@ -105,16 +107,18 @@ fun WordCardContent(
         )
         Text(word.meaning, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Pronunciation(word, autoPlay = autoPlay)
-        word.knownInFrench?.let { MemoryAid("Tu connais sûrement déjà ce mot : $it") }
+        word.knownInFrench?.let { MemoryAid(stringResource(R.string.common_known_in_french, it)) }
         ModuleForms(word)
         Reference.parse(word.example)?.let { ref ->
             VerseCard(ref, arabicSize = 20f)
-            TextButton(onClick = { ctx.nav.open(Screen.WordSheet(word.id, ref)) }) { Text("Voir le mot dans son verset") }
+            TextButton(onClick = { ctx.nav.open(Screen.WordSheet(word.id, ref)) }) {
+                Text(stringResource(R.string.common_see_word_in_verse))
+            }
         }
         if (onKnowAlready != null) {
             TextButton(onClick = onKnowAlready) {
                 Text(
-                    "Je le connais déjà",
+                    stringResource(R.string.common_know_already),
                     style = MaterialTheme.typography.titleSmall,
                     textDecoration = TextDecoration.Underline,
                     color = MaterialTheme.colorScheme.onSurface
@@ -158,7 +162,7 @@ fun RecallButtons(
 ) {
     Row(modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AnswerButton(
-            "Pas su",
+            stringResource(R.string.common_not_known),
             notKnownDetail,
             Icons.Rounded.Close,
             RoundedCornerShape(28.dp, 10.dp, 10.dp, 28.dp),
@@ -167,7 +171,7 @@ fun RecallButtons(
             onDontKnow
         )
         AnswerButton(
-            "Su",
+            stringResource(R.string.common_known),
             knownDetail,
             Icons.Rounded.Done,
             RoundedCornerShape(10.dp, 28.dp, 28.dp, 10.dp),

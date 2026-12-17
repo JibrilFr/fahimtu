@@ -13,7 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 
 /** Title bar of the full-screen pages: back button and title. */
 @Composable
@@ -22,7 +24,7 @@ fun TitleBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_common_back)) }
         Text(title, style = MaterialTheme.typography.titleLarge)
     }
 }

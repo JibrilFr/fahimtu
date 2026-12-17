@@ -1,5 +1,10 @@
 package io.github.jibrilfr.fahimtu.audio
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.stringResource
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.UpdateDownloadState
 import kotlin.math.roundToInt
 
@@ -13,9 +18,14 @@ enum class DownloadKind { SOUNDS, UPDATE }
 data class GlobalDownload(val kind: DownloadKind, val progress: Float, val paused: Boolean = false) {
     val percent: Int get() = (progress * 100).roundToInt().coerceIn(0, 100)
 
-    /** What TalkBack says: « Téléchargement en cours, 45 % ». */
+    /** What TalkBack says: « Téléchargement en cours, 45 % » (with [percent] as argument). */
+    @get:StringRes
+    val descriptionRes: Int
+        get() = if (paused) R.string.cd_audio_download_paused else R.string.cd_audio_download_in_progress
+
     val description: String
-        get() = (if (paused) "Téléchargement en pause, " else "Téléchargement en cours, ") + "$percent %"
+        @Composable @ReadOnlyComposable
+        get() = stringResource(descriptionRes, percent)
 
     companion object {
         /**

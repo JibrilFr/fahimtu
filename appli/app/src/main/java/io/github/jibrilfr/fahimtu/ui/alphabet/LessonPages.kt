@@ -1,5 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.alphabet
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,10 +28,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
@@ -58,20 +61,26 @@ internal fun LetterCard(letter: Letter, academic: Boolean) {
                 letter.name(academic),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Écouter le nom", onClick = listenToName)
+                modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                    .clickable(onClickLabel = stringResource(R.string.cd_alphabet_listen_name), onClick = listenToName)
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
             SoundCircle(
                 listenToName,
-                if (nameAvailable) "Écouter le nom « ${letter.name(academic)} »" else "Télécharger les noms des lettres",
+                if (nameAvailable) {
+                    stringResource(R.string.cd_alphabet_listen_name_of, letter.name(academic))
+                } else {
+                    stringResource(R.string.cd_alphabet_download_letter_names)
+                },
                 icon = if (nameAvailable) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.CloudDownload
             )
         }
+        val hint = letter.hint(academic)
         Text(
-            if (letter.number == 1) {
-                "Ne se prononce pas seul"
-            } else {
-                "Se prononce « ${letter.sound(academic)} »" + (letter.hint(academic)?.let { " : $it" } ?: "")
+            when {
+                letter.number == 1 -> stringResource(R.string.alphabet_alif_silent)
+                hint != null -> stringResource(R.string.alphabet_pronounced_hint, letter.sound(academic), hint)
+                else -> stringResource(R.string.alphabet_pronounced, letter.sound(academic))
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -102,20 +111,24 @@ internal fun LetterCard(letter: Letter, academic: Boolean) {
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf(
-                "seule" to letter.isolatedForm,
-                "début" to letter.initialForm,
-                "milieu" to letter.medialForm,
-                "fin" to letter.finalForm
+                R.string.alphabet_form_isolated to letter.isolatedForm,
+                R.string.alphabet_form_initial to letter.initialForm,
+                R.string.alphabet_form_medial to letter.medialForm,
+                R.string.alphabet_form_final to letter.finalForm
             ).forEach { (label, form) ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     ArabicText(form, size = 32f)
-                    Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
         if (!letter.joinsNext) {
             Text(
-                "Ne s’attache jamais à la lettre qui suit : la lettre d’après reprend sa forme de début de mot.",
+                stringResource(R.string.alphabet_no_join),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -169,46 +182,38 @@ private fun LessonSection(title: String, text: String, examples: List<Example>, 
 internal fun VowelsPage(academic: Boolean) {
     Column {
         Text(
-            "En arabe, on écrit surtout les consonnes. Les voyelles sont de petits signes au-dessus ou au-dessous des lettres : " +
-                "le Coran les écrit toutes.",
+            stringResource(R.string.alphabet_vowels_intro),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(vertical = 8.dp)
         )
+        // {ou}, {â}…: the long vowels of the texts, written according to the Phonetics setting.
         LessonSection(
-            "Les voyelles courtes",
-            styleText(
-                "Fatha (un trait dessus) : a. Kasra (un trait dessous) : i. Damma (un petit ${inlineArabic("و")} dessus) : {ou}. " +
-                    "Touche un son pour l’entendre.",
-                academic
-            ),
+            stringResource(R.string.alphabet_short_vowels_title),
+            styleText(stringResource(R.string.alphabet_short_vowels_text), academic),
             listOf(Example("بَ", "ba", "ba", Vowel.A), Example("بِ", "bi", "bi", Vowel.I), Example("بُ", "bou", "bu", Vowel.U)),
             academic
         )
         LessonSection(
-            "Les voyelles longues",
-            styleText(
-                "Fatha suivie de ${inlineArabic("ا")} : {â}. Kasra suivie de ${inlineArabic("ي")} : {î}. " +
-                    "Damma suivie de ${inlineArabic("و")} : {oû}.",
-                academic
-            ),
+            stringResource(R.string.alphabet_long_vowels_title),
+            styleText(stringResource(R.string.alphabet_long_vowels_text), academic),
             listOf(Example("بَا", "bâ", "bā"), Example("بِي", "bî", "bī"), Example("بُو", "boû", "bū")),
             academic
         )
         LessonSection(
-            "Le soukoun",
-            "Un petit rond sur la lettre : pas de voyelle après elle.",
+            stringResource(R.string.alphabet_sukun_title),
+            stringResource(R.string.alphabet_sukun_text),
             listOf(Example("مِنْ", "min", "min"), Example("قُلْ", "qoul", "qul"), Example("لَمْ", "lam", "lam")),
             academic
         )
         LessonSection(
-            "La shadda",
-            "Un petit w sur la lettre : elle est doublée.",
+            stringResource(R.string.alphabet_shadda_title),
+            stringResource(R.string.alphabet_shadda_text),
             listOf(Example("رَبّ", "rabb", "rabb"), Example("ثُمَّ", "thoumma", "ṯumma"), Example("كُلّ", "koull", "kull")),
             academic
         )
         LessonSection(
-            "Le tanwin",
-            "La voyelle doublée en fin de mot : on ajoute un « n ». Avec « an », un alif suit souvent : il ne se prononce pas.",
+            stringResource(R.string.alphabet_tanwin_title),
+            stringResource(R.string.alphabet_tanwin_text),
             listOf(
                 Example("كِتَابًا", "kitâban", "kitāban"),
                 Example("كِتَابٍ", "kitâbin", "kitābin"),
@@ -220,8 +225,14 @@ internal fun VowelsPage(academic: Boolean) {
     }
 }
 
-/** A sign of the « Signes en plus » card: the sign, its name and a simple sentence. */
-private data class ExtraSign(val arabic: String, val frenchName: String, val academicName: String, val french: String, val academic: String)
+/** A sign of the « Signes en plus » card: the sign, its name and a simple sentence (French and academic writing). */
+private data class ExtraSign(
+    val arabic: String,
+    @StringRes val frenchName: Int,
+    @StringRes val academicName: Int,
+    @StringRes val french: Int,
+    @StringRes val academic: Int
+)
 
 /**
  * The signs met in the words of the Quran without having been seen in the lessons (ة, hamza, silent alif…).
@@ -232,69 +243,65 @@ private fun ExtraSignsCard(academic: Boolean) {
     val signs = listOf(
         ExtraSign(
             "ة",
-            "tâ' marbouta",
-            "tāʾ marbūṭa",
-            "Un ${inlineArabic("ه")} avec deux points, en fin de mot : il se lit « a ». ${inlineArabic("رَحْمَة")} = rahma.",
-            "Un ${inlineArabic("ه")} avec deux points, en fin de mot : il se lit « a ». ${inlineArabic("رَحْمَة")} = raḥma."
+            R.string.alphabet_sign_ta_marbuta_name,
+            R.string.alphabet_sign_ta_marbuta_name_academic,
+            R.string.alphabet_sign_ta_marbuta,
+            R.string.alphabet_sign_ta_marbuta_academic
         ),
         ExtraSign(
             "ء",
-            "hamza",
-            "hamza",
-            "Un petit arrêt de la voix, comme au milieu de « oh-oh ! ». " +
-                "Souvent posée sur ${inlineArabic("ا")}, ${inlineArabic("و")} ou ${inlineArabic("ي")} : " +
-                "${inlineArabic("أ")} ${inlineArabic("إ")} ${inlineArabic("ؤ")} ${inlineArabic("ئ")}. ${inlineArabic("أَمْر")} = amr.",
-            "Un petit arrêt de la voix, comme au milieu de « oh-oh ! ». " +
-                "Souvent posée sur ${inlineArabic("ا")}, ${inlineArabic("و")} ou ${inlineArabic("ي")} : " +
-                "${inlineArabic("أ")} ${inlineArabic("إ")} ${inlineArabic("ؤ")} ${inlineArabic("ئ")}. ${inlineArabic("أَمْر")} = amr."
+            R.string.alphabet_sign_hamza_name,
+            R.string.alphabet_sign_hamza_name,
+            R.string.alphabet_sign_hamza,
+            R.string.alphabet_sign_hamza
         ),
         ExtraSign(
             "آ",
-            "madda",
-            "madda",
-            "Un alif coiffé d’une vague : « â » au début d’un mot. ${inlineArabic("آيَة")} = âya.",
-            "Un alif coiffé d’une vague : « ā » au début d’un mot. ${inlineArabic("آيَة")} = āya."
+            R.string.alphabet_sign_madda_name,
+            R.string.alphabet_sign_madda_name,
+            R.string.alphabet_sign_madda,
+            R.string.alphabet_sign_madda_academic
         ),
         ExtraSign(
             "ى",
-            "alif maqsoura",
-            "alif maqṣūra",
-            "Un ${inlineArabic("ي")} sans points, en fin de mot : il se lit « â ». ${inlineArabic("عَلَى")} = ‘alâ.",
-            "Un ${inlineArabic("ي")} sans points, en fin de mot : il se lit « ā ». ${inlineArabic("عَلَى")} = ʿalā."
+            R.string.alphabet_sign_alif_maqsura_name,
+            R.string.alphabet_sign_alif_maqsura_name_academic,
+            R.string.alphabet_sign_alif_maqsura,
+            R.string.alphabet_sign_alif_maqsura_academic
         ),
         ExtraSign(
             "ـٰ",
-            "petit alif",
-            "petit alif",
-            "Un petit alif posé sur la lettre : il se lit « â ». ${inlineArabic("إِلٰه")} = ilâh.",
-            "Un petit alif posé sur la lettre : il se lit « ā ». ${inlineArabic("إِلٰه")} = ilāh."
+            R.string.alphabet_sign_small_alif_name,
+            R.string.alphabet_sign_small_alif_name,
+            R.string.alphabet_sign_small_alif,
+            R.string.alphabet_sign_small_alif_academic
         ),
         ExtraSign(
             "ا",
-            "alif muet",
-            "alif muet",
-            "Un alif qui ne se lit pas : après le « an » du tanwin (${inlineArabic("كِتَابًا")} = kitâban) " +
-                "et à la fin de certains verbes (${inlineArabic("قَالُوا")} = qâloû).",
-            "Un alif qui ne se lit pas : après le « an » du tanwin (${inlineArabic("كِتَابًا")} = kitāban) " +
-                "et à la fin de certains verbes (${inlineArabic("قَالُوا")} = qālū)."
+            R.string.alphabet_sign_silent_alif_name,
+            R.string.alphabet_sign_silent_alif_name,
+            R.string.alphabet_sign_silent_alif,
+            R.string.alphabet_sign_silent_alif_academic
         ),
         ExtraSign(
             "ٱ",
-            "alif wasla",
-            "alif waṣla",
-            "Un alif avec un petit signe dessus, au début d’un mot : il ne se prononce pas quand on enchaîne avec le mot d’avant. " +
-                "Fréquent dans le Coran.",
-            "Un alif avec un petit signe dessus, au début d’un mot : il ne se prononce pas quand on enchaîne avec le mot d’avant. " +
-                "Fréquent dans le Coran."
+            R.string.alphabet_sign_alif_wasla_name,
+            R.string.alphabet_sign_alif_wasla_name_academic,
+            R.string.alphabet_sign_alif_wasla,
+            R.string.alphabet_sign_alif_wasla
         )
     )
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(18.dp)
     ) {
-        Text("Signes en plus", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "Tu les croiseras dans les mots du Coran.",
+            stringResource(R.string.alphabet_extra_signs_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            stringResource(R.string.alphabet_extra_signs_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp, bottom = 4.dp)
@@ -304,9 +311,9 @@ private fun ExtraSignsCard(academic: Boolean) {
                 ArabicText(sign.arabic, Modifier.width(56.dp), size = 30f, lineHeightFactor = 1.6f)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (academic) sign.academicName else sign.frenchName, style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(if (academic) sign.academicName else sign.frenchName), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        if (academic) sign.academic else sign.french,
+                        stringResource(if (academic) sign.academic else sign.french),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -321,7 +328,7 @@ private fun ExtraSignsCard(academic: Boolean) {
 internal fun WordsPage(academic: Boolean) {
     Column {
         Text(
-            "Voici de vrais mots du Coran, parmi les plus fréquents. Lis chaque mot, choisis comment il se prononce, puis écoute-le.",
+            stringResource(R.string.alphabet_words_intro),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(vertical = 8.dp)
         )

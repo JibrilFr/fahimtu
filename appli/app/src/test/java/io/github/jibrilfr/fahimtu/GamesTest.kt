@@ -8,6 +8,7 @@ import io.github.jibrilfr.fahimtu.ui.games.WordSource
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -19,9 +20,16 @@ class GamesTest {
     )
 
     @Test
-    fun `the tier is described without jargon`() {
-        assertEquals("Les mots qui font 80 % du Coran", WordSource.filterLabel("p80"))
-        assertEquals("Tous les mots · Les mots qui font 90 % du Coran", WordSource.label("tous|p90"))
+    fun `the choice of words is read from its key`() {
+        // « Tous les mots · Les mots qui font 90 % du Coran »: the set, then the tier of the filter.
+        assertEquals(R.string.games_set_all, WordSource.setLabel("tous|p90"))
+        assertEquals("p90", WordSource.filter("tous|p90"))
+        assertEquals("90", WordSource.tier("p90"))
+        assertNull(WordSource.tier("t:Animaux"))
+        // The old key « liste » is the kept words; an unknown set falls back to « Mes mots ».
+        assertEquals(R.string.games_set_kept, WordSource.setLabel("liste"))
+        assertEquals(R.string.games_set_mine, WordSource.setLabel("mes"))
+        assertEquals(R.string.games_set_mine, WordSource.setLabel("autre"))
     }
 
     @Test

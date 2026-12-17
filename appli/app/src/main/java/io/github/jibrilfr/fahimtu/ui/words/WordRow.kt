@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.ReviewCard
@@ -35,6 +37,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.MasteryGauge
 import io.github.jibrilfr.fahimtu.ui.components.StatusChip
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /** A word in a list (Words tab, attached words lesson): Arabic, pronunciation, meaning, status and mastery. */
@@ -47,19 +50,21 @@ fun WordRow(word: Word, card: ReviewCard, onClick: () -> Unit, modifier: Modifie
         else -> word.frenchPhonetic
     }
     // With TalkBack, the row reads as a single sentence: « qalb, cœur, 132 fois dans le Coran, en cours ».
+    val occurrences = pluralText(R.plurals.words_occurrences, word.occurrences, word.occurrences)
     val sentence = listOfNotNull(
         word.frenchPhonetic.takeIf { it.isNotBlank() },
         word.meaning,
-        "${word.occurrences} fois dans le Coran",
+        occurrences,
         card.status.label.lowercase(),
-        "dans les mots gardés".takeIf { card.kept }
+        stringResource(R.string.cd_words_row_kept_part).takeIf { card.kept }
     ).joinToString(", ")
+    val openLabel = stringResource(R.string.cd_common_open_sheet)
     Row(
         modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(20.dp))
             .clearAndSetSemantics {
                 contentDescription = sentence
                 role = Role.Button
-                onClick(label = "Ouvrir la fiche") {
+                onClick(label = openLabel) {
                     onClick()
                     true
                 }
@@ -86,7 +91,7 @@ fun WordRow(word: Word, card: ReviewCard, onClick: () -> Unit, modifier: Modifie
         Column(Modifier.weight(1f)) {
             Text(word.meaning, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                "${word.occurrences} fois dans le Coran",
+                occurrences,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -101,7 +106,7 @@ fun WordRow(word: Word, card: ReviewCard, onClick: () -> Unit, modifier: Modifie
                     if (card.kept) {
                         Icon(
                             Icons.Rounded.Bookmark,
-                            "Dans les mots gardés",
+                            stringResource(R.string.cd_common_kept),
                             Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )

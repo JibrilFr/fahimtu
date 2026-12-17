@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.os.StatFs
 import androidx.core.content.edit
 import io.github.jibrilfr.fahimtu.AppLog
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
 import java.io.File
 import java.io.IOException
@@ -63,7 +64,10 @@ class Downloads(private val context: Context) {
     /** Incremented to wake up right away the downloads waiting for the Wi-Fi. */
     private val wakeUpSignal = MutableStateFlow(0)
 
-    private val mutableCatalog = MutableStateFlow(DEFAULT_CATALOG)
+    /** The built-in catalog, with its titles in the language of the phone. */
+    private val defaultCatalog = builtInCatalog(context)
+
+    private val mutableCatalog = MutableStateFlow(defaultCatalog)
     val catalog: StateFlow<List<Pack>> = mutableCatalog.asStateFlow()
 
     private val mutableStates = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
@@ -92,7 +96,7 @@ class Downloads(private val context: Context) {
                 val a = JSONObject(text).getJSONArray("packs")
                 val packs = (0 until a.length()).map { i ->
                     val o = a.getJSONObject(i)
-                    val default = DEFAULT_CATALOG.firstOrNull { it.id == o.getString("id") }
+                    val default = defaultCatalog.firstOrNull { it.id == o.getString("id") }
                     // The field names of packs.json are those of the audio repository (in French).
                     Pack(
                         o.getString("id"),
@@ -105,8 +109,8 @@ class Downloads(private val context: Context) {
                     )
                 }
                 // The packs of the index replace those of the built-in catalog; the others stay.
-                mutableCatalog.value = DEFAULT_CATALOG.map { d -> packs.firstOrNull { it.id == d.id } ?: d } +
-                    packs.filter { p -> DEFAULT_CATALOG.none { it.id == p.id } }
+                mutableCatalog.value = defaultCatalog.map { d -> packs.firstOrNull { it.id == d.id } ?: d } +
+                    packs.filter { p -> defaultCatalog.none { it.id == p.id } }
             } catch (e: IOException) {
                 // No network: the built-in catalog stays, the next opening of the screen tries again.
                 AppLog.debug("Sound catalog not refreshed (network)", e)
@@ -238,11 +242,11 @@ class Downloads(private val context: Context) {
     private fun errorMessage(e: Throwable): String {
         val detail = e.message.orEmpty()
         return when {
-            e is CorruptFileException || e is ZipException -> "Fichier abîmé pendant le téléchargement. Réessaie."
-            detail.contains("ENOSPC") || detail.contains("No space", ignoreCase = true) -> "Plus assez de place sur ton téléphone."
-            e is ServerErrorException -> "Le serveur ne répond pas. Réessaie plus tard."
-            e is IOException -> "Pas de connexion. Réessaie plus tard."
-            else -> "Le téléchargement n’a pas marché. Réessaie."
+            e is CorruptFileException || e is ZipException -> context.getString(R.string.audio_error_corrupt_file)
+            detail.contains("ENOSPC") || detail.contains("No space", ignoreCase = true) -> context.getString(R.string.audio_error_no_space)
+            e is ServerErrorException -> context.getString(R.string.audio_error_server)
+            e is IOException -> context.getString(R.string.audio_error_no_connection)
+            else -> context.getString(R.string.audio_error_failed)
         }
     }
 
@@ -412,7 +416,7 @@ class Downloads(private val context: Context) {
                             result || child.isCancelled
                         }
                         if (!ok) {
-                            error = states.value[key]?.error ?: "Le téléchargement n’a pas marché. Réessaie."
+                            error = states.value[key]?.error ?: context.getString(R.string.audio_error_failed)
                             break
                         }
                     }
@@ -537,11 +541,11 @@ class Downloads(private val context: Context) {
         private const val SAFETY_MARGIN = 100_000_000L
 
         /** Built-in catalog, if `packs.json` cannot be reached (sizes and digests of `packs.json`, version 1). */
-        val DEFAULT_CATALOG = listOf(
+        fun builtInCatalog(context: Context) = listOf(
             Pack(
                 "alphabet",
-                "Alphabet",
-                "Les 28 lettres, avec a, i, ou",
+                context.getString(R.string.audio_pack_alphabet_title),
+                context.getString(R.string.audio_pack_alphabet_description),
                 1,
                 "$AUDIO_REPO/releases/download/alphabet-v1/pack-alphabet-v1.zip",
                 494_145,
@@ -550,8 +554,8 @@ class Downloads(private val context: Context) {
             // Voice of Ibraheem alex (Arabic Wikipedia, Wikimedia Commons), GFDL license: see CREDITS.md.
             Pack(
                 "noms",
-                "Noms des lettres",
-                "Le nom de chaque lettre : alif, bâ', tâ'…",
+                context.getString(R.string.audio_pack_letter_names_title),
+                context.getString(R.string.audio_pack_letter_names_description),
                 1,
                 "$AUDIO_REPO/releases/download/noms-v1/pack-noms-v1.zip",
                 240_931,
@@ -559,8 +563,8 @@ class Downloads(private val context: Context) {
             ),
             Pack(
                 "mots",
-                "Mots",
-                "Un extrait récité par mot (Alafasy)",
+                context.getString(R.string.audio_pack_words_title),
+                context.getString(R.string.audio_pack_words_description),
                 1,
                 "$AUDIO_REPO/releases/download/mots-v1/pack-mots-v1.zip",
                 25_756_852,

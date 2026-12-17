@@ -25,11 +25,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Verse
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -37,7 +39,7 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
-import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -82,7 +84,7 @@ fun VersesScreen(wordId: Int, modifier: Modifier = Modifier) {
         }
     }
     Column(modifier.fillMaxSize()) {
-        TitleBar("Dans le Coran", onBack = { ctx.nav.close() })
+        TitleBar(stringResource(R.string.words_verses_title), onBack = { ctx.nav.close() })
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalBottomPadding.current),
@@ -117,13 +119,17 @@ private fun VersesHeader(word: Word, total: Int?) {
     ) {
         ArabicText(word.arabic, size = 40f, lineHeightFactor = 1.6f)
         Text(
-            "« ${word.meaning} »",
+            stringResource(R.string.words_verses_meaning, word.meaning),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
         Text(
-            if (total != null) "dans ${countLabel(total, "verset")} du Coran" else "Recherche des versets…",
+            if (total != null) {
+                pluralText(R.plurals.words_verses_count, total, total)
+            } else {
+                stringResource(R.string.words_verses_searching)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

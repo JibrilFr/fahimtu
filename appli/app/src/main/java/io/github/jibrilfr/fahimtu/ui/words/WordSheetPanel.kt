@@ -47,6 +47,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
@@ -260,6 +262,12 @@ fun WordSheetPanel(
                 .nestedScroll(nestedScrollConnection)
         ) {
             // Handle: pulled down to close. For TalkBack, a « Fermer la fiche » button.
+            val handleDescription = stringResource(R.string.cd_words_sheet_handle)
+            val handleState = stringResource(
+                if (expanded || preview == null) R.string.cd_words_sheet_expanded else R.string.cd_words_sheet_preview
+            )
+            val closeLabel = stringResource(R.string.cd_words_sheet_close)
+            val expandLabel = stringResource(R.string.cd_words_sheet_expand)
             Box(
                 Modifier.fillMaxWidth().height(36.dp).draggable(
                     dragState,
@@ -270,16 +278,16 @@ fun WordSheetPanel(
             ) {
                 Box(
                     Modifier.size(width = 64.dp, height = 36.dp).semantics {
-                        contentDescription = "Poignée de la fiche"
+                        contentDescription = handleDescription
                         role = Role.Button
-                        stateDescription = if (expanded || preview == null) "Fiche ouverte en entier" else "Aperçu"
-                        onClick(label = "Fermer la fiche") {
+                        stateDescription = handleState
+                        onClick(label = closeLabel) {
                             close()
                             true
                         }
                         if (!expanded && preview != null) {
                             customActions = listOf(
-                                CustomAccessibilityAction("Agrandir la fiche") {
+                                CustomAccessibilityAction(expandLabel) {
                                     expand()
                                     true
                                 }

@@ -20,20 +20,23 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** « Objectif 80 % : encore 364 mots », or « atteint », or « tous ses mots sont vus ». */
+@Composable
 internal fun goalSentence(goal: Int, understood: Double, remaining: Int): String = when {
-    understood * 100 >= goal -> "Objectif $goal % atteint !"
-    remaining > 0 -> "Objectif $goal % : encore ${countLabel(remaining, "mot")}"
-    else -> "Objectif $goal % : tous ses mots sont vus, continue de les réviser"
+    understood * 100 >= goal -> stringResource(R.string.home_goal_reached, goal)
+    remaining > 0 -> pluralText(R.plurals.home_goal_remaining, remaining, remaining, goal)
+    else -> stringResource(R.string.home_goal_all_seen, goal)
 }
 
 /** A readable percentage: « 57 », or « 2,3 » under 10 % so that the number moves from the very first session. */
@@ -56,8 +59,7 @@ internal fun UnderstandingBar(understood: Double, seen: Double, goal: Int, modif
     val goalMark = MaterialTheme.colorScheme.onSurfaceVariant
     val u by animateFloatAsState(understood.toFloat().coerceIn(0f, 1f), label = "understood")
     val s by animateFloatAsState(seen.toFloat().coerceIn(0f, 1f), label = "seen")
-    val description =
-        "Tu comprends ${formatPercent(understood)} % et tu as vu ${formatPercent(seen)} % des mots du Coran. Objectif : $goal %."
+    val description = stringResource(R.string.cd_home_understanding_bar, formatPercent(understood), formatPercent(seen), goal)
     Canvas(Modifier.fillMaxWidth().height(22.dp).then(modifier).semantics { contentDescription = description }) {
         val barHeight = 12.dp.toPx()
         val top = (size.height - barHeight) / 2
@@ -92,14 +94,14 @@ internal fun UnderstandingLegend(understood: Double, seen: Double, modifier: Mod
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Dot(accent)
         Text(
-            " Compris ${formatPercent(understood)} %",
+            stringResource(R.string.home_legend_understood, formatPercent(understood)),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text("  ·  ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Dot(accent.copy(alpha = 0.35f))
         Text(
-            " Vus ${formatPercent(seen)} %",
+            stringResource(R.string.home_legend_seen, formatPercent(seen)),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
