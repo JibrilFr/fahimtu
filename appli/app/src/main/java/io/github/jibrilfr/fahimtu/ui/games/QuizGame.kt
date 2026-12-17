@@ -138,6 +138,8 @@ fun MultipleChoiceGame(
                 is QuestionPrompt.Verse -> VerseCard(prompt.reference, arabicSize = 24f, withTranslation = false)
 
                 is QuestionPrompt.Sound -> {
+                    // The Écoute game: the sound is the question, so it plays even with « Lire les sons
+                    // automatiquement » off.
                     LaunchedEffect(index) { ctx.playWord(prompt.wordId) }
                     SoundCircle({ ctx.playWord(prompt.wordId) }, "Réécouter", Modifier.padding(8.dp), size = LARGE_SOUND_BUTTON_SIZE)
                 }
