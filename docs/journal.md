@@ -2,6 +2,15 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 18/12/2026 — Changements visibles, qualité du code, version 0.5.0
+
+- **Changements demandés par l'utilisateur** (PR #70, #72) : plus aucun son lancé tout seul (réglage « Lire les sons automatiquement », désactivé par défaut ; le jeu Écoute et les questions de syllabes gardent leur son) ; carte de nouvelle version tout en haut de l'Accueil, en rouge pastel ; notification silencieuse du téléchargement de la mise à jour ; bouton rond de téléchargement à gauche de l'engrenage ; astuce des petits mots proposée avant la première séance (« La faire maintenant / Plus tard / Jamais », « Plus tard » une seule fois) et tuile sobre dans l'onglet Mots ; recherche des listes (Coran, Mots) avec un bouton rond en verre dépoli qui se déploie.
+- **Erreurs ignorées** relues (PR #73, #74) : journalisées ou corrigées ; 8 vrais problèmes corrigés (import et export de la sauvegarde, copie de la base, son illisible qui plantait, Wi-Fi uniquement, sauvegarde énorme, écran d'installation, réglage mal formé qui faisait planter l'appli).
+- **Textes dans `strings.xml`** (PR #75) : 954 entrées dont 58 pluriels, textes identiques à l'écran ; un test signale tout nouveau texte écrit en dur.
+- **ViewModels** (PR #76) pour la séance, l'onglet Mots, le Coran et les parties de jeu, avec 16 tests ; `docs/architecture.md`.
+- **Tests d'interface** (PR #77) : premier lancement, séance, garder un mot, Coran ; 4/4, plusieurs fois de suite sur l'émulateur, aussi après les ViewModels.
+- **Version 0.5.0** (versionCode 6) publiée.
+
 ## 17/12/2026 — Code en anglais et outils de qualité
 
 L'utilisateur a demandé de passer le code en anglais et d'appliquer les règles de base d'un bon code (consignes mises à jour dans CLAUDE.md, règles 3 et 8).
