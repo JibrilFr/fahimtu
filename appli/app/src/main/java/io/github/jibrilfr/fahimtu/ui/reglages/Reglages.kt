@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
@@ -56,6 +58,7 @@ import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.Transform
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,12 +98,15 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.donnees.Mode
 import io.github.jibrilfr.fahimtu.donnees.Palette
+import io.github.jibrilfr.fahimtu.donnees.ResultatVerification
 import io.github.jibrilfr.fahimtu.donnees.StylePhonetique
 import io.github.jibrilfr.fahimtu.donnees.Traduction
+import io.github.jibrilfr.fahimtu.donnees.Versions
 import io.github.jibrilfr.fahimtu.rappel.Rappel
 import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
+import io.github.jibrilfr.fahimtu.ui.composants.ActionsMiseAJour
 import io.github.jibrilfr.fahimtu.ui.composants.Groupe
 import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
 import io.github.jibrilfr.fahimtu.ui.composants.PanneauChoix
@@ -338,7 +344,7 @@ fun EcranReglages() {
                         Groupe {
                             Ligne("Mes données", "Exporter ou importer ta progression", Icons.Rounded.SettingsBackupRestore,
                                 onClick = { section = SectionReglages.DONNEES })
-                            Ligne("À propos", "Crédits et licences, signaler une erreur", Icons.Rounded.Info,
+                            Ligne("À propos", "Version ${Versions.nettoyer(ctx.app.misesAJour.versionInstallee)}, crédits et licences, signaler une erreur", Icons.Rounded.Info,
                                 onClick = { section = SectionReglages.A_PROPOS })
                         }
                     }
@@ -522,11 +528,14 @@ fun EcranReglages() {
                         })
                     }
 
-                    SectionReglages.A_PROPOS -> Groupe {
-                        Ligne("Crédits et licences", "Sources des textes et des sons, polices, code", Icons.Rounded.Info,
-                            onClick = { ctx.nav.ouvrir(Ecran.APropos) })
-                        Ligne("Signaler une erreur", ctx.base.contact, Icons.Rounded.Feedback,
-                            onClick = { signalerErreur(context, ctx.base.contact, null) })
+                    SectionReglages.A_PROPOS -> {
+                        GroupeVersion()
+                        Groupe {
+                            Ligne("Crédits et licences", "Sources des textes et des sons, polices, code", Icons.Rounded.Info,
+                                onClick = { ctx.nav.ouvrir(Ecran.APropos) })
+                            Ligne("Signaler une erreur", ctx.base.contact, Icons.Rounded.Feedback,
+                                onClick = { signalerErreur(context, ctx.base.contact, null) })
+                        }
                     }
                 }
             }
@@ -616,6 +625,72 @@ fun EcranReglages() {
             },
             dismissButton = { TextButton(onClick = { sauvegardeAImporter = null }) { Text("Annuler") } },
         )
+    }
+}
+
+/**
+ * La version installée et la vérification des mises à jour (décision du 17/12/2026) : l'interrupteur de la
+ * vérification quotidienne et « Vérifier maintenant », avec une réponse claire. La version de test ne vérifie
+ * rien toute seule (elle n'est jamais publiée), mais le bouton reste là pour essayer.
+ */
+@Composable
+private fun GroupeVersion() {
+    val ctx = LocalContexte.current
+    val r by ctx.reglages.reglages.collectAsStateWithLifecycle()
+    val maj = ctx.app.misesAJour
+    val portee = rememberCoroutineScope()
+    var resultat by remember { mutableStateOf<ResultatVerification?>(null) }
+    var enCours by remember { mutableStateOf(false) }
+    Groupe {
+        Ligne(
+            "Version ${Versions.nettoyer(maj.versionInstallee)}",
+            if (maj.versionDeTest) "Version de test : pas de vérification automatique" else null,
+            Icons.Rounded.NewReleases,
+            dessous = {
+                TextButton(
+                    enabled = !enCours,
+                    onClick = {
+                        enCours = true
+                        portee.launch {
+                            resultat = maj.verifier()
+                            enCours = false
+                        }
+                    },
+                    modifier = Modifier.padding(start = 56.dp),
+                ) { Text(if (enCours) "Vérification…" else "Vérifier maintenant") }
+                val reponse = resultat
+                if (!enCours && reponse != null) {
+                    Column(Modifier.fillMaxWidth().padding(start = 68.dp, end = 16.dp, bottom = 10.dp)) {
+                        Text(
+                            when (reponse) {
+                                ResultatVerification.AJour -> "Tu as la dernière version."
+                                is ResultatVerification.Nouvelle -> "Nouvelle version ${reponse.nouvelle.version} disponible."
+                                ResultatVerification.SansConnexion -> "Impossible de vérifier : pas de connexion."
+                                ResultatVerification.Indisponible -> "Impossible de vérifier : GitHub ne répond pas. Réessaie plus tard."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (reponse is ResultatVerification.Nouvelle) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        // Télécharger, puis installer : le même bouton que la carte de l'Accueil.
+                        if (reponse is ResultatVerification.Nouvelle) {
+                            ActionsMiseAJour(reponse.nouvelle, Modifier.offset(x = (-12).dp))
+                        }
+                    }
+                } else {
+                    Spacer(Modifier.size(4.dp))
+                }
+            },
+        )
+        if (!maj.versionDeTest) {
+            Ligne(
+                "Vérifier les mises à jour",
+                "Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.",
+                Icons.Rounded.Update,
+                interrupteur = r.verifierMisesAJour,
+                surInterrupteur = { v -> ctx.reglages.modifier { it.copy(verifierMisesAJour = v) } },
+            )
+        }
     }
 }
 
