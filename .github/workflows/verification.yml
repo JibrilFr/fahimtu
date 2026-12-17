@@ -1,5 +1,7 @@
 # Vérifie chaque pull request (et chaque fusion dans main) : tests, Android Lint, mise en forme, APK de test.
 # Ne publie rien. Le résultat s'affiche sur la pull request (coche verte ou croix rouge).
+# Les tests d'interface (sur un émulateur, plus longs) ne tournent que si on lance la vérification à la main :
+# onglet Actions → Vérification → Run workflow (choisir la branche). Voir docs/qualite.md.
 # Pour lancer les mêmes contrôles sur l'ordinateur : voir docs/qualite.md.
 name: Vérification
 
@@ -8,6 +10,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -74,6 +77,64 @@ jobs:
           path: |
             appli/app/build/reports/
             appli/app/build/test-results/
+          retention-days: 7
+
+  # Facultatif : seulement quand la vérification est lancée à la main (une vingtaine de minutes).
+  interface:
+    name: Tests d'interface (émulateur)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Préparer Gradle (avec cache)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Accepter les licences du SDK Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Récupérer la base de mots
+        run: |
+          mkdir -p build
+          curl -fsSL "${{ vars.BASE_URL }}" -o build/fahimtu.sqlite
+          ls -la build/fahimtu.sqlite
+
+      # L'émulateur a besoin de l'accélération matérielle (KVM) de la machine de GitHub.
+      - name: Autoriser KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Lancer les tests d'interface
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: appli
+          script: ./gradlew connectedDebugAndroidTest
+
+      - name: Garder les rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-interface
+          path: |
+            appli/app/build/reports/androidTests/
+            appli/app/build/outputs/androidTest-results/
           retention-days: 7
 
   python:
