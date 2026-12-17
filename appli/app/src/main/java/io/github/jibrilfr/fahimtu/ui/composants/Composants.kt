@@ -1,24 +1,15 @@
 package io.github.jibrilfr.fahimtu.ui.composants
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.PowerManager
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Switch
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,29 +22,41 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -61,16 +64,13 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.content.BroadcastReceiver
-import android.content.Intent
-import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
-import io.github.jibrilfr.fahimtu.donnees.Statut
+import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
 
@@ -81,7 +81,7 @@ data class Affichage(
     val tailleArabe: Float = 1f,
     val phonetique: Boolean = true,
     val phonetiqueAcademique: Boolean = false,
-    val flou: Boolean = true,
+    val flou: Boolean = true
 )
 
 val LocalAffichage = compositionLocalOf { Affichage() }
@@ -104,7 +104,7 @@ fun TexteArabe(
     couleur: Color = Color.Unspecified,
     alignement: TextAlign = TextAlign.Center,
     /** Hauteur de ligne, en multiple de la taille : 1.9 laisse la place aux voyelles ; moins pour un mot seul dans une case. */
-    interligne: Float = 1.9f,
+    interligne: Float = 1.9f
 ) {
     val echelle = LocalAffichage.current.tailleArabe
     Text(
@@ -116,8 +116,8 @@ fun TexteArabe(
             fontFamily = PoliceArabe,
             fontSize = (taille * echelle).sp,
             lineHeight = (taille * echelle * interligne).sp,
-            textDirection = TextDirection.Rtl,
-        ),
+            textDirection = TextDirection.Rtl
+        )
     )
 }
 
@@ -138,10 +138,15 @@ private fun economieEnergie(): Boolean {
     var actif by remember { mutableStateOf(pm.isPowerSaveMode) }
     DisposableEffect(context) {
         val recepteur = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) { actif = pm.isPowerSaveMode }
+            override fun onReceive(c: Context, i: Intent) {
+                actif = pm.isPowerSaveMode
+            }
         }
         ContextCompat.registerReceiver(
-            context, recepteur, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+            context,
+            recepteur,
+            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
         )
         onDispose { context.unregisterReceiver(recepteur) }
     }
@@ -166,8 +171,11 @@ fun Modifier.verre(etat: HazeState?, forme: Shape, opacite: Float = 0.48f): Modi
         }
     }
     val base = this.clip(forme)
-    return if (flou) base.hazeBlur(input = HazeInput.Sources(etat), style = style)
-    else base.background(surface)
+    return if (flou) {
+        base.hazeBlur(input = HazeInput.Sources(etat), style = style)
+    } else {
+        base.background(surface)
+    }
 }
 
 // --------------------------------------------------------------------- « Garder »
@@ -193,7 +201,7 @@ fun IconeGarder(
     description: String?,
     modifier: Modifier = Modifier,
     teinte: Color = LocalContentColor.current,
-    repere: Repere? = null,
+    repere: Repere? = null
 ) {
     val echelle = remember { Animatable(1f) }
     var avant by remember { mutableStateOf(garde) }
@@ -209,26 +217,29 @@ fun IconeGarder(
         description,
         modifier
             .then(if (repere != null) Modifier.repere(repere) else Modifier)
-            .graphicsLayer { scaleX = echelle.value; scaleY = echelle.value },
-        tint = teinte,
+            .graphicsLayer {
+                scaleX = echelle.value
+                scaleY = echelle.value
+            },
+        tint = teinte
     )
 }
 
 // --------------------------------------------------------------------- statut et maîtrise
 
 @Composable
-fun PastilleStatut(statut: Statut, modifier: Modifier = Modifier) {
+fun PastilleStatut(statut: Status, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val (fond, texte) = when (statut) {
-        Statut.NOUVEAU -> c.surfaceContainerHighest to c.onSurfaceVariant
-        Statut.EN_COURS -> c.primaryContainer to c.onPrimaryContainer
-        Statut.SU -> LocalCouleurs.current.succes.copy(alpha = 0.18f) to LocalCouleurs.current.succes
+        Status.NEW -> c.surfaceContainerHighest to c.onSurfaceVariant
+        Status.LEARNING -> c.primaryContainer to c.onPrimaryContainer
+        Status.LEARNED -> LocalCouleurs.current.succes.copy(alpha = 0.18f) to LocalCouleurs.current.succes
     }
     Text(
-        statut.libelle,
+        statut.label,
         modifier = modifier.clip(CircleShape).background(fond).padding(horizontal = 10.dp, vertical = 3.dp),
         color = texte,
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelMedium
     )
 }
 
@@ -239,7 +250,7 @@ fun JaugeMaitrise(maitrise: Float, modifier: Modifier = Modifier.width(40.dp)) {
         modifier = modifier.height(5.dp),
         strokeCap = StrokeCap.Round,
         gapSize = 0.dp,
-        drawStopIndicator = {},
+        drawStopIndicator = {}
     )
 }
 
@@ -257,12 +268,12 @@ fun Groupe(modifier: Modifier = Modifier, titre: String? = null, contenu: @Compo
                 titre,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 20.dp, bottom = 8.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 20.dp, bottom = 8.dp, top = 8.dp)
             )
         }
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
-            verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES),
+            verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES)
         ) {
             GroupeScope.contenu()
         }
@@ -298,16 +309,22 @@ object GroupeScope {
         surInterrupteur: ((Boolean) -> Unit)? = null,
         interrupteurActif: Boolean = true,
         dessous: (@Composable ColumnScope.() -> Unit)? = null,
-        fin: @Composable RowScope.() -> Unit = {},
+        fin: @Composable RowScope.() -> Unit = {}
     ) {
         val fond by androidx.compose.animation.animateColorAsState(
-            if (enAvant) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, label = "tuile",
+            if (enAvant) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+            label = "tuile"
         )
         val action = when {
             interrupteur != null && surInterrupteur != null -> Modifier.toggleable(
-                value = interrupteur, enabled = interrupteurActif, role = Role.Switch, onValueChange = surInterrupteur,
+                value = interrupteur,
+                enabled = interrupteurActif,
+                role = Role.Switch,
+                onValueChange = surInterrupteur
             )
+
             onClick != null -> Modifier.clickable(onClick = onClick)
+
             else -> Modifier
         }
         Column(Modifier.fillMaxWidth().clip(FormeTuile).background(fond)) {
@@ -316,12 +333,12 @@ object GroupeScope {
                     .fillMaxWidth()
                     .then(action)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 if (icone != null) {
                     Box(
                         Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(couleurIcone.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.Center
                     ) { Icon(icone, null, tint = couleurIcone, modifier = Modifier.size(20.dp)) }
                     Spacer(Modifier.width(16.dp))
                 } else {
@@ -329,8 +346,13 @@ object GroupeScope {
                 }
                 Column(Modifier.weight(1f)) {
                     Text(titre, style = MaterialTheme.typography.bodyLarge)
-                    if (sousTitre != null) Text(sousTitre, style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (sousTitre != null) {
+                        Text(
+                            sousTitre,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 // Un écart fixe : avec une grande police, le texte ne touche plus l'interrupteur.
                 Spacer(Modifier.width(12.dp))
@@ -353,7 +375,7 @@ fun ListeChoix(
     choisi: Int,
     modifier: Modifier = Modifier,
     pastilles: List<Color?>? = null,
-    choisir: (Int) -> Unit,
+    choisir: (Int) -> Unit
 ) {
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES)) {
         options.forEachIndexed { i, (titre, detail) ->
@@ -362,7 +384,7 @@ fun ListeChoix(
             Row(
                 Modifier.fillMaxWidth().clip(FormeTuile).background(if (actif) c.primaryContainer else c.surfaceContainerHigh)
                     .clickable { choisir(i) }.padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                     if (actif) Icon(androidx.compose.material.icons.Icons.Rounded.Done, "Choisi", tint = c.onPrimaryContainer)
@@ -373,10 +395,19 @@ fun ListeChoix(
                     Spacer(Modifier.width(10.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(titre, style = MaterialTheme.typography.bodyLarge, color = if (actif) c.onPrimaryContainer else c.onSurface,
-                        fontWeight = if (actif) FontWeight.SemiBold else FontWeight.Normal)
-                    if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium,
-                        color = if (actif) c.onPrimaryContainer else c.onSurfaceVariant)
+                    Text(
+                        titre,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (actif) c.onPrimaryContainer else c.onSurface,
+                        fontWeight = if (actif) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                    if (detail != null) {
+                        Text(
+                            detail,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (actif) c.onPrimaryContainer else c.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -392,13 +423,16 @@ fun PanneauChoix(
     choisi: Int,
     fermer: () -> Unit,
     pastilles: List<Color?>? = null,
-    choisir: (Int) -> Unit,
+    choisir: (Int) -> Unit
 ) {
     // Fond du panneau = fond de l'écran : les tuiles de choix, plus claires, s'en détachent comme ailleurs.
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = fermer, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
             Text(titre, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, bottom = 16.dp))
-            ListeChoix(options, choisi, pastilles = pastilles) { choisir(it); fermer() }
+            ListeChoix(options, choisi, pastilles = pastilles) {
+                choisir(it)
+                fermer()
+            }
         }
     }
 }
@@ -416,7 +450,7 @@ fun TitreBloc(texte: String, modifier: Modifier = Modifier) {
         texte,
         modifier = modifier.padding(top = 20.dp, bottom = 8.dp),
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.primary
     )
 }
 

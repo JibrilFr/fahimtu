@@ -82,11 +82,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.node.ModifierNodeElement
-import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -96,8 +96,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.lerp as lerpDp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
@@ -105,10 +105,10 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.FahimtuApp
-import io.github.jibrilfr.fahimtu.donnees.BaseMots
-import io.github.jibrilfr.fahimtu.donnees.StylePhonetique
-import io.github.jibrilfr.fahimtu.revision.Carte
-import io.github.jibrilfr.fahimtu.revision.Jour
+import io.github.jibrilfr.fahimtu.data.PhoneticStyle
+import io.github.jibrilfr.fahimtu.data.WordDatabase
+import io.github.jibrilfr.fahimtu.review.ReviewCard
+import io.github.jibrilfr.fahimtu.review.StudyDay
 import io.github.jibrilfr.fahimtu.ui.accueil.EcranAccueil
 import io.github.jibrilfr.fahimtu.ui.accueil.EcranMaProgression
 import io.github.jibrilfr.fahimtu.ui.composants.Affichage
@@ -129,10 +129,10 @@ import io.github.jibrilfr.fahimtu.ui.reglages.EcranReglages
 import io.github.jibrilfr.fahimtu.ui.seance.EcranSeance
 import io.github.jibrilfr.fahimtu.ui.theme.FahimtuTheme
 import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /** Remonte la page d'un onglet quand on touche cet onglet alors qu'on y est déjà (pas à l'arrivée sur l'onglet). */
 @Composable
@@ -148,15 +148,15 @@ class Envol(val id: Long, val arabe: String, val depart: Offset, val versPilule:
 /** Tout ce que les écrans partagent : données, navigation et actions sur un mot. */
 class Contexte(
     val app: FahimtuApp,
-    val base: BaseMots,
+    val base: WordDatabase,
     val nav: Navigateur,
     private val snackbar: SnackbarHostState,
     private val scope: CoroutineScope,
     /** Une sourate était ouverte quand Android a fermé l'appli en arrière-plan : on la rouvre. */
-    sourateOuverteDepart: Boolean = false,
+    sourateOuverteDepart: Boolean = false
 ) {
-    val progression get() = app.progression
-    val reglages get() = app.reglages
+    val progression get() = app.progress
+    val reglages get() = app.settings
 
     // ------------------------------------------------------------------ Garder
 
@@ -167,21 +167,24 @@ class Contexte(
      * l'onglet Mots. Au premier lancement de cette version, on part de maintenant (pas de pastille surprise).
      */
     var gardesVusJusqua by mutableLongStateOf(
-        if (prefsCoque.contains("gardes_vus")) prefsCoque.getLong("gardes_vus", 0L)
-        else System.currentTimeMillis().also { prefsCoque.edit().putLong("gardes_vus", it).apply() }
+        if (prefsCoque.contains("gardes_vus")) {
+            prefsCoque.getLong("gardes_vus", 0L)
+        } else {
+            System.currentTimeMillis().also { prefsCoque.edit().putLong("gardes_vus", it).apply() }
+        }
     )
         private set
 
     /** Remet la pastille de l'onglet Mots à zéro : les mots gardés ont été regardés. */
     fun motsGardesVus() {
         val maintenant = System.currentTimeMillis()
-        if (nbGardesNonVus(progression.cartes.value) == 0 && gardesVusJusqua > 0) return
+        if (nbGardesNonVus(progression.cards.value) == 0 && gardesVusJusqua > 0) return
         gardesVusJusqua = maintenant
         prefsCoque.edit().putLong("gardes_vus", maintenant).apply()
     }
 
     /** Nombre de mots gardés pas encore regardés (ceux qu'on retire ne comptent plus, même chose avec « Annuler »). */
-    fun nbGardesNonVus(cartes: Map<Int, Carte>): Int = cartes.values.count { (it.gardeLe ?: 0L) > gardesVusJusqua }
+    fun nbGardesNonVus(cartes: Map<Int, ReviewCard>): Int = cartes.values.count { (it.keptAt ?: 0L) > gardesVusJusqua }
 
     /** Les « Garder » en cours d'animation (dessinés par la coque, par-dessus tout). */
     val envols = mutableStateListOf<Envol>()
@@ -207,25 +210,25 @@ class Contexte(
      * à sa place pour l'accueillir. En séance et en jeu : seulement le rebond du marque-page et la vibration.
      */
     fun garder(motId: Int, depart: Offset? = null) {
-        val garde = progression.basculerGarde(motId)
+        val garde = progression.toggleKept(motId)
         vibrer(garde)
         if (garde && depart != null && !nav.enSeanceOuJeu && rectOngletMots != null) {
-            val arabe = base.mot(motId)?.arabe
+            val arabe = base.word(motId)?.arabic
             if (arabe != null) envols += Envol(prochainEnvol++, arabe, depart, versPilule = !nav.barreVisible)
         }
-        message(if (garde) "Mot gardé" else "Mot retiré des mots gardés") { progression.basculerGarde(motId) }
+        message(if (garde) "Mot gardé" else "Mot retiré des mots gardés") { progression.toggleKept(motId) }
     }
 
     /** « Je le connais déjà » : le mot sort du parcours et compte comme su. */
     fun connaitreDeja(motId: Int) {
-        val avant = progression.carte(motId)
-        if (avant.connu) {
-            progression.enregistrer(avant.copy(connu = false))
+        val avant = progression.card(motId)
+        if (avant.alreadyKnown) {
+            progression.save(avant.copy(alreadyKnown = false))
             // « Annuler » ne remet que le choix « connu » : une réponse donnée entre-temps reste.
-            message("Remis dans le parcours") { progression.enregistrer(progression.carte(motId).copy(connu = avant.connu)) }
+            message("Remis dans le parcours") { progression.save(progression.card(motId).copy(alreadyKnown = avant.alreadyKnown)) }
         } else {
-            progression.enregistrer(avant.copy(connu = true))
-            message("Marqué comme su") { progression.enregistrer(progression.carte(motId).copy(connu = avant.connu)) }
+            progression.save(avant.copy(alreadyKnown = true))
+            message("Marqué comme su") { progression.save(progression.card(motId).copy(alreadyKnown = avant.alreadyKnown)) }
         }
     }
 
@@ -238,8 +241,9 @@ class Contexte(
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             val r = snackbar.showSnackbar(
-                texte, actionLabel = libelleAction,
-                duration = if (longue) SnackbarDuration.Long else SnackbarDuration.Short,
+                texte,
+                actionLabel = libelleAction,
+                duration = if (longue) SnackbarDuration.Long else SnackbarDuration.Short
             )
             if (r == SnackbarResult.ActionPerformed) action?.invoke()
         }
@@ -264,22 +268,24 @@ class Contexte(
     }
 
     /** « Tu n'as pas ce pack » : un message avec un bouton qui y mène directement. */
-    fun packManquant(pack: String, nom: String) =
-        message("Le pack son « $nom » n’est pas téléchargé", "Télécharger") { ouvrirSons(pack) }
+    fun packManquant(pack: String, nom: String) = message("Le pack son « $nom » n’est pas téléchargé", "Télécharger") { ouvrirSons(pack) }
 
-    fun aujourdhui() = Jour.aujourdhui()
+    fun aujourdhui() = StudyDay.today()
 
-    val lecteur get() = app.lecteur!!
-    val telechargements get() = app.telechargements
+    val lecteur get() = app.player!!
+    val telechargements get() = app.downloads
 
     /** Le pack son « Mots » est-il téléchargé ? */
-    fun audioMotsDisponible(): Boolean = telechargements.installe("mots")
+    fun audioMotsDisponible(): Boolean = telechargements.isInstalled("mots")
 
     /** Joue le mot récité, si le pack son est là. Sinon, un message dit où le télécharger. */
     fun jouerMot(motId: Int) {
-        if (lecteur.jouerMot(motId)) return
-        if (!audioMotsDisponible()) packManquant("mots", "Mots")
-        else message("Pas d’enregistrement pour ce petit mot collé : il n’est jamais prononcé seul")
+        if (lecteur.playWord(motId)) return
+        if (!audioMotsDisponible()) {
+            packManquant("mots", "Mots")
+        } else {
+            message("Pas d’enregistrement pour ce petit mot collé : il n’est jamais prononcé seul")
+        }
     }
 
     // ------------------------------------------------------------------ Coran : où on en est
@@ -288,13 +294,13 @@ class Contexte(
 
     /** Sourate ouverte et premier verset visible (0 = en-tête) : l'appli rouvre là où on s'était arrêté. */
     var positionCoran by mutableStateOf(
-        io.github.jibrilfr.fahimtu.donnees.Reference(prefsCoran.getInt("sourate", 1), prefsCoran.getInt("verset", 0))
+        io.github.jibrilfr.fahimtu.data.Reference(prefsCoran.getInt("sourate", 1), prefsCoran.getInt("verset", 0))
     )
         private set
 
     fun memoriserPositionCoran(sourate: Int, verset: Int) {
-        if (positionCoran.sourate != sourate) return
-        positionCoran = io.github.jibrilfr.fahimtu.donnees.Reference(sourate, verset)
+        if (positionCoran.surah != sourate) return
+        positionCoran = io.github.jibrilfr.fahimtu.data.Reference(sourate, verset)
         prefsCoran.edit().putInt("sourate", sourate).putInt("verset", verset).apply()
     }
 
@@ -306,43 +312,45 @@ class Contexte(
     var sourateOuverte by mutableStateOf(sourateOuverteDepart)
         private set
 
-    fun fermerSourate() { sourateOuverte = false }
+    fun fermerSourate() {
+        sourateOuverte = false
+    }
 
     fun ouvrirSourate(sourate: Int, verset: Int) {
-        if (lecteur.etat.value?.sourate != sourate) lecteur.arreter()
+        if (lecteur.state.value?.surah != sourate) lecteur.stop()
         sourateOuverte = true
         demandesCoran++
-        positionCoran = io.github.jibrilfr.fahimtu.donnees.Reference(sourate, verset)
+        positionCoran = io.github.jibrilfr.fahimtu.data.Reference(sourate, verset)
         prefsCoran.edit().putInt("sourate", sourate).putInt("verset", verset).apply()
         nav.fermerTout()
         nav.onglet = Onglet.CORAN
     }
 
     /** Récite de [depuis] à [jusqua] avec le récitateur choisi. */
-    fun reciter(sourate: Int, depuis: Int, jusqua: Int) = lecteur.jouer(sourate, depuis, jusqua, reglages.valeur.recitateur)
+    fun reciter(sourate: Int, depuis: Int, jusqua: Int) = lecteur.play(sourate, depuis, jusqua, reglages.current.reciter)
 }
 
 val LocalContexte = staticCompositionLocalOf<Contexte> { error("Contexte absent") }
 
 @Composable
 fun Appli(app: FahimtuApp) {
-    val reglages by app.reglages.reglages.collectAsStateWithLifecycle()
-    val base by app.base.collectAsStateWithLifecycle()
-    val erreurBase by app.erreurBase.collectAsStateWithLifecycle()
-    FahimtuTheme(reglages.palette, reglages.mode) {
+    val reglages by app.settings.settings.collectAsStateWithLifecycle()
+    val base by app.database.collectAsStateWithLifecycle()
+    val erreurBase by app.databaseError.collectAsStateWithLifecycle()
+    FahimtuTheme(reglages.palette, reglages.themeMode) {
         val affichage = Affichage(
-            tailleArabe = reglages.tailleArabe,
-            phonetique = reglages.phonetique,
-            phonetiqueAcademique = reglages.stylePhonetique == StylePhonetique.ACADEMIQUE,
-            flou = reglages.flou,
+            tailleArabe = reglages.arabicSize,
+            phonetique = reglages.phonetics,
+            phonetiqueAcademique = reglages.phoneticStyle == PhoneticStyle.ACADEMIC,
+            flou = reglages.blur
         )
         CompositionLocalProvider(LocalAffichage provides affichage) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 val b = base
                 when {
-                    b == null && erreurBase -> EchecPreparation { app.preparerBase() }
+                    b == null && erreurBase -> EchecPreparation { app.prepareDatabase() }
                     b == null -> Chargement()
-                    !reglages.onboardingFait -> EcranOnboarding(app, b)
+                    !reglages.onboardingDone -> EcranOnboarding(app, b)
                     else -> Principal(app, b)
                 }
             }
@@ -353,8 +361,11 @@ fun Appli(app: FahimtuApp) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Chargement() {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         LoadingIndicator()
         Text("Préparation des mots…", Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -366,20 +377,21 @@ private fun EchecPreparation(reessayer: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("Les mots n’ont pas pu être préparés", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(
             "Il manque sans doute un peu de place sur ton téléphone. Libère quelques dizaines de Mo, puis réessaie.",
             Modifier.padding(top = 12.dp, bottom = 24.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
         Button(onClick = reessayer) { Text("Réessayer") }
     }
 }
 
 @Composable
-private fun Principal(app: FahimtuApp, base: BaseMots) {
+private fun Principal(app: FahimtuApp, base: WordDatabase) {
     // L'onglet et les écrans ouverts sont retenus : si Android ferme l'appli en arrière-plan, on revient au même endroit.
     val nav = rememberSaveable(saver = Navigateur.Saver) { Navigateur() }
     var sourateSauvee by rememberSaveable { mutableStateOf(false) }
@@ -388,18 +400,19 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     val contexte = remember(base) { Contexte(app, base, nav, snackbar, scope, sourateSauvee) }
     LaunchedEffect(contexte) { snapshotFlow { contexte.sourateOuverte }.collect { sourateSauvee = it } }
     val haze = rememberHazeState()
-    val reglages by app.reglages.reglages.collectAsStateWithLifecycle()
-    val onglets = Onglet.entries.filter { it != Onglet.ALPHABET || reglages.ongletAlphabet }
+    val reglages by app.settings.settings.collectAsStateWithLifecycle()
+    val onglets = Onglet.entries.filter { it != Onglet.ALPHABET || reglages.alphabetTab }
     // Chaque onglet garde ses choix (filtres, tri, position dans la liste…) quand on passe à un autre.
     val etatsOnglets = rememberSaveableStateHolder()
 
     val haptique = LocalHapticFeedback.current
     SideEffect {
-        contexte.vibrer = { garde -> haptique.performHapticFeedback(if (garde) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff) }
+        contexte.vibrer =
+            { garde -> haptique.performHapticFeedback(if (garde) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff) }
     }
 
     // Pastille de l'onglet Mots : les mots gardés pas encore regardés. Ouvrir l'onglet Mots la remet à zéro.
-    val cartes by app.progression.cartes.collectAsStateWithLifecycle()
+    val cartes by app.progress.cards.collectAsStateWithLifecycle()
     val gardesNonVus = remember(cartes, contexte.gardesVusJusqua) { contexte.nbGardesNonVus(cartes) }
     // Le retour le moins prioritaire : d'un onglet vers l'Accueil (dans le Coran, d'abord de la sourate à la liste).
     // Les écrans ouverts ont chacun leur propre retour, plus prioritaire (voir PleinEcran et la fiche) ; et un écran
@@ -454,7 +467,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
 
     // ------------------------------------------------------------------ place des barres du bas
     var hauteurLecture by remember { mutableStateOf(56.dp) }
-    val lecture by contexte.lecteur.etat.collectAsStateWithLifecycle()
+    val lecture by contexte.lecteur.state.collectAsStateWithLifecycle()
     val navBas = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val dessus = nav.pile.lastOrNull()
     // La barre de lecture reste visible et utilisable au-dessus d'une fiche ; les écrans plein écran la cachent
@@ -470,6 +483,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     // La barre de lecture (ou la pilule) garde toujours la même place, juste au-dessus de la barre des onglets
     // (elle suit sa hauteur réelle quand elle se compacte).
     val basLecture = basBarre + hauteurBarre + 8.dp
+
     fun hautDesBarresAu(basLecture: androidx.compose.ui.unit.Dp) = when {
         lecture != null -> basLecture + hauteurLecture + 8.dp
         sourateALEcran -> basLecture + hauteurPilule + 8.dp
@@ -487,7 +501,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     val basBarreDeployee = navBas + 12.dp
     val margeBas = maxOf(
         hautDesBarresAu(basBarreDeployee + hauteurBarreDeployee + 8.dp) + 16.dp,
-        basBarreDeployee + hauteurBarreDeployee * 1.5f + 8.dp,
+        basBarreDeployee + hauteurBarreDeployee * 1.5f + 8.dp
     )
     // Les messages se posent juste au-dessus des barres visibles, jamais dessus.
     val basMessage = when {
@@ -514,7 +528,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                 AnimatedContent(
                     targetState = nav.onglet,
                     transitionSpec = { transitionOnglets(initialState, targetState) },
-                    label = "onglet",
+                    label = "onglet"
                 ) { onglet ->
                     etatsOnglets.SaveableStateProvider(onglet.name) {
                         when (onglet) {
@@ -547,12 +561,13 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                         if (it == Onglet.CORAN && contexte.sourateOuverte) contexte.fermerSourate() else contexte.retourEnHaut++
                         compacte = false
                     } else {
-                        nav.fermerTout(); nav.onglet = it
+                        nav.fermerTout()
+                        nav.onglet = it
                     }
                 },
                 etatFlou = haze,
                 badgeMots = gardesNonVus,
-                avecNoms = reglages.nomsOnglets,
+                avecNoms = reglages.tabLabels,
                 rebondMots = contexte.rebondMots,
                 surPositionMots = { contexte.rectOngletMots = it },
                 compaction = c,
@@ -562,7 +577,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                         val h = with(densite) { it.height.toDp() }
                         hauteurBarre = h
                         if (compaction.value == 0f && !compaction.isRunning) hauteurBarreDeployee = h
-                    },
+                    }
             )
 
             EcransOuverts(nav, haze)
@@ -582,16 +597,19 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                     (fadeIn(tween(220, delayMillis = 60)) + scaleIn(tween(220, delayMillis = 60), initialScale = 0.92f))
                         .togetherWith(fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.92f))
                 },
-                label = "basDeLecture",
+                label = "basDeLecture"
             ) { quoi ->
                 when (quoi) {
                     BasDeLecture.BARRE -> io.github.jibrilfr.fahimtu.ui.coran.BarreLecture(
                         if (dessus == null) haze else null,
-                        Modifier.onSizeChanged { hauteurLecture = with(densite) { it.height.toDp() } },
+                        Modifier.onSizeChanged { hauteurLecture = with(densite) { it.height.toDp() } }
                     )
+
                     BasDeLecture.PILULE -> io.github.jibrilfr.fahimtu.ui.coran.PiluleEcoute(
-                        haze, Modifier.onSizeChanged { hauteurPilule = with(densite) { it.height.toDp() } },
+                        haze,
+                        Modifier.onSizeChanged { hauteurPilule = with(densite) { it.height.toDp() } }
                     )
+
                     BasDeLecture.RIEN -> Unit
                 }
             }
@@ -603,7 +621,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
 
             // « Garder » : le mot s'envole vers l'onglet Mots (par-dessus tout, sans bloquer les touchers).
             // La mini-pilule a la forme de l'onglet Mots du moment : sans nom quand la barre est compacte.
-            contexte.envols.forEach { e -> key(e.id) { AnimationEnvol(contexte, e, origine, reglages.nomsOnglets && !compacte) } }
+            contexte.envols.forEach { e -> key(e.id) { AnimationEnvol(contexte, e, origine, reglages.tabLabels && !compacte) } }
         }
     }
 }
@@ -628,6 +646,7 @@ private fun transitionOnglets(depart: Onglet, arrivee: Onglet): ContentTransform
 
 private const val DUREE_ONGLET = 300
 private const val FONDU_SORTIE_ONGLET = 100
+
 /** Le petit décalage du changement d'onglet, en part de la largeur de l'écran. */
 private const val DECALAGE_ONGLET = 0.12f
 
@@ -659,14 +678,20 @@ private fun EcransOuverts(nav: Navigateur, haze: HazeState) {
                 when (val ecran = a.entree.ecran) {
                     is Ecran.Fiche -> {
                         // Seule la première fiche, posée sur les onglets, floute ce qui est derrière.
-                        PanneauFiche(ecran.motId, ecran.depuis, etatFlou = if (a.index == 0) haze else null,
-                            recouverte = entrees.getOrNull(a.index + 1) != null, surFermer = { nav.fermer() })
+                        PanneauFiche(
+                            ecran.motId,
+                            ecran.depuis,
+                            etatFlou = if (a.index == 0) haze else null,
+                            recouverte = entrees.getOrNull(a.index + 1) != null,
+                            surFermer = { nav.fermer() }
+                        )
                     }
+
                     else -> PleinEcran(
                         auPremierPlan = !sortant && a.index == entrees.lastIndex,
                         sortant = sortant,
                         fermer = { nav.fermer() },
-                        finSortie = { a.sortant?.let { nav.sortieTerminee(it) } },
+                        finSortie = { a.sortant?.let { nav.sortieTerminee(it) } }
                     ) {
                         when (ecran) {
                             is Ecran.Seance -> EcranSeance(ecran.type)
@@ -748,13 +773,14 @@ private fun AnimationEnvol(ctx: Contexte, e: Envol, origine: Offset, avecNoms: B
                     .size(with(densite) { cible.width.toDp() }, with(densite) { cible.height.toDp() })
                     .graphicsLayer {
                         val s = pilule.value * rebond.value
-                        scaleX = s; scaleY = s
+                        scaleX = s
+                        scaleY = s
                         alpha = pilule.value.coerceIn(0f, 1f)
                     }
                     .shadow(6.dp, CircleShape)
                     .verre(null, CircleShape)
                     .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), CircleShape),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) { ContenuPiluleMots(avecNoms, couleursCapsule().second) }
         }
         Text(
@@ -771,12 +797,13 @@ private fun AnimationEnvol(ctx: Contexte, e: Envol, origine: Offset, avecNoms: B
                     translationX = x - size.width / 2f
                     translationY = y - size.height / 2f
                     val s = 1f - 0.6f * t
-                    scaleX = s; scaleY = s
+                    scaleX = s
+                    scaleY = s
                     alpha = if (t > 0.8f) ((1f - t) / 0.2f).coerceIn(0f, 1f) else 1f
                 }
                 .shadow(3.dp, CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 12.dp)
         )
     }
 }
@@ -796,7 +823,7 @@ private fun PleinEcran(
     sortant: Boolean,
     fermer: () -> Unit,
     finSortie: () -> Unit,
-    contenu: @Composable () -> Unit,
+    contenu: @Composable () -> Unit
 ) {
     val apparition = remember { Animatable(0f) }
     // Le geste retour en cours, de 0 à 1, et le bord de l'écran d'où il part.
@@ -836,14 +863,15 @@ private fun PleinEcran(
             val p = retour.value
             if (p > 0f) {
                 val echelle = 1f - 0.1f * p
-                scaleX = echelle; scaleY = echelle
+                scaleX = echelle
+                scaleY = echelle
                 translationX = (if (depuisDroite) -1f else 1f) * p * (size.width / 20f - 8.dp.toPx()).coerceAtLeast(0f)
                 shape = RoundedCornerShape((32f * p).dp)
                 clip = true
             }
         },
         color = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onBackground,
+        contentColor = MaterialTheme.colorScheme.onBackground
     ) {
         // Les écrans plein écran laissent leur propre place en bas (pas de barre des onglets ici).
         CompositionLocalProvider(LocalMargeBas provides WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp) {
@@ -870,12 +898,19 @@ private fun PleinEcran(
  */
 private data class PartageTouchersElement(val partager: Boolean) : ModifierNodeElement<PartageTouchersNode>() {
     override fun create() = PartageTouchersNode(partager)
-    override fun update(node: PartageTouchersNode) { node.partager = partager }
+
+    override fun update(node: PartageTouchersNode) {
+        node.partager = partager
+    }
 }
 
-private class PartageTouchersNode(var partager: Boolean) : Modifier.Node(), PointerInputModifierNode {
+private class PartageTouchersNode(var partager: Boolean) :
+    Modifier.Node(),
+    PointerInputModifierNode {
     override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) = Unit
+
     override fun onCancelPointerInput() = Unit
+
     override fun sharePointerInputWithSiblings() = partager
 }
 
@@ -884,7 +919,9 @@ private val SEUIL_COMPACTER = 24.dp
 private val SEUIL_DEPLOYER = 6.dp
 
 private const val DUREE_SORTIE = 220
+
 /** Le fond d'un écran plein écran est opaque dès ce point de l'apparition (de 0 à 1)… */
 private const val FOND_OPAQUE = 0.45f
+
 /** … et son contenu ne commence à se montrer qu'à partir de celui-ci (le fond cache alors presque tout derrière). */
 private const val CONTENU_VISIBLE = 0.35f

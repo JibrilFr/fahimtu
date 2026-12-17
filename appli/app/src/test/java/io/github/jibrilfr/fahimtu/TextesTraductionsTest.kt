@@ -1,6 +1,6 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.donnees.BaseMots
+import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.ui.alphabet.FAMILLES
 import io.github.jibrilfr.fahimtu.ui.alphabet.LETTRES
 import io.github.jibrilfr.fahimtu.ui.alphabet.Voyelle
@@ -17,24 +17,24 @@ class TextesTraductionsTest {
     @Test
     fun `un verset montre seul a ses guillemets apparies`() {
         // La citation continue au verset suivant : on la referme.
-        assertEquals("Ils disent$nbsp: «${nbsp}Seigneur$nbsp!$nbsp»", BaseMots.guillemetsApparies("Ils disent$nbsp: «${nbsp}Seigneur$nbsp!"))
+        assertEquals("Ils disent$nbsp: «${nbsp}Seigneur$nbsp!$nbsp»", WordDatabase.balanceQuotes("Ils disent$nbsp: «${nbsp}Seigneur$nbsp!"))
         // Elle a commencé au verset d'avant : on l'ouvre.
-        assertEquals("«${nbsp}Tu es le Sage.$nbsp»", BaseMots.guillemetsApparies("Tu es le Sage.$nbsp»"))
+        assertEquals("«${nbsp}Tu es le Sage.$nbsp»", WordDatabase.balanceQuotes("Tu es le Sage.$nbsp»"))
         val juste = "Il dit$nbsp: «${nbsp}Oui$nbsp»."
-        assertSame(juste, BaseMots.guillemetsApparies(juste))
+        assertSame(juste, WordDatabase.balanceQuotes(juste))
     }
 
     @Test
     fun `un petit mot colle perd son long trait mais garde sa forme attachee`() {
         val zwj = "\u200D"
-        assertEquals("${zwj}هُ", BaseMots.formeCollee("ـهُ"))
-        assertEquals("${zwj}كُمْ / ${zwj}تُمْ / ${zwj}وا", BaseMots.formeCollee("ـكُمْ / ـتُمْ / ـوا"))
-        assertEquals("وَ · بِ · ${zwj}هُ", BaseMots.formeCollee("وَ · بِ · ـهُ"))
+        assertEquals("${zwj}هُ", WordDatabase.attachedForm("ـهُ"))
+        assertEquals("${zwj}كُمْ / ${zwj}تُمْ / ${zwj}وا", WordDatabase.attachedForm("ـكُمْ / ـتُمْ / ـوا"))
+        assertEquals("وَ · بِ · ${zwj}هُ", WordDatabase.attachedForm("وَ · بِ · ـهُ"))
         // Un tatweel qui porte une hamza, ou au milieu d'un mot, reste.
-        assertEquals("ـَٔادَمُ", BaseMots.formeCollee("ـَٔادَمُ"))
-        assertEquals("ٱلرَّحْمَـٰنِ", BaseMots.formeCollee("ٱلرَّحْمَـٰنِ"))
+        assertEquals("ـَٔادَمُ", WordDatabase.attachedForm("ـَٔادَمُ"))
+        assertEquals("ٱلرَّحْمَـٰنِ", WordDatabase.attachedForm("ٱلرَّحْمَـٰنِ"))
         val sans = "قَلْب"
-        assertSame(sans, BaseMots.formeCollee(sans))
+        assertSame(sans, WordDatabase.attachedForm(sans))
     }
 
     @Test

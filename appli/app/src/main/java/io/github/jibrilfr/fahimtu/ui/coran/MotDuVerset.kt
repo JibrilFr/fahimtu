@@ -50,13 +50,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jibrilfr.fahimtu.audio.EcouteMot
-import io.github.jibrilfr.fahimtu.audio.Lecteur
-import io.github.jibrilfr.fahimtu.donnees.Morceau
-import io.github.jibrilfr.fahimtu.donnees.Mot
-import io.github.jibrilfr.fahimtu.donnees.MotCoran
-import io.github.jibrilfr.fahimtu.donnees.Piece
-import io.github.jibrilfr.fahimtu.donnees.Reference
+import io.github.jibrilfr.fahimtu.audio.AudioPlayer
+import io.github.jibrilfr.fahimtu.audio.WordPlayback
+import io.github.jibrilfr.fahimtu.data.Morpheme
+import io.github.jibrilfr.fahimtu.data.QuranWord
+import io.github.jibrilfr.fahimtu.data.Reference
+import io.github.jibrilfr.fahimtu.data.Word
+import io.github.jibrilfr.fahimtu.data.WordPart
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
@@ -69,10 +69,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Le mot du verset, avec tous les mots de sa sourate (pour avancer mot par mot) et sa place dans le verset. */
-class MotDuVersetCharge(val mot: MotCoran, private val tous: List<MotCoran>, val dernierDuVerset: Boolean) {
+class MotDuVersetCharge(val mot: QuranWord, private val tous: List<QuranWord>, val dernierDuVerset: Boolean) {
     private val index = tous.indexOf(mot)
-    val suivant: MotCoran? get() = tous.getOrNull(index + 1)
-    val precedent: MotCoran? get() = tous.getOrNull(index - 1)
+    val suivant: QuranWord? get() = tous.getOrNull(index + 1)
+    val precedent: QuranWord? get() = tous.getOrNull(index - 1)
 }
 
 /** Charge le mot [ref] du verset, hors du fil principal (la sourate lue est déjà en mémoire : c'est immédiat). */
@@ -82,10 +82,10 @@ fun chargerMotDuVerset(ref: Reference?): MotDuVersetCharge? {
     val donnees by produceState<MotDuVersetCharge?>(null, ref) {
         value = ref?.let {
             withContext(Dispatchers.IO) {
-                val versets = ctx.base.motsDeSourate(ref.sourate)
+                val versets = ctx.base.surahWords(ref.surah)
                 val tous = versets.flatten()
-                tous.firstOrNull { it.reference.verset == ref.verset && it.reference.position == ref.position }?.let { m ->
-                    MotDuVersetCharge(m, tous, versets.getOrNull(ref.verset - 1)?.lastOrNull() == m)
+                tous.firstOrNull { it.reference.verse == ref.verse && it.reference.position == ref.position }?.let { m ->
+                    MotDuVersetCharge(m, tous, versets.getOrNull(ref.verse - 1)?.lastOrNull() == m)
                 }
             }
         }
@@ -95,14 +95,14 @@ fun chargerMotDuVerset(ref: Reference?): MotDuVersetCharge? {
 
 /** La couleur d'un morceau : les préfixes, les suffixes, et le mot de base dans la couleur de sa nature. */
 @Composable
-fun couleurPiece(p: Piece, motId: Int): Color {
+fun couleurPiece(p: WordPart, motId: Int): Color {
     val ctx = LocalContexte.current
     val c = MaterialTheme.colorScheme
     val couleurs = LocalCouleurs.current
     return when (p.role) {
         "prefixe" -> c.tertiary
         "suffixe" -> c.secondary
-        else -> (p.motId?.let { ctx.base.mot(it) } ?: ctx.base.mot(motId))?.let { couleurs.nature(it.categorie) } ?: c.primary
+        else -> (p.wordId?.let { ctx.base.word(it) } ?: ctx.base.word(motId))?.let { couleurs.nature(it.category) } ?: c.primary
     }
 }
 
@@ -116,40 +116,45 @@ fun couleurPiece(p: Piece, motId: Int): Color {
  * Si le découpage ne correspond pas exactement au mot, il reste d'une seule couleur.
  */
 @Composable
-fun MotColore(mot: MotCoran, taille: Float, modifier: Modifier = Modifier) {
+fun MotColore(mot: QuranWord, taille: Float, modifier: Modifier = Modifier) {
     val echelle = LocalAffichage.current.tailleArabe
-    val couleurs = mot.pieces.map { couleurPiece(it, mot.motId) }
-    val indexBase = mot.pieces.indexOfFirst { it.role == "mot" }.coerceAtLeast(0)
+    val couleurs = mot.parts.map { couleurPiece(it, mot.wordId) }
+    val indexBase = mot.parts.indexOfFirst { it.role == "mot" }.coerceAtLeast(0)
     val couleurUnie = couleurs.getOrNull(indexBase) ?: MaterialTheme.colorScheme.primary
-    val decoupable = mot.pieces.size > 1 && couleurs.distinct().size > 1 &&
-        mot.pieces.joinToString("") { it.forme } == mot.forme
+    val decoupable = mot.parts.size > 1 && couleurs.distinct().size > 1 &&
+        mot.parts.joinToString("") { it.form } == mot.form
     var mise by remember(mot) { mutableStateOf<TextLayoutResult?>(null) }
     Text(
-        mot.forme,
+        mot.form,
         modifier = modifier.then(
-            if (!decoupable) Modifier else Modifier.drawWithContent {
-                val m = mise
-                if (m == null || m.layoutInput.text.text != mot.forme || m.lineCount != 1) {
-                    drawContent()
-                    return@drawWithContent
-                }
-                val loin = 100_000f
-                val rtl = m.getParagraphDirection(0) == ResolvedTextDirection.Rtl
-                val fin = mot.forme.length
-                // Position horizontale d'une frontière entre deux morceaux ; les bords du mot vont jusqu'au bout,
-                // pour qu'une voyelle qui dépasse du mot ne soit jamais coupée.
-                fun x(offset: Int): Float = when (offset) {
-                    0 -> if (rtl) loin else -loin
-                    fin -> if (rtl) -loin else loin
-                    else -> m.getHorizontalPosition(offset, usePrimaryDirection = true)
-                }
-                var debut = 0
-                mot.pieces.forEachIndexed { i, p ->
-                    val a = x(debut)
-                    val b = x(debut + p.forme.length)
-                    debut += p.forme.length
-                    clipRect(left = minOf(a, b), top = -loin, right = maxOf(a, b), bottom = loin) {
-                        drawIntoCanvas { canvas -> m.multiParagraph.paint(canvas, color = couleurs[i]) }
+            if (!decoupable) {
+                Modifier
+            } else {
+                Modifier.drawWithContent {
+                    val m = mise
+                    if (m == null || m.layoutInput.text.text != mot.form || m.lineCount != 1) {
+                        drawContent()
+                        return@drawWithContent
+                    }
+                    val loin = 100_000f
+                    val rtl = m.getParagraphDirection(0) == ResolvedTextDirection.Rtl
+                    val fin = mot.form.length
+
+                    // Position horizontale d'une frontière entre deux morceaux ; les bords du mot vont jusqu'au bout,
+                    // pour qu'une voyelle qui dépasse du mot ne soit jamais coupée.
+                    fun x(offset: Int): Float = when (offset) {
+                        0 -> if (rtl) loin else -loin
+                        fin -> if (rtl) -loin else loin
+                        else -> m.getHorizontalPosition(offset, usePrimaryDirection = true)
+                    }
+                    var debut = 0
+                    mot.parts.forEachIndexed { i, p ->
+                        val a = x(debut)
+                        val b = x(debut + p.form.length)
+                        debut += p.form.length
+                        clipRect(left = minOf(a, b), top = -loin, right = maxOf(a, b), bottom = loin) {
+                            drawIntoCanvas { canvas -> m.multiParagraph.paint(canvas, color = couleurs[i]) }
+                        }
                     }
                 }
             }
@@ -157,9 +162,11 @@ fun MotColore(mot: MotCoran, taille: Float, modifier: Modifier = Modifier) {
         color = couleurUnie,
         onTextLayout = { mise = it },
         style = TextStyle(
-            fontFamily = PoliceArabe, fontSize = (taille * echelle).sp, lineHeight = (taille * echelle * 1.9f).sp,
-            textDirection = TextDirection.Rtl,
-        ),
+            fontFamily = PoliceArabe,
+            fontSize = (taille * echelle).sp,
+            lineHeight = (taille * echelle * 1.9f).sp,
+            textDirection = TextDirection.Rtl
+        )
     )
 }
 
@@ -168,7 +175,7 @@ fun MotColore(mot: MotCoran, taille: Float, modifier: Modifier = Modifier) {
  * colorés), sa prononciation ici, son sens ici en gros, et le sens de la forme de base en petit.
  */
 @Composable
-fun ContenuMotDuVerset(d: MotDuVersetCharge, base: Mot?) {
+fun ContenuMotDuVerset(d: MotDuVersetCharge, base: Word?) {
     val affichage = LocalAffichage.current
     val c = MaterialTheme.colorScheme
     val mot = d.mot
@@ -179,24 +186,29 @@ fun ContenuMotDuVerset(d: MotDuVersetCharge, base: Mot?) {
             val r = mot.reference
             val prononciation = remember(mot, affichage.phonetiqueAcademique) {
                 PhonetiqueVerset.transcrire(
-                    mot.forme, affichage.phonetiqueAcademique, pause = d.dernierDuVerset,
-                    lettresIsolees = r.position == 1 && (r.verset == 1 || (r.sourate == 42 && r.verset == 2)),
+                    mot.form,
+                    affichage.phonetiqueAcademique,
+                    pause = d.dernierDuVerset,
+                    lettresIsolees = r.position == 1 && (r.verse == 1 || (r.surah == 42 && r.verse == 2))
                 )
             }
             Text(prononciation, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
-        val ici = mot.sensIci?.trimEnd(',', ';', '.', ' ')?.takeIf { it.isNotBlank() }
+        val ici = mot.meaningHere?.trimEnd(',', ';', '.', ' ')?.takeIf { it.isNotBlank() }
         Spacer(Modifier.height(6.dp))
         Text(
-            if (ici != null) "« $ici »" else base?.sens.orEmpty(),
-            style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+            if (ici != null) "« $ici »" else base?.meaning.orEmpty(),
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center
         )
         // Le mot à mot peut différer du sens courant (« Tous les compliments » contre « louange ») : on donne les deux.
         if (ici != null && base != null) {
             Text(
-                "Sens de base : ${base.sens}".arabeIsole(),
-                style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp),
+                "Sens de base : ${base.meaning}".arabeIsole(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -214,28 +226,34 @@ fun BoutonSonDuVerset(ref: Reference, motId: Int, taille: Dp = 40.dp) {
             .background(c.primaryContainer.copy(alpha = 0.7f))
             .clickable(role = Role.Button) {
                 portee.launch {
-                    when (ctx.lecteur.jouerMotDuVerset(ref, ctx.reglages.valeur.recitateur)) {
-                        EcouteMot.LANCEE -> Unit
-                        EcouteMot.HORS_CONNEXION -> ctx.message(Lecteur.PAS_DE_CONNEXION, "Ouvrir") { ctx.ouvrirSons() }
-                        EcouteMot.SANS_MINUTAGE -> {
+                    when (ctx.lecteur.playWordInVerse(ref, ctx.reglages.current.reciter)) {
+                        WordPlayback.STARTED -> Unit
+
+                        WordPlayback.OFFLINE -> ctx.message(AudioPlayer.NO_CONNECTION, "Ouvrir") { ctx.ouvrirSons() }
+
+                        WordPlayback.NO_TIMING -> {
                             ctx.jouerMot(motId)
                             ctx.message("Ce mot n'a pas de minutage : tu entends sa forme de base")
                         }
                     }
                 }
             },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Écouter ce mot dans le verset", tint = c.onPrimaryContainer,
-            modifier = Modifier.size(taille * 0.55f))
+        Icon(
+            Icons.AutoMirrored.Rounded.VolumeUp,
+            "Écouter ce mot dans le verset",
+            tint = c.onPrimaryContainer,
+            modifier = Modifier.size(taille * 0.55f)
+        )
     }
 }
 
 /** Le rôle d'un morceau, en un mot : Article, Préposition, Pronom… (le mot de base : sa nature). */
-private fun rolePiece(p: Piece, morceau: Morceau?, motPiece: Mot?): String = when (p.role) {
-    "prefixe" -> when (p.cle?.substringAfter('|')) {
+private fun rolePiece(p: WordPart, morceau: Morpheme?, motPiece: Word?): String = when (p.role) {
+    "prefixe" -> when (p.key?.substringAfter('|')) {
         "DET" -> "Article"
-        "P" -> if (morceau?.nom?.contains("serment") == true) "Serment" else "Préposition"
+        "P" -> if (morceau?.name?.contains("serment") == true) "Serment" else "Préposition"
         "COM" -> "Préposition"
         "CONJ", "REM", "CIRC" -> "Liaison"
         "SUP" -> "Renfort"
@@ -250,16 +268,18 @@ private fun rolePiece(p: Piece, morceau: Morceau?, motPiece: Mot?): String = whe
         "ATT" -> "Attention"
         else -> "Préfixe"
     }
+
     "suffixe" -> when {
-        p.cle?.startsWith("PRON") == true -> "Pronom"
-        p.cle == "ADDR" -> "Adresse"
-        p.cle == "DIST" -> "Éloignement"
-        p.cle == "EMPH" -> "Insistance"
-        p.cle == "ATT" -> "Attention"
-        p.cle == "VOC" -> "Appel"
+        p.key?.startsWith("PRON") == true -> "Pronom"
+        p.key == "ADDR" -> "Adresse"
+        p.key == "DIST" -> "Éloignement"
+        p.key == "EMPH" -> "Insistance"
+        p.key == "ATT" -> "Attention"
+        p.key == "VOC" -> "Appel"
         else -> "Suffixe"
     }
-    else -> (motPiece?.categorie?.libelle ?: "mot").replaceFirstChar(Char::uppercase)
+
+    else -> (motPiece?.category?.label ?: "mot").replaceFirstChar(Char::uppercase)
 }
 
 /**
@@ -267,35 +287,41 @@ private fun rolePiece(p: Piece, morceau: Morceau?, motPiece: Mot?): String = whe
  * dans sa couleur, son rôle et son sens court. Rien quand le mot n'a qu'un morceau.
  */
 @Composable
-fun TuilesMorceaux(mot: MotCoran, modifier: Modifier = Modifier) {
-    if (mot.pieces.size < 2) return
+fun TuilesMorceaux(mot: QuranWord, modifier: Modifier = Modifier) {
+    if (mot.parts.size < 2) return
     val ctx = LocalContexte.current
-    val parCle = remember(ctx.base) { ctx.base.morceaux.associateBy { it.cle } }
+    val parCle = remember(ctx.base) { ctx.base.morphemes.associateBy { it.key } }
     Row(
         modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        mot.pieces.asReversed().forEach { p ->
-            val couleur = couleurPiece(p, mot.motId)
-            val motPiece = if (p.role == "mot") (p.motId?.let { ctx.base.mot(it) } ?: ctx.base.mot(mot.motId)) else null
-            val morceau = p.cle?.let { parCle[it] }?.takeIf { p.role != "mot" }
-            val sens = if (p.role == "mot") motPiece?.sens else morceau?.nom
+        mot.parts.asReversed().forEach { p ->
+            val couleur = couleurPiece(p, mot.wordId)
+            val motPiece = if (p.role == "mot") (p.wordId?.let { ctx.base.word(it) } ?: ctx.base.word(mot.wordId)) else null
+            val morceau = p.key?.let { parCle[it] }?.takeIf { p.role != "mot" }
+            val sens = if (p.role == "mot") motPiece?.meaning else morceau?.name
             Column(
                 Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(couleur.copy(alpha = 0.10f))
                     .padding(horizontal = 6.dp, vertical = 6.dp)
                     .semantics(mergeDescendants = true) { },
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TexteArabe(p.forme, taille = 26f, couleur = couleur, interligne = 1.6f)
+                TexteArabe(p.form, taille = 26f, couleur = couleur, interligne = 1.6f)
                 Text(
-                    rolePiece(p, morceau, motPiece), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    rolePiece(p, morceau, motPiece),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 sens?.let {
                     Text(
-                        it.arabeIsole(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        it.arabeIsole(),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -308,36 +334,36 @@ fun TuilesMorceaux(mot: MotCoran, modifier: Modifier = Modifier) {
  * lien vers la leçon. Rien quand le mot n'a rien de collé. [titre] : le titre de la section, posé au-dessus.
  */
 @Composable
-fun ComprendreLeMot(mot: MotCoran, titre: @Composable () -> Unit) {
+fun ComprendreLeMot(mot: QuranWord, titre: @Composable () -> Unit) {
     val ctx = LocalContexte.current
-    val parCle = remember(ctx.base) { ctx.base.morceaux.associateBy { it.cle } }
-    val lignes: List<Pair<Piece, String>> = mot.pieces.flatMap { p ->
+    val parCle = remember(ctx.base) { ctx.base.morphemes.associateBy { it.key } }
+    val lignes: List<Pair<WordPart, String>> = mot.parts.flatMap { p ->
         if (p.role == "mot") {
             // Les marques du mot de base (« PERF+PASS » : passé, passif).
-            p.cle.orEmpty().split('+').mapNotNull { k -> parCle[k] }.map { m ->
-                p to "${m.nom.replaceFirstChar(Char::uppercase)} : ${m.explication}"
+            p.key.orEmpty().split('+').mapNotNull { k -> parCle[k] }.map { m ->
+                p to "${m.name.replaceFirstChar(Char::uppercase)} : ${m.explanation}"
             }
         } else {
-            listOfNotNull(p.cle?.let { parCle[it] }?.let { m -> p to "« ${m.nom} » : ${m.explication}" })
+            listOfNotNull(p.key?.let { parCle[it] }?.let { m -> p to "« ${m.name} » : ${m.explanation}" })
         }
     }
     if (lignes.isEmpty()) return
     titre()
     lignes.forEach { (p, explication) ->
-        val couleur = couleurPiece(p, mot.motId)
+        val couleur = couleurPiece(p, mot.wordId)
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).background(couleur.copy(alpha = 0.10f))
                     .padding(horizontal = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) { TexteArabe(p.forme, taille = 22f, couleur = couleur, interligne = 1.6f) }
+                contentAlignment = Alignment.Center
+            ) { TexteArabe(p.form, taille = 22f, couleur = couleur, interligne = 1.6f) }
             Spacer(Modifier.width(12.dp))
             Text(explication.arabeIsole(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         }
     }
-    if (mot.pieces.any { it.role != "mot" }) {
+    if (mot.parts.any { it.role != "mot" }) {
         // L'astuce de départ : même nom et même ampoule que sur l'Accueil et dans Ma progression.
-        val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
+        val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
         val vue = io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS in lecons
         TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) {
             Icon(io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce, null, Modifier.size(18.dp))

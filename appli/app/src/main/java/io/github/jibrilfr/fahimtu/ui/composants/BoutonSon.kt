@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,10 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jibrilfr.fahimtu.donnees.Mot
+import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
@@ -43,7 +43,7 @@ enum class EtatSon { DISPONIBLE, PACK_MANQUANT, SANS_ENREGISTREMENT }
  */
 fun Contexte.etatSon(motId: Int): EtatSon = when {
     !audioMotsDisponible() -> EtatSon.PACK_MANQUANT
-    lecteur.fichierMot(motId).exists() -> EtatSon.DISPONIBLE
+    lecteur.wordFile(motId).exists() -> EtatSon.DISPONIBLE
     else -> EtatSon.SANS_ENREGISTREMENT
 }
 
@@ -64,14 +64,14 @@ fun RondSon(
     description: String?,
     modifier: Modifier = Modifier,
     taille: Dp = TAILLE_SON,
-    icone: ImageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+    icone: ImageVector = Icons.AutoMirrored.Rounded.VolumeUp
 ) {
     val c = MaterialTheme.colorScheme
     // Annoncé comme un bouton par TalkBack.
     Box(
         modifier.minimumInteractiveComponentSize().size(taille).clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f))
             .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) { Icon(icone, description, tint = c.onPrimaryContainer, modifier = Modifier.size(taille * 0.55f)) }
 }
 
@@ -83,7 +83,7 @@ fun RondSon(
 fun BoutonSon(motId: Int, modifier: Modifier = Modifier, texte: Boolean = false, auto: Boolean = false, taille: Dp = TAILLE_SON) {
     val ctx = LocalContexte.current
     // Se met à jour quand un pack est téléchargé ou supprimé.
-    val revision by ctx.telechargements.revision.collectAsStateWithLifecycle()
+    val revision by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
     val etat = remember(motId, revision) { ctx.etatSon(motId) }
     if (etat == EtatSon.SANS_ENREGISTREMENT) return
     if (auto && etat == EtatSon.DISPONIBLE) LaunchedEffect(motId) { ctx.jouerMot(motId) }
@@ -95,12 +95,15 @@ fun BoutonSon(motId: Int, modifier: Modifier = Modifier, texte: Boolean = false,
         Row(
             modifier.clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f)).clickable(onClick = action)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(icone, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(if (etat == EtatSon.DISPONIBLE) "Écouter" else "Télécharger le son", color = c.onPrimaryContainer,
-                style = MaterialTheme.typography.labelLarge)
+            Text(
+                if (etat == EtatSon.DISPONIBLE) "Écouter" else "Télécharger le son",
+                color = c.onPrimaryContainer,
+                style = MaterialTheme.typography.labelLarge
+            )
         }
     } else {
         RondSon(action, description, modifier, taille, icone)
@@ -112,14 +115,14 @@ fun BoutonSon(motId: Int, modifier: Modifier = Modifier, texte: Boolean = false,
  * [son] faux : la prononciation seule (la fiche d'un mot met le bouton son dans sa rangée d'actions).
  */
 @Composable
-fun Prononciation(mot: Mot, modifier: Modifier = Modifier, auto: Boolean = false, son: Boolean = true) {
+fun Prononciation(mot: Word, modifier: Modifier = Modifier, auto: Boolean = false, son: Boolean = true) {
     val affichage = LocalAffichage.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (affichage.phonetique) {
             Text(
-                if (affichage.phonetiqueAcademique) mot.phonetiqueAcad else mot.phonetiqueFr,
+                if (affichage.phonetiqueAcademique) mot.academicPhonetic else mot.frenchPhonetic,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (son) BoutonSon(mot.id, auto = auto)

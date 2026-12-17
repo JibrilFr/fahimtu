@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.donnees
+package io.github.jibrilfr.fahimtu.data
 
 import android.app.Activity
 import android.content.Context
@@ -9,6 +9,12 @@ import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import io.github.jibrilfr.fahimtu.BuildConfigLite
+import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,371 +26,382 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.io.File
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import java.security.MessageDigest
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Une version publiée sur GitHub, plus récente que celle installée.
- * [apk] : l'adresse du fichier `app-release.apk` (null s'il manque) ; [page] : la page de la version, en repli ;
- * [taille] : la taille annoncée de l'APK (0 si inconnue) ; [empreinte] : le champ `digest` de GitHub (« sha256:… »).
+ * A version published on GitHub, newer than the installed one.
+ * [apk]: the address of the `app-release.apk` file (null if missing); [page]: the release page, as a fallback;
+ * [size]: the announced APK size (0 if unknown); [digest]: GitHub's `digest` field (« sha256:… »).
  */
-data class NouvelleVersion(val version: String, val apk: String?, val page: String, val taille: Long = 0, val empreinte: String? = null)
+data class NewVersion(val version: String, val apk: String?, val page: String, val size: Long = 0, val digest: String? = null)
 
-/** La réponse d'une vérification. */
-sealed interface ResultatVerification {
-    data object AJour : ResultatVerification
-    data class Nouvelle(val nouvelle: NouvelleVersion) : ResultatVerification
-    /** Pas de réseau (le téléphone n'arrive pas à joindre GitHub). */
-    data object SansConnexion : ResultatVerification
-    /** GitHub a répondu, mais pas comme prévu (panne, limite de requêtes…). */
-    data object Indisponible : ResultatVerification
+/** The answer of an update check. */
+sealed interface UpdateCheckResult {
+    data object UpToDate : UpdateCheckResult
+
+    data class Available(val newVersion: NewVersion) : UpdateCheckResult
+
+    /** No network (the phone cannot reach GitHub). */
+    data object Offline : UpdateCheckResult
+
+    /** GitHub answered, but not as expected (outage, rate limit…). */
+    data object Unavailable : UpdateCheckResult
 }
 
-/** Où en est le téléchargement de l'APK de [version]. */
-sealed interface EtatTelechargement {
+/** Where the download of the APK of [version] stands. */
+sealed interface UpdateDownloadState {
     val version: String?
 
-    data object Aucun : EtatTelechargement { override val version: String? = null }
-    data class EnCours(override val version: String, val avancement: Float) : EtatTelechargement
-    /** Le fichier est là et vérifié : le bouton propose « Installer », sans retélécharger. */
-    data class Pret(override val version: String) : EtatTelechargement
-    data class Echec(override val version: String) : EtatTelechargement
+    data object Idle : UpdateDownloadState {
+        override val version: String? = null
+    }
+
+    data class InProgress(override val version: String, val progress: Float) : UpdateDownloadState
+
+    /** The file is there and verified: the button offers « Installer », without downloading again. */
+    data class Ready(override val version: String) : UpdateDownloadState
+
+    data class Failed(override val version: String) : UpdateDownloadState
 }
 
-/** Les numéros de version : « v0.3.0 », « 0.2.0-dev »… comparés morceau par morceau. */
+/** Version numbers: « v0.3.0 », « 0.2.0-dev »… compared part by part. */
 object Versions {
-    /** « v0.3.0 » → « 0.3.0 » ; « 0.2.0-dev » → « 0.2.0 ». */
-    fun nettoyer(version: String): String = version.trim().removePrefix("v").removePrefix("V").substringBefore('-').substringBefore('+')
+    /** « v0.3.0 » → « 0.3.0 »; « 0.2.0-dev » → « 0.2.0 ». */
+    fun clean(version: String): String = version.trim().removePrefix("v").removePrefix("V").substringBefore('-').substringBefore('+')
 
-    /** Négatif si [a] est plus ancienne que [b], zéro si égales, positif si plus récente. 0.10.0 > 0.9.0. */
-    fun comparer(a: String, b: String): Int {
-        val ma = morceaux(a)
-        val mb = morceaux(b)
-        for (i in 0 until maxOf(ma.size, mb.size)) {
-            val c = ma.getOrElse(i) { 0 }.compareTo(mb.getOrElse(i) { 0 })
+    /** Negative if [a] is older than [b], zero if equal, positive if newer. 0.10.0 > 0.9.0. */
+    fun compare(a: String, b: String): Int {
+        val pa = parts(a)
+        val pb = parts(b)
+        for (i in 0 until maxOf(pa.size, pb.size)) {
+            val c = pa.getOrElse(i) { 0 }.compareTo(pb.getOrElse(i) { 0 })
             if (c != 0) return c
         }
         return 0
     }
 
-    fun plusRecente(publiee: String, installee: String): Boolean = comparer(publiee, installee) > 0
+    fun isNewer(published: String, installed: String): Boolean = compare(published, installed) > 0
 
-    private fun morceaux(v: String): List<Long> =
-        nettoyer(v).split('.').map { m -> m.takeWhile { it.isDigit() }.toLongOrNull() ?: 0L }
+    private fun parts(v: String): List<Long> = clean(v).split('.').map { m -> m.takeWhile { it.isDigit() }.toLongOrNull() ?: 0L }
 }
 
-/** Vérification de l'APK téléchargé : sa taille et son empreinte SHA-256, quand GitHub les donne. */
-object Integrite {
-    /** « sha256:AB12… » → « ab12… » ; null pour un autre algorithme ou un champ vide (rien à comparer). */
-    fun sha256Attendu(digest: String?): String? {
+/** Verification of the downloaded APK: its size and its SHA-256 digest, when GitHub gives them. */
+object Integrity {
+    /** « sha256:AB12… » → « ab12… »; null for another algorithm or an empty field (nothing to compare). */
+    fun expectedSha256(digest: String?): String? {
         val d = digest?.trim() ?: return null
         if (!d.startsWith("sha256:", ignoreCase = true)) return null
         return d.substringAfter(':').lowercase().takeIf { it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
     }
 
-    fun hexa(octets: ByteArray): String = octets.joinToString("") { "%02x".format(it) }
+    fun hex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it) }
 
-    /** Vrai si le fichier téléchargé correspond à ce qu'annonce GitHub (une valeur absente ne bloque pas). */
-    fun conforme(tailleLue: Long, sha256Lu: String, tailleAnnoncee: Long, digest: String?): Boolean {
-        if (tailleAnnoncee > 0 && tailleLue != tailleAnnoncee) return false
-        val attendu = sha256Attendu(digest) ?: return true
-        return sha256Lu.equals(attendu, ignoreCase = true)
+    /** True if the downloaded file matches what GitHub announces (a missing value does not block). */
+    fun matches(sizeRead: Long, sha256Read: String, announcedSize: Long, digest: String?): Boolean {
+        if (announcedSize > 0 && sizeRead != announcedSize) return false
+        val expected = expectedSha256(digest) ?: return true
+        return sha256Read.equals(expected, ignoreCase = true)
     }
 }
 
 /**
- * Vérification des nouvelles versions publiées sur GitHub, téléchargement et installation (décisions du 17/12/2026).
+ * Checking for new versions published on GitHub, download and installation (decisions of 17/12/2026).
  *
- * Au plus une fois par jour, au lancement, l'appli demande à GitHub la dernière version publiée : une seule requête,
- * sans compte, sans aucune donnée sur l'utilisateur. Le résultat est gardé : la carte de l'Accueil s'affiche
- * aussi aux lancements suivants, jusqu'à la mise à jour ou jusqu'à ce que l'utilisateur la ferme.
- * « Télécharger » récupère l'APK dans le cache de l'appli, vérifie sa taille et son empreinte, puis ouvre
- * l'installeur d'Android. Le fichier reste là tant que la version n'est pas installée : « Installer » le relance.
- * La version de test (« -dev ») ne cherche jamais les mises à jour de l'appli officielle, ni toute seule ni à la
- * demande, et ne télécharge rien : elle n'est jamais publiée et se met à jour à la main.
+ * At most once a day, at launch, the app asks GitHub for the latest published version: a single request,
+ * without an account, without any data about the user. The result is kept: the Home card also shows
+ * on the following launches, until the update or until the user closes it.
+ * « Télécharger » fetches the APK into the app cache, checks its size and digest, then opens
+ * the Android installer. The file stays there as long as the version is not installed: « Installer » opens it again.
+ * The test build (« -dev ») never looks for updates of the official app, neither on its own nor on
+ * request, and downloads nothing: it is never published and is updated by hand.
  */
-class MisesAJour(private val context: Context, private val reglages: DepotReglages) {
+class AppUpdater(private val context: Context, private val settings: SettingsRepository) {
     private val prefs: SharedPreferences = context.getSharedPreferences("mises_a_jour", Context.MODE_PRIVATE)
-    private val portee = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** La version installée, telle qu'affichée (« 0.2.0 » ou « 0.2.0-dev »). */
-    val versionInstallee: String by lazy { BuildConfigLite.version(context) }
+    /** The installed version, as displayed (« 0.2.0 » or « 0.2.0-dev »). */
+    val installedVersion: String by lazy { BuildConfigLite.version(context) }
 
-    /** Vrai pour la version de test installée depuis l'ordinateur. */
-    val versionDeTest: Boolean get() = versionInstallee.endsWith("-dev") || context.packageName.endsWith(".dev")
+    /** True for the test build installed from the computer. */
+    val isDevBuild: Boolean get() = installedVersion.endsWith("-dev") || context.packageName.endsWith(".dev")
 
-    /** Le dossier des APK téléchargés (dans le cache : pas copié dans les sauvegardes du téléphone). */
-    private val dossier: File get() = File(context.cacheDir, DOSSIER)
+    /** The folder of the downloaded APKs (in the cache: not copied into the phone backups). */
+    private val directory: File get() = File(context.cacheDir, DIRECTORY)
 
-    private val _disponible = MutableStateFlow(lireDisponible())
+    private val mutableAvailable = MutableStateFlow(readAvailable())
 
-    /** La nouvelle version à proposer sur l'Accueil, ou null (à jour, fermée par « Plus tard », version de test…). */
-    val disponible: StateFlow<NouvelleVersion?> = _disponible.asStateFlow()
+    /** The new version to offer on Home, or null (up to date, closed with « Plus tard », test build…). */
+    val available: StateFlow<NewVersion?> = mutableAvailable.asStateFlow()
 
-    private val _telechargement = MutableStateFlow<EtatTelechargement>(EtatTelechargement.Aucun)
+    private val mutableDownloadState = MutableStateFlow<UpdateDownloadState>(UpdateDownloadState.Idle)
 
-    /** Le téléchargement de la dernière version publiée. */
-    val telechargement: StateFlow<EtatTelechargement> = _telechargement.asStateFlow()
+    /** The download of the latest published version. */
+    val downloadState: StateFlow<UpdateDownloadState> = mutableDownloadState.asStateFlow()
 
-    private var tache: Job? = null
+    private var job: Job? = null
 
     init {
-        // Un APK déjà téléchargé (et vérifié) lors d'un lancement précédent : « Installer » tout de suite.
-        lirePubliee()?.let { n -> if (fichier(n.version).exists()) _telechargement.value = EtatTelechargement.Pret(n.version) }
+        // An APK already downloaded (and verified) during a previous launch: « Installer » right away.
+        readPublished()?.let { n -> if (apkFile(n.version).exists()) mutableDownloadState.value = UpdateDownloadState.Ready(n.version) }
     }
 
-    /** Au lancement : range les vieux APK, puis vérifie en arrière-plan si c'est permis et si la dernière vérification date de plus d'un jour. */
-    fun verifierSiBesoin() {
-        portee.launch { ranger() }
-        if (versionDeTest || !reglages.valeur.verifierMisesAJour) return
-        val derniere = prefs.getLong(CLE_DERNIERE, 0L)
-        val maintenant = System.currentTimeMillis()
-        if (maintenant - derniere in 0 until UN_JOUR) return
-        portee.launch {
-            delay(3_000) // laisse l'appli s'ouvrir d'abord
-            verifier()
+    /** At launch: cleans up old APKs, then checks in the background if allowed and if the last check is more than a day old. */
+    fun checkIfDue() {
+        scope.launch { cleanUp() }
+        if (isDevBuild || !settings.current.checkForUpdates) return
+        val last = prefs.getLong(KEY_LAST_CHECK, 0L)
+        val now = System.currentTimeMillis()
+        if (now - last in 0 until ONE_DAY_MS) return
+        scope.launch {
+            delay(3_000) // let the app open first
+            check()
         }
     }
 
-    /** Demande à GitHub la dernière version. Ne lève jamais d'erreur : une panne donne [ResultatVerification.SansConnexion] ou [ResultatVerification.Indisponible]. */
-    suspend fun verifier(): ResultatVerification = withContext(Dispatchers.IO) {
-        // La version de test ne demande rien à GitHub.
-        if (versionDeTest) return@withContext ResultatVerification.Indisponible
-        val resultat = try {
-            val json = lireJson(ADRESSE)
-            if (json == null) ResultatVerification.Indisponible else lireRelease(json)
+    /** Asks GitHub for the latest version. Never throws: a failure gives [UpdateCheckResult.Offline] or [UpdateCheckResult.Unavailable]. */
+    suspend fun check(): UpdateCheckResult = withContext(Dispatchers.IO) {
+        // The test build asks GitHub nothing.
+        if (isDevBuild) return@withContext UpdateCheckResult.Unavailable
+        val result = try {
+            val json = fetchJson(LATEST_RELEASE_URL)
+            if (json == null) UpdateCheckResult.Unavailable else parseRelease(json)
         } catch (e: CancellationException) {
             throw e
         } catch (_: IOException) {
-            ResultatVerification.SansConnexion
+            UpdateCheckResult.Offline
         } catch (_: Exception) {
-            ResultatVerification.Indisponible
+            UpdateCheckResult.Unavailable
         }
-        when (resultat) {
-            is ResultatVerification.Nouvelle -> {
-                val n = resultat.nouvelle
+        when (result) {
+            is UpdateCheckResult.Available -> {
+                val n = result.newVersion
                 prefs.edit {
-                    putLong(CLE_DERNIERE, System.currentTimeMillis())
-                    putString(CLE_VERSION, n.version)
-                    putString(CLE_APK, n.apk)
-                    putString(CLE_PAGE, n.page)
-                    putLong(CLE_TAILLE, n.taille)
-                    putString(CLE_EMPREINTE, n.empreinte)
+                    putLong(KEY_LAST_CHECK, System.currentTimeMillis())
+                    putString(KEY_VERSION, n.version)
+                    putString(KEY_APK, n.apk)
+                    putString(KEY_PAGE, n.page)
+                    putLong(KEY_SIZE, n.size)
+                    putString(KEY_DIGEST, n.digest)
                 }
-                // Une version encore plus récente remplace un APK téléchargé avant.
-                val etat = _telechargement.value
-                if (etat.version != null && etat.version != n.version && etat !is EtatTelechargement.EnCours) {
-                    _telechargement.value = EtatTelechargement.Aucun
+                // An even newer version replaces an APK downloaded before.
+                val state = mutableDownloadState.value
+                if (state.version != null && state.version != n.version && state !is UpdateDownloadState.InProgress) {
+                    mutableDownloadState.value = UpdateDownloadState.Idle
                 }
-                if (_telechargement.value == EtatTelechargement.Aucun && fichier(n.version).exists()) {
-                    _telechargement.value = EtatTelechargement.Pret(n.version)
+                if (mutableDownloadState.value == UpdateDownloadState.Idle && apkFile(n.version).exists()) {
+                    mutableDownloadState.value = UpdateDownloadState.Ready(n.version)
                 }
             }
-            ResultatVerification.AJour -> prefs.edit {
-                putLong(CLE_DERNIERE, System.currentTimeMillis())
-                listOf(CLE_VERSION, CLE_APK, CLE_PAGE, CLE_TAILLE, CLE_EMPREINTE).forEach { remove(it) }
+
+            UpdateCheckResult.UpToDate -> prefs.edit {
+                putLong(KEY_LAST_CHECK, System.currentTimeMillis())
+                listOf(KEY_VERSION, KEY_APK, KEY_PAGE, KEY_SIZE, KEY_DIGEST).forEach { remove(it) }
             }
-            // Pas de réponse : on réessaiera au prochain lancement.
+
+            // No answer: try again at the next launch.
             else -> {}
         }
-        _disponible.value = lireDisponible()
-        ranger()
-        resultat
+        mutableAvailable.value = readAvailable()
+        cleanUp()
+        result
     }
 
-    /** « Plus tard » : la carte disparaît jusqu'à la version suivante. */
-    fun ignorer(version: String) {
-        prefs.edit { putString(CLE_IGNOREE, version) }
-        _disponible.value = lireDisponible()
+    /** « Plus tard »: the card disappears until the next version. */
+    fun dismiss(version: String) {
+        prefs.edit { putString(KEY_DISMISSED, version) }
+        mutableAvailable.value = readAvailable()
     }
 
     /**
-     * Télécharge l'APK de [n] (sans rien faire s'il est déjà là ou en cours). Le téléchargement continue même si
-     * l'écran change : le travail appartient à l'appli, pas à l'écran.
+     * Downloads the APK of [n] (does nothing if it is already there or in progress). The download continues even if
+     * the screen changes: the work belongs to the app, not to the screen.
      */
-    fun telecharger(n: NouvelleVersion): Job {
-        // La version de test ne télécharge jamais l'appli officielle.
-        if (versionDeTest) return Job().apply { complete() }
-        val etat = _telechargement.value
-        tache?.let { if (it.isActive && etat is EtatTelechargement.EnCours && etat.version == n.version) return it }
-        tache?.cancel()
-        return portee.launch {
-            if (fichier(n.version).exists()) { _telechargement.value = EtatTelechargement.Pret(n.version); return@launch }
-            _telechargement.value = EtatTelechargement.EnCours(n.version, 0f)
+    fun download(n: NewVersion): Job {
+        // The test build never downloads the official app.
+        if (isDevBuild) return Job().apply { complete() }
+        val state = mutableDownloadState.value
+        job?.let { if (it.isActive && state is UpdateDownloadState.InProgress && state.version == n.version) return it }
+        job?.cancel()
+        return scope.launch {
+            if (apkFile(n.version).exists()) {
+                mutableDownloadState.value = UpdateDownloadState.Ready(n.version)
+                return@launch
+            }
+            mutableDownloadState.value = UpdateDownloadState.InProgress(n.version, 0f)
             val ok = try {
-                n.apk != null && telechargerApk(n)
+                n.apk != null && downloadApk(n)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 false
             }
-            _telechargement.value = if (ok) EtatTelechargement.Pret(n.version) else EtatTelechargement.Echec(n.version)
-        }.also { tache = it }
+            mutableDownloadState.value = if (ok) UpdateDownloadState.Ready(n.version) else UpdateDownloadState.Failed(n.version)
+        }.also { job = it }
     }
 
-    /** Android permet-il à Fahimtu d'installer des applis ? Sinon, il faut ouvrir [ouvrirAutorisation]. */
-    fun peutInstaller(): Boolean = context.packageManager.canRequestPackageInstalls()
+    /** Does Android allow Fahimtu to install apps? Otherwise, [openInstallPermission] must be opened. */
+    fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** Ouvre l'écran d'Android « Installer des applis inconnues » pour Fahimtu. */
-    fun ouvrirAutorisation(depuis: Context) {
+    /** Opens the Android screen « Installer des applis inconnues » for Fahimtu. */
+    fun openInstallPermission(from: Context) {
         val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
-        demarrer(depuis, intent)
+        startActivity(from, intent)
     }
 
-    /** Ouvre l'installeur d'Android avec l'APK déjà téléchargé de [version]. Faux si le fichier n'est plus là. */
-    fun installer(depuis: Context, version: String): Boolean {
-        val f = fichier(version)
+    /** Opens the Android installer with the already downloaded APK of [version]. False if the file is gone. */
+    fun install(from: Context, version: String): Boolean {
+        val f = apkFile(version)
         if (!f.exists()) {
-            _telechargement.value = EtatTelechargement.Aucun
+            mutableDownloadState.value = UpdateDownloadState.Idle
             return false
         }
+        // The FileProvider authority is declared in the manifest (`${applicationId}.mise-a-jour`).
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.mise-a-jour", f)
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        return demarrer(depuis, intent)
+        return startActivity(from, intent)
     }
 
-    private fun demarrer(depuis: Context, intent: Intent): Boolean = try {
-        if (depuis !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        depuis.startActivity(intent)
+    private fun startActivity(from: Context, intent: Intent): Boolean = try {
+        if (from !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        from.startActivity(intent)
         true
     } catch (_: Exception) {
         false
     }
 
-    private fun fichier(version: String) = File(dossier, "fahimtu-$version.apk")
+    private fun apkFile(version: String) = File(directory, "fahimtu-$version.apk")
 
     /**
-     * Supprime les APK inutiles : celui d'une version déjà installée (ou plus ancienne), ceux d'une version
-     * dépassée par une plus récente, et les morceaux d'un téléchargement interrompu.
+     * Deletes the useless APKs: the one of a version already installed (or older), those of a version
+     * superseded by a newer one, and the parts of an interrupted download.
      */
-    private fun ranger() {
-        val garde = lirePubliee()?.version?.takeIf { Versions.plusRecente(it, versionInstallee) }?.let { fichier(it).name }
-        val enCours = (_telechargement.value as? EtatTelechargement.EnCours)?.version
-        dossier.listFiles()?.forEach { f ->
-            val enTelechargement = enCours != null && f.name.startsWith("fahimtu-$enCours.apk")
-            if (f.name != garde && !enTelechargement) f.delete()
+    private fun cleanUp() {
+        val keep = readPublished()?.version?.takeIf { Versions.isNewer(it, installedVersion) }?.let { apkFile(it).name }
+        val inProgress = (mutableDownloadState.value as? UpdateDownloadState.InProgress)?.version
+        directory.listFiles()?.forEach { f ->
+            val downloading = inProgress != null && f.name.startsWith("fahimtu-$inProgress.apk")
+            if (f.name != keep && !downloading) f.delete()
         }
-        val etat = _telechargement.value
-        if (etat is EtatTelechargement.Pret && !fichier(etat.version).exists()) _telechargement.value = EtatTelechargement.Aucun
+        val state = mutableDownloadState.value
+        if (state is UpdateDownloadState.Ready && !apkFile(state.version).exists()) mutableDownloadState.value = UpdateDownloadState.Idle
     }
 
-    /** Télécharge dans un fichier temporaire, vérifie la taille et l'empreinte, puis le renomme. */
-    private fun telechargerApk(n: NouvelleVersion): Boolean {
-        dossier.mkdirs()
-        val temporaire = File(dossier, fichier(n.version).name + ".part")
-        val connexion = ouvrir(n.apk ?: return false, 15_000, 30_000)
+    /** Downloads into a temporary file, checks the size and the digest, then renames it. */
+    private fun downloadApk(n: NewVersion): Boolean {
+        directory.mkdirs()
+        val temporary = File(directory, apkFile(n.version).name + ".part")
+        val connection = openConnection(n.apk ?: return false, 15_000, 30_000)
         try {
-            if (connexion.responseCode != HttpURLConnection.HTTP_OK) return false
-            val total = n.taille.takeIf { it > 0 } ?: connexion.contentLengthLong
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return false
+            val total = n.size.takeIf { it > 0 } ?: connection.contentLengthLong
             val sha = MessageDigest.getInstance("SHA-256")
-            var lus = 0L
-            var dernier = -1
-            connexion.inputStream.use { entree ->
-                temporaire.outputStream().use { sortie ->
-                    val tampon = ByteArray(64 * 1024)
+            var read = 0L
+            var lastPercent = -1
+            connection.inputStream.use { input ->
+                temporary.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
                     while (true) {
-                        val k = entree.read(tampon)
+                        val k = input.read(buffer)
                         if (k < 0) break
-                        sortie.write(tampon, 0, k)
-                        sha.update(tampon, 0, k)
-                        lus += k
+                        output.write(buffer, 0, k)
+                        sha.update(buffer, 0, k)
+                        read += k
                         if (total > 0) {
-                            val pct = (lus * 100 / total).toInt().coerceIn(0, 100)
-                            if (pct != dernier) {
-                                dernier = pct
-                                _telechargement.value = EtatTelechargement.EnCours(n.version, pct / 100f)
+                            val pct = (read * 100 / total).toInt().coerceIn(0, 100)
+                            if (pct != lastPercent) {
+                                lastPercent = pct
+                                mutableDownloadState.value = UpdateDownloadState.InProgress(n.version, pct / 100f)
                             }
                         }
                     }
                 }
             }
-            if (!Integrite.conforme(lus, Integrite.hexa(sha.digest()), n.taille, n.empreinte)) {
-                temporaire.delete()
+            if (!Integrity.matches(read, Integrity.hex(sha.digest()), n.size, n.digest)) {
+                temporary.delete()
                 return false
             }
-            return temporaire.renameTo(fichier(n.version))
+            return temporary.renameTo(apkFile(n.version))
         } finally {
-            connexion.disconnect()
-            if (temporaire.exists()) temporaire.delete()
+            connection.disconnect()
+            if (temporary.exists()) temporary.delete()
         }
     }
 
-    private fun lireDisponible(): NouvelleVersion? {
-        if (versionDeTest) return null
-        val n = lirePubliee() ?: return null
-        // Déjà installée (l'utilisateur a fait la mise à jour) ou fermée par « Plus tard ».
-        if (!Versions.plusRecente(n.version, versionInstallee)) return null
-        val ignoree = prefs.getString(CLE_IGNOREE, null)
-        if (ignoree != null && !Versions.plusRecente(n.version, ignoree)) return null
+    private fun readAvailable(): NewVersion? {
+        if (isDevBuild) return null
+        val n = readPublished() ?: return null
+        // Already installed (the user did the update) or closed with « Plus tard ».
+        if (!Versions.isNewer(n.version, installedVersion)) return null
+        val dismissed = prefs.getString(KEY_DISMISSED, null)
+        if (dismissed != null && !Versions.isNewer(n.version, dismissed)) return null
         return n
     }
 
-    /** La dernière version publiée vue sur GitHub (gardée d'un lancement à l'autre). */
-    private fun lirePubliee(): NouvelleVersion? {
-        val version = prefs.getString(CLE_VERSION, null) ?: return null
-        val page = prefs.getString(CLE_PAGE, null) ?: PAGE_VERSIONS
-        return NouvelleVersion(version, prefs.getString(CLE_APK, null), page, prefs.getLong(CLE_TAILLE, 0L), prefs.getString(CLE_EMPREINTE, null))
+    /** The latest published version seen on GitHub (kept from one launch to the next). */
+    private fun readPublished(): NewVersion? {
+        val version = prefs.getString(KEY_VERSION, null) ?: return null
+        val page = prefs.getString(KEY_PAGE, null) ?: RELEASES_PAGE
+        return NewVersion(version, prefs.getString(KEY_APK, null), page, prefs.getLong(KEY_SIZE, 0L), prefs.getString(KEY_DIGEST, null))
     }
 
-    private fun ouvrir(adresse: String, connexionMs: Int, lectureMs: Int): HttpURLConnection =
-        (URL(adresse).openConnection() as HttpURLConnection).apply {
-            connectTimeout = connexionMs
-            readTimeout = lectureMs
+    private fun openConnection(address: String, connectMs: Int, readMs: Int): HttpURLConnection =
+        (URL(address).openConnection() as HttpURLConnection).apply {
+            connectTimeout = connectMs
+            readTimeout = readMs
             useCaches = false
-            // GitHub exige un User-Agent : on n'y met que le nom de l'appli, rien d'autre n'est envoyé.
+            // GitHub requires a User-Agent: only the app name is put there, nothing else is sent.
             setRequestProperty("User-Agent", "Fahimtu")
         }
 
-    /** Le JSON de la dernière version publiée, ou null si GitHub répond autre chose que 200. */
-    private fun lireJson(adresse: String): JSONObject? {
-        val connexion = ouvrir(adresse, 8_000, 8_000)
+    /** The JSON of the latest published version, or null if GitHub answers anything other than 200. */
+    private fun fetchJson(address: String): JSONObject? {
+        val connection = openConnection(address, 8_000, 8_000)
         try {
-            connexion.setRequestProperty("Accept", "application/vnd.github+json")
-            if (connexion.responseCode != HttpURLConnection.HTTP_OK) return null
-            return JSONObject(connexion.inputStream.use { it.readBytes().decodeToString() })
+            connection.setRequestProperty("Accept", "application/vnd.github+json")
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            return JSONObject(connection.inputStream.use { it.readBytes().decodeToString() })
         } finally {
-            connexion.disconnect()
+            connection.disconnect()
         }
     }
 
-    private fun lireRelease(json: JSONObject): ResultatVerification {
-        val tag = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return ResultatVerification.Indisponible
-        val version = Versions.nettoyer(tag)
-        if (!Versions.plusRecente(version, versionInstallee)) return ResultatVerification.AJour
+    private fun parseRelease(json: JSONObject): UpdateCheckResult {
+        val tag = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return UpdateCheckResult.Unavailable
+        val version = Versions.clean(tag)
+        if (!Versions.isNewer(version, installedVersion)) return UpdateCheckResult.UpToDate
         val assets = json.optJSONArray("assets")
         val apk = (0 until (assets?.length() ?: 0)).asSequence()
             .mapNotNull { assets?.optJSONObject(it) }
-            .firstOrNull { it.optString("name") == NOM_APK }
-        val page = json.optString("html_url").takeIf { it.startsWith("https://") } ?: PAGE_VERSIONS
-        return ResultatVerification.Nouvelle(
-            NouvelleVersion(
+            .firstOrNull { it.optString("name") == APK_NAME }
+        val page = json.optString("html_url").takeIf { it.startsWith("https://") } ?: RELEASES_PAGE
+        return UpdateCheckResult.Available(
+            NewVersion(
                 version = version,
                 apk = apk?.optString("browser_download_url")?.takeIf { it.startsWith("https://") },
                 page = page,
-                taille = apk?.optLong("size", 0L) ?: 0L,
-                empreinte = apk?.optString("digest")?.takeIf { it.isNotBlank() && it != "null" },
+                size = apk?.optLong("size", 0L) ?: 0L,
+                digest = apk?.optString("digest")?.takeIf { it.isNotBlank() && it != "null" }
             )
         )
     }
 
     private companion object {
-        const val ADRESSE = "https://api.github.com/repos/JibrilFr/fahimtu/releases/latest"
-        const val PAGE_VERSIONS = "https://github.com/JibrilFr/fahimtu/releases"
-        const val NOM_APK = "app-release.apk"
-        const val DOSSIER = "mise-a-jour"
-        const val UN_JOUR = 24L * 60 * 60 * 1000
-        const val CLE_DERNIERE = "derniere_verification"
-        const val CLE_VERSION = "version_publiee"
-        const val CLE_APK = "apk_version_publiee"
-        const val CLE_PAGE = "page_version_publiee"
-        const val CLE_TAILLE = "taille_apk"
-        const val CLE_EMPREINTE = "empreinte_apk"
-        const val CLE_IGNOREE = "version_ignoree"
+        const val LATEST_RELEASE_URL = "https://api.github.com/repos/JibrilFr/fahimtu/releases/latest"
+        const val RELEASES_PAGE = "https://github.com/JibrilFr/fahimtu/releases"
+        const val APK_NAME = "app-release.apk"
+
+        /** Folder in the cache (and FileProvider path, see `res/xml/chemins_mise_a_jour.xml`): must not change. */
+        const val DIRECTORY = "mise-a-jour"
+        const val ONE_DAY_MS = 24L * 60 * 60 * 1000
+
+        // Keys of the "mises_a_jour" preferences: stored values, they must not change.
+        const val KEY_LAST_CHECK = "derniere_verification"
+        const val KEY_VERSION = "version_publiee"
+        const val KEY_APK = "apk_version_publiee"
+        const val KEY_PAGE = "page_version_publiee"
+        const val KEY_SIZE = "taille_apk"
+        const val KEY_DIGEST = "empreinte_apk"
+        const val KEY_DISMISSED = "version_ignoree"
     }
 }

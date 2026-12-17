@@ -1,48 +1,52 @@
-package io.github.jibrilfr.fahimtu.revision
+package io.github.jibrilfr.fahimtu.review
 
-import io.github.jibrilfr.fahimtu.donnees.Mot
+import io.github.jibrilfr.fahimtu.data.Word
 
 /**
- * « Tu comprends X % » (cahier des charges, §16) : chaque mot compte selon sa jauge de maîtrise
- * (stabilité / 21 jours, plafonnée à 1, voir [Carte.maitrise]), multipliée par son nombre d'occurrences.
+ * « Tu comprends X % » (specification, §16): each word counts according to its mastery gauge
+ * (stability / 21 days, capped at 1, see [ReviewCard.mastery]), multiplied by its number of occurrences.
  *
- * Un mot tout juste appris compte un peu, un mot « Su » ou marqué « Je le connais déjà » compte en entier,
- * un mot raté retombe presque à zéro. Un mot jamais vu ne compte pas.
+ * A word just learned counts a little, a « Su » word or one marked « Je le connais déjà » counts fully,
+ * a missed word falls back almost to zero. A word never seen does not count.
  *
- * C'est le seul calcul du pourcentage « compris » de l'appli : Accueil, Ma progression, Coran (sourate par sourate).
+ * It is the only computation of the "understood" percentage in the app: Home, My progress, Quran (surah by surah).
  */
 object Comprehension {
 
-    /** Ce que compte un mot, de 0 à 1. */
-    fun poids(carte: Carte?): Double = carte?.maitrise?.toDouble() ?: 0.0
+    /** What a word counts, from 0 to 1. */
+    fun weight(card: ReviewCard?): Double = card?.mastery?.toDouble() ?: 0.0
 
-    /** Part du Coran comprise, de 0 à 1 : la somme des (jauge × occurrences), divisée par [totalOccurrences]. */
-    fun compris(mots: List<Mot>, cartes: Map<Int, Carte>, totalOccurrences: Long = mots.sumOf { it.occurrences.toLong() }): Double {
+    /** Share of the Quran understood, from 0 to 1: the sum of (gauge × occurrences), divided by [totalOccurrences]. */
+    fun understood(
+        words: List<Word>,
+        cards: Map<Int, ReviewCard>,
+        totalOccurrences: Long = words.sumOf { it.occurrences.toLong() }
+    ): Double {
         if (totalOccurrences <= 0L) return 0.0
-        var somme = 0.0
-        for (m in mots) {
-            val c = cartes[m.id] ?: continue
-            somme += poids(c) * m.occurrences
+        var sum = 0.0
+        for (w in words) {
+            val c = cards[w.id] ?: continue
+            sum += weight(c) * w.occurrences
         }
-        return (somme / totalOccurrences).coerceIn(0.0, 1.0)
+        return (sum / totalOccurrences).coerceIn(0.0, 1.0)
     }
 
-    /** Part du Coran déjà vue, de 0 à 1 : les occurrences des mots vus (en cours, sus ou déjà connus). */
-    fun vus(mots: List<Mot>, cartes: Map<Int, Carte>, totalOccurrences: Long = mots.sumOf { it.occurrences.toLong() }): Double {
+    /** Share of the Quran already seen, from 0 to 1: the occurrences of the words seen (learning, learned or already known). */
+    fun seen(words: List<Word>, cards: Map<Int, ReviewCard>, totalOccurrences: Long = words.sumOf { it.occurrences.toLong() }): Double {
         if (totalOccurrences <= 0L) return 0.0
-        var somme = 0L
-        for (m in mots) if (cartes[m.id]?.vu == true) somme += m.occurrences
-        return (somme.toDouble() / totalOccurrences).coerceIn(0.0, 1.0)
+        var sum = 0L
+        for (w in words) if (cards[w.id]?.seen == true) sum += w.occurrences
+        return (sum.toDouble() / totalOccurrences).coerceIn(0.0, 1.0)
     }
 
     /**
-     * Même calcul pour un texte (une sourate) : [lemmes] donne le mot de base de chaque mot du texte,
-     * donc un mot présent 3 fois compte 3 fois.
+     * Same computation for a text (a surah): [lemmas] gives the base word of each word of the text,
+     * so a word present 3 times counts 3 times.
      */
-    fun comprisDansTexte(lemmes: IntArray?, cartes: Map<Int, Carte>): Double {
-        if (lemmes == null || lemmes.isEmpty()) return 0.0
-        var somme = 0.0
-        for (id in lemmes) somme += poids(cartes[id])
-        return somme / lemmes.size
+    fun understoodInText(lemmas: IntArray?, cards: Map<Int, ReviewCard>): Double {
+        if (lemmas == null || lemmas.isEmpty()) return 0.0
+        var sum = 0.0
+        for (id in lemmas) sum += weight(cards[id])
+        return sum / lemmas.size
     }
 }

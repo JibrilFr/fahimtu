@@ -117,12 +117,13 @@ import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
 import io.github.jibrilfr.fahimtu.ui.composants.flouActif
 import io.github.jibrilfr.fahimtu.ui.nombre
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
-import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 const val LECON_VOYELLES = "alphabet:voyelles"
 const val LECON_MOTS = "alphabet:mots"
+
 fun cleFamille(f: Famille) = "alphabet:${f.cle}"
 
 /** Le son d'une syllabe (pack Alphabet), ou null s'il n'est pas téléchargé. */
@@ -132,17 +133,16 @@ fun Contexte.sonSyllabe(l: Lettre, v: Voyelle): File? =
 /** Joue la syllabe ; sans pack, propose de le télécharger. */
 fun Contexte.jouerSyllabe(l: Lettre, v: Voyelle) {
     val f = sonSyllabe(l, v)
-    if (f != null) lecteur.jouerFichier(f) else packManquant("alphabet", "Alphabet")
+    if (f != null) lecteur.playFile(f) else packManquant("alphabet", "Alphabet")
 }
 
 /** Le nom de la lettre (« alif », « bâ' »…), du pack Noms des lettres, ou null s'il n'est pas téléchargé. */
-fun Contexte.sonNom(l: Lettre): File? =
-    File(app.filesDir, "packs/noms/%02d_nom.mp3".format(l.numero)).takeIf { it.exists() }
+fun Contexte.sonNom(l: Lettre): File? = File(app.filesDir, "packs/noms/%02d_nom.mp3".format(l.numero)).takeIf { it.exists() }
 
 /** Fait entendre le nom de la lettre ; sans pack, propose de le télécharger. */
 fun Contexte.jouerNom(l: Lettre) {
     val f = sonNom(l)
-    if (f != null) lecteur.jouerFichier(f) else packManquant("noms", "Noms des lettres")
+    if (f != null) lecteur.playFile(f) else packManquant("noms", "Noms des lettres")
 }
 
 /** Une des 15 leçons de l'onglet, numérotées de 1 à 15 dans l'ordre où on les fait. */
@@ -160,7 +160,7 @@ private data class Lecon(
     /** Le nom court, pour la carte de progression : « dâl, dhâl », « Voyelles et signes ». */
     val nomCourt: String,
     /** Ce que lit TalkBack après « Leçon 4, ». */
-    val description: String,
+    val description: String
 )
 
 /** Les étapes regroupent les leçons : les 28 lettres, puis les voyelles et signes, puis la lecture de mots. */
@@ -171,20 +171,38 @@ private enum class EtatLecon(val libelle: String) { FAITE("Faite"), MAINTENANT("
 private fun etapes(acad: Boolean): List<Etape> {
     val n = FAMILLES.size
     return listOf(
-        Etape(1, "Les 28 lettres", FAMILLES.map { f ->
-            val noms = f.noms(acad)
-            Lecon(cleFamille(f), f.rang, Ecran.LeconAlphabet(f.cle), f.titre, titreArabe = true, sousTitre = noms, apercu = null,
-                nomCourt = noms, description = "lettres $noms")
-        }),
-        Etape(2, "Voyelles et signes", listOf(
-            Lecon(LECON_VOYELLES, n + 1, Ecran.LeconAlphabet("voyelles"), "Voyelles courtes et longues, soukoun, shadda, tanwin",
-                titreArabe = false, sousTitre = null, apercu = "بَ بِ بُ · بَا · بْ · بّ · بٌ",
-                nomCourt = "Voyelles et signes", description = "voyelles courtes et longues, soukoun, shadda, tanwin"),
-        )),
-        Etape(3, "Lire des mots", listOf(
-            Lecon(LECON_MOTS, n + 2, Ecran.LeconAlphabet("mots"), TITRE_LECON_MOTS, titreArabe = false, sousTitre = null,
-                apercu = "رَبّ · يَوْم · كِتَاب", nomCourt = "Lire des mots", description = TITRE_LECON_MOTS.lowercase()),
-        )),
+        Etape(
+            1,
+            "Les 28 lettres",
+            FAMILLES.map { f ->
+                val noms = f.noms(acad)
+                Lecon(
+                    cleFamille(f), f.rang, Ecran.LeconAlphabet(f.cle), f.titre, titreArabe = true, sousTitre = noms, apercu = null,
+                    nomCourt = noms, description = "lettres $noms"
+                )
+            }
+        ),
+        Etape(
+            2,
+            "Voyelles et signes",
+            listOf(
+                Lecon(
+                    LECON_VOYELLES, n + 1, Ecran.LeconAlphabet("voyelles"), "Voyelles courtes et longues, soukoun, shadda, tanwin",
+                    titreArabe = false, sousTitre = null, apercu = "بَ بِ بُ · بَا · بْ · بّ · بٌ",
+                    nomCourt = "Voyelles et signes", description = "voyelles courtes et longues, soukoun, shadda, tanwin"
+                )
+            )
+        ),
+        Etape(
+            3,
+            "Lire des mots",
+            listOf(
+                Lecon(
+                    LECON_MOTS, n + 2, Ecran.LeconAlphabet("mots"), TITRE_LECON_MOTS, titreArabe = false, sousTitre = null,
+                    apercu = "رَبّ · يَوْم · كِتَاب", nomCourt = "Lire des mots", description = TITRE_LECON_MOTS.lowercase()
+                )
+            )
+        )
     )
 }
 
@@ -202,10 +220,10 @@ fun EcranAlphabet() {
     val ctx = LocalContexte.current
     val acad = LocalAffichage.current.phonetiqueAcademique
     var vue by rememberSaveable { mutableStateOf(0) }
-    val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
-    val revision by ctx.telechargements.revision.collectAsStateWithLifecycle()
-    val sons = remember(revision) { ctx.telechargements.installe("alphabet") }
-    val noms = remember(revision) { ctx.telechargements.installe("noms") }
+    val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
+    val revision by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
+    val sons = remember(revision) { ctx.telechargements.isInstalled("alphabet") }
+    val noms = remember(revision) { ctx.telechargements.isInstalled("noms") }
     val haptique = LocalHapticFeedback.current
     val flou = rememberHazeState()
     var menu by remember { mutableStateOf<MenuLecon?>(null) }
@@ -215,7 +233,7 @@ fun EcranAlphabet() {
     BackHandler(enabled = menu != null) { menu = null }
 
     val basculer: (Lecon) -> Unit = { l ->
-        if (l.cle in lecons) ctx.progression.retirerLecon(l.cle) else ctx.progression.marquerLecon(l.cle)
+        if (l.cle in lecons) ctx.progression.unmarkLesson(l.cle) else ctx.progression.markLessonDone(l.cle)
     }
     val ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit = { l, e, r ->
         haptique.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -230,18 +248,23 @@ fun EcranAlphabet() {
             columns = GridCells.Fixed(4),
             modifier = Modifier.fillMaxSize().hazeSource(flou),
             contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp,
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp, bottom = LocalMargeBas.current,
+                start = 16.dp,
+                end = 16.dp,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
+                bottom = LocalMargeBas.current
             ),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(span = { GridItemSpan(4) }) {
                 Column {
                     TitreEcran("Alphabet", Modifier.padding(start = 4.dp, bottom = 12.dp))
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         listOf("Leçons", "Toutes les lettres").forEachIndexed { i, t ->
-                            SegmentedButton(vue == i, { vue = i; menu = null }, SegmentedButtonDefaults.itemShape(i, 2)) {
+                            SegmentedButton(vue == i, {
+                                vue = i
+                                menu = null
+                            }, SegmentedButtonDefaults.itemShape(i, 2)) {
                                 // En grande police, le texte passe à la ligne au lieu de coller au bord.
                                 Text(t, textAlign = TextAlign.Center, maxLines = 2)
                             }
@@ -249,11 +272,13 @@ fun EcranAlphabet() {
                     }
                     // Le pack Alphabet amène aussi les noms des lettres ; s'il est déjà là sans eux, on propose les noms seuls.
                     if (!sons) {
-                        BandeauSons("Télécharge le pack son « Alphabet » (moins de 1 Mo) pour entendre les lettres.") { ctx.ouvrirSons("alphabet") }
+                        BandeauSons("Télécharge le pack son « Alphabet » (moins de 1 Mo) pour entendre les lettres.") {
+                            ctx.ouvrirSons("alphabet")
+                        }
                     } else if (!noms) {
                         BandeauSons(
                             "Télécharge les noms des lettres (moins de 300 Ko) pour entendre « ${lettre(1).nom(acad)} », " +
-                                "« ${lettre(2).nom(acad)} »…",
+                                "« ${lettre(2).nom(acad)} »…"
                         ) { ctx.ouvrirSons("noms") }
                     }
                 }
@@ -272,11 +297,20 @@ fun EcranAlphabet() {
                 etapes.forEachIndexed { i, etape ->
                     item(span = { GridItemSpan(4) }) {
                         val enCours = prochaine != null && etape.lecons.any { it.cle == prochaine.cle }
-                        val ouverte = when (choixEtapes[i]) { 1 -> true; 2 -> false; else -> enCours }
+                        val ouverte = when (choixEtapes[i]) {
+                            1 -> true;
+                            2 -> false;
+                            else -> enCours
+                        }
                         BlocEtape(
-                            etape, lecons, prochaine, ouverte,
+                            etape,
+                            lecons,
+                            prochaine,
+                            ouverte,
                             basculerOuverture = { choixEtapes = choixEtapes.copyOf().also { it[i] = if (ouverte) 2 else 1 } },
-                            cachee = menu?.lecon?.cle, ouvrirMenu = ouvrirMenu, basculer = basculer,
+                            cachee = menu?.lecon?.cle,
+                            ouvrirMenu = ouvrirMenu,
+                            basculer = basculer
                         )
                     }
                 }
@@ -286,8 +320,9 @@ fun EcranAlphabet() {
                     Text(
                         "Touche une lettre pour entendre son nom. Avec $v, tu l’entends avec chaque voyelle. " +
                             "L’arabe se lit de droite à gauche : le tableau commence en haut à droite.",
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                     )
                 }
                 item(span = { GridItemSpan(4) }) { ChoixVoyelle(acad) }
@@ -298,9 +333,14 @@ fun EcranAlphabet() {
 
         menu?.let { m ->
             MenuAppuiLong(
-                m, origine, flou,
+                m,
+                origine,
+                flou,
                 fermer = { menu = null },
-                basculer = { basculer(m.lecon); menu = null },
+                basculer = {
+                    basculer(m.lecon)
+                    menu = null
+                }
             )
         }
     }
@@ -313,12 +353,16 @@ private fun BandeauSons(texte: String, ouvrir: () -> Unit) {
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .clickable(onClickLabel = "Ouvrir Sons hors ligne", onClick = ouvrir).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.CloudDownload, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
         Spacer(Modifier.width(12.dp))
-        Text(texte, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f))
+        Text(
+            texte,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
@@ -342,12 +386,21 @@ private fun ChoixVoyelle(acad: Boolean) {
 private fun CaseLettre(l: Lettre, acad: Boolean) {
     val ctx = LocalContexte.current
     var allumee by remember { mutableStateOf(false) }
-    LaunchedEffect(allumee) { if (allumee) { delay(900); allumee = false } }
+    LaunchedEffect(allumee) {
+        if (allumee) {
+            delay(900)
+            allumee = false
+        }
+    }
     val fond by animateColorAsState(
-        if (allumee) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, label = "case",
+        if (allumee) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        label = "case"
     )
     val v = voyelleGrille
-    val jouer = { allumee = true; if (v == null) ctx.jouerNom(l) else ctx.jouerSyllabe(l, v) }
+    val jouer = {
+        allumee = true
+        if (v == null) ctx.jouerNom(l) else ctx.jouerSyllabe(l, v)
+    }
     Column(
         // Hauteur naturelle (plus de proportion fixe) : en grands caractères, la case grandit au lieu de couper
         // les noms du bas ou de faire chevaucher la lettre et son nom. Toutes les cases ont le même contenu en
@@ -358,10 +411,13 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
                 contentDescription = "${l.nomPrecis(acad)}. " +
                     if (v == null) "Écouter son nom" else "Écouter « ${l.transcription(v, acad)} »"
                 role = Role.Button
-                onClick { jouer(); true }
+                onClick {
+                    jouer()
+                    true
+                }
             }
             .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // La ligne de la lettre laisse déjà beaucoup de place au-dessus ; dessous, un petit écart pour que la
         // voyelle « i » (sous ج, ح, خ) ne touche pas le nom.
@@ -371,7 +427,12 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
         Text(l.nom(acad), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         // Les lettres fortes qui s'écrivent comme une autre (ح et ه : « hâ' ») : un mot de précision. Sa ligne est
         // gardée vide pour les autres lettres : toutes les lettres d'une rangée restent à la même hauteur.
-        Text(l.precisionCourte(acad) ?: " ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+        Text(
+            l.precisionCourte(acad) ?: " ",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1
+        )
     }
 }
 
@@ -386,7 +447,7 @@ private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(c.surfaceContainerLow)
             .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (prochaine == null) {
             Icon(Icons.Rounded.CheckCircle, null, tint = LocalCouleurs.current.succes)
@@ -398,14 +459,16 @@ private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
                 Modifier.weight(1f).clearAndSetSemantics {
                     contentDescription = "Leçon ${prochaine.numero} sur $total : ${prochaine.nomCourt}. " +
                         "${nombre(faites, "leçon faite", "leçons faites")} sur $total."
-                },
+                }
             ) {
                 Text(
                     buildAnnotatedString {
                         withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Leçon ${prochaine.numero} sur $total") }
                         withStyle(SpanStyle(color = c.onSurfaceVariant)) { append(" · ${prochaine.nomCourt}") }
                     },
-                    style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
@@ -413,7 +476,7 @@ private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
                     modifier = Modifier.fillMaxWidth().height(4.dp),
                     strokeCap = StrokeCap.Round,
                     gapSize = 0.dp,
-                    drawStopIndicator = {},
+                    drawStopIndicator = {}
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -438,7 +501,7 @@ private fun BlocEtape(
     basculerOuverture: () -> Unit,
     cachee: String?,
     ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit,
-    basculer: (Lecon) -> Unit,
+    basculer: (Lecon) -> Unit
 ) {
     val c = MaterialTheme.colorScheme
     val succes = LocalCouleurs.current.succes
@@ -452,13 +515,17 @@ private fun BlocEtape(
                 .clickable(onClick = basculerOuverture)
                 .clearAndSetSemantics {
                     heading()
-                    contentDescription = "Étape ${etape.numero}, ${etape.titre}, ${nombre(faites, "leçon faite", "leçons faites")} sur $total"
+                    contentDescription =
+                        "Étape ${etape.numero}, ${etape.titre}, ${nombre(faites, "leçon faite", "leçons faites")} sur $total"
                     stateDescription = if (ouverte) "ouverte" else "repliée"
                     role = Role.Button
-                    onClick(label = if (ouverte) "Replier" else "Ouvrir") { basculerOuverture(); true }
+                    onClick(label = if (ouverte) "Replier" else "Ouvrir") {
+                        basculerOuverture()
+                        true
+                    }
                 }
                 .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text("Étape ${etape.numero} · ${etape.titre}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
@@ -473,7 +540,7 @@ private fun BlocEtape(
         AnimatedVisibility(ouverte, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Column(
                 Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(24.dp)),
-                verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES),
+                verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES)
             ) {
                 etape.lecons.forEach { l ->
                     val etat = when {
@@ -494,11 +561,20 @@ private fun BlocEtape(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LigneLecon(lecon: Lecon, etat: EtatLecon, cachee: Boolean, ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit, basculer: (Lecon) -> Unit) {
+private fun LigneLecon(
+    lecon: Lecon,
+    etat: EtatLecon,
+    cachee: Boolean,
+    ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit,
+    basculer: (Lecon) -> Unit
+) {
     val ctx = LocalContexte.current
     val cadre = remember { Cadre() }
     val ouvrir = { ctx.nav.ouvrir(lecon.ecran) }
-    val appuiLong = { cadre.rect?.let { ouvrirMenu(lecon, etat, it) }; Unit }
+    val appuiLong = {
+        cadre.rect?.let { ouvrirMenu(lecon, etat, it) }
+        Unit
+    }
     val action = libelleMenu(etat == EtatLecon.FAITE)
     Box(
         Modifier.fillMaxWidth()
@@ -509,10 +585,21 @@ private fun LigneLecon(lecon: Lecon, etat: EtatLecon, cachee: Boolean, ouvrirMen
             .clearAndSetSemantics {
                 contentDescription = "Leçon ${lecon.numero}, ${lecon.description}. ${etat.libelle}."
                 role = Role.Button
-                onClick(label = "Ouvrir la leçon") { ouvrir(); true }
-                onLongClick(label = action) { appuiLong(); true }
-                customActions = listOf(CustomAccessibilityAction(action) { basculer(lecon); true })
-            },
+                onClick(label = "Ouvrir la leçon") {
+                    ouvrir()
+                    true
+                }
+                onLongClick(label = action) {
+                    appuiLong()
+                    true
+                }
+                customActions = listOf(
+                    CustomAccessibilityAction(action) {
+                        basculer(lecon)
+                        true
+                    }
+                )
+            }
     ) {
         ContenuLigne(lecon, etat, FormeTuile)
     }
@@ -531,7 +618,7 @@ private fun ContenuLigne(lecon: Lecon, etat: EtatLecon, forme: Shape) {
     Row(
         Modifier.fillMaxWidth().clip(forme).background(if (enAvant) c.primaryContainer else c.surfaceContainerLow)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         val (fondRond, texteRond) = when (etat) {
             EtatLecon.FAITE -> succes.copy(alpha = 0.18f) to succes
@@ -541,14 +628,17 @@ private fun ContenuLigne(lecon: Lecon, etat: EtatLecon, forme: Shape) {
         // En grande police, le rond s'élargit au lieu de couper le numéro.
         Box(
             Modifier.widthIn(min = 32.dp).heightIn(min = 32.dp).clip(CircleShape).background(fondRond).padding(horizontal = 4.dp),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Text("${lecon.numero}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = texteRond)
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            if (lecon.titreArabe) TexteArabe(lecon.titre, taille = 26f, couleur = texte, alignement = TextAlign.Left, interligne = 1.6f)
-            else Text(lecon.titre, style = MaterialTheme.typography.titleSmall, color = texte)
+            if (lecon.titreArabe) {
+                TexteArabe(lecon.titre, taille = 26f, couleur = texte, alignement = TextAlign.Left, interligne = 1.6f)
+            } else {
+                Text(lecon.titre, style = MaterialTheme.typography.titleSmall, color = texte)
+            }
             lecon.sousTitre?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = texteSecondaire) }
             lecon.apercu?.let { TexteArabe(it, taille = 22f, couleur = texte, alignement = TextAlign.Left, interligne = 1.7f) }
         }
@@ -559,13 +649,21 @@ private fun ContenuLigne(lecon: Lecon, etat: EtatLecon, forme: Shape) {
                 Spacer(Modifier.width(4.dp))
                 Text(etat.libelle, style = MaterialTheme.typography.labelLarge, color = succes)
             }
+
             EtatLecon.MAINTENANT -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.PlayArrow, null, tint = c.onPrimaryContainer, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(2.dp))
                 // « À faire maintenant » passe sur deux lignes plutôt que de serrer les noms des lettres.
-                Text(etat.libelle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
-                    color = c.onPrimaryContainer, textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 84.dp))
+                Text(
+                    etat.libelle,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onPrimaryContainer,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = 84.dp)
+                )
             }
+
             EtatLecon.A_VENIR -> Text(etat.libelle, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
         }
     }
@@ -594,12 +692,23 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
     Box(
         Modifier.fillMaxSize()
             .graphicsLayer { alpha = apparition.value.coerceIn(0f, 1f) }
-            .then(if (avecFlou) Modifier.hazeBlur(input = HazeInput.Sources(flou), style = style) else Modifier.background(c.scrim.copy(alpha = 0.32f)))
+            .then(
+                if (avecFlou) {
+                    Modifier.hazeBlur(input = HazeInput.Sources(flou), style = style)
+                } else {
+                    Modifier.background(
+                        c.scrim.copy(alpha = 0.32f)
+                    )
+                }
+            )
             .pointerInput(Unit) { detectTapGestures { fermer() } }
             .clearAndSetSemantics {
                 contentDescription = "Fermer le menu"
-                onClick { fermer(); true }
-            },
+                onClick {
+                    fermer()
+                    true
+                }
+            }
     )
     val cadre = m.cadre.translate(-origine)
     val margeBas = LocalMargeBas.current
@@ -614,7 +723,8 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
                     .graphicsLayer {
                         val a = apparition.value
                         val echelle = 1f + 0.03f * a
-                        scaleX = echelle; scaleY = echelle
+                        scaleX = echelle
+                        scaleY = echelle
                         shadowElevation = 14.dp.toPx() * a.coerceIn(0f, 1f)
                         shape = RoundedCornerShape(20.dp)
                         clip = true
@@ -622,7 +732,7 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
                     // Fond opaque sous la ligne : sinon l'ombre se voit au travers, en cadre plus foncé autour d'un
                     // rectangle clair.
                     .background(c.background)
-                    .pointerInput(Unit) { detectTapGestures { fermer() } },
+                    .pointerInput(Unit) { detectTapGestures { fermer() } }
             ) { ContenuLigne(m.lecon, m.etat, RoundedCornerShape(20.dp)) }
             Surface(
                 shape = RoundedCornerShape(20.dp),
@@ -631,13 +741,14 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
                 modifier = Modifier.graphicsLayer {
                     val a = apparition.value.coerceIn(0f, 1f)
                     alpha = a
-                    scaleX = 0.85f + 0.15f * a; scaleY = 0.85f + 0.15f * a
+                    scaleX = 0.85f + 0.15f * a
+                    scaleY = 0.85f + 0.15f * a
                     transformOrigin = TransformOrigin(0.1f, if (dessous) 0f else 1f)
-                },
+                }
             ) {
                 Row(
                     Modifier.clickable(onClick = basculer).padding(start = 16.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(if (faite) Icons.Rounded.Replay else Icons.Rounded.CheckCircle, null, tint = c.primary)
                     Spacer(Modifier.width(12.dp))
@@ -645,11 +756,12 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
                 }
             }
         },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
     ) { mesures, contraintes ->
         val largeur = contraintes.maxWidth
         val hauteur = contraintes.maxHeight
-        val tuile = mesures[0].measure(Constraints.fixed(cadre.width.roundToInt().coerceAtLeast(0), cadre.height.roundToInt().coerceAtLeast(0)))
+        val tuile =
+            mesures[0].measure(Constraints.fixed(cadre.width.roundToInt().coerceAtLeast(0), cadre.height.roundToInt().coerceAtLeast(0)))
         val marge = 16.dp.roundToPx()
         val ecart = 10.dp.roundToPx()
         val menuP = mesures[1].measure(Constraints(maxWidth = (largeur - 2 * marge).coerceAtLeast(0)))
@@ -671,17 +783,28 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
 private fun FinAlphabet() {
     val ctx = LocalContexte.current
     Column(
-        Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(
+            20.dp
+        ),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Bravo, tu sais lire !", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onTertiaryContainer, textAlign = TextAlign.Center)
-        Text("Tu peux masquer cet onglet. Il se remet dans les Réglages si tu veux réviser.",
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer,
-            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+        Text(
+            "Bravo, tu sais lire !",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            "Tu peux masquer cet onglet. Il se remet dans les Réglages si tu veux réviser.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp)
+        )
         Spacer(Modifier.height(12.dp))
         Button(onClick = {
-            ctx.reglages.modifier { it.copy(ongletAlphabet = false) }
+            ctx.reglages.update { it.copy(alphabetTab = false) }
             ctx.nav.onglet = io.github.jibrilfr.fahimtu.ui.Onglet.ACCUEIL
         }) { Text("Masquer l’onglet") }
     }

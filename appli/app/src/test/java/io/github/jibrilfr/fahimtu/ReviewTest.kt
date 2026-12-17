@@ -1,207 +1,221 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.donnees.Categorie
-import io.github.jibrilfr.fahimtu.donnees.Mot
-import io.github.jibrilfr.fahimtu.donnees.Recherche
-import io.github.jibrilfr.fahimtu.donnees.Statut
-import io.github.jibrilfr.fahimtu.revision.Carte
-import io.github.jibrilfr.fahimtu.revision.Comprehension
-import io.github.jibrilfr.fahimtu.revision.Fsrs
-import io.github.jibrilfr.fahimtu.revision.Jour
-import io.github.jibrilfr.fahimtu.revision.Parcours
+import io.github.jibrilfr.fahimtu.data.Category
+import io.github.jibrilfr.fahimtu.data.Status
+import io.github.jibrilfr.fahimtu.data.Word
+import io.github.jibrilfr.fahimtu.data.WordSearch
+import io.github.jibrilfr.fahimtu.review.Comprehension
+import io.github.jibrilfr.fahimtu.review.Fsrs
+import io.github.jibrilfr.fahimtu.review.LearningPath
+import io.github.jibrilfr.fahimtu.review.QuizChoices
+import io.github.jibrilfr.fahimtu.review.ReviewCard
+import io.github.jibrilfr.fahimtu.review.StudyDay
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDateTime
 
-class RevisionTest {
+class ReviewTest {
 
     @Test
-    fun `l'intervalle vaut la stabilite pour une retention de 90 pour cent`() {
-        assertEquals(10, Fsrs.intervalle(10.0))
-        assertEquals(1, Fsrs.intervalle(0.3))
-        assertEquals(0.9, Fsrs.retrievabilite(10.0, 10.0), 1e-9)
+    fun `the interval equals the stability for a 90 percent retention`() {
+        assertEquals(10, Fsrs.interval(10.0))
+        assertEquals(1, Fsrs.interval(0.3))
+        assertEquals(0.9, Fsrs.retrievability(10.0, 10.0), 1e-9)
     }
 
     @Test
-    fun `un mot marque connu recoit une date et la perd quand il ne l'est plus`() {
-        val connu = Carte(1, connu = true).avecDateConnu(5_000)
-        assertEquals(5_000L, connu.connuLe)
-        // Déjà daté : la date ne bouge pas à l'enregistrement suivant.
-        assertEquals(5_000L, connu.avecDateConnu(9_000).connuLe)
-        assertNull(connu.copy(connu = false).avecDateConnu(9_000).connuLe)
-        assertNull(Carte(1).avecDateConnu(9_000).connuLe)
+    fun `a word marked known gets a date and loses it when it no longer is`() {
+        val known = ReviewCard(1, alreadyKnown = true).withKnownDate(5_000)
+        assertEquals(5_000L, known.alreadyKnownAt)
+        // Already dated: the date does not move on the next save.
+        assertEquals(5_000L, known.withKnownDate(9_000).alreadyKnownAt)
+        assertNull(known.copy(alreadyKnown = false).withKnownDate(9_000).alreadyKnownAt)
+        assertNull(ReviewCard(1).withKnownDate(9_000).alreadyKnownAt)
     }
 
     @Test
-    fun `vus recemment, un mot marque connu sans reponse passe devant un mot repondu plus tot`() {
-        val maintenant = System.currentTimeMillis()
-        val aujourdhui = Jour.du(maintenant)
-        val repondu = Carte(1, dernierJour = aujourdhui - 3, vuLe = aujourdhui - 3)
-        val connu = Carte(2, connu = true).avecDateConnu(maintenant)
-        assertTrue(compareValuesBy(connu.clesVuRecemment(null), repondu.clesVuRecemment(maintenant - 3 * 86_400_000L),
-            { it.first }, { it.second }) > 0)
-        // Un ancien mot connu, sans date : il reste derrière.
-        assertEquals(-1L to -1L, Carte(3, connu = true).clesVuRecemment(null))
+    fun `recently seen, a word marked known without answer comes before a word answered earlier`() {
+        val now = System.currentTimeMillis()
+        val today = StudyDay.of(now)
+        val answered = ReviewCard(1, lastReviewDay = today - 3, seenOn = today - 3)
+        val known = ReviewCard(2, alreadyKnown = true).withKnownDate(now)
+        assertTrue(
+            compareValuesBy(
+                known.recentlySeenKeys(null),
+                answered.recentlySeenKeys(now - 3 * 86_400_000L),
+                { it.first },
+                { it.second }
+            ) > 0
+        )
+        // An old known word, without a date: it stays behind.
+        assertEquals(-1L to -1L, ReviewCard(3, alreadyKnown = true).recentlySeenKeys(null))
     }
 
     @Test
-    fun `un mot appris revient le lendemain`() {
-        val c = Carte(1).apprise(reussieAuQuiz = true, aujourdhui = 100)
-        assertEquals(101L, c.echeance)
-        assertEquals(Statut.EN_COURS, c.statut)
-        assertTrue(c.aReviser(101))
-        assertTrue(!c.aReviser(100))
+    fun `a learned word comes back the next day`() {
+        val c = ReviewCard(1).introduced(passedQuiz = true, today = 100)
+        assertEquals(101L, c.due)
+        assertEquals(Status.LEARNING, c.status)
+        assertTrue(c.isDue(101))
+        assertTrue(!c.isDue(100))
     }
 
     @Test
-    fun `les intervalles s'allongent quand on sait et raccourcissent quand on oublie`() {
-        var c = Carte(1).apprise(true, 0)
-        var jour = 1L
-        val intervalles = mutableListOf<Long>()
+    fun `intervals grow when known and shrink when forgotten`() {
+        var c = ReviewCard(1).introduced(true, 0)
+        var day = 1L
+        val intervals = mutableListOf<Long>()
         repeat(4) {
-            val avant = jour
-            c = c.revisee(true, jour)
-            jour = c.echeance!!
-            intervalles += jour - avant
+            val before = day
+            c = c.reviewed(true, day)
+            day = c.due!!
+            intervals += day - before
         }
-        assertTrue("intervalles croissants : $intervalles", intervalles.zipWithNext().all { (a, b) -> b > a })
-        val avantOubli = c.stabilite!!
-        c = c.revisee(false, jour)
-        assertTrue(c.stabilite!! < avantOubli)
-        assertEquals(jour + 1, c.echeance)
+        assertTrue("growing intervals: $intervals", intervals.zipWithNext().all { (a, b) -> b > a })
+        val beforeLapse = c.stability!!
+        c = c.reviewed(false, day)
+        assertTrue(c.stability!! < beforeLapse)
+        assertEquals(day + 1, c.due)
     }
 
     @Test
-    fun `un mot devient su apres plusieurs bonnes reponses espacees`() {
-        var c = Carte(1).apprise(true, 0)
+    fun `a word becomes learned after several spaced right answers`() {
+        var c = ReviewCard(1).introduced(true, 0)
         var n = 0
-        while (c.statut != Statut.SU && n < 10) { c = c.revisee(true, c.echeance!!); n++ }
-        assertEquals(Statut.SU, c.statut)
-        assertTrue("trop rapide : $n révisions", n >= 2)
+        while (c.status != Status.LEARNED && n < 10) {
+            c = c.reviewed(true, c.due!!)
+            n++
+        }
+        assertEquals(Status.LEARNED, c.status)
+        assertTrue("too fast: $n reviews", n >= 2)
     }
 
     @Test
-    fun `la journee finit a 4 h du matin`() {
-        val soir = Jour.aujourdhui(LocalDateTime.of(2026, 12, 16, 23, 30))
-        val nuit = Jour.aujourdhui(LocalDateTime.of(2026, 12, 17, 3, 59))
-        val matin = Jour.aujourdhui(LocalDateTime.of(2026, 12, 17, 4, 0))
-        assertEquals(soir, nuit)
-        assertEquals(soir + 1, matin)
+    fun `the day ends at 4 am`() {
+        val evening = StudyDay.today(LocalDateTime.of(2026, 12, 16, 23, 30))
+        val night = StudyDay.today(LocalDateTime.of(2026, 12, 17, 3, 59))
+        val morning = StudyDay.today(LocalDateTime.of(2026, 12, 17, 4, 0))
+        assertEquals(evening, night)
+        assertEquals(evening + 1, morning)
     }
 
-    private fun mot(id: Int, occ: Int, palier: Int? = 80, lecon: Boolean = false) = Mot(
-        id, "م$id", "م$id", null, Categorie.NOM, occ, palier, "", "", "sens $id", null, null, null, lecon, null,
+    private fun word(id: Int, occ: Int, tier: Int? = 80, lesson: Boolean = false) = Word(
+        id, "م$id", "م$id", null, Category.NOUN, occ, tier, "", "", "sens $id", null, null, null, lesson, null
     )
 
     @Test
-    fun `la file met les mots gardes d'abord puis la frequence avec les petits mots glisses`() {
-        val mots = listOf(mot(1, 50), mot(2, 40), mot(3, 30, lecon = true), mot(4, 20), mot(5, 10, palier = null))
-        val cartes = mapOf(
-            5 to Carte(5, gardeLe = 2000), 4 to Carte(4, gardeLe = 1000),
-            1 to Carte(1).apprise(true, 0),
+    fun `the queue puts kept words first then frequency with small words slipped in`() {
+        val words = listOf(word(1, 50), word(2, 40), word(3, 30, lesson = true), word(4, 20), word(5, 10, tier = null))
+        val cards = mapOf(
+            5 to ReviewCard(5, keptAt = 2000),
+            4 to ReviewCard(4, keptAt = 1000),
+            1 to ReviewCard(1).introduced(true, 0)
         )
-        val p = Parcours(mots, 150, cartes, 1)
-        assertEquals(listOf(4, 5, 2, 3), p.fileNouveaux().map { it.id })
-        assertEquals(50.0 / 150, p.vus(), 1e-9)
-        assertEquals(3, p.restantsPourObjectif(80))
-        assertEquals(listOf(1), p.aReviser().map { it.id })
+        val p = LearningPath(words, 150, cards, 1)
+        assertEquals(listOf(4, 5, 2, 3), p.newWordQueue().map { it.id })
+        assertEquals(50.0 / 150, p.seen(), 1e-9)
+        assertEquals(3, p.remainingForGoal(80))
+        assertEquals(listOf(1), p.dueWords().map { it.id })
     }
 
     @Test
-    fun `la premiere seance melange les petits mots colles 2 sur 5 au plus`() {
-        // 10 mots courants (1 à 10) et 6 petits mots collés (11 à 16).
-        val autres = (1..10).map { mot(it, 1000 - it) }
-        val petits = (11..16).map { mot(it, 900 - it, lecon = true) }
-        val p = Parcours(autres + petits, 20_000, emptyMap(), 1)
-        val file = p.fileNouveaux()
-        assertEquals(16, file.size)
-        // Le premier mot est un mot courant (il a un son), et le premier groupe a 2 petits mots collés.
-        assertTrue(!file[0].leconPetitsMots)
-        assertEquals(2, file.take(5).count { it.leconPetitsMots })
-        // Jamais plus de 2 petits mots collés sur 5 mots qui se suivent, tant qu'il reste des mots courants.
-        file.take(15).windowed(5).forEach { g -> assertTrue("groupe $g", g.count { it.leconPetitsMots } <= 2) }
-        // Chaque liste garde son ordre de fréquence.
-        assertEquals((1..10).toList(), file.filter { !it.leconPetitsMots }.map { it.id })
-        assertEquals((11..16).toList(), file.filter { it.leconPetitsMots }.map { it.id })
+    fun `the first session mixes small attached words 2 out of 5 at most`() {
+        // 10 common words (1 to 10) and 6 small attached words (11 to 16).
+        val others = (1..10).map { word(it, 1000 - it) }
+        val small = (11..16).map { word(it, 900 - it, lesson = true) }
+        val p = LearningPath(others + small, 20_000, emptyMap(), 1)
+        val queue = p.newWordQueue()
+        assertEquals(16, queue.size)
+        // The first word is a common word (it has a sound), and the first group has 2 small attached words.
+        assertTrue(!queue[0].inSmallWordsLesson)
+        assertEquals(2, queue.take(5).count { it.inSmallWordsLesson })
+        // Never more than 2 small attached words out of 5 consecutive words, as long as common words remain.
+        queue.take(15).windowed(5).forEach { g -> assertTrue("group $g", g.count { it.inSmallWordsLesson } <= 2) }
+        // Each list keeps its frequency order.
+        assertEquals((1..10).toList(), queue.filter { !it.inSmallWordsLesson }.map { it.id })
+        assertEquals((11..16).toList(), queue.filter { it.inSmallWordsLesson }.map { it.id })
     }
 
     @Test
-    fun `tu comprends compte chaque mot selon sa jauge et ses occurrences`() {
-        val mots = listOf(mot(1, 600), mot(2, 300), mot(3, 100))
-        // Jamais vu : 0.
-        assertEquals(0.0, Comprehension.compris(mots, emptyMap()), 1e-9)
-        // Tout juste appris : il compte un peu, mais pas en entier.
-        val appris = Carte(1).apprise(reussieAuQuiz = true, aujourdhui = 0)
-        val c1 = Comprehension.compris(mots, mapOf(1 to appris))
-        assertTrue("tout juste appris : $c1", c1 > 0.0 && c1 < 0.6 * 0.2)
-        assertEquals(0.6 * appris.maitrise, c1, 1e-6)
-        // « Je le connais déjà » : en entier.
-        assertEquals(0.6, Comprehension.compris(mots, mapOf(1 to Carte(1, connu = true))), 1e-9)
-        // Su (stabilité au-delà de 21 jours) : en entier, comme un mot connu.
-        val su = Carte(2, stabilite = 40.0, difficulte = 5.0, vuLe = 0, dernierJour = 0)
-        assertEquals(0.3, Comprehension.compris(mots, mapOf(2 to su)), 1e-9)
-        // Raté : il retombe presque à zéro.
-        var rate = Carte(1).apprise(true, 0)
-        rate = rate.revisee(true, 1).revisee(true, rate.revisee(true, 1).echeance!!)
-        val avant = Comprehension.compris(mots, mapOf(1 to rate))
-        rate = rate.revisee(false, rate.echeance!! + 30)
-        val apres = Comprehension.compris(mots, mapOf(1 to rate))
-        assertTrue("raté : $avant -> $apres", apres < avant / 2 && apres < 0.6 * 0.15)
-        // « Vus » compte en entier tout mot rencontré.
-        assertEquals(0.6, Comprehension.vus(mots, mapOf(1 to appris)), 1e-9)
-        // Dans un texte, chaque occurrence compte : 1 1 1 3 → 3/4 de mots connus.
-        val connus = mapOf(1 to Carte(1, connu = true))
-        assertEquals(0.75, Comprehension.comprisDansTexte(intArrayOf(1, 1, 1, 3), connus), 1e-9)
-        // Le parcours donne le même chiffre.
-        assertEquals(0.6, Parcours(mots, 1000, connus, 1).compris(), 1e-9)
+    fun `you understand counts each word by its gauge and its occurrences`() {
+        val words = listOf(word(1, 600), word(2, 300), word(3, 100))
+        // Never seen: 0.
+        assertEquals(0.0, Comprehension.understood(words, emptyMap()), 1e-9)
+        // Just learned: it counts a little, but not fully.
+        val learned = ReviewCard(1).introduced(passedQuiz = true, today = 0)
+        val c1 = Comprehension.understood(words, mapOf(1 to learned))
+        assertTrue("just learned: $c1", c1 > 0.0 && c1 < 0.6 * 0.2)
+        assertEquals(0.6 * learned.mastery, c1, 1e-6)
+        // « Je le connais déjà »: fully.
+        assertEquals(0.6, Comprehension.understood(words, mapOf(1 to ReviewCard(1, alreadyKnown = true))), 1e-9)
+        // Learned (stability beyond 21 days): fully, like a known word.
+        val solid = ReviewCard(2, stability = 40.0, difficulty = 5.0, seenOn = 0, lastReviewDay = 0)
+        assertEquals(0.3, Comprehension.understood(words, mapOf(2 to solid)), 1e-9)
+        // Missed: it falls back almost to zero.
+        var missed = ReviewCard(1).introduced(true, 0)
+        missed = missed.reviewed(true, 1).reviewed(true, missed.reviewed(true, 1).due!!)
+        val before = Comprehension.understood(words, mapOf(1 to missed))
+        missed = missed.reviewed(false, missed.due!! + 30)
+        val after = Comprehension.understood(words, mapOf(1 to missed))
+        assertTrue("missed: $before -> $after", after < before / 2 && after < 0.6 * 0.15)
+        // « Vus » counts fully every word met.
+        assertEquals(0.6, Comprehension.seen(words, mapOf(1 to learned)), 1e-9)
+        // In a text, each occurrence counts: 1 1 1 3 → 3/4 of known words.
+        val known = mapOf(1 to ReviewCard(1, alreadyKnown = true))
+        assertEquals(0.75, Comprehension.understoodInText(intArrayOf(1, 1, 1, 3), known), 1e-9)
+        // The learning path gives the same figure.
+        assertEquals(0.6, LearningPath(words, 1000, known, 1).understood(), 1e-9)
     }
 
     @Test
-    fun `le quiz propose des mauvaises reponses plausibles`() {
-        val pronoms = listOf(
-            Mot(17, "ـهُ", "ه", null, Categorie.OUTIL, 637, 80, "hou", "hu", "lui, cela", null, null, null, true, null),
-            Mot(23, "ـهُمْ", "هم", null, Categorie.OUTIL, 464, 80, "houm", "hum", "eux", null, null, null, true, null),
-            Mot(28, "ـكُمْ", "كم", null, Categorie.OUTIL, 395, 80, "koum", "kum", "vous", null, null, null, true, null),
-            Mot(40, "ـنا", "نا", null, Categorie.OUTIL, 300, 80, "nâ", "nā", "nous", null, null, null, true, null),
-            Mot(45, "ـكَ", "ك", null, Categorie.OUTIL, 290, 80, "ka", "ka", "toi", null, null, null, true, null),
+    fun `the quiz offers plausible wrong answers`() {
+        val pronouns = listOf(
+            Word(17, "ـهُ", "ه", null, Category.PARTICLE, 637, 80, "hou", "hu", "lui, cela", null, null, null, true, null),
+            Word(23, "ـهُمْ", "هم", null, Category.PARTICLE, 464, 80, "houm", "hum", "eux", null, null, null, true, null),
+            Word(28, "ـكُمْ", "كم", null, Category.PARTICLE, 395, 80, "koum", "kum", "vous", null, null, null, true, null),
+            Word(40, "ـنا", "نا", null, Category.PARTICLE, 300, 80, "nâ", "nā", "nous", null, null, null, true, null),
+            Word(45, "ـكَ", "ك", null, Category.PARTICLE, 290, 80, "ka", "ka", "toi", null, null, null, true, null)
         )
-        val autres = listOf(
-            Mot(20, "هُوَ", "هو", null, Categorie.OUTIL, 481, 80, "houwa", "huwa", "il, lui", null, null, null, false, null),
-            Mot(21, "يَوْم", "يوم", null, Categorie.NOM, 475, 80, "yawm", "yawm", "jour", null, null, null, false, null),
-            Mot(24, "أَرْض", "ارض", null, Categorie.NOM, 461, 80, "ard", "arḍ", "terre", null, null, null, false, null),
-            Mot(3000, "رَمَضَان", "رمضان", null, Categorie.PROPRE, 1, null, "ramadân", "ramaḍān", "Ramadan", null, null, null, false, null),
+        val others = listOf(
+            Word(20, "هُوَ", "هو", null, Category.PARTICLE, 481, 80, "houwa", "huwa", "il, lui", null, null, null, false, null),
+            Word(21, "يَوْم", "يوم", null, Category.NOUN, 475, 80, "yawm", "yawm", "jour", null, null, null, false, null),
+            Word(24, "أَرْض", "ارض", null, Category.NOUN, 461, 80, "ard", "arḍ", "terre", null, null, null, false, null),
+            Word(
+                3000, "رَمَضَان", "رمضان", null, Category.PROPER_NOUN, 1, null,
+                "ramadân", "ramaḍān", "Ramadan", null, null, null, false, null
+            )
         )
-        val tous = pronoms + autres
-        repeat(20) { graine ->
-            val choix = io.github.jibrilfr.fahimtu.revision.ChoixQuiz.choix(pronoms[0], tous, listOf(17, 21, 24), kotlin.random.Random(graine))
-            assertEquals(4, choix.size)
-            assertTrue(pronoms[0] in choix)
-            // « il, lui » serait aussi une bonne réponse pour « lui, cela » : jamais proposé.
-            assertTrue(choix.none { it.id == 20 })
-            // Un mot rare, d'une autre nature, se devinerait par élimination.
-            assertTrue(choix.none { it.id == 3000 })
-            // Pour un pronom collé, les mauvaises réponses sont surtout d'autres pronoms collés.
-            assertTrue("$choix", choix.count { it.leconPetitsMots } >= 3)
+        val all = pronouns + others
+        repeat(20) { seed ->
+            val choices = QuizChoices.choices(pronouns[0], all, listOf(17, 21, 24), kotlin.random.Random(seed))
+            assertEquals(4, choices.size)
+            assertTrue(pronouns[0] in choices)
+            // « il, lui » would also be a right answer for « lui, cela »: never offered.
+            assertTrue(choices.none { it.id == 20 })
+            // A rare word, of another part of speech, would be guessed by elimination.
+            assertTrue(choices.none { it.id == 3000 })
+            // For an attached pronoun, the wrong answers are mostly other attached pronouns.
+            assertTrue("$choices", choices.count { it.inSmallWordsLesson } >= 3)
         }
     }
 
     @Test
-    fun `serie de jours`() {
-        assertEquals(3, Parcours.serie(setOf(8, 9, 10), 10))
-        assertEquals(3, Parcours.serie(setOf(8, 9, 10), 11)) // aujourd'hui pas encore fait : la série tient
-        assertEquals(0, Parcours.serie(setOf(8, 9), 11))
+    fun `streak of days`() {
+        assertEquals(3, LearningPath.streak(setOf(8, 9, 10), 10))
+        assertEquals(3, LearningPath.streak(setOf(8, 9, 10), 11)) // today not done yet: the streak holds
+        assertEquals(0, LearningPath.streak(setOf(8, 9), 11))
     }
 
     @Test
-    fun `recherche sans voyelles ni accents`() {
-        val m = Mot(10, "كِتاب", "كتاب", null, Categorie.NOM, 200, 80, "kitâb", "kitāb", "livre, écrit", null, null, null, false, null)
-        assertNotNull(Recherche.score(m, "كتاب"))
-        assertNotNull(Recherche.score(m, "كِتَاب"))
-        assertNotNull(Recherche.score(m, "kitab"))
-        assertNotNull(Recherche.score(m, "ecrit"))
-        assertNull(Recherche.score(m, "maison"))
+    fun `search without vowels or accents`() {
+        val w = Word(10, "كِتاب", "كتاب", null, Category.NOUN, 200, 80, "kitâb", "kitāb", "livre, écrit", null, null, null, false, null)
+        assertNotNull(WordSearch.score(w, "كتاب"))
+        assertNotNull(WordSearch.score(w, "كِتَاب"))
+        assertNotNull(WordSearch.score(w, "kitab"))
+        assertNotNull(WordSearch.score(w, "ecrit"))
+        assertNull(WordSearch.score(w, "maison"))
     }
 }

@@ -1,7 +1,7 @@
 package io.github.jibrilfr.fahimtu.ui.coran
 
-import io.github.jibrilfr.fahimtu.donnees.Recherche
-import io.github.jibrilfr.fahimtu.donnees.Sourate
+import io.github.jibrilfr.fahimtu.data.Surah
+import io.github.jibrilfr.fahimtu.data.WordSearch
 
 /**
  * Recherche d'une sourate par son nom, son sens ou son numéro, tolérante aux façons courantes de l'écrire
@@ -19,7 +19,7 @@ object RechercheSourates {
     private val ALIAS = mapOf(
         12 to listOf("youssef", "yousef", "yusef"),
         47 to listOf("mohammed", "mohamed", "muhammad"),
-        71 to listOf("noah"),
+        71 to listOf("noah")
     )
     private val doubles = Regex("(.)\\1+")
 
@@ -46,7 +46,7 @@ object RechercheSourates {
         return r
     }
 
-    private fun brut(texte: String) = Recherche.normaliserLatin(texte).replace(nonAlnum, "")
+    private fun brut(texte: String) = WordSearch.normalizeLatin(texte).replace(nonAlnum, "")
 
     /** Clé complète et clé sans l'article. */
     internal fun cles(texte: String): Pair<String, String> {
@@ -56,34 +56,44 @@ object RechercheSourates {
 
     /** Le sens en mots séparés par une espace, entouré d'espaces : « ␣l␣araignee␣ ». */
     private fun motsDuSens(texte: String) =
-        " " + Recherche.normaliserLatin(texte.replace(apostrophesEtTirets, " ")).replace(nonAlnum, " ").trim() + " "
+        " " + WordSearch.normalizeLatin(texte.replace(apostrophesEtTirets, " ")).replace(nonAlnum, " ").trim() + " "
 
     /** Une sourate préparée pour la recherche (calculé une seule fois). */
-    class Indexee internal constructor(val sourate: Sourate, internal val noms: List<Pair<String, String>>, internal val sens: String, internal val arabe: String)
+    class Indexee internal constructor(
+        val sourate: Surah,
+        internal val noms: List<Pair<String, String>>,
+        internal val sens: String,
+        internal val arabe: String
+    )
 
-    fun indexer(s: Sourate) = Indexee(
+    fun indexer(s: Surah) = Indexee(
         s,
-        (listOf(s.nom) + (ALIAS[s.numero] ?: emptyList())).map { cles(it) },
-        motsDuSens(s.sens ?: ""),
-        Recherche.normaliserArabe(s.nomArabe ?: ""),
+        (listOf(s.name) + (ALIAS[s.number] ?: emptyList())).map { cles(it) },
+        motsDuSens(s.meaning ?: ""),
+        WordSearch.normalizeArabic(s.arabicName ?: "")
     )
 
     /** Les sourates qui répondent à [requete], les noms qui commencent par la recherche d'abord. */
-    fun chercher(index: List<Indexee>, requete: String): List<Sourate> {
+    fun chercher(index: List<Indexee>, requete: String): List<Surah> {
         val q = requete.trim()
         if (q.isEmpty()) return index.map { it.sourate }
-        q.toIntOrNull()?.let { n -> return index.filter { it.sourate.numero == n }.map { it.sourate } }
-        if (Recherche.estArabe(q)) {
-            val a = Recherche.normaliserArabe(q)
+        q.toIntOrNull()?.let { n -> return index.filter { it.sourate.number == n }.map { it.sourate } }
+        if (WordSearch.isArabic(q)) {
+            val a = WordSearch.normalizeArabic(q)
             return index.filter { a.isNotEmpty() && it.arabe.contains(a) }.map { it.sourate }
         }
         val (complete, sansArt) = cles(q)
         val sens = motsDuSens(q).trimEnd()
         return index.mapNotNull { s ->
             val rang = when {
-                s.noms.any { (c, sa) -> (complete.isNotEmpty() && c.startsWith(complete)) || (sansArt.isNotEmpty() && sa.startsWith(sansArt)) } -> 0
+                s.noms.any { (c, sa) ->
+                    (complete.isNotEmpty() && c.startsWith(complete)) || (sansArt.isNotEmpty() && sa.startsWith(sansArt))
+                } -> 0
+
                 s.noms.any { (c, sa) -> (complete.isNotEmpty() && c.contains(complete)) || (sansArt.length >= 3 && sa.contains(sansArt)) } -> 1
+
                 sens.isNotBlank() && s.sens.contains(sens) -> 2
+
                 else -> null
             }
             rang?.let { it to s.sourate }

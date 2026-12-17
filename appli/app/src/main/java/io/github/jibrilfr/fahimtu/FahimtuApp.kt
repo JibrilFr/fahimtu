@@ -3,56 +3,59 @@ package io.github.jibrilfr.fahimtu
 import android.app.Application
 import android.content.Context
 import android.util.Log
-import io.github.jibrilfr.fahimtu.donnees.BaseMots
-import io.github.jibrilfr.fahimtu.donnees.DepotReglages
-import io.github.jibrilfr.fahimtu.donnees.Progression
+import io.github.jibrilfr.fahimtu.audio.AudioPlayer
+import io.github.jibrilfr.fahimtu.audio.Downloads
+import io.github.jibrilfr.fahimtu.data.AppUpdater
+import io.github.jibrilfr.fahimtu.data.ProgressStore
+import io.github.jibrilfr.fahimtu.data.SettingsRepository
+import io.github.jibrilfr.fahimtu.data.WordDatabase
+import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlin.concurrent.thread
 
-/** Point d'accès unique aux données : la base de mots, la progression et les réglages. */
+/** Single access point to the data: the word database, the progress and the settings. */
 class FahimtuApp : Application() {
-    val reglages by lazy { DepotReglages(this) }
-    val progression by lazy { Progression(this) }
-    val telechargements by lazy { io.github.jibrilfr.fahimtu.audio.Telechargements(this) }
-    val misesAJour by lazy { io.github.jibrilfr.fahimtu.donnees.MisesAJour(this, reglages) }
+    val settings by lazy { SettingsRepository(this) }
+    val progress by lazy { ProgressStore(this) }
+    val downloads by lazy { Downloads(this) }
+    val updater by lazy { AppUpdater(this, settings) }
 
-    private val _base = MutableStateFlow<BaseMots?>(null)
+    private val mutableDatabase = MutableStateFlow<WordDatabase?>(null)
 
-    /** La base de mots, null tant qu'elle n'est pas prête (copie au premier lancement : quelques secondes). */
-    val base: StateFlow<BaseMots?> = _base.asStateFlow()
+    /** The word database, null until it is ready (copy on first launch: a few seconds). */
+    val database: StateFlow<WordDatabase?> = mutableDatabase.asStateFlow()
 
-    private val _erreurBase = MutableStateFlow(false)
+    private val mutableDatabaseError = MutableStateFlow(false)
 
-    /** Vrai si la préparation des mots a échoué (stockage plein, par exemple) : l'appli propose de réessayer. */
-    val erreurBase: StateFlow<Boolean> = _erreurBase.asStateFlow()
+    /** True if preparing the words failed (full storage, for example): the app offers to try again. */
+    val databaseError: StateFlow<Boolean> = mutableDatabaseError.asStateFlow()
 
-    /** Le lecteur de récitation, créé avec la base (il en lit le minutage). */
+    /** The recitation player, created with the database (it reads the timings from it). */
     @Volatile
-    var lecteur: io.github.jibrilfr.fahimtu.audio.Lecteur? = null
+    var player: AudioPlayer? = null
         private set
 
     override fun onCreate() {
         super.onCreate()
-        preparerBase()
+        prepareDatabase()
     }
 
-    /** Prépare la base de mots en arrière-plan. En cas d'échec, l'appli l'affiche au lieu de se fermer. */
-    fun preparerBase() {
-        if (_base.value != null) return
-        _erreurBase.value = false
-        thread(name = "base-mots") {
+    /** Prepares the word database in the background. If it fails, the app shows it instead of closing. */
+    fun prepareDatabase() {
+        if (mutableDatabase.value != null) return
+        mutableDatabaseError.value = false
+        thread(name = "word-database") {
             try {
-                val b = BaseMots(this)
-                lecteur = io.github.jibrilfr.fahimtu.audio.Lecteur(this, b)
-                _base.value = b
+                val db = WordDatabase(this)
+                player = AudioPlayer(this, db)
+                mutableDatabase.value = db
             } catch (e: Throwable) {
                 Log.e("Fahimtu", "Préparation des mots impossible", e)
-                _erreurBase.value = true
+                mutableDatabaseError.value = true
             }
         }
     }
 }
 
-val Context.appli: FahimtuApp get() = applicationContext as FahimtuApp
+val Context.app: FahimtuApp get() = applicationContext as FahimtuApp

@@ -1,74 +1,74 @@
-package io.github.jibrilfr.fahimtu.revision
+package io.github.jibrilfr.fahimtu.review
 
-import io.github.jibrilfr.fahimtu.donnees.Mot
+import io.github.jibrilfr.fahimtu.data.Word
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.random.Random
 
 /**
- * Les mauvaises réponses du petit quiz de la séance. Elles doivent être plausibles, pour qu'on ne devine pas
- * par élimination : même famille (un pronom collé avec d'autres pronoms collés), même nature, fréquence proche.
- * Les autres mots du groupe qu'on vient de découvrir sont préférés : il faut vraiment les distinguer.
+ * The wrong answers of the small session quiz. They must be plausible, so that one cannot guess
+ * by elimination: same family (an attached pronoun with other attached pronouns), same part of speech, close frequency.
+ * The other words of the group just discovered are preferred: one really has to tell them apart.
  */
-object ChoixQuiz {
+object QuizChoices {
 
-    /** Écart de rang maximal pour un mot hors du groupe. */
-    private const val ECART_RANG = 400
+    /** Maximum rank gap for a word outside the group. */
+    private const val MAX_RANK_GAP = 400
 
-    /** On tire les mauvaises réponses parmi les [VIVIER] candidats les plus proches. */
-    private const val VIVIER = 8
+    /** The wrong answers are drawn among the [POOL_SIZE] closest candidates. */
+    private const val POOL_SIZE = 8
 
-    /** Écart de distance toléré au-delà du 3e meilleur candidat pour entrer dans le vivier. */
-    private const val MARGE = 0.8
+    /** Distance gap tolerated beyond the 3rd best candidate to enter the pool. */
+    private const val MARGIN = 0.8
 
-    /** Les morceaux d'un sens : « ce que, quoi, ne… pas » → {ce que, quoi, ne… pas}. */
-    fun morceauxDuSens(sens: String): Set<String> =
-        sens.lowercase()
-            .replace(Regex("\\([^)]*\\)"), " ")
-            .split(',', ';', '/')
-            .map { it.replace('’', '\'').trim().removePrefix("(").removeSuffix(")").trim() }
-            .filter { it.isNotEmpty() }
-            .toSet()
+    /** The parts of a meaning: « ce que, quoi, ne… pas » → {ce que, quoi, ne… pas}. */
+    fun meaningParts(meaning: String): Set<String> = meaning.lowercase()
+        .replace(Regex("\\([^)]*\\)"), " ")
+        .split(',', ';', '/')
+        .map { it.replace('’', '\'').trim().removePrefix("(").removeSuffix(")").trim() }
+        .filter { it.isNotEmpty() }
+        .toSet()
 
-    /** Deux sens qui se recoupent (« il, lui » et « lui, cela ») : les deux réponses seraient justes. */
-    fun seRecoupent(a: String, b: String): Boolean {
-        val ma = morceauxDuSens(a)
-        val mb = morceauxDuSens(b)
-        return ma.any { it in mb } || a.trim().equals(b.trim(), ignoreCase = true)
+    /** Two meanings that overlap (« il, lui » and « lui, cela »): both answers would be right. */
+    fun overlap(a: String, b: String): Boolean {
+        val pa = meaningParts(a)
+        val pb = meaningParts(b)
+        return pa.any { it in pb } || a.trim().equals(b.trim(), ignoreCase = true)
     }
 
-    /** Plus c'est petit, plus [c] est une mauvaise réponse crédible pour [mot]. */
-    private fun distance(mot: Mot, c: Mot, dansLeGroupe: Boolean): Double {
-        var d = abs(ln(c.occurrences.coerceAtLeast(1).toDouble()) - ln(mot.occurrences.coerceAtLeast(1).toDouble()))
-        if (c.categorie != mot.categorie) d += 1.5
-        if (c.leconPetitsMots != mot.leconPetitsMots) d += 1.0
-        if (dansLeGroupe) d -= 0.4
+    /** The smaller, the more [c] is a credible wrong answer for [word]. */
+    private fun distance(word: Word, c: Word, inGroup: Boolean): Double {
+        var d = abs(ln(c.occurrences.coerceAtLeast(1).toDouble()) - ln(word.occurrences.coerceAtLeast(1).toDouble()))
+        if (c.category != word.category) d += 1.5
+        if (c.inSmallWordsLesson != word.inSmallWordsLesson) d += 1.0
+        if (inGroup) d -= 0.4
         return d
     }
 
     /**
-     * Les quatre choix (le bon et trois mauvais), mélangés. [mots] : tous les mots ; [groupe] : les identifiants
-     * des mots découverts avec celui-ci.
+     * The four choices (the right one and three wrong ones), shuffled. [words]: all the words; [group]: the ids
+     * of the words discovered together with this one.
      */
-    fun choix(mot: Mot, mots: List<Mot>, groupe: Collection<Int>, hasard: Random): List<Mot> {
-        val idsGroupe = groupe.toHashSet()
-        val candidats = mots.filter {
-            it.id != mot.id && it.sens.isNotBlank() &&
-                (it.id in idsGroupe || abs(it.id - mot.id) <= ECART_RANG || (mot.leconPetitsMots && it.leconPetitsMots)) &&
-                !seRecoupent(it.sens, mot.sens)
+    fun choices(word: Word, words: List<Word>, group: Collection<Int>, random: Random): List<Word> {
+        val groupIds = group.toHashSet()
+        val candidates = words.filter {
+            it.id != word.id &&
+                it.meaning.isNotBlank() &&
+                (it.id in groupIds || abs(it.id - word.id) <= MAX_RANK_GAP || (word.inSmallWordsLesson && it.inSmallWordsLesson)) &&
+                !overlap(it.meaning, word.meaning)
         }
-        val distances = candidats.associate { it.id to distance(mot, it, it.id in idsGroupe) }
-        val tries = candidats.sortedBy { distances.getValue(it.id) }
-        // Le vivier : les plus proches, sans s'éloigner beaucoup du 3e meilleur (pas de mot d'une autre famille
-        // tiré au hasard quand il y a assez de mots de la même famille).
-        val seuil = (tries.getOrNull(2)?.let { distances.getValue(it.id) } ?: Double.MAX_VALUE) + MARGE
-        val vivier = tries.take(VIVIER).filterIndexed { i, c -> i < 3 || distances.getValue(c.id) <= seuil }
-        val retenus = ArrayList<Mot>(3)
-        for (c in vivier.shuffled(hasard) + tries.drop(vivier.size)) {
-            if (retenus.size == 3) break
-            // Deux mauvaises réponses qui se recoupent entre elles se trahissent aussi.
-            if (retenus.none { seRecoupent(it.sens, c.sens) }) retenus += c
+        val distances = candidates.associate { it.id to distance(word, it, it.id in groupIds) }
+        val sorted = candidates.sortedBy { distances.getValue(it.id) }
+        // The pool: the closest ones, without moving far from the 3rd best (no word of another family
+        // drawn at random when there are enough words of the same family).
+        val threshold = (sorted.getOrNull(2)?.let { distances.getValue(it.id) } ?: Double.MAX_VALUE) + MARGIN
+        val pool = sorted.take(POOL_SIZE).filterIndexed { i, c -> i < 3 || distances.getValue(c.id) <= threshold }
+        val chosen = ArrayList<Word>(3)
+        for (c in pool.shuffled(random) + sorted.drop(pool.size)) {
+            if (chosen.size == 3) break
+            // Two wrong answers that overlap with each other also give themselves away.
+            if (chosen.none { overlap(it.meaning, c.meaning) }) chosen += c
         }
-        return (retenus + mot).shuffled(hasard)
+        return (chosen + word).shuffled(random)
     }
 }

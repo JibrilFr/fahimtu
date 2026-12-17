@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
-import io.github.jibrilfr.fahimtu.donnees.Reference
+import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu
 
 enum class Onglet(val libelle: String) {
@@ -14,7 +14,7 @@ enum class Onglet(val libelle: String) {
     JEUX("Jeux"),
     MOTS("Mots"),
     CORAN("Coran"),
-    ALPHABET("Alphabet"),
+    ALPHABET("Alphabet")
 }
 
 enum class TypeSeance { TOUT, REVISER, APPRENDRE }
@@ -22,15 +22,24 @@ enum class TypeSeance { TOUT, REVISER, APPRENDRE }
 /** Les écrans qui s'ouvrent par-dessus les onglets. */
 sealed interface Ecran {
     data class Seance(val type: TypeSeance) : Ecran
+
     /** [depuis] : le mot tel qu'il est écrit dans un verset (fiche ouverte depuis le Coran, en aperçu). */
     data class Fiche(val motId: Int, val depuis: Reference? = null) : Ecran
+
     data class Versets(val motId: Int) : Ecran
+
     data class Jeu(val jeu: TypeJeu, val source: String, val nombre: Int) : Ecran
+
     data object Reglages : Ecran
+
     data object Telechargements : Ecran
+
     data class LeconAlphabet(val cle: String) : Ecran
+
     data object MaProgression : Ecran
+
     data object LeconPetitsMots : Ecran
+
     data object APropos : Ecran
 }
 
@@ -100,8 +109,16 @@ class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> 
 
     /** Retour arrière : écran ouvert, sinon retour à l'Accueil. Faux s'il n'y a plus rien à faire. */
     fun retour(): Boolean = when {
-        _entrees.isNotEmpty() -> { fermer(); true }
-        onglet != Onglet.ACCUEIL -> { onglet = Onglet.ACCUEIL; true }
+        _entrees.isNotEmpty() -> {
+            fermer()
+            true
+        }
+
+        onglet != Onglet.ACCUEIL -> {
+            onglet = Onglet.ACCUEIL
+            true
+        }
+
         else -> false
     }
 
@@ -116,7 +133,7 @@ class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> 
                 val l = (sauve as List<*>).map { it as String }
                 val onglet = Onglet.entries.firstOrNull { it.name == l.firstOrNull() } ?: Onglet.ACCUEIL
                 Navigateur(onglet, l.drop(1).mapNotNull { decoder(it) })
-            },
+            }
         )
 
         private const val SEP = '\u001F'
@@ -124,7 +141,7 @@ class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> 
         /** Un écran en une ligne de texte (pour le retrouver après une fermeture de l'appli par Android). */
         fun encoder(e: Ecran): String = when (e) {
             is Ecran.Seance -> listOf("seance", e.type.name)
-            is Ecran.Fiche -> listOf("fiche", e.motId, e.depuis?.sourate ?: "", e.depuis?.verset ?: "", e.depuis?.position ?: "")
+            is Ecran.Fiche -> listOf("fiche", e.motId, e.depuis?.surah ?: "", e.depuis?.verse ?: "", e.depuis?.position ?: "")
             is Ecran.Versets -> listOf("versets", e.motId)
             is Ecran.Jeu -> listOf("jeu", e.jeu.name, e.source, e.nombre)
             Ecran.Reglages -> listOf("reglages")
@@ -140,18 +157,28 @@ class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> 
             val p = texte.split(SEP)
             when (p[0]) {
                 "seance" -> Ecran.Seance(TypeSeance.valueOf(p[1]))
+
                 "fiche" -> Ecran.Fiche(
                     p[1].toInt(),
-                    if (p[2].isEmpty()) null else Reference(p[2].toInt(), p[3].toInt(), p[4].toIntOrNull()),
+                    if (p[2].isEmpty()) null else Reference(p[2].toInt(), p[3].toInt(), p[4].toIntOrNull())
                 )
+
                 "versets" -> Ecran.Versets(p[1].toInt())
+
                 "jeu" -> Ecran.Jeu(TypeJeu.valueOf(p[1]), p[2], p[3].toInt())
+
                 "reglages" -> Ecran.Reglages
+
                 "telechargements" -> Ecran.Telechargements
+
                 "lecon_alphabet" -> Ecran.LeconAlphabet(p[1])
+
                 "ma_progression" -> Ecran.MaProgression
+
                 "lecon_petits_mots" -> Ecran.LeconPetitsMots
+
                 "a_propos" -> Ecran.APropos
+
                 else -> null
             }
         } catch (_: RuntimeException) {

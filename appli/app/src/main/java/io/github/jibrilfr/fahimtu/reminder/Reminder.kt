@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.rappel
+package io.github.jibrilfr.fahimtu.reminder
 
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -14,10 +14,11 @@ import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
-import io.github.jibrilfr.fahimtu.appli
-import io.github.jibrilfr.fahimtu.revision.Jour
+import io.github.jibrilfr.fahimtu.app
+import io.github.jibrilfr.fahimtu.review.StudyDay
 import io.github.jibrilfr.fahimtu.ui.nombre
 import java.time.Instant
 import java.time.LocalDate
@@ -26,67 +27,74 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Rappel quotidien (cahier des charges, §11) : un seul par jour, jamais si la séance du jour est faite.
- * Heure automatique : la médiane des débuts de séance des deux dernières semaines, 18 h avant 3 séances.
+ * Daily reminder (specification, §11): only one per day, never if today's session is done.
+ * Automatic time: the median of the session starts of the last two weeks, 6 pm before 3 sessions.
  */
-object Rappel {
-    private const val CANAL = "rappel_quotidien"
-    private const val HEURE_PAR_DEFAUT = 18 * 60
+object Reminder {
+    /** Notification channel id: stored by Android with the user's choices, it must not change. */
+    private const val CHANNEL_ID = "rappel_quotidien"
+    private const val DEFAULT_TIME = 18 * 60
 
-    /** Heure du rappel en minutes après minuit. */
-    fun heure(context: Context): Int {
-        context.appli.reglages.valeur.rappelHeureFixe?.let { return it }
-        val depuis = System.currentTimeMillis() - 14L * 24 * 3600 * 1000
-        val minutes = context.appli.progression.debutsDeSeance(depuis).map {
+    /** Preference key (in "rappel") of the last day a reminder was shown: stored value, must not change. */
+    private const val KEY_LAST_REMINDER = "dernier_rappel"
+
+    /** Reminder time in minutes after midnight. */
+    fun timeOfDay(context: Context): Int {
+        context.app.settings.current.reminderFixedTime?.let { return it }
+        val since = System.currentTimeMillis() - 14L * 24 * 3600 * 1000
+        val minutes = context.app.progress.sessionStarts(since).map {
             val t = LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault())
-            // Une séance à 1 h du matin compte comme « tard le soir » (25 h) pour la médiane.
+            // A session at 1 am counts as "late in the evening" (25 h) for the median.
             val m = t.hour * 60 + t.minute
-            if (t.hour < Jour.HEURE_DE_BASCULE) m + 24 * 60 else m
+            if (t.hour < StudyDay.ROLLOVER_HOUR) m + 24 * 60 else m
         }.sorted()
-        if (minutes.size < 3) return HEURE_PAR_DEFAUT
-        val mediane = if (minutes.size % 2 == 1) minutes[minutes.size / 2]
-        else (minutes[minutes.size / 2 - 1] + minutes[minutes.size / 2]) / 2
-        return mediane % (24 * 60)
+        if (minutes.size < 3) return DEFAULT_TIME
+        val median = if (minutes.size % 2 == 1) {
+            minutes[minutes.size / 2]
+        } else {
+            (minutes[minutes.size / 2 - 1] + minutes[minutes.size / 2]) / 2
+        }
+        return median % (24 * 60)
     }
 
-    /** (Re)programme le prochain rappel, ou l'annule s'il est désactivé. */
-    fun programmer(context: Context) {
-        val alarmes = context.getSystemService(AlarmManager::class.java) ?: return
-        val intention = intention(context)
-        alarmes.cancel(intention)
-        if (!context.appli.reglages.valeur.rappelActif) return
-        val h = heure(context)
+    /** (Re)schedules the next reminder, or cancels it if it is turned off. */
+    fun schedule(context: Context) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        val intent = pendingIntent(context)
+        alarms.cancel(intent)
+        if (!context.app.settings.current.reminderEnabled) return
+        val h = timeOfDay(context)
         val zone = ZoneId.systemDefault()
-        var moment = LocalDate.now().atTime(LocalTime.of(h / 60, h % 60))
-        val dejaSonne = prefs(context).getLong("dernier_rappel", -1) == LocalDate.now().toEpochDay()
-        if (!moment.isAfter(LocalDateTime.now()) || dejaSonne) moment = moment.plusDays(1)
-        val ms = moment.atZone(zone).toInstant().toEpochMilli()
-        // Une alarme autorisée en veille profonde (Doze), sans la permission des alarmes exactes : Android peut la
-        // décaler de quelques minutes pour regrouper les réveils, mais plus jusqu'à la fin de la veille (setWindow).
-        alarmes.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, intention)
+        var time = LocalDate.now().atTime(LocalTime.of(h / 60, h % 60))
+        val alreadyShown = prefs(context).getLong(KEY_LAST_REMINDER, -1) == LocalDate.now().toEpochDay()
+        if (!time.isAfter(LocalDateTime.now()) || alreadyShown) time = time.plusDays(1)
+        val ms = time.atZone(zone).toInstant().toEpochMilli()
+        // An alarm allowed in deep sleep (Doze), without the exact-alarm permission: Android may shift it by
+        // a few minutes to batch wake-ups, but no longer until the end of the sleep (setWindow).
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, intent)
     }
 
-    fun creerCanal(context: Context) {
-        val canal = NotificationChannel(CANAL, "Rappel quotidien", NotificationManager.IMPORTANCE_DEFAULT).apply {
+    fun createChannel(context: Context) {
+        val channel = NotificationChannel(CHANNEL_ID, "Rappel quotidien", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "Un rappel par jour pour ta séance de mots"
         }
-        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(canal)
+        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
     }
 
     /**
-     * Le rappel peut-il vraiment s'afficher ? Permission accordée (Android 13 et plus), notifications de l'appli
-     * allumées, et canal « Rappel quotidien » pas coupé dans les réglages du téléphone.
+     * Can the reminder really be shown? Permission granted (Android 13 and later), app notifications
+     * on, and the « Rappel quotidien » channel not turned off in the phone settings.
      */
-    fun notificationsPermises(context: Context): Boolean {
+    fun notificationsAllowed(context: Context): Boolean {
         val permission = Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!permission || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-        val canal = context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CANAL)
-        return canal == null || canal.importance != NotificationManager.IMPORTANCE_NONE
+        val channel = context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CHANNEL_ID)
+        return channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    /** Ouvre les réglages de notifications de l'appli, dans les réglages du téléphone. */
-    fun ouvrirReglages(context: Context) {
+    /** Opens the app's notification settings, in the phone settings. */
+    fun openNotificationSettings(context: Context) {
         val notifications = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -96,63 +104,77 @@ object Rappel {
             try {
                 context.startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             } catch (_: Exception) {
             }
         }
     }
 
-    internal fun notifier(context: Context) {
-        val app = context.appli
-        val aujourdhui = Jour.aujourdhui()
-        // Un seul rappel par jour, même si l'heure change entre-temps.
-        if (prefs(context).getLong("dernier_rappel", -1) == LocalDate.now().toEpochDay()) return
-        prefs(context).edit().putLong("dernier_rappel", LocalDate.now().toEpochDay()).apply()
-        if (aujourdhui in app.progression.joursActifs.value) return
-        if (!notificationsPermises(context)) return
-        val aReviser = app.progression.cartes.value.values.count { it.aReviser(aujourdhui) }
-        val texte = if (aReviser > 0) "${nombre(aReviser, "mot")} à revoir, et de nouveaux mots à découvrir."
-        else "De nouveaux mots t’attendent."
-        creerCanal(context)
-        // Comme un toucher sur l'icône de l'appli : ramène l'appli déjà ouverte, sans en ouvrir une deuxième copie.
-        val ouvrir = PendingIntent.getActivity(
-            context, 0,
+    internal fun showIfDue(context: Context) {
+        val app = context.app
+        val today = StudyDay.today()
+        // Only one reminder per day, even if the time changes in the meantime.
+        if (prefs(context).getLong(KEY_LAST_REMINDER, -1) == LocalDate.now().toEpochDay()) return
+        prefs(context).edit { putLong(KEY_LAST_REMINDER, LocalDate.now().toEpochDay()) }
+        if (today in app.progress.activeDays.value) return
+        if (!notificationsAllowed(context)) return
+        val due = app.progress.cards.value.values.count { it.isDue(today) }
+        val text = if (due > 0) {
+            "${nombre(due, "mot")} à revoir, et de nouveaux mots à découvrir."
+        } else {
+            "De nouveaux mots t’attendent."
+        }
+        createChannel(context)
+        // Like a tap on the app icon: brings back the already open app, without opening a second copy.
+        val open = PendingIntent.getActivity(
+            context,
+            0,
             Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val notif = NotificationCompat.Builder(context, CANAL)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("C’est l’heure de ta séance")
-            .setContentText(texte)
-            .setContentIntent(ouvrir)
+            .setContentText(text)
+            .setContentIntent(open)
             .setAutoCancel(true)
             .build()
         try {
-            NotificationManagerCompat.from(context).notify(1, notif)
+            NotificationManagerCompat.from(context).notify(1, notification)
         } catch (_: SecurityException) {
-            // Permission retirée entre-temps : on ne fait rien.
+            // Permission removed in the meantime: do nothing.
         }
     }
 
+    /** The "rappel" preferences file: its name must not change. */
     private fun prefs(context: Context) = context.getSharedPreferences("rappel", Context.MODE_PRIVATE)
 
-    private fun intention(context: Context) = PendingIntent.getBroadcast(
-        context, 0, Intent(context, RecepteurRappel::class.java),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    private fun pendingIntent(context: Context) = PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(context, ReminderReceiver::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 }
 
-class RecepteurRappel : BroadcastReceiver() {
+/** Shows the reminder when the alarm rings, then schedules the next one. */
+class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Rappel.notifier(context)
-        Rappel.programmer(context)
+        Reminder.showIfDue(context)
+        Reminder.schedule(context)
     }
 }
 
-class RecepteurDemarrage : BroadcastReceiver() {
+/**
+ * Schedules the reminder again after a phone restart (alarms are lost) and after an app update
+ * (an alarm set by an older version may target a receiver that no longer exists under that name).
+ */
+class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) Rappel.programmer(context)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            Reminder.schedule(context)
+        }
     }
 }
