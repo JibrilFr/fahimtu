@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jibrilfr.fahimtu.donnees.EtatTelechargement
-import io.github.jibrilfr.fahimtu.donnees.NouvelleVersion
+import io.github.jibrilfr.fahimtu.data.NewVersion
+import io.github.jibrilfr.fahimtu.data.UpdateDownloadState
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import kotlinx.coroutines.launch
 
@@ -54,7 +54,7 @@ fun ouvrirLien(context: Context, url: String) {
 @Composable
 fun CarteMiseAJour(verificationActive: Boolean) {
     val ctx = LocalContexte.current
-    val nouvelle by ctx.app.misesAJour.disponible.collectAsStateWithLifecycle()
+    val nouvelle by ctx.app.updater.available.collectAsStateWithLifecycle()
     val n = nouvelle ?: return
     if (!verificationActive) return
     val c = MaterialTheme.colorScheme
@@ -62,7 +62,7 @@ fun CarteMiseAJour(verificationActive: Boolean) {
         Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(c.surfaceContainerLow)
             .padding(start = 16.dp, top = 10.dp, bottom = 4.dp, end = 4.dp),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.Top
     ) {
         Icon(Icons.Rounded.SystemUpdate, null, tint = c.primary, modifier = Modifier.padding(top = 2.dp).size(22.dp))
         Spacer(Modifier.width(12.dp))
@@ -71,7 +71,7 @@ fun CarteMiseAJour(verificationActive: Boolean) {
             // Le texte des boutons s'aligne sur le titre.
             ActionsMiseAJour(n, Modifier.offset(x = (-12).dp))
         }
-        IconButton(onClick = { ctx.app.misesAJour.ignorer(n.version) }) {
+        IconButton(onClick = { ctx.app.updater.dismiss(n.version) }) {
             Icon(Icons.Rounded.Close, "Plus tard", tint = c.onSurfaceVariant)
         }
     }
@@ -84,20 +84,23 @@ fun CarteMiseAJour(verificationActive: Boolean) {
  * la page de la version sur GitHub, à ouvrir dans le navigateur.
  */
 @Composable
-fun ActionsMiseAJour(n: NouvelleVersion, modifier: Modifier = Modifier) {
+fun ActionsMiseAJour(n: NewVersion, modifier: Modifier = Modifier) {
     val ctx = LocalContexte.current
     val context = LocalContext.current
-    val maj = ctx.app.misesAJour
+    val maj = ctx.app.updater
     val portee = rememberCoroutineScope()
-    val etat by maj.telechargement.collectAsStateWithLifecycle()
+    val etat by maj.downloadState.collectAsStateWithLifecycle()
     // La version à installer quand Android aura donné son accord (écran « Installer des applis inconnues »).
     var autorisation by remember { mutableStateOf<String?>(null) }
     var enAttente by remember { mutableStateOf<String?>(null) }
     var introuvable by remember { mutableStateOf(false) }
 
     fun installer(version: String) {
-        if (!maj.peutInstaller()) { autorisation = version; return }
-        introuvable = !maj.installer(context, version)
+        if (!maj.canInstall()) {
+            autorisation = version
+            return
+        }
+        introuvable = !maj.install(context, version)
     }
 
     // Retour de l'écran d'autorisation d'Android : si c'est accordé, l'installation reprend tout de suite.
@@ -105,7 +108,7 @@ fun ActionsMiseAJour(n: NouvelleVersion, modifier: Modifier = Modifier) {
         val v = enAttente
         if (v != null) {
             enAttente = null
-            if (maj.peutInstaller()) introuvable = !maj.installer(context, v)
+            if (maj.canInstall()) introuvable = !maj.install(context, v)
         }
         onPauseOrDispose {}
     }
@@ -118,22 +121,25 @@ fun ActionsMiseAJour(n: NouvelleVersion, modifier: Modifier = Modifier) {
             return@Column
         }
         when (pourCetteVersion) {
-            is EtatTelechargement.EnCours -> TextButton(onClick = {}, enabled = false) {
-                Text("Téléchargement… ${(pourCetteVersion.avancement * 100).toInt()} %")
+            is UpdateDownloadState.InProgress -> TextButton(onClick = {}, enabled = false) {
+                Text("Téléchargement… ${(pourCetteVersion.progress * 100).toInt()} %")
             }
-            is EtatTelechargement.Pret -> TextButton(onClick = { installer(n.version) }) { Text("Installer") }
-            is EtatTelechargement.Echec -> {
+
+            is UpdateDownloadState.Ready -> TextButton(onClick = { installer(n.version) }) { Text("Installer") }
+
+            is UpdateDownloadState.Failed -> {
                 Text(
                     "Le téléchargement n’a pas abouti. Vérifie ta connexion, ou télécharge-la depuis GitHub.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(start = 12.dp, top = 4.dp),
+                    modifier = Modifier.padding(start = 12.dp, top = 4.dp)
                 )
                 Row {
                     TextButton(onClick = { telechargerPuisInstaller(n, maj, portee, ::installer) }) { Text("Réessayer") }
                     TextButton(onClick = { ouvrirLien(context, n.page) }) { Text("Ouvrir sur GitHub") }
                 }
             }
+
             else -> TextButton(onClick = { telechargerPuisInstaller(n, maj, portee, ::installer) }) { Text("Télécharger") }
         }
         if (introuvable) {
@@ -141,7 +147,7 @@ fun ActionsMiseAJour(n: NouvelleVersion, modifier: Modifier = Modifier) {
                 "L’installeur n’a pas pu s’ouvrir. Télécharge la version depuis GitHub.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 12.dp),
+                modifier = Modifier.padding(start = 12.dp)
             )
             TextButton(onClick = { ouvrirLien(context, n.page) }) { Text("Ouvrir sur GitHub") }
         }
@@ -154,31 +160,31 @@ fun ActionsMiseAJour(n: NouvelleVersion, modifier: Modifier = Modifier) {
             text = {
                 Text(
                     "Pour installer la mise à jour, Android doit autoriser Fahimtu à installer des applis : " +
-                        "active « Autoriser cette source », puis reviens ici.",
+                        "active « Autoriser cette source », puis reviens ici."
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     autorisation = null
                     enAttente = v
-                    maj.ouvrirAutorisation(context)
+                    maj.openInstallPermission(context)
                 }) { Text("Ouvrir les réglages") }
             },
-            dismissButton = { TextButton(onClick = { autorisation = null }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { autorisation = null }) { Text("Annuler") } }
         )
     }
 }
 
 /** Lance le téléchargement ; une fois le fichier vérifié, ouvre l'installeur (si l'écran est encore là). */
 private fun telechargerPuisInstaller(
-    n: NouvelleVersion,
-    maj: io.github.jibrilfr.fahimtu.donnees.MisesAJour,
+    n: NewVersion,
+    maj: io.github.jibrilfr.fahimtu.data.AppUpdater,
     portee: kotlinx.coroutines.CoroutineScope,
-    installer: (String) -> Unit,
+    installer: (String) -> Unit
 ) {
     portee.launch {
-        maj.telecharger(n).join()
-        val etat = maj.telechargement.value
-        if (etat is EtatTelechargement.Pret && etat.version == n.version) installer(n.version)
+        maj.download(n).join()
+        val etat = maj.downloadState.value
+        if (etat is UpdateDownloadState.Ready && etat.version == n.version) installer(n.version)
     }
 }

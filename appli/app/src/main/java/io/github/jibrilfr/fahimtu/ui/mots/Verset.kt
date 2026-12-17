@@ -5,9 +5,6 @@ import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -34,7 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -49,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -63,9 +63,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.BuildConfigLite
-import io.github.jibrilfr.fahimtu.donnees.Mot
-import io.github.jibrilfr.fahimtu.donnees.Reference
-import io.github.jibrilfr.fahimtu.donnees.Verset
+import io.github.jibrilfr.fahimtu.data.Reference
+import io.github.jibrilfr.fahimtu.data.Verse
+import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
@@ -79,11 +79,11 @@ import kotlinx.coroutines.withContext
 
 /** Charge un verset (texte arabe et traduction choisie) hors du fil principal. */
 @Composable
-fun chargerVerset(ref: Reference?): Verset? {
+fun chargerVerset(ref: Reference?): Verse? {
     val ctx = LocalContexte.current
-    val traduction = ctx.reglages.valeur.traduction.source
-    val v by produceState<Verset?>(null, ref, traduction) {
-        value = ref?.let { withContext(Dispatchers.IO) { ctx.base.verset(it, traduction) } }
+    val traduction = ctx.reglages.current.translation.source
+    val v by produceState<Verse?>(null, ref, traduction) {
+        value = ref?.let { withContext(Dispatchers.IO) { ctx.base.verse(it, traduction) } }
     }
     return v
 }
@@ -97,14 +97,16 @@ private val ARABE = Regex("""[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]+(?:[  ]+[؀-ۿݐ
  * dans l'ordre où on l'a écrit, au lieu d'être retourné en bloc de droite à gauche. Les mots arabes qui se
  * suivent (séparés par des espaces) restent ensemble, dans l'ordre de lecture arabe.
  */
-fun String.arabeIsole(): String =
-    if (none { it in '؀'..'ۿ' || it in 'ݐ'..'ࣿ' || it in 'ﭐ'..'﻿' }) this
-    else ARABE.replace(this) { "⁨${it.value}⁩" }
+fun String.arabeIsole(): String = if (none { it in '؀'..'ۿ' || it in 'ݐ'..'ࣿ' || it in 'ﭐ'..'﻿' }) {
+    this
+} else {
+    ARABE.replace(this) { "⁨${it.value}⁩" }
+}
 
 /** « Al-Baqara (2), verset 8 » : la référence d'un verset, avec le nom de la sourate. */
 fun nomVerset(ctx: Contexte, ref: Reference): String {
-    val nom = ctx.base.sourates.getOrNull(ref.sourate - 1)?.nom
-    return if (nom != null) "$nom (${ref.sourate}), verset ${ref.verset}" else "Sourate ${ref.sourate}, verset ${ref.verset}"
+    val nom = ctx.base.surahs.getOrNull(ref.surah - 1)?.name
+    return if (nom != null) "$nom (${ref.surah}), verset ${ref.verse}" else "Sourate ${ref.surah}, verset ${ref.verse}"
 }
 
 /**
@@ -116,7 +118,7 @@ fun ouvrirDansLeCoran(ctx: Contexte, ref: Reference, motId: Int?) {
     val onglet = ctx.nav.onglet
     // Où on en était dans chaque écran (fiche, liste des versets) : « Revenir » les rouvre au même endroit.
     val positions = pile.mapNotNull { e -> ctx.defilements[e]?.let { e to it } }.toMap()
-    ctx.ouvrirSourate(ref.sourate, ref.verset)
+    ctx.ouvrirSourate(ref.surah, ref.verse)
     if (motId != null && ref.position != null) ctx.nav.ouvrir(Ecran.Fiche(motId, ref))
     ctx.message("Verset ouvert dans le Coran", "Revenir", longue = true) {
         ctx.nav.fermerTout()
@@ -137,17 +139,17 @@ fun BlocVerset(
     /** Le verset peut s'écouter ici et s'ouvrir dans l'onglet Coran (boutons en bas de la carte). */
     ouvrable: Boolean = false,
     /** Le verset déjà chargé (liste des versets) : la carte s'affiche d'un coup, sans sauter. */
-    verset: Verset? = null,
+    verset: Verse? = null,
     /** Le mot étudié : sa fiche se rouvre sur le verset quand on l'ouvre dans le Coran. */
     motId: Int? = null,
-    fond: Color = Color.Unspecified,
+    fond: Color = Color.Unspecified
 ) {
     val charge = chargerVerset(if (verset == null) ref else null)
     val v = verset ?: charge
     val ctx = LocalContexte.current
-    val lecture by ctx.lecteur.etat.collectAsStateWithLifecycle()
+    val lecture by ctx.lecteur.state.collectAsStateWithLifecycle()
     // Ce verset est-il en train d'être récité (lancé ici ou ailleurs) ?
-    val ici = ouvrable && lecture?.let { it.sourate == ref.sourate && it.verset == ref.verset } == true
+    val ici = ouvrable && lecture?.let { it.surah == ref.surah && it.verse == ref.verse } == true
     val forme = RoundedCornerShape(20.dp)
     Column(
         modifier.fillMaxWidth().clip(forme)
@@ -157,8 +159,8 @@ fun BlocVerset(
     ) {
         if (v != null) {
             VersetArabe(v, ref.position, tailleArabe)
-            if (avecTraduction && v.traduction != null) {
-                Text(v.traduction, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+            if (avecTraduction && v.translation != null) {
+                Text(v.translation, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
             }
         } else {
             // Place réservée pendant le chargement : la carte ne grandit pas d'un coup.
@@ -168,7 +170,7 @@ fun BlocVerset(
             nomVerset(ctx, ref),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 8.dp)
         )
         if (ouvrable) {
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -177,52 +179,58 @@ fun BlocVerset(
                     // Lecture de ce verset : son état, et de quoi la mettre en pause ou l'arrêter. Le bouton reste le
                     // même pendant le chargement (un indicateur dedans) : il ne disparaît pas sous le doigt quand le
                     // son se charge par à-coups, et la pause marche dès le premier instant.
-                    ici && e != null && e.erreur == null -> {
+                    ici && e != null && e.error == null -> {
                         // Dans un rond, comme tous les boutons son de l'appli.
                         val c = MaterialTheme.colorScheme
                         Box(
                             Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
                                 .background(c.primaryContainer.copy(alpha = 0.7f))
-                                .clickable(role = Role.Button) { if (e.enLecture) ctx.lecteur.pause() else ctx.lecteur.reprendre() },
-                            contentAlignment = Alignment.Center,
+                                .clickable(role = Role.Button) { if (e.playing) ctx.lecteur.pause() else ctx.lecteur.resume() },
+                            contentAlignment = Alignment.Center
                         ) {
                             when {
-                                e.chargement -> {
+                                e.loading -> {
                                     CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 2.5.dp, color = c.onPrimaryContainer)
                                     Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(16.dp), tint = c.onPrimaryContainer)
                                 }
-                                e.enLecture -> Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(22.dp), tint = c.onPrimaryContainer)
+
+                                e.playing -> Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(22.dp), tint = c.onPrimaryContainer)
+
                                 else -> Icon(Icons.Rounded.PlayArrow, "Reprendre", Modifier.size(22.dp), tint = c.onPrimaryContainer)
                             }
                         }
                         Spacer(Modifier.width(4.dp))
                         Text(
                             when {
-                                e.chargement -> "Chargement…"
-                                e.enLecture -> "Récitation en cours"
+                                e.loading -> "Chargement…"
+                                e.playing -> "Récitation en cours"
                                 else -> "En pause"
                             },
-                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
+
                     // Le même rond qu'en lecture : le bouton ne change pas de forme quand la récitation démarre.
                     else -> Row(
-                        Modifier.clip(CircleShape).clickable(role = Role.Button) { ctx.reciter(ref.sourate, ref.verset, ref.verset) }
+                        Modifier.clip(CircleShape).clickable(role = Role.Button) { ctx.reciter(ref.surah, ref.verse, ref.verse) }
                             .padding(end = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         val c = MaterialTheme.colorScheme
                         Box(
                             Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
                                 .background(c.primaryContainer.copy(alpha = 0.7f)),
-                            contentAlignment = Alignment.Center,
+                            contentAlignment = Alignment.Center
                         ) { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp), tint = c.onPrimaryContainer) }
                         Spacer(Modifier.width(4.dp))
                         Text("Écouter", style = MaterialTheme.typography.labelLarge, color = c.primary)
                     }
                 }
-                if (ici) IconButton(onClick = { ctx.lecteur.arreter() }) {
-                    Icon(Icons.Rounded.Stop, "Arrêter la récitation", tint = MaterialTheme.colorScheme.primary)
+                if (ici) {
+                    IconButton(onClick = { ctx.lecteur.stop() }) {
+                        Icon(Icons.Rounded.Stop, "Arrêter la récitation", tint = MaterialTheme.colorScheme.primary)
+                    }
                 }
                 Spacer(Modifier.weight(1f))
                 // Pas pendant une séance ou une partie : on ne quitte pas l'exercice en cours.
@@ -232,8 +240,10 @@ fun BlocVerset(
             if (ici && !ctx.nav.enSeanceOuJeu) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { BoutonOuvrirDansLeCoran(ctx, ref, motId) }
             }
-            if (ici) lecture?.erreur?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            if (ici) {
+                lecture?.error?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
@@ -250,15 +260,18 @@ private fun BoutonOuvrirDansLeCoran(ctx: Contexte, ref: Reference, motId: Int?) 
 
 /** Le texte arabe d'un verset, le mot [position] (compté à partir de 1) surligné. */
 @Composable
-fun VersetArabe(v: Verset, position: Int?, taille: Float = 22f) {
+fun VersetArabe(v: Verse, position: Int?, taille: Float = 22f) {
     val echelle = LocalAffichage.current.tailleArabe
     val accent = MaterialTheme.colorScheme.primary
     val fond = MaterialTheme.colorScheme.primaryContainer
     val texte = buildAnnotatedString {
-        v.mots.forEachIndexed { i, mot ->
+        v.words.forEachIndexed { i, mot ->
             if (i > 0) append(' ')
-            if (position == i + 1) withStyle(SpanStyle(color = accent, background = fond, fontWeight = FontWeight.Bold)) { append(mot) }
-            else append(mot)
+            if (position == i + 1) {
+                withStyle(SpanStyle(color = accent, background = fond, fontWeight = FontWeight.Bold)) { append(mot) }
+            } else {
+                append(mot)
+            }
         }
     }
     Text(
@@ -270,15 +283,15 @@ fun VersetArabe(v: Verset, position: Int?, taille: Float = 22f) {
             fontSize = (taille * echelle).sp,
             lineHeight = (taille * echelle * 2f).sp,
             textDirection = TextDirection.Rtl,
-            color = MaterialTheme.colorScheme.onSurface,
-        ),
+            color = MaterialTheme.colorScheme.onSurface
+        )
     )
 }
 
 // --------------------------------------------------------------------- tous les versets d'un mot
 
 @Immutable
-private class VersetsCharges(val versets: List<Verset>, val total: Int?)
+private class VersetsCharges(val versets: List<Verse>, val total: Int?)
 
 /**
  * Tous les versets où apparaît un mot. Ils sont chargés hors du fil principal, par paquets ajoutés en bas de
@@ -287,15 +300,15 @@ private class VersetsCharges(val versets: List<Verset>, val total: Int?)
 @Composable
 fun EcranVersets(motId: Int) {
     val ctx = LocalContexte.current
-    val mot = ctx.base.mot(motId) ?: return
-    val traduction = ctx.reglages.valeur.traduction.source
+    val mot = ctx.base.word(motId) ?: return
+    val traduction = ctx.reglages.current.translation.source
     val etat by produceState(VersetsCharges(emptyList(), null), motId, traduction) {
         // Un verset où le mot apparaît deux fois n'est montré qu'une fois (première place surlignée).
-        val refs = withContext(Dispatchers.IO) { ctx.base.occurrences(motId).distinctBy { it.sourate to it.verset } }
-        val charges = ArrayList<Verset>(refs.size)
+        val refs = withContext(Dispatchers.IO) { ctx.base.occurrences(motId).distinctBy { it.surah to it.verse } }
+        val charges = ArrayList<Verse>(refs.size)
         value = VersetsCharges(emptyList(), refs.size)
         refs.chunked(30).forEach { paquet ->
-            charges += withContext(Dispatchers.IO) { paquet.map { ctx.base.verset(it, traduction) } }
+            charges += withContext(Dispatchers.IO) { paquet.map { ctx.base.verse(it, traduction) } }
             value = VersetsCharges(charges.toList(), refs.size)
         }
     }
@@ -322,14 +335,16 @@ fun EcranVersets(motId: Int) {
         LazyColumn(
             state = liste,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalMargeBas.current),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(key = "titre") { TitreVersets(mot, etat.total) }
-            items(etat.versets, key = { "${it.reference.sourate}:${it.reference.verset}" }) { v ->
+            items(etat.versets, key = { "${it.reference.surah}:${it.reference.verse}" }) { v ->
                 BlocVerset(v.reference, verset = v, ouvrable = true, motId = motId, fond = MaterialTheme.colorScheme.surfaceContainerHigh)
             }
-            if (etat.total == null || etat.versets.size < etat.total!!) item(key = "chargement") {
-                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            if (etat.total == null || etat.versets.size < etat.total!!) {
+                item(key = "chargement") {
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                }
             }
         }
     }
@@ -337,23 +352,31 @@ fun EcranVersets(motId: Int) {
 
 /** Le mot en grand, son sens, et le nombre de versets, chacun sur sa ligne (l'arabe ne se mêle pas au français). */
 @Composable
-private fun TitreVersets(mot: Mot, total: Int?) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics(mergeDescendants = true) { heading() },
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        TexteArabe(mot.arabe, taille = 40f, interligne = 1.6f)
-        Text("« ${mot.sens} »", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+private fun TitreVersets(mot: Word, total: Int?) {
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics(mergeDescendants = true) { heading() },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        TexteArabe(mot.arabic, taille = 40f, interligne = 1.6f)
+        Text(
+            "« ${mot.meaning} »",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
         Text(
             if (total != null) "dans ${nombre(total, "verset")} du Coran" else "Recherche des versets…",
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
 /** Ouvre un e-mail déjà rempli vers l'adresse du projet (cahier des charges, §7). */
-fun signalerErreur(context: Context, contact: String, mot: Mot?, ref: Reference? = null) {
-    val sujet = if (mot != null) "Erreur sur le mot ${mot.arabe} (n° ${mot.id})" else "Signalement Fahimtu"
+fun signalerErreur(context: Context, contact: String, mot: Word?, ref: Reference? = null) {
+    val sujet = if (mot != null) "Erreur sur le mot ${mot.arabic} (n° ${mot.id})" else "Signalement Fahimtu"
     val corps = buildString {
-        if (mot != null) appendLine("Mot : ${mot.arabe} (n° ${mot.id}), « ${mot.sens} »")
+        if (mot != null) appendLine("Mot : ${mot.arabic} (n° ${mot.id}), « ${mot.meaning} »")
         if (ref != null) appendLine("Verset : $ref")
         appendLine("Version de l'appli : ${BuildConfigLite.version(context)}")
         appendLine()

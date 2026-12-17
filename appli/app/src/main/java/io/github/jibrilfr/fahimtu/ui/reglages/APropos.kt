@@ -36,13 +36,17 @@ private const val COMMONS_NOMS = "https://commons.wikimedia.org/wiki/File:%D8%AD
  * consultable sur place (« Lire la licence complète »), comme la licence Tanzil le demande.
  */
 private val RESUMES = mapOf(
-    "Tanzil" to ("Texte arabe du Coran : Tanzil (tanzil.net), version Uthmani 1.1, sous licence Creative Commons " +
-        "Attribution 3.0. Reproduit sans aucune modification." to "https://tanzil.net/docs/text_license"),
-    "QUL" to ("Mot à mot français et anglais : Quranic Universal Library (qul.tarteel.ai)." to "https://qul.tarteel.ai"),
+    "Tanzil" to (
+        "Texte arabe du Coran : Tanzil (tanzil.net), version Uthmani 1.1, sous licence Creative Commons " +
+            "Attribution 3.0. Reproduit sans aucune modification." to "https://tanzil.net/docs/text_license"
+        ),
+    "QUL" to ("Mot à mot français et anglais : Quranic Universal Library (qul.tarteel.ai)." to "https://qul.tarteel.ai")
 )
 
 private fun ouvrir(context: Context, url: String) {
-    try { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) } catch (_: Exception) {}
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (_: Exception) {}
 }
 
 /** Crédits et licences : chaque source de textes et de sons est citée, comme ses licences le demandent. */
@@ -54,13 +58,13 @@ fun EcranAPropos() {
         BarreTitre("Crédits et licences") { ctx.nav.fermer() }
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = LocalMargeBas.current + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Groupe(titre = "Fahimtu") {
                 Tuile {
                     Credit(
-                        "Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.base.versionDonnees}",
-                        "Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité.",
+                        "Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.base.dataVersion}",
+                        "Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité."
                     )
                     TextButton(onClick = { ouvrir(context, DEPOT) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
                         Text("Code source sur GitHub")
@@ -69,7 +73,7 @@ fun EcranAPropos() {
             }
 
             Groupe(titre = "Textes et traductions") {
-                ctx.base.licences.forEach { (source, texte) ->
+                ctx.base.licenses.forEach { (source, texte) ->
                     val resume = RESUMES[source]
                     Tuile {
                         if (resume == null) {
@@ -82,13 +86,15 @@ fun EcranAPropos() {
                                     texte.trim(),
                                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
+                                    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp)
                                 )
                             }
                             Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
                                 // Seul le texte de licence brut est en anglais : on le propose, sans l'imposer.
-                                if (texte.trimStart().startsWith("#")) TextButton(onClick = { complet = !complet }) {
-                                    Text(if (complet) "Masquer la licence complète" else "Lire la licence complète (en anglais)")
+                                if (texte.trimStart().startsWith("#")) {
+                                    TextButton(onClick = { complet = !complet }) {
+                                        Text(if (complet) "Masquer la licence complète" else "Lire la licence complète (en anglais)")
+                                    }
                                 }
                                 TextButton(onClick = { ouvrir(context, resume.second) }) { Text("Site de la source") }
                             }
@@ -103,26 +109,26 @@ fun EcranAPropos() {
                     Credit(
                         "Récitation du Coran : EveryAyah",
                         "Un fichier par verset, téléchargé depuis everyayah.com. Récitateurs : Mishary Alafasy, " +
-                            "Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi et Abdul Basit Abdul Samad.",
+                            "Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi et Abdul Basit Abdul Samad."
                     )
                 }
                 Tuile {
                     Credit(
                         "Minutage mot par mot : quran.com",
-                        "Le moment où chaque mot est prononcé, pour l’allumer pendant la récitation (API publique de quran.com).",
+                        "Le moment où chaque mot est prononcé, pour l’allumer pendant la récitation (API publique de quran.com)."
                     )
                 }
                 Tuile {
                     Credit(
                         "Prononciation des mots",
-                        "Un extrait par mot, découpé dans la récitation de Mishary Alafasy (EveryAyah) grâce au minutage de quran.com.",
+                        "Un extrait par mot, découpé dans la récitation de Mishary Alafasy (EveryAyah) grâce au minutage de quran.com."
                     )
                 }
                 Tuile {
                     Credit(
                         "Sons de l’alphabet",
                         "Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l’école " +
-                            "Pondok Tahfidz Yanbu’ul Qur’an (Indonésie), licence AFL-3.0.",
+                            "Pondok Tahfidz Yanbu’ul Qur’an (Indonésie), licence AFL-3.0."
                     )
                 }
                 Tuile {
@@ -130,7 +136,7 @@ fun EcranAPropos() {
                         "Noms des lettres",
                         "Voix d’Ibraheem alex (Wikipédia en arabe), enregistrement « Arabic alphabet » de Wikimedia Commons, " +
                             "licence GNU Free Documentation License (GFDL) 1.2 ou ultérieure. Découpé en un fichier par lettre " +
-                            "et mis au même volume ; le texte de la licence est dans le pack.",
+                            "et mis au même volume ; le texte de la licence est dans le pack."
                     )
                     Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
                         TextButton(onClick = { ouvrir(context, COMMONS_NOMS) }) { Text("L’enregistrement sur Wikimedia Commons") }
@@ -140,7 +146,12 @@ fun EcranAPropos() {
             }
 
             Groupe(titre = "Police et bibliothèques") {
-                Tuile { Credit("Kitab", "Police du texte arabe, par Quran Academy et Khaled Hosny, d'après Scheherazade (SIL), licence SIL Open Font License 1.1.") }
+                Tuile {
+                    Credit(
+                        "Kitab",
+                        "Police du texte arabe, par Quran Academy et Khaled Hosny, d'après Scheherazade (SIL), licence SIL Open Font License 1.1."
+                    )
+                }
                 Tuile { Credit("Amiri", "Police de Khaled Hosny pour l'icône, licence SIL Open Font License 1.1.") }
                 Tuile { Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.") }
                 Tuile { Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.") }
@@ -152,7 +163,7 @@ fun EcranAPropos() {
                     "Une erreur ? Écris à ${ctx.base.contact}.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp),
+                modifier = Modifier.padding(horizontal = 20.dp)
             )
         }
     }
@@ -165,6 +176,6 @@ private fun Credit(titre: String, texte: String) {
         texte,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp)
     )
 }

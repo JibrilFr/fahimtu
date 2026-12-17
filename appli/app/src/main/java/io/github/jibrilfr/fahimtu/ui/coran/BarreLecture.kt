@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
-import io.github.jibrilfr.fahimtu.audio.EtatLecture
+import io.github.jibrilfr.fahimtu.audio.RecitationState
 import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.verre
@@ -58,7 +58,7 @@ object ZoneLecture {
      * Le mot du verset affiché à cet endroit de la fenêtre (pixels), posé par l'écran du Coran tant qu'il est
      * affiché ; null ailleurs. La fiche en aperçu s'en sert : toucher un autre mot ouvre directement sa fiche.
      */
-    var motSous: ((androidx.compose.ui.geometry.Offset) -> io.github.jibrilfr.fahimtu.donnees.MotCoran?)? = null
+    var motSous: ((androidx.compose.ui.geometry.Offset) -> io.github.jibrilfr.fahimtu.data.QuranWord?)? = null
 }
 
 /**
@@ -68,7 +68,7 @@ object ZoneLecture {
 fun Contexte.ecouterCoran(sourate: Int, depuis: Int, jusqua: Int) {
     reciter(sourate, depuis, jusqua)
     val position = PositionLecture.de(app)
-    lecteur.surVersetEcoute = { s, v -> position.memoriser(s, v) }
+    lecteur.onVerseHeard = { s, v -> position.memoriser(s, v) }
 }
 
 /**
@@ -77,34 +77,34 @@ fun Contexte.ecouterCoran(sourate: Int, depuis: Int, jusqua: Int) {
  */
 fun Contexte.reprendreEnEcoutant(sourate: Int, verset: Int, nbVersets: Int) {
     val depuis = verset.coerceIn(1, nbVersets)
-    val l = lecteur.etat.value
+    val l = lecteur.state.value
     ouvrirSourate(sourate, verset)
     // Cette récitation est déjà là, sur ce verset (en pause, par exemple) : on la reprend plutôt que de la relancer.
-    if (l != null && l.sourate == sourate && l.verset == depuis && l.erreur == null) {
-        if (!l.enLecture) lecteur.reprendre()
+    if (l != null && l.surah == sourate && l.verse == depuis && l.error == null) {
+        if (!l.playing) lecteur.resume()
     } else {
         ecouterCoran(sourate, depuis, nbVersets)
     }
 }
 
 /** Lecture / pause / reprise après une erreur : la même action pour tous les boutons Lecture du Coran. */
-fun Contexte.basculerLecture(l: EtatLecture?, sourate: Int, depuis: Int, jusqua: Int) {
+fun Contexte.basculerLecture(l: RecitationState?, sourate: Int, depuis: Int, jusqua: Int) {
     when {
-        l == null || l.sourate != sourate -> ecouterCoran(sourate, depuis, jusqua)
-        l.erreur != null -> lecteur.reessayer()
-        l.enLecture -> lecteur.pause()
-        else -> lecteur.reprendre()
+        l == null || l.surah != sourate -> ecouterCoran(sourate, depuis, jusqua)
+        l.error != null -> lecteur.retry()
+        l.playing -> lecteur.pause()
+        else -> lecteur.resume()
     }
 }
 
 /** Le contenu du bouton Lecture : un indicateur de chargement bien visible, sinon Lecture ou Pause. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun IconeLecture(l: EtatLecture?, taille: androidx.compose.ui.unit.Dp, libelleLecture: String = "Écouter") {
+fun IconeLecture(l: RecitationState?, taille: androidx.compose.ui.unit.Dp, libelleLecture: String = "Écouter") {
     when {
-        l?.chargement == true -> LoadingIndicator(Modifier.size(taille), color = LocalContentColor.current)
-        l?.erreur != null -> Icon(Icons.Rounded.Refresh, "Réessayer")
-        l?.enLecture == true -> Icon(Icons.Rounded.Pause, "Pause")
+        l?.loading == true -> LoadingIndicator(Modifier.size(taille), color = LocalContentColor.current)
+        l?.error != null -> Icon(Icons.Rounded.Refresh, "Réessayer")
+        l?.playing == true -> Icon(Icons.Rounded.Pause, "Pause")
         else -> Icon(Icons.Rounded.PlayArrow, if (l != null) "Reprendre" else libelleLecture)
     }
 }
@@ -116,39 +116,43 @@ fun IconeLecture(l: EtatLecture?, taille: androidx.compose.ui.unit.Dp, libelleLe
 @Composable
 fun BarreLecture(etatFlou: HazeState?, modifier: Modifier = Modifier) {
     val ctx = LocalContexte.current
-    val lecture by ctx.lecteur.etat.collectAsStateWithLifecycle()
+    val lecture by ctx.lecteur.state.collectAsStateWithLifecycle()
     val l = lecture
     DisposableEffect(l != null) { onDispose { ZoneLecture.hautBarre = null } }
     if (l == null) return
-    val sourate = ctx.base.sourates.getOrNull(l.sourate - 1)
+    val sourate = ctx.base.surahs.getOrNull(l.surah - 1)
     Row(
         modifier.widthIn(max = 420.dp)
             .onGloballyPositioned { ZoneLecture.hautBarre = it.positionInWindow().y }
             .verre(etatFlou, CircleShape)
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), CircleShape)
-            .clickable(onClickLabel = "Aller au verset récité") { ctx.ouvrirSourate(l.sourate, l.verset) }
+            .clickable(onClickLabel = "Aller au verset récité") { ctx.ouvrirSourate(l.surah, l.verse) }
             .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(sourate?.nom ?: "", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sourate?.name ?: "", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                l.erreur ?: "Verset ${l.verset} · ${l.recitateur.libelle}",
+                l.error ?: "Verset ${l.verse} · ${l.reciter.label}",
                 style = MaterialTheme.typography.bodySmall,
-                color = if (l.erreur != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                color = if (l.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
-        if (l.horsConnexion) {
+        if (l.offline) {
             // Sans connexion : la solution est à un toucher.
-            TextButton(onClick = { ctx.lecteur.arreter(); ctx.ouvrirSons() }) { Text("Télécharger") }
+            TextButton(onClick = {
+                ctx.lecteur.stop()
+                ctx.ouvrirSons()
+            }) { Text("Télécharger") }
         } else {
             FilledIconButton(
-                onClick = { ctx.basculerLecture(l, l.sourate, l.verset, sourate?.nbVersets ?: l.verset) },
-                modifier = Modifier.size(44.dp),
+                onClick = { ctx.basculerLecture(l, l.surah, l.verse, sourate?.verseCount ?: l.verse) },
+                modifier = Modifier.size(44.dp)
             ) { IconeLecture(l, 24.dp) }
         }
-        IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Rounded.Close, "Arrêter la récitation") }
+        IconButton(onClick = { ctx.lecteur.stop() }) { Icon(Icons.Rounded.Close, "Arrêter la récitation") }
     }
 }
 
@@ -162,16 +166,16 @@ fun PiluleEcoute(etatFlou: HazeState?, modifier: Modifier = Modifier) {
     val ctx = LocalContexte.current
     val c = MaterialTheme.colorScheme
     val p = ctx.positionCoran
-    val nbVersets = ctx.base.sourates.getOrNull(p.sourate - 1)?.nbVersets ?: return
-    val depuis = p.verset.coerceIn(1, nbVersets)
+    val nbVersets = ctx.base.surahs.getOrNull(p.surah - 1)?.verseCount ?: return
+    val depuis = p.verse.coerceIn(1, nbVersets)
     Row(
         modifier
             .verre(etatFlou, CircleShape)
             .border(0.5.dp, c.outlineVariant.copy(alpha = 0.6f), CircleShape)
-            .clickable(onClickLabel = "Écouter la récitation") { ctx.ecouterCoran(p.sourate, depuis, nbVersets) }
+            .clickable(onClickLabel = "Écouter la récitation") { ctx.ecouterCoran(p.surah, depuis, nbVersets) }
             .animateContentSize()
             .padding(start = 6.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp), tint = c.onPrimary)
@@ -181,8 +185,10 @@ fun PiluleEcoute(etatFlou: HazeState?, modifier: Modifier = Modifier) {
             Text("Écouter", style = MaterialTheme.typography.titleSmall, maxLines = 1)
             // D'où partira la récitation : le verset en haut de l'écran (il suit le défilement).
             Text(
-                if (p.verset <= 1) "depuis le début" else "depuis le verset $depuis",
-                style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1,
+                if (p.verse <= 1) "depuis le début" else "depuis le verset $depuis",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.onSurfaceVariant,
+                maxLines = 1
             )
         }
     }

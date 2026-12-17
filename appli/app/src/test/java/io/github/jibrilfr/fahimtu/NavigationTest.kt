@@ -1,6 +1,6 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.donnees.Reference
+import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.Navigateur
 import io.github.jibrilfr.fahimtu.ui.TypeSeance
@@ -25,7 +25,7 @@ class NavigationTest {
             Ecran.LeconAlphabet("lettres_1"),
             Ecran.MaProgression,
             Ecran.LeconPetitsMots,
-            Ecran.APropos,
+            Ecran.APropos
         )
         ecrans.forEach { assertEquals(it, Navigateur.decoder(Navigateur.encoder(it))) }
     }
