@@ -2,6 +2,16 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Publication de la version 0.1.0
+
+- Dépôt vérifié avant d'être rendu public (pas d'adresse personnelle ni de secret dans l'historique, pas de données tierces brutes ; un chemin local retiré du rapport d'audit), puis **rendu public**.
+- Base de mots publiée en Release `base-v1` du dépôt `fahimtu-audio` ; variable `BASE_URL` du dépôt principal réglée.
+- Clé de signature créée par l'utilisateur avec `appli/creer-cle-signature.ps1` (mot de passe choisi par lui, gardé dans son gestionnaire de mots de passe) ; secrets GitHub réglés.
+- Construction sur GitHub Actions corrigée : `setup-android` remplacé par le SDK déjà présent (PR #43), `gradlew` rendu exécutable (PR #44).
+- **Release v0.1.0** : APK signé (CN=Fahimtu), 13 Mo, `io.github.jibrilfr.fahimtu`, notes en français. Vérifié : signature valide, l'appli démarre sur l'émulateur.
+- 70 branches de travail déjà fusionnées supprimées, comme prévu à la publication.
+- Messages préparés : QUL (autorisation du mot à mot), QuranEnc (erreur 6:24 et typographie).
+
 ## 17/12/2026 — Fiche d'un mot réorganisée, police Kitab, petites finitions
 
 - **Fiche d'un mot** (demande de l'utilisateur, inspirée de Muslimine) : en haut, une petite ligne « Al-Baqara · 2:2 · mot 2 » avec deux boutons ronds (signaler, écouter) ; le mot dans une carte grise, ses morceaux colorés dans le mot même (le mot est dessiné d'un seul bloc puis repeint par bandes, pour que les voyelles ne se détachent jamais), la phonétique, le sens dans le verset et le sens de base ; les morceaux en tuiles ; la carte « Forme de base » ; une barre fixe en bas (Garder, mot précédent, Mot suivant) ; puis une séparation « Détails » (comprendre le mot, sens selon le contexte, formes, racine, famille, versets, note).
