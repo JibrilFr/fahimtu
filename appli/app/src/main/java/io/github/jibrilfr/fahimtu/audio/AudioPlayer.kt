@@ -23,11 +23,13 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.VerseTiming
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -197,7 +199,7 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
         val allLocal = (from..to).all { localFile(it) != null }
         // No network and no download: say so right away.
         if (!allLocal && !isOnline()) {
-            runCatching { context.stopService(Intent(context, RecitationService::class.java)) }
+            stopRecitationService()
             mutableState.value = RecitationState(surah, from, error = context.getString(NO_CONNECTION), offline = true, reciter = reciter)
             return
         }
@@ -225,7 +227,7 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
             p.prepare()
             p.playWhenReady = !pausedBeforeStart
             // The service keeps the recitation alive once the app is left and shows the notification.
-            runCatching { context.startService(Intent(context, RecitationService::class.java)) }
+            startRecitationService()
         }
     }
 
@@ -274,7 +276,27 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
             it.clearMediaItems()
         }
         mutableState.value = null
-        if (service) runCatching { context.stopService(Intent(context, RecitationService::class.java)) }
+        if (service) stopRecitationService()
+    }
+
+    private fun startRecitationService() {
+        try {
+            context.startService(Intent(context, RecitationService::class.java))
+        } catch (e: IllegalStateException) {
+            // Android refuses when the app is in the background: the recitation still plays, without its notification.
+            AppLog.warn("Recitation service not started", e)
+        } catch (e: SecurityException) {
+            AppLog.warn("Recitation service not started", e)
+        }
+    }
+
+    private fun stopRecitationService() {
+        try {
+            context.stopService(Intent(context, RecitationService::class.java))
+        } catch (e: SecurityException) {
+            // Nothing to undo: the service stops with the app anyway.
+            AppLog.warn("Recitation service not stopped", e)
+        }
     }
 
     /** The downloaded file of a verse, if it exists. */
@@ -326,7 +348,7 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
     fun stopShortSounds() {
         shortSoundGeneration++
         clip?.stop()
-        runCatching { wordPlayer?.release() }
+        wordPlayer?.release()
         wordPlayer = null
     }
 
@@ -345,7 +367,7 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
         // The app was left while the timing was being read: play nothing any more.
         if (generation != shortSoundGeneration) return WordPlayback.STARTED
         if (mutableState.value?.playing == true) pause()
-        runCatching { wordPlayer?.release() }
+        wordPlayer?.release()
         val p = clip ?: createExoPlayer(focus = false).also { clip = it }
         p.setMediaItem(
             MediaItem.Builder()
@@ -376,17 +398,11 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
         if (!f.exists()) return false
         if (mutableState.value?.playing == true) pause()
         clip?.stop()
-        runCatching { wordPlayer?.release() }
-        wordPlayer = MediaPlayer().apply {
+        wordPlayer?.release()
+        wordPlayer = shortSoundPlayer(f) {
             setAudioAttributes(AndroidAudioAttributes.Builder().setUsage(AndroidAudioAttributes.USAGE_MEDIA).build())
-            setDataSource(f.path)
-            setOnCompletionListener {
-                it.release()
-                if (wordPlayer == it) wordPlayer = null
-            }
-            setOnPreparedListener { it.start() }
-            prepareAsync()
         }
+        // A file that cannot be read is logged by shortSoundPlayer: the pack is there, no message about a missing one.
         return true
     }
 
@@ -395,15 +411,39 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
         if (!f.exists()) return
         // The alphabet sounds do not overlap the recitation.
         if (mutableState.value?.playing == true) pause()
-        runCatching { wordPlayer?.release() }
-        wordPlayer = MediaPlayer().apply {
-            setDataSource(f.path)
-            setOnCompletionListener {
+        wordPlayer?.release()
+        wordPlayer = shortSoundPlayer(f)
+    }
+
+    /**
+     * A player for a short sound file, started as soon as it is ready and released at the end. Null if the file cannot
+     * be read (damaged download): the sound is skipped, the rest of the screen keeps working.
+     */
+    private fun shortSoundPlayer(f: File, configure: MediaPlayer.() -> Unit = {}): MediaPlayer? {
+        val p = MediaPlayer()
+        return try {
+            p.configure()
+            p.setDataSource(f.path)
+            p.setOnCompletionListener {
                 it.release()
                 if (wordPlayer == it) wordPlayer = null
             }
-            setOnPreparedListener { it.start() }
-            prepareAsync()
+            // Without its own answer, MediaPlayer then calls the completion listener, which releases it.
+            p.setOnErrorListener { _, what, extra ->
+                AppLog.warn("Sound ${f.name} could not be played ($what, $extra)")
+                false
+            }
+            p.setOnPreparedListener { it.start() }
+            p.prepareAsync()
+            p
+        } catch (e: IOException) {
+            AppLog.warn("Sound ${f.name} could not be read", e)
+            p.release()
+            null
+        } catch (e: IllegalStateException) {
+            AppLog.warn("Sound ${f.name} could not be prepared", e)
+            p.release()
+            null
         }
     }
 

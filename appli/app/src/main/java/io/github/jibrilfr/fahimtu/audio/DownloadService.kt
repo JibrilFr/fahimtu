@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
@@ -46,10 +47,12 @@ class DownloadService : Service() {
         try {
             val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(downloads.states.value), type)
-        } catch (_: Exception) {
-            // Android sometimes refuses a foreground service: the download continues as long as the app is open.
-            stopSelf()
-            return START_NOT_STICKY
+        } catch (e: IllegalStateException) {
+            // Android sometimes refuses a foreground service (ForegroundServiceStartNotAllowedException, Android 12+):
+            // the download continues as long as the app is open.
+            return foregroundRefused(e)
+        } catch (e: SecurityException) {
+            return foregroundRefused(e)
         }
         if (tracking?.isActive != true) {
             tracking = scope.launch {
@@ -62,13 +65,20 @@ class DownloadService : Service() {
                     }
                     try {
                         NotificationManagerCompat.from(this@DownloadService).notify(NOTIFICATION_ID, notification(states))
-                    } catch (_: SecurityException) {
-                        // Notifications refused: the download continues without them.
+                    } catch (e: SecurityException) {
+                        // Notifications refused: the download continues without them (the Home button shows it).
+                        AppLog.debug("Download notification not shown", e)
                     }
                     delay(1000)
                 }
             }
         }
+        return START_NOT_STICKY
+    }
+
+    private fun foregroundRefused(e: RuntimeException): Int {
+        AppLog.warn("Download service refused by Android: downloads continue while the app is open", e)
+        stopSelf()
         return START_NOT_STICKY
     }
 
@@ -162,8 +172,11 @@ class DownloadService : Service() {
         fun start(context: Context) {
             try {
                 ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
-            } catch (_: Exception) {
+            } catch (e: IllegalStateException) {
                 // App in the background: Android refuses; the download continues anyway, without notification.
+                AppLog.warn("Download service not started", e)
+            } catch (e: SecurityException) {
+                AppLog.warn("Download service not started", e)
             }
         }
 

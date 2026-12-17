@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.StatFs
 import androidx.core.content.edit
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
 import java.io.File
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONException
 import org.json.JSONObject
 
 /**
@@ -86,7 +88,7 @@ class Downloads(private val context: Context) {
     /** Reads `packs.json` of the audio repository to know the latest versions (otherwise, the built-in catalog is kept). */
     fun refreshCatalog() {
         scope.launch {
-            runCatching {
+            try {
                 val text = URL(INDEX_URL).openConnection().apply {
                     connectTimeout = 8000
                     readTimeout = 8000
@@ -109,6 +111,12 @@ class Downloads(private val context: Context) {
                 // The packs of the index replace those of the built-in catalog; the others stay.
                 mutableCatalog.value = defaultCatalog.map { d -> packs.firstOrNull { it.id == d.id } ?: d } +
                     packs.filter { p -> defaultCatalog.none { it.id == p.id } }
+            } catch (e: IOException) {
+                // No network: the built-in catalog stays, the next opening of the screen tries again.
+                AppLog.debug("Sound catalog not refreshed (network)", e)
+            } catch (e: JSONException) {
+                // packs.json unreadable: the built-in catalog stays (its versions are always installable).
+                AppLog.warn("Sound catalog unreadable, built-in catalog kept", e)
             }
         }
     }
@@ -116,7 +124,14 @@ class Downloads(private val context: Context) {
     // ------------------------------------------------------------------ network
 
     /** True on an unmetered network (home Wi-Fi, Ethernet). A tethered connection does not count. */
-    fun isOnWifi(): Boolean = runCatching { isUnmeteredNetwork() }.getOrDefault(true)
+    fun isOnWifi(): Boolean = try {
+        isUnmeteredNetwork()
+    } catch (e: SecurityException) {
+        // Some phones refuse to describe the network. Unknown counts as mobile data: « Wi-Fi uniquement » is respected,
+        // and « Télécharger quand même » stays possible.
+        AppLog.warn("Network type unknown, counted as mobile data", e)
+        false
+    }
 
     private fun isUnmeteredNetwork(): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
@@ -126,10 +141,14 @@ class Downloads(private val context: Context) {
     }
 
     /** True if there is a network, whatever it is. False in airplane mode or without any connection. */
-    fun isConnected(): Boolean = runCatching {
-        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return@runCatching true
-        cm.activeNetwork?.let { cm.getNetworkCapabilities(it) } != null
-    }.getOrDefault(true)
+    fun isConnected(): Boolean = try {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        cm == null || cm.activeNetwork?.let { cm.getNetworkCapabilities(it) } != null
+    } catch (e: SecurityException) {
+        // Some phones refuse to describe the network: try anyway, a real absence of network gives a clear error.
+        AppLog.warn("Network state unknown, counted as connected", e)
+        true
+    }
 
     /**
      * May this download use the current network? Without any network, no: it pauses
@@ -171,11 +190,13 @@ class Downloads(private val context: Context) {
             try {
                 block()
                 return
-            } catch (_: NoWifiException) {
+            } catch (e: NoWifiException) {
                 // Wait for the Wi-Fi on the next round.
+                AppLog.debug("Download $networkKey paused: no allowed network", e)
             } catch (e: IOException) {
                 // A network drop with no Wi-Fi behind it: it is a pause, not an error.
                 if (e is ZipException || networkAllowed(networkKey)) throw e
+                AppLog.debug("Download $networkKey paused: network lost", e)
             }
         }
     }
@@ -274,6 +295,8 @@ class Downloads(private val context: Context) {
                 setState(pack.id, null)
                 throw e
             } catch (e: Exception) {
+                // Any failure ends in a clear message on the pack's row (« Réessayer »): nothing half-installed stays.
+                AppLog.error("Pack ${pack.id} not downloaded", e)
                 File(packDirectory(pack.id).path + ".tmp").deleteRecursively()
                 setState(pack.id, DownloadState(error = errorMessage(e)))
             } finally {
@@ -446,6 +469,8 @@ class Downloads(private val context: Context) {
             setState(key, null)
             throw e
         } catch (e: Exception) {
+            // Any failure ends in a clear message on the surah's row (« Réessayer » resumes where it stopped).
+            AppLog.error("Surah $surah ($r) not downloaded", e)
             setState(key, DownloadState(error = errorMessage(e)))
             return false
         } finally {
@@ -490,7 +515,13 @@ class Downloads(private val context: Context) {
     fun totalUsedSpace(): Long = sizeOf(File(context.filesDir, "packs")) + sizeOf(File(context.filesDir, "recitation"))
 
     /** Free space on the phone, where the sounds are stored. */
-    fun freeSpace(): Long = runCatching { StatFs(context.filesDir.path).availableBytes }.getOrDefault(Long.MAX_VALUE)
+    fun freeSpace(): Long = try {
+        StatFs(context.filesDir.path).availableBytes
+    } catch (e: IllegalArgumentException) {
+        // Space unknown: do not block the download; a full phone then gives « Plus assez de place ».
+        AppLog.warn("Free space unknown", e)
+        Long.MAX_VALUE
+    }
 
     /** What is missing to store [bytes] (with a safety margin), or 0 if there is room. */
     fun missingSpace(bytes: Long): Long = (bytes + SAFETY_MARGIN - freeSpace()).coerceAtLeast(0)

@@ -2,13 +2,14 @@ package io.github.jibrilfr.fahimtu
 
 import android.app.Application
 import android.content.Context
-import android.util.Log
+import android.database.sqlite.SQLiteException
 import io.github.jibrilfr.fahimtu.audio.AudioPlayer
 import io.github.jibrilfr.fahimtu.audio.Downloads
 import io.github.jibrilfr.fahimtu.data.AppUpdater
 import io.github.jibrilfr.fahimtu.data.ProgressStore
 import io.github.jibrilfr.fahimtu.data.SettingsRepository
 import io.github.jibrilfr.fahimtu.data.WordDatabase
+import java.io.IOException
 import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,11 +51,18 @@ class FahimtuApp : Application() {
                 val db = WordDatabase(this)
                 player = AudioPlayer(this, db)
                 mutableDatabase.value = db
-            } catch (e: Throwable) {
-                Log.e("Fahimtu", "Préparation des mots impossible", e)
-                mutableDatabaseError.value = true
+            } catch (e: IOException) {
+                // Copy of the word database failed (full storage, for example): the app offers to try again.
+                databaseFailed(e)
+            } catch (e: SQLiteException) {
+                databaseFailed(e)
             }
         }
+    }
+
+    private fun databaseFailed(e: Exception) {
+        AppLog.error("Word database could not be prepared", e)
+        mutableDatabaseError.value = true
     }
 }
 

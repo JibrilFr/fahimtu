@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -15,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
@@ -103,13 +105,17 @@ object Reminder {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             context.startActivity(notifications)
-        } catch (_: Exception) {
+        } catch (e: ActivityNotFoundException) {
+            // Some phones lack this screen: fall back on the app's page in the phone settings.
+            AppLog.warn("App notification settings missing, opening the app details", e)
             try {
                 context.startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
-            } catch (_: Exception) {
+            } catch (e2: ActivityNotFoundException) {
+                // Nothing else to open: the switch stays as it is and the user can go through the phone settings.
+                AppLog.warn("App details settings missing too", e2)
             }
         }
     }
@@ -146,8 +152,9 @@ object Reminder {
             .build()
         try {
             NotificationManagerCompat.from(context).notify(1, notification)
-        } catch (_: SecurityException) {
-            // Permission removed in the meantime: do nothing.
+        } catch (e: SecurityException) {
+            // Permission removed in the meantime: no reminder today, the Settings switch shows notifications are off.
+            AppLog.debug("Reminder not shown", e)
         }
     }
 

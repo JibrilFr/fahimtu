@@ -217,7 +217,11 @@ fun VerseCard(
                 }
                 if (playingHere) {
                     IconButton(onClick = { ctx.player.stop() }) {
-                        Icon(Icons.Rounded.Stop, stringResource(R.string.cd_common_stop_recitation), tint = MaterialTheme.colorScheme.primary)
+                        Icon(
+                            Icons.Rounded.Stop,
+                            stringResource(R.string.cd_common_stop_recitation),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
                 Spacer(Modifier.weight(1f))
