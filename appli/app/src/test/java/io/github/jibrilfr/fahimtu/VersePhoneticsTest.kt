@@ -1,59 +1,59 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.ui.coran.PhonetiqueVerset
+import io.github.jibrilfr.fahimtu.ui.quran.VersePhonetics
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** La prononciation des mots tels qu'ils sont écrits dans les versets (vérifiée sur tout le Coran contre le pipeline). */
-class PhonetiqueVersetTest {
-    private fun verifie(arabe: String, fr: String, acad: String, pause: Boolean = false, lettresIsolees: Boolean = false) {
-        assertEquals(arabe, fr, PhonetiqueVerset.transcrire(arabe, academique = false, pause = pause, lettresIsolees = lettresIsolees))
-        assertEquals(arabe, acad, PhonetiqueVerset.transcrire(arabe, academique = true, pause = pause, lettresIsolees = lettresIsolees))
+/** The pronunciation of the words as they are written in the verses (checked on the whole Quran against the pipeline). */
+class VersePhoneticsTest {
+    private fun check(arabic: String, french: String, academic: String, pause: Boolean = false, isolatedLetters: Boolean = false) {
+        assertEquals(arabic, french, VersePhonetics.transcribe(arabic, academic = false, pause = pause, isolatedLetters = isolatedLetters))
+        assertEquals(arabic, academic, VersePhonetics.transcribe(arabic, academic = true, pause = pause, isolatedLetters = isolatedLetters))
     }
 
     @Test
-    fun alFatiha() {
-        verifie("بِسْمِ", "bismi", "bismi")
-        verifie("ٱللَّهِ", "Allâhi", "Allāhi")
-        verifie("ٱلرَّحْمَٰنِ", "ar-rahmâni", "ar-raḥmāni")
-        verifie("ٱلرَّحِيمِ", "ar-rahîm", "ar-raḥīm", pause = true)
-        verifie("ٱلْحَمْدُ", "al-hamdou", "al-ḥamdu")
-        verifie("لِلَّهِ", "lillâhi", "lillāhi")
-        verifie("ٱلْعَٰلَمِينَ", "al-‘âlamîn", "al-ʿālamīn", pause = true)
-        verifie("نَعْبُدُ", "na‘boudou", "naʿbudu")
-        verifie("ٱلْمَغْضُوبِ", "al-maghdoûbi", "al-maġḍūbi")
-        verifie("ٱلضَّآلِّينَ", "ad-dâllîn", "aḍ-ḍāllīn", pause = true)
+    fun `al-Fatiha`() {
+        check("بِسْمِ", "bismi", "bismi")
+        check("ٱللَّهِ", "Allâhi", "Allāhi")
+        check("ٱلرَّحْمَٰنِ", "ar-rahmâni", "ar-raḥmāni")
+        check("ٱلرَّحِيمِ", "ar-rahîm", "ar-raḥīm", pause = true)
+        check("ٱلْحَمْدُ", "al-hamdou", "al-ḥamdu")
+        check("لِلَّهِ", "lillâhi", "lillāhi")
+        check("ٱلْعَٰلَمِينَ", "al-‘âlamîn", "al-ʿālamīn", pause = true)
+        check("نَعْبُدُ", "na‘boudou", "naʿbudu")
+        check("ٱلْمَغْضُوبِ", "al-maghdoûbi", "al-maġḍūbi")
+        check("ٱلضَّآلِّينَ", "ad-dâllîn", "aḍ-ḍāllīn", pause = true)
     }
 
     @Test
-    fun reglesDuVerset() {
-        // tâ marbûta lue « t » dans le verset, waw qui porte le petit alif
-        verifie("ٱلصَّلَوٰةَ", "as-salâta", "aṣ-ṣalāta")
-        // alif de liaison après un préfixe : article lunaire et solaire
-        verifie("وَٱلْقَمَرِ", "wal-qamari", "wal-qamari")
-        verifie("وَٱلشَّمْسِ", "wach-chamsi", "waš-šamsi")
-        verifie("وَٱلَّذِينَ", "walladhîna", "wallaḏīna")
-        // lettre muette (petit zéro)
-        verifie("أُو۟لَٰٓئِكَ", "oulâ'ika", "ulāʾika")
-        // shadda d'assimilation en tête de mot : pas doublée
-        verifie("مِّن", "min", "min")
-        // hamza portée par un tatweel
-        verifie("سَـَٔاتِيكُم", "sa'âtîkoum", "saʾātīkum")
-        verifie("يَـُٔودُهُۥ", "ya'oûdouhoû", "yaʾūduhū")
+    fun `rules specific to the verse text`() {
+        // tâ marbûta read « t » in the verse, waw carrying the small alif
+        check("ٱلصَّلَوٰةَ", "as-salâta", "aṣ-ṣalāta")
+        // connecting alif after a prefix: moon and sun article
+        check("وَٱلْقَمَرِ", "wal-qamari", "wal-qamari")
+        check("وَٱلشَّمْسِ", "wach-chamsi", "waš-šamsi")
+        check("وَٱلَّذِينَ", "walladhîna", "wallaḏīna")
+        // silent letter (small zero)
+        check("أُو۟لَٰٓئِكَ", "oulâ'ika", "ulāʾika")
+        // assimilation shadda at the start of the word: not doubled
+        check("مِّن", "min", "min")
+        // hamza carried by a tatweel
+        check("سَـَٔاتِيكُم", "sa'âtîkoum", "saʾātīkum")
+        check("يَـُٔودُهُۥ", "ya'oûdouhoû", "yaʾūduhū")
     }
 
     @Test
-    fun pauseEnFinDeVerset() {
-        verifie("أَحَدٌۢ", "ahad", "aḥad", pause = true)
-        verifie("أَحَدٌ", "ahadoun", "aḥadun")
-        verifie("هُدًى", "houdan", "hudan")
-        verifie("كُفُوًا", "koufouwan", "kufuwan")
+    fun `pause at the end of the verse`() {
+        check("أَحَدٌۢ", "ahad", "aḥad", pause = true)
+        check("أَحَدٌ", "ahadoun", "aḥadun")
+        check("هُدًى", "houdan", "hudan")
+        check("كُفُوًا", "koufouwan", "kufuwan")
     }
 
     @Test
-    fun lettresIsolees() {
-        verifie("الٓمٓ", "alif lâm mîm", "alif lām mīm", lettresIsolees = true)
-        verifie("كٓهيعٓصٓ", "kâf hâ yâ ‘ayn sâd", "kāf hā yā ʿayn ṣād", lettresIsolees = true)
-        verifie("حمٓ", "hâ mîm", "ḥā mīm", lettresIsolees = true)
+    fun `isolated letters`() {
+        check("الٓمٓ", "alif lâm mîm", "alif lām mīm", isolatedLetters = true)
+        check("كٓهيعٓصٓ", "kâf hâ yâ ‘ayn sâd", "kāf hā yā ʿayn ṣād", isolatedLetters = true)
+        check("حمٓ", "hâ mîm", "ḥā mīm", isolatedLetters = true)
     }
 }

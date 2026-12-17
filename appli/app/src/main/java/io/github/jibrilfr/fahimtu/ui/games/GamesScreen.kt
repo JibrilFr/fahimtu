@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.jeux
+package io.github.jibrilfr.fahimtu.ui.games
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
@@ -52,6 +53,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -71,92 +73,95 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect
 import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.components.ChoiceList
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.countLabel
-import io.github.jibrilfr.fahimtu.ui.reglages.ouvrirReglage
+import io.github.jibrilfr.fahimtu.ui.settings.SettingItem
+import io.github.jibrilfr.fahimtu.ui.settings.openSetting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-fun TypeJeu.icone(): ImageVector = when (this) {
-    TypeJeu.CARTES -> Icons.Rounded.Style
-    TypeJeu.QUIZ -> Icons.Rounded.Quiz
-    TypeJeu.PAIRES -> Icons.Rounded.SwapHoriz
-    TypeJeu.SPRINT -> Icons.Rounded.Bolt
-    TypeJeu.CONTEXTE -> Icons.Rounded.AutoStories
-    TypeJeu.RACINES -> Icons.Rounded.AccountTree
-    TypeJeu.ECOUTE -> Icons.Rounded.Headphones
-    TypeJeu.PLURIELS -> Icons.Rounded.Layers
-    TypeJeu.FORMES -> Icons.Rounded.Extension
+fun GameType.icon(): ImageVector = when (this) {
+    GameType.CARDS -> Icons.Rounded.Style
+    GameType.QUIZ -> Icons.Rounded.Quiz
+    GameType.PAIRS -> Icons.Rounded.SwapHoriz
+    GameType.SPRINT -> Icons.Rounded.Bolt
+    GameType.CONTEXT -> Icons.Rounded.AutoStories
+    GameType.ROOTS -> Icons.Rounded.AccountTree
+    GameType.LISTENING -> Icons.Rounded.Headphones
+    GameType.PLURALS -> Icons.Rounded.Layers
+    GameType.VERB_FORMS -> Icons.Rounded.Extension
 }
 
-/** Pourquoi un jeu ne se lance pas, et ce que fait sa tuile au toucher. */
-private sealed interface Blocage {
-    val raison: String
+/** Why a game does not start, and what its tile does when touched. */
+private sealed interface Blocker {
+    val reason: String
 
-    /** Il manque quelque chose à télécharger ou à activer : la tuile y mène. */
-    data class AFaire(override val raison: String, val action: () -> Unit) : Blocage
+    /** Something must be downloaded or turned on: the tile leads there. */
+    data class ActionNeeded(override val reason: String, val action: () -> Unit) : Blocker
 
-    /** Il manque des mots : la tuile le redit et propose « Tous les mots ». */
-    data class Mots(override val raison: String) : Blocage
+    /** Words are missing: the tile says so again and offers « Tous les mots ». */
+    data class MissingWords(override val reason: String) : Blocker
 }
 
 /**
- * Onglet Jeux (cahier des charges, §8 et §16) : le titre « Choisis un jeu », la puce « Avec : Mes mots ▾ » qui ouvre
- * le panneau des choix (mots, filtre, nombre de questions), puis une tuile par jeu.
+ * Games tab (specification, §8 and §16): the title « Choisis un jeu », the chip « Avec : Mes mots ▾ » which opens
+ * the sheet of choices (words, filter, number of questions), then one tile per game.
  */
 @Composable
-fun EcranJeux() {
+fun GamesScreen(modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
-    val cartes by ctx.progress.cards.collectAsStateWithLifecycle()
-    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
-    // Suit les téléchargements : la tuile Écoute se débloque dès que le pack son est installé.
-    val revisionSons by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
+    val cards by ctx.progress.cards.collectAsStateWithLifecycle()
+    val settings by ctx.settings.settings.collectAsStateWithLifecycle()
+    // Follows the downloads: the Listening tile unlocks as soon as the sound pack is installed.
+    val soundsVersion by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
     var source by rememberSaveable { mutableStateOf("mes") }
-    var nombre by rememberSaveable { mutableStateOf(10) }
-    var panneau by rememberSaveable { mutableStateOf(false) }
-    val mots = remember(source, cartes) { SourceMots.mots(source, ctx.database, cartes) }
+    var count by rememberSaveable { mutableIntStateOf(10) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    val words = remember(source, cards) { WordSource.words(source, ctx.database, cards) }
     val themes = remember(ctx.database) { ctx.database.words.mapNotNull { it.theme }.distinct().sorted() }
-    val audio = remember(revisionSons) { ctx.isWordAudioAvailable() }
-    // Les jeux qui manquent de mots jouables (racine, pluriel, son…), calculés hors du fil principal.
-    val manques by produceState<Map<TypeJeu, String>>(emptyMap(), mots, audio) {
+    val audio = remember(soundsVersion) { ctx.isWordAudioAvailable() }
+    // The games lacking playable words (root, plural, sound…), computed off the main thread.
+    val missing by produceState<Map<GameType, String>>(emptyMap(), words, audio) {
         value = withContext(Dispatchers.IO) {
-            TypeJeu.entries.mapNotNull { jeu ->
-                Jeux.manque(jeu, mots, ctx.database) { id -> audio && ctx.player.wordFile(id).exists() }?.let { jeu to it }
+            GameType.entries.mapNotNull { game ->
+                Games.missingReason(game, words, ctx.database) { id -> audio && ctx.player.wordFile(id).exists() }?.let { game to it }
             }.toMap()
         }
     }
-    val tousSansFiltre = SourceMots.base(source) == "tous" && SourceMots.filtre(source) == null
+    val allWithoutFilter = WordSource.wordSet(source) == "tous" && WordSource.filter(source) == null
 
-    fun blocage(jeu: TypeJeu): Blocage? = when {
-        jeu == TypeJeu.ECOUTE && !audio -> Blocage.AFaire("Télécharge le pack son « Mots » : touche ici") { ctx.openSoundDownloads("mots") }
+    fun blocker(game: GameType): Blocker? = when {
+        game == GameType.LISTENING && !audio ->
+            Blocker.ActionNeeded("Télécharge le pack son « Mots » : touche ici") { ctx.openSoundDownloads("mots") }
 
-        jeu == TypeJeu.PLURIELS && !reglages.pluralsModule ->
-            Blocage.AFaire("Active le module Pluriels dans les Réglages : touche ici") {
-                ctx.ouvrirReglage(io.github.jibrilfr.fahimtu.ui.reglages.Reglage.PLURIELS)
+        game == GameType.PLURALS && !settings.pluralsModule ->
+            Blocker.ActionNeeded("Active le module Pluriels dans les Réglages : touche ici") {
+                ctx.openSetting(SettingItem.PLURALS)
             }
 
-        jeu == TypeJeu.FORMES && !reglages.formsModule ->
-            Blocage.AFaire("Active le module Formes des verbes dans les Réglages : touche ici") {
-                ctx.ouvrirReglage(io.github.jibrilfr.fahimtu.ui.reglages.Reglage.FORMES)
+        game == GameType.VERB_FORMS && !settings.formsModule ->
+            Blocker.ActionNeeded("Active le module Formes des verbes dans les Réglages : touche ici") {
+                ctx.openSetting(SettingItem.VERB_FORMS)
             }
 
-        mots.size < MOTS_MINIMUM -> Blocage.Mots("Il te faut au moins $MOTS_MINIMUM mots")
+        words.size < MIN_WORDS -> Blocker.MissingWords("Il te faut au moins $MIN_WORDS mots")
 
-        else -> manques[jeu]?.let { Blocage.Mots(it) }
+        else -> missing[game]?.let { Blocker.MissingWords(it) }
     }
 
-    // Les jeux disponibles d'abord, puis ceux qui ne le sont pas.
-    val jeux = TypeJeu.entries.map { it to blocage(it) }.sortedBy { it.second != null }
-    val etatListe = androidx.compose.foundation.lazy.rememberLazyListState()
-    io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect { etatListe.animateScrollToItem(0) }
+    // The available games first, then those that are not.
+    val games = GameType.entries.map { it to blocker(it) }.sortedBy { it.second != null }
+    val listState = rememberLazyListState()
+    ScrollToTopEffect { listState.animateScrollToItem(0) }
 
     LazyColumn(
-        state = etatListe,
-        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -166,71 +171,71 @@ fun EcranJeux() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { ScreenTitle("Choisis un jeu", Modifier.padding(start = 4.dp)) }
-        item { PuceSource(source, nombre, mots.size) { panneau = true } }
-        if (mots.size < MOTS_MINIMUM) item { PasAssezDeMots(source, mots.size) { source = it } }
-        // Deux tuiles par rangée, de même hauteur.
-        items(jeux.chunked(2)) { rangee ->
+        item { SourceChip(source, count, words.size) { sheetOpen = true } }
+        if (words.size < MIN_WORDS) item { NotEnoughWordsCard(source, words.size) { source = it } }
+        // Two tiles per row, of the same height.
+        items(games.chunked(2)) { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                rangee.forEach { (jeu, b) ->
-                    val taille = if (jeu == TypeJeu.PAIRES) nombre else 0
-                    val record = if (jeu == TypeJeu.SPRINT || jeu == TypeJeu.PAIRES) Jeux.record(context, jeu, taille) else null
-                    Tuile(jeu, nombre, b, record, Modifier.weight(1f)) {
+                row.forEach { (game, b) ->
+                    val size = if (game == GameType.PAIRS) count else 0
+                    val record = if (game == GameType.SPRINT || game == GameType.PAIRS) Games.record(context, game, size) else null
+                    GameTile(game, count, b, record, modifier = Modifier.weight(1f), onClick = {
                         when (b) {
-                            null -> ctx.nav.open(Screen.Game(jeu, source, nombre))
+                            null -> ctx.nav.open(Screen.Game(game, source, count))
 
-                            is Blocage.AFaire -> b.action()
+                            is Blocker.ActionNeeded -> b.action()
 
-                            is Blocage.Mots ->
-                                if (tousSansFiltre) {
-                                    ctx.showMessage(b.raison)
+                            is Blocker.MissingWords ->
+                                if (allWithoutFilter) {
+                                    ctx.showMessage(b.reason)
                                 } else {
-                                    ctx.showMessage("${b.raison} parmi ces mots", "Tous les mots") { source = "tous" }
+                                    ctx.showMessage("${b.reason} parmi ces mots", "Tous les mots") { source = "tous" }
                                 }
                         }
-                    }
+                    })
                 }
-                if (rangee.size == 1) Spacer(Modifier.weight(1f))
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
 
-    if (panneau) {
-        PanneauSource(
+    if (sheetOpen) {
+        SourceSheet(
             source,
-            nombre,
+            count,
             themes,
-            choisirSource = { source = it },
-            choisirNombre = { nombre = it },
-            fermer = { panneau = false }
+            onSourceChange = { source = it },
+            onCountChange = { count = it },
+            onDismiss = { sheetOpen = false }
         )
     }
 }
 
-/** Durée indicative d'une partie. */
-private fun TypeJeu.duree(nombre: Int): String {
-    val facteur = if (nombre >= 20) 2 else 1
+/** Approximate duration of a game. */
+private fun GameType.duration(count: Int): String {
+    val factor = if (count >= 20) 2 else 1
     return when (this) {
-        TypeJeu.SPRINT -> "1 min"
-        TypeJeu.PAIRES -> "~$facteur min"
-        TypeJeu.CARTES, TypeJeu.CONTEXTE -> "~${3 * facteur} min"
-        else -> "~${2 * facteur} min"
+        GameType.SPRINT -> "1 min"
+        GameType.PAIRS -> "~$factor min"
+        GameType.CARDS, GameType.CONTEXT -> "~${3 * factor} min"
+        else -> "~${2 * factor} min"
     }
 }
 
-/** La puce « Avec : Mes mots ▾ » : ce qu'on a choisi, en clair, sur des lignes qui peuvent passer à la ligne. */
+/** The chip « Avec : Mes mots ▾ »: what was chosen, in plain words, on lines that can wrap. */
 @Composable
-private fun PuceSource(source: String, nombreQuestions: Int, nombreMots: Int, ouvrir: () -> Unit) {
+private fun SourceChip(source: String, questionCount: Int, wordCount: Int, onOpen: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
         Modifier.clip(RoundedCornerShape(20.dp)).background(c.secondaryContainer)
-            .clickable(onClickLabel = "Changer les mots du jeu", onClick = ouvrir)
+            .clickable(onClickLabel = "Changer les mots du jeu", onClick = onOpen)
             .padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f, fill = false)) {
-            Text("Avec : " + SourceMots.libelle(source), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
+            Text("Avec : " + WordSource.label(source), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
             Text(
-                "${countLabel(nombreMots, "mot")} · ${countLabel(nombreQuestions, "question")}",
+                "${countLabel(wordCount, "mot")} · ${countLabel(questionCount, "question")}",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.onSecondaryContainer
             )
@@ -240,21 +245,21 @@ private fun PuceSource(source: String, nombreQuestions: Int, nombreMots: Int, ou
     }
 }
 
-/** Le panneau de la puce : avec quels mots (expliqués), le nombre de questions, puis un filtre en option. */
+/** The chip's sheet: which words (explained), the number of questions, then an optional filter. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun PanneauSource(
+private fun SourceSheet(
     source: String,
-    nombre: Int,
+    count: Int,
     themes: List<String>,
-    choisirSource: (String) -> Unit,
-    choisirNombre: (Int) -> Unit,
-    fermer: () -> Unit
+    onSourceChange: (String) -> Unit,
+    onCountChange: (Int) -> Unit,
+    onDismiss: () -> Unit
 ) {
-    val filtre = SourceMots.filtre(source)
+    val filter = WordSource.filter(source)
 
-    fun avecFiltre(f: String?) = SourceMots.base(source) + (f?.let { "|$it" } ?: "")
-    ModalBottomSheet(onDismissRequest = fermer) {
+    fun withFilter(f: String?) = WordSource.wordSet(source) + (f?.let { "|$it" } ?: "")
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
             item {
                 Text(
@@ -262,17 +267,17 @@ private fun PanneauSource(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 4.dp, bottom = 16.dp)
                 )
-                val bases = SourceMots.BASES
-                val choisi = bases.indexOfFirst { it.first == SourceMots.base(source) }.coerceAtLeast(0)
-                ChoiceList(bases.map { it.second to it.third }, choisi, onSelect = { i ->
-                    choisirSource(bases[i].first + (filtre?.let { "|$it" } ?: ""))
+                val sets = WordSource.SETS
+                val selected = sets.indexOfFirst { it.first == WordSource.wordSet(source) }.coerceAtLeast(0)
+                ChoiceList(sets.map { it.second to it.third }, selected, onSelect = { i ->
+                    onSourceChange(sets[i].first + (filter?.let { "|$it" } ?: ""))
                 })
             }
             item {
-                TitrePanneau("Nombre de questions")
+                SheetTitle("Nombre de questions")
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(10, 20).forEachIndexed { i, n ->
-                        SegmentedButton(nombre == n, { choisirNombre(n) }, SegmentedButtonDefaults.itemShape(i, 2), Modifier.weight(1f)) {
+                        SegmentedButton(count == n, { onCountChange(n) }, SegmentedButtonDefaults.itemShape(i, 2), Modifier.weight(1f)) {
                             Text("$n questions")
                         }
                     }
@@ -285,29 +290,29 @@ private fun PanneauSource(
                 )
             }
             item {
-                TitrePanneau("Filtrer (si tu veux)")
+                SheetTitle("Filtrer (si tu veux)")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = filtre == null, onClick = { choisirSource(avecFiltre(null)) }, label = { Text("Aucun filtre") })
+                    FilterChip(selected = filter == null, onClick = { onSourceChange(withFilter(null)) }, label = { Text("Aucun filtre") })
                 }
             }
 
-            fun section(titre: String, explication: String?, cles: List<String>) {
+            fun section(title: String, explanation: String?, keys: List<String>) {
                 item {
-                    TitrePanneau(titre, petit = true)
-                    if (explication != null) {
+                    SheetTitle(title, small = true)
+                    if (explanation != null) {
                         Text(
-                            explication,
+                            explanation,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
                         )
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        cles.forEach { k ->
+                        keys.forEach { k ->
                             FilterChip(
-                                selected = k == filtre,
-                                onClick = { choisirSource(avecFiltre(k)) },
-                                label = { Text(SourceMots.libelleCourt(k)) }
+                                selected = k == filter,
+                                onClick = { onSourceChange(withFilter(k)) },
+                                label = { Text(WordSource.shortFilterLabel(k)) }
                             )
                         }
                     }
@@ -321,7 +326,7 @@ private fun PanneauSource(
             section("Par nature", null, Category.entries.map { "c:${it.storedName}" })
             section("Par thème", null, themes.map { "t:$it" })
             item {
-                Button(onClick = fermer, modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp)) {
+                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp)) {
                     Text("C’est bon")
                 }
             }
@@ -330,81 +335,86 @@ private fun PanneauSource(
 }
 
 @Composable
-private fun TitrePanneau(texte: String, petit: Boolean = false) {
+private fun SheetTitle(text: String, small: Boolean = false) {
     Text(
-        texte,
-        style = if (petit) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+        text,
+        style = if (small) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = if (petit) 12.dp else 20.dp, bottom = 6.dp, start = 4.dp)
+        modifier = Modifier.padding(top = if (small) 12.dp else 20.dp, bottom = 6.dp, start = 4.dp)
     )
 }
 
-/** Pas assez de mots : on dit pourquoi, et on propose quoi faire (boutons l'un sous l'autre, en pleine largeur). */
+/** Not enough words: we say why, and suggest what to do (buttons one below the other, full width). */
 @Composable
-private fun PasAssezDeMots(source: String, n: Int, changer: (String) -> Unit) {
+private fun NotEnoughWordsCard(source: String, n: Int, onSourceChange: (String) -> Unit) {
     val ctx = LocalAppContext.current
-    val base = SourceMots.base(source)
-    val filtre = SourceMots.filtre(source)
+    val set = WordSource.wordSet(source)
+    val filter = WordSource.filter(source)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             when {
-                base == "mes" && filtre == null -> "Tu n’as pas encore vu assez de mots pour jouer (il en faut $MOTS_MINIMUM)."
-                base == "garde" && filtre == null -> "Tu as gardé ${countLabel(n, "mot")} : il en faut au moins $MOTS_MINIMUM pour jouer."
-                else -> "Seulement ${countLabel(n, "mot")} avec ce choix : il en faut au moins $MOTS_MINIMUM."
+                set == "mes" && filter == null -> "Tu n’as pas encore vu assez de mots pour jouer (il en faut $MIN_WORDS)."
+                set == "garde" && filter == null -> "Tu as gardé ${countLabel(n, "mot")} : il en faut au moins $MIN_WORDS pour jouer."
+                else -> "Seulement ${countLabel(n, "mot")} avec ce choix : il en faut au moins $MIN_WORDS."
             },
             color = MaterialTheme.colorScheme.onSecondaryContainer
         )
-        if (base == "mes" && filtre == null) {
+        if (set == "mes" && filter == null) {
             Button(onClick = { ctx.nav.open(Screen.Session(SessionType.ALL)) }, Modifier.fillMaxWidth()) { Text("Faire une séance") }
         }
-        if (base != "tous") {
-            OutlinedButton(onClick = { changer("tous" + (filtre?.let { "|$it" } ?: "")) }, Modifier.fillMaxWidth()) {
+        if (set != "tous") {
+            OutlinedButton(onClick = { onSourceChange("tous" + (filter?.let { "|$it" } ?: "")) }, Modifier.fillMaxWidth()) {
                 Text("Jouer avec tous les mots")
             }
-        } else if (filtre != null) {
-            OutlinedButton(onClick = { changer("tous") }, Modifier.fillMaxWidth()) { Text("Jouer avec tous les mots, sans filtre") }
+        } else if (filter != null) {
+            OutlinedButton(onClick = { onSourceChange("tous") }, Modifier.fillMaxWidth()) { Text("Jouer avec tous les mots, sans filtre") }
         }
     }
 }
 
 /**
- * La tuile d'un jeu. Disponible : pleine, en couleur. Indisponible : nettement grisée (sans fond, contour, cadenas),
- * avec sa raison bien lisible (couleur « onSurfaceVariant », pas de transparence : contraste ≥ 4,5:1).
+ * The tile of a game. Available: filled, in color. Unavailable: clearly greyed out (no background, outline, padlock),
+ * with its reason easy to read (« onSurfaceVariant » color, no transparency: contrast ≥ 4.5:1).
  */
 @Composable
-private fun Tuile(jeu: TypeJeu, nombre: Int, blocage: Blocage?, record: Int?, modifier: Modifier = Modifier, toucher: () -> Unit) {
+private fun GameTile(game: GameType, count: Int, blocker: Blocker?, record: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    val dispo = blocage == null
-    val forme = RoundedCornerShape(28.dp)
+    val available = blocker == null
+    val shape = RoundedCornerShape(28.dp)
     Column(
-        modifier.fillMaxHeight().heightIn(min = 150.dp).clip(forme)
-            .then(if (dispo) Modifier.background(c.surfaceContainerHigh) else Modifier.border(1.dp, c.outline, forme))
-            .clickable(role = Role.Button, onClickLabel = if (dispo) "Jouer" else null, onClick = toucher)
-            .semantics { if (!dispo) stateDescription = "Indisponible" }
+        modifier.fillMaxHeight().heightIn(min = 150.dp).clip(shape)
+            .then(if (available) Modifier.background(c.surfaceContainerHigh) else Modifier.border(1.dp, c.outline, shape))
+            .clickable(role = Role.Button, onClickLabel = if (available) "Jouer" else null, onClick = onClick)
+            .semantics { if (!available) stateDescription = "Indisponible" }
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(
-                    if (dispo) c.primaryContainer else c.surfaceContainerHighest
+                    if (available) c.primaryContainer else c.surfaceContainerHighest
                 ),
                 contentAlignment = Alignment.Center
-            ) { Icon(jeu.icone(), null, tint = if (dispo) c.onPrimaryContainer else c.onSurfaceVariant) }
-            if (!dispo) {
+            ) { Icon(game.icon(), null, tint = if (available) c.onPrimaryContainer else c.onSurfaceVariant) }
+            if (!available) {
                 Spacer(Modifier.weight(1f))
                 Icon(Icons.Rounded.Lock, null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text(jeu.titre, style = MaterialTheme.typography.titleMedium, color = if (dispo) c.onSurface else c.onSurfaceVariant)
-        if (blocage == null) {
-            Text(jeu.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-            Text(jeu.duree(nombre), style = MaterialTheme.typography.labelSmall, color = c.primary, modifier = Modifier.padding(top = 4.dp))
+        Text(game.title, style = MaterialTheme.typography.titleMedium, color = if (available) c.onSurface else c.onSurfaceVariant)
+        if (blocker == null) {
+            Text(game.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            Text(
+                game.duration(count),
+                style = MaterialTheme.typography.labelSmall,
+                color = c.primary,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         } else {
-            Text(blocage.raison, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            Text(blocker.reason, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
         if (record != null) {
             Spacer(Modifier.height(6.dp))
@@ -412,7 +422,7 @@ private fun Tuile(jeu: TypeJeu, nombre: Int, blocage: Blocage?, record: Int?, mo
                 Icon(Icons.Rounded.EmojiEvents, null, Modifier.size(16.dp), tint = c.primary)
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "Record : " + Jeux.formaterRecord(jeu, record),
+                    "Record : " + Games.formatRecord(game, record),
                     style = MaterialTheme.typography.labelMedium,
                     color = c.primary,
                     textAlign = TextAlign.Start

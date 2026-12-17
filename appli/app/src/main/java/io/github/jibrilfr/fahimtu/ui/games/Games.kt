@@ -1,9 +1,10 @@
-package io.github.jibrilfr.fahimtu.ui.jeux
+package io.github.jibrilfr.fahimtu.ui.games
 
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
@@ -15,203 +16,214 @@ import kotlin.math.ln
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-/** Les jeux de l'onglet Jeux (cahier des charges, §8). */
-enum class TypeJeu(val titre: String, val description: String) {
-    CARTES("Cartes", "Recto, verso, dans les deux sens"),
-    QUIZ("Quiz", "4 choix : arabe, français, phonétique"),
-    PAIRES("Paires", "Relie 5 mots à leur sens"),
-    SPRINT("Sprint", "60 secondes de vrai ou faux"),
-    CONTEXTE("Mot en contexte", "Un vrai verset : que veut dire ce mot ?"),
-    RACINES("Racines", "Retrouve la famille d’un mot"),
-    ECOUTE("Écoute", "Entends un mot, trouve son sens"),
-    PLURIELS("Pluriels", "Reconnais le singulier d’un pluriel"),
-    FORMES("Formes", "Reconnais le verbe sous sa forme")
+/**
+ * The games of the Games tab (specification, §8).
+ * [storedName]: saved in the navigation state and used as the key of the records (old French value, never change it).
+ */
+enum class GameType(val title: String, val description: String, val storedName: String) {
+    CARDS("Cartes", "Recto, verso, dans les deux sens", "CARTES"),
+    QUIZ("Quiz", "4 choix : arabe, français, phonétique", "QUIZ"),
+    PAIRS("Paires", "Relie 5 mots à leur sens", "PAIRES"),
+    SPRINT("Sprint", "60 secondes de vrai ou faux", "SPRINT"),
+    CONTEXT("Mot en contexte", "Un vrai verset : que veut dire ce mot ?", "CONTEXTE"),
+    ROOTS("Racines", "Retrouve la famille d’un mot", "RACINES"),
+    LISTENING("Écoute", "Entends un mot, trouve son sens", "ECOUTE"),
+    PLURALS("Pluriels", "Reconnais le singulier d’un pluriel", "PLURIELS"),
+    VERB_FORMS("Formes", "Reconnais le verbe sous sa forme", "FORMES");
+
+    companion object {
+        fun fromStoredName(name: String): GameType = entries.first { it.storedName == name }
+    }
 }
 
-/** Nombre minimum de mots pour lancer une partie (il faut au moins 5 mots pour Paires). */
-const val MOTS_MINIMUM = 5
+/** Minimum number of words to start a game (Pairs needs at least 5 words). */
+const val MIN_WORDS = 5
 
 /**
- * Avec quels mots jouer : d'abord un ensemble (mes mots, mots gardés, tous les mots), puis un filtre en option
- * (palier, nature, thème). Codé en texte « base|filtre » pour survivre aux rotations d'écran :
+ * Which words to play with: first a set (my words, kept words, all words), then an optional filter
+ * (tier, category, theme). Encoded as text « set|filter » to survive screen rotations:
  * « mes », « garde|p80 », « tous|t:Animaux », « mes|c:NOM ».
  */
-object SourceMots {
-    /** Les trois ensembles, avec leur explication. */
-    val BASES = listOf(
+object WordSource {
+    /** The three sets, with their explanation. */
+    val SETS = listOf(
         Triple("mes", "Mes mots", "Les mots déjà vus : appris en séance, ou que tu as marqués « je le connais déjà »"),
         Triple("garde", "Mots gardés", "Les mots que tu as gardés avec le marque-page, même pas encore appris"),
         Triple("tous", "Tous les mots", "Y compris ceux que tu n’as pas encore appris (les plus fréquents d’abord)")
     )
 
-    fun base(cle: String) = cle.substringBefore('|').let { if (it == "liste") "garde" else it }
+    fun wordSet(key: String) = key.substringBefore('|').let { if (it == "liste") "garde" else it }
 
-    fun filtre(cle: String): String? = cle.substringAfter('|', "").ifEmpty { null }
+    fun filter(key: String): String? = key.substringAfter('|', "").ifEmpty { null }
 
-    /** Le filtre en clair : pas de jargon (« Palier 80 % » devient « Les mots qui font 80 % du Coran »). */
-    fun libelleFiltre(f: String): String = when {
+    /** The filter in plain words: no jargon (« Palier 80 % » becomes « Les mots qui font 80 % du Coran »). */
+    fun filterLabel(f: String): String = when {
         f.startsWith("p") -> "Les mots qui font ${f.drop(1)} % du Coran"
         f.startsWith("t:") -> f.drop(2)
         f.startsWith("c:") -> Category.fromStoredName(f.drop(2)).plural
         else -> f
     }
 
-    /** Version courte, pour les puces du panneau. */
-    fun libelleCourt(f: String): String = if (f.startsWith("p")) "${f.drop(1)} % du Coran" else libelleFiltre(f)
+    /** Short version, for the chips of the sheet. */
+    fun shortFilterLabel(f: String): String = if (f.startsWith("p")) "${f.drop(1)} % du Coran" else filterLabel(f)
 
-    fun libelle(cle: String): String =
-        (BASES.firstOrNull { it.first == base(cle) }?.second ?: "Mes mots") + (filtre(cle)?.let { " · " + libelleFiltre(it) } ?: "")
+    fun label(key: String): String =
+        (SETS.firstOrNull { it.first == wordSet(key) }?.second ?: "Mes mots") + (filter(key)?.let { " · " + filterLabel(it) } ?: "")
 
-    fun mots(cle: String, base: WordDatabase, cartes: Map<Int, ReviewCard>): List<Word> {
-        fun c(id: Int) = cartes[id] ?: ReviewCard(id)
-        val ensemble = when (base(cle)) {
-            "garde" -> base.words.filter { c(it.id).kept }
-            "tous" -> base.words
-            else -> base.words.filter { c(it.id).seen }
+    fun words(key: String, database: WordDatabase, cards: Map<Int, ReviewCard>): List<Word> {
+        fun card(id: Int) = cards[id] ?: ReviewCard(id)
+        val set = when (wordSet(key)) {
+            "garde" -> database.words.filter { card(it.id).kept }
+            "tous" -> database.words
+            else -> database.words.filter { card(it.id).seen }
         }
-        val f = filtre(cle)
-        return ensemble.filter { m ->
-            m.meaning.isNotBlank() && when {
+        val f = filter(key)
+        return set.filter { w ->
+            w.meaning.isNotBlank() && when {
                 f == null -> true
-                f.startsWith("p") -> (m.tier ?: 999) <= (f.drop(1).toIntOrNull() ?: 95)
-                f.startsWith("t:") -> m.theme == f.drop(2)
-                f.startsWith("c:") -> m.category.storedName == f.drop(2)
+                f.startsWith("p") -> (w.tier ?: 999) <= (f.drop(1).toIntOrNull() ?: 95)
+                f.startsWith("t:") -> w.theme == f.drop(2)
+                f.startsWith("c:") -> w.category.storedName == f.drop(2)
                 else -> true
             }
         }
     }
 
     /**
-     * L'ordre de jeu des mots. Avec « Tous les mots », un tirage pondéré par la fréquence (racine carrée du nombre
-     * d'occurrences) : les mots courants sortent bien plus souvent que les mots qui n'apparaissent qu'une fois.
-     * Sinon, un simple mélange.
+     * The order in which the words are played. With « Tous les mots », a draw weighted by frequency (square root of
+     * the number of occurrences): common words come up much more often than words that appear only once.
+     * Otherwise, a simple shuffle.
      */
-    fun tirage(cle: String, mots: List<Word>, hasard: Random): List<Word> {
-        if (base(cle) != "tous") return mots.shuffled(hasard)
-        // Tirage pondéré sans remise (Efraimidis et Spirakis) : clé = ln(u) / poids, on garde les plus grandes.
-        return mots.map { m ->
-            val u = hasard.nextDouble().coerceAtLeast(1e-12)
-            m to ln(u) / sqrt(m.occurrences.coerceAtLeast(1).toDouble())
+    fun draw(key: String, words: List<Word>, random: Random): List<Word> {
+        if (wordSet(key) != "tous") return words.shuffled(random)
+        // Weighted draw without replacement (Efraimidis and Spirakis): key = ln(u) / weight, keep the largest.
+        return words.map { w ->
+            val u = random.nextDouble().coerceAtLeast(1e-12)
+            w to ln(u) / sqrt(w.occurrences.coerceAtLeast(1).toDouble())
         }.sortedByDescending { it.second }.map { it.first }
     }
 }
 
-/** Un mot joué : réussi ou raté. */
-data class Resultat(val motId: Int, val reussi: Boolean)
+/** A word played: answered correctly or missed. */
+data class WordResult(val wordId: Int, val correct: Boolean)
 
 /**
- * Ce qu'un jeu renvoie à la fin : les mots joués, le score affiché (et une précision dessous) et, pour Sprint et
- * Paires, la valeur du record. [tailleRecord] : pour Paires, le nombre de paires (un record par taille de partie).
+ * What a game returns at the end: the words played, the displayed score (and a detail below it) and, for Sprint and
+ * Pairs, the record value. [recordSize]: for Pairs, the number of pairs (one record per game size).
  */
-data class FinPartie(
-    val resultats: List<Resultat>,
+data class GameResult(
+    val results: List<WordResult>,
     val score: String,
-    val valeurRecord: Int? = null,
+    val recordValue: Int? = null,
     val detail: String? = null,
-    val tailleRecord: Int = 0
+    val recordSize: Int = 0
 )
 
-/** Un record battu : le premier de ce jeu, ou mieux que l'ancien. */
-enum class Record { PREMIER, NOUVEAU }
+/** A record beaten: the first one for this game, or better than the previous one. */
+enum class NewRecord { FIRST, BETTER }
 
-object Jeux {
-    /** Effet d'une réponse sur la révision : seuls les ratés comptent (cahier des charges, §8). */
-    fun appliquer(ctx: AppContext, resultats: List<Resultat>) {
-        val aujourdhui = ctx.today()
-        resultats.groupBy { it.motId }.forEach { (id, r) ->
-            val reussi = r.all { it.reussi }
-            val carte = ctx.progress.card(id)
+object Games {
+    /** Effect of an answer on the review: only the misses count (specification, §8). */
+    fun applyResults(ctx: AppContext, results: List<WordResult>) {
+        val today = ctx.today()
+        results.groupBy { it.wordId }.forEach { (id, r) ->
+            val correct = r.all { it.correct }
+            val card = ctx.progress.card(id)
             when {
-                // Un mot gardé joué avant d'avoir été appris : le jeu compte comme sa première rencontre.
-                !carte.seen && carte.kept -> ctx.progress.save(carte.introduced(reussi, aujourdhui))
+                // A kept word played before being learned: the game counts as its first encounter.
+                !card.seen && card.kept -> ctx.progress.save(card.introduced(correct, today))
 
-                // Un mot jamais vu joué depuis un palier : rien ne change, il reste dans la file des nouveaux mots.
-                !carte.seen -> Unit
+                // A never-seen word played from a tier: nothing changes, it stays in the queue of new words.
+                !card.seen -> Unit
 
-                // Un mot raté revient plus tôt : demain au plus tard.
-                !reussi && !carte.alreadyKnown -> {
-                    val demain = aujourdhui + 1
-                    if ((carte.due ?: Long.MAX_VALUE) > demain) ctx.progress.save(carte.copy(due = demain))
+                // A missed word comes back sooner: tomorrow at the latest.
+                !correct && !card.alreadyKnown -> {
+                    val tomorrow = today + 1
+                    if ((card.due ?: Long.MAX_VALUE) > tomorrow) ctx.progress.save(card.copy(due = tomorrow))
                 }
             }
-            r.forEach { ctx.progress.recordAnswer(id, if (it.reussi) 3 else 1, "jeu", aujourdhui) }
+            r.forEach { ctx.progress.recordAnswer(id, if (it.correct) 3 else 1, "jeu", today) }
         }
     }
 
-    /** Un mot raté dans un jeu revient-il plus tôt en révision ? Oui s'il est déjà en révision, ou gardé. */
-    fun revientPlusTot(carte: ReviewCard?): Boolean = carte != null && (carte.kept || (carte.seen && !carte.alreadyKnown))
+    /** Does a word missed in a game come back sooner in the review? Yes if it is already in review, or kept. */
+    fun comesBackSooner(card: ReviewCard?): Boolean = card != null && (card.kept || (card.seen && !card.alreadyKnown))
 
-    /** Trois mauvais sens plausibles : même nature, fréquence proche, sens différent. */
-    fun leurres(base: WordDatabase, mot: Word, hasard: Random, n: Int = 3, exclure: Set<Int> = emptySet()): List<Word> {
-        val sens = mot.meaning.lowercase()
-        val proches = base.words.filter {
-            it.id != mot.id && it.id !in exclure && it.meaning.isNotBlank() && it.meaning.lowercase() != sens && abs(it.id - mot.id) <= 400
+    /** Three plausible wrong meanings: same category, close frequency, different meaning. */
+    fun distractors(database: WordDatabase, word: Word, random: Random, n: Int = 3, exclude: Set<Int> = emptySet()): List<Word> {
+        val meaning = word.meaning.lowercase()
+        val close = database.words.filter {
+            it.id != word.id && it.id !in exclude && it.meaning.isNotBlank() && it.meaning.lowercase() != meaning &&
+                abs(it.id - word.id) <= 400
         }
-        val memeNature = proches.filter { it.category == mot.category }
-        return (if (memeNature.size >= n) memeNature else proches).shuffled(hasard).distinctBy { it.meaning.lowercase() }.take(n)
+        val sameCategory = close.filter { it.category == word.category }
+        return (if (sameCategory.size >= n) sameCategory else close).shuffled(random).distinctBy { it.meaning.lowercase() }.take(n)
     }
 
     /**
-     * Pourquoi ce jeu ne peut pas se lancer avec ces mots (null : il peut). On s'arrête dès qu'on a trouvé assez de
-     * mots jouables, pour rester rapide même avec « Tous les mots ».
+     * Why this game cannot start with these words (null: it can). We stop as soon as enough playable words are
+     * found, to stay fast even with « Tous les mots ».
      */
-    fun manque(jeu: TypeJeu, mots: List<Word>, base: WordDatabase, aUnSon: (Int) -> Boolean): String? {
-        if (mots.size < MOTS_MINIMUM) return "Il te faut au moins $MOTS_MINIMUM mots"
+    fun missingReason(game: GameType, words: List<Word>, database: WordDatabase, hasSound: (Int) -> Boolean): String? {
+        if (words.size < MIN_WORDS) return "Il te faut au moins $MIN_WORDS mots"
 
-        fun assez(jouable: (Word) -> Boolean) = mots.asSequence().filter(jouable).take(MOTS_MINIMUM).count() >= MOTS_MINIMUM
-        return when (jeu) {
-            TypeJeu.PAIRES -> if (mots.asSequence().map { it.meaning.trim().lowercase() }.distinct().take(MOTS_MINIMUM).count() >=
-                MOTS_MINIMUM
+        fun enough(playable: (Word) -> Boolean) = words.asSequence().filter(playable).take(MIN_WORDS).count() >= MIN_WORDS
+        return when (game) {
+            GameType.PAIRS -> if (words.asSequence().map { it.meaning.trim().lowercase() }.distinct().take(MIN_WORDS).count() >=
+                MIN_WORDS
             ) {
                 null
             } else {
-                "Il te faut $MOTS_MINIMUM mots de sens différents"
+                "Il te faut $MIN_WORDS mots de sens différents"
             }
 
-            TypeJeu.CONTEXTE -> if (assez { it.occurrences > 0 }) null else "Il te faut $MOTS_MINIMUM mots présents dans un verset"
+            GameType.CONTEXT -> if (enough { it.occurrences > 0 }) null else "Il te faut $MIN_WORDS mots présents dans un verset"
 
-            TypeJeu.RACINES -> if (assez { it.rootId != null }) null else "Il te faut $MOTS_MINIMUM mots avec une racine"
+            GameType.ROOTS -> if (enough { it.rootId != null }) null else "Il te faut $MIN_WORDS mots avec une racine"
 
-            TypeJeu.ECOUTE -> if (assez { aUnSon(it.id) }) null else "Il te faut $MOTS_MINIMUM mots qui ont un son"
+            GameType.LISTENING -> if (enough { hasSound(it.id) }) null else "Il te faut $MIN_WORDS mots qui ont un son"
 
-            TypeJeu.PLURIELS -> if (assez { aUnPluriel(base, it) }) null else "Il te faut $MOTS_MINIMUM noms qui ont un pluriel"
+            GameType.PLURALS -> if (enough { hasPlural(database, it) }) null else "Il te faut $MIN_WORDS noms qui ont un pluriel"
 
-            TypeJeu.FORMES -> if (assez { aDesFormes(base, it) }) null else "Il te faut $MOTS_MINIMUM verbes avec leurs formes"
+            GameType.VERB_FORMS -> if (enough { hasVerbForms(database, it) }) null else "Il te faut $MIN_WORDS verbes avec leurs formes"
 
             else -> null
         }
     }
 
-    /** Paires : jamais deux cases avec le même sens (ni le même mot arabe) dans une partie. */
-    fun motsPaires(mots: List<Word>): List<Word> = mots.distinctBy { it.meaning.trim().lowercase() }.distinctBy { it.arabic }
+    /** Pairs: never two tiles with the same meaning (nor the same Arabic word) in a game. */
+    fun distinctPairWords(words: List<Word>): List<Word> = words.distinctBy { it.meaning.trim().lowercase() }.distinctBy { it.arabic }
 
-    // ------------------------------------------------------------------ records (Sprint et Paires)
+    // ------------------------------------------------------------------ records (Sprint and Pairs)
 
-    /** Change à chaque record enregistré : les tuiles de l'onglet Jeux se mettent à jour. */
-    var versionRecords by mutableIntStateOf(0)
+    /** Changes with each saved record: the tiles of the Games tab update. */
+    var recordsVersion by mutableIntStateOf(0)
         private set
 
     private fun prefs(context: Context) = context.getSharedPreferences("records", Context.MODE_PRIVATE)
 
-    /** Paires : un record par nombre de paires (10 paires prennent plus de temps que 5) ; Sprint : un seul. */
-    private fun cle(jeu: TypeJeu, taille: Int) = if (jeu == TypeJeu.PAIRES) "PAIRES_$taille" else jeu.name
+    /**
+     * Pairs: one record per number of pairs (10 pairs take longer than 5); Sprint: a single one.
+     * Stored keys: old French names, never change them.
+     */
+    private fun recordKey(game: GameType, size: Int) = if (game == GameType.PAIRS) "PAIRES_$size" else game.storedName
 
-    fun record(context: Context, jeu: TypeJeu, taille: Int = 0): Int? {
-        versionRecords // lu pour que l'affichage suive les nouveaux records
-        return prefs(context).getInt(cle(jeu, taille), -1).takeIf { it >= 0 }
+    fun record(context: Context, game: GameType, size: Int = 0): Int? {
+        recordsVersion // read so that the display follows new records
+        return prefs(context).getInt(recordKey(game, size), -1).takeIf { it >= 0 }
     }
 
-    /** Enregistre la valeur si c'est un record. Sprint : plus c'est haut, mieux c'est ; Paires : un temps, plus c'est bas, mieux c'est. */
-    fun proposerRecord(context: Context, jeu: TypeJeu, valeur: Int, taille: Int = 0): Record? {
-        if (jeu == TypeJeu.SPRINT && valeur <= 0) return null // 0 bonne réponse n'est pas un record
-        val ancien = record(context, jeu, taille)
-        val mieux = ancien == null || if (jeu == TypeJeu.PAIRES) valeur < ancien else valeur > ancien
-        if (!mieux) return null
-        prefs(context).edit().putInt(cle(jeu, taille), valeur).apply()
-        versionRecords++
-        return if (ancien == null) Record.PREMIER else Record.NOUVEAU
+    /** Saves the value if it is a record. Sprint: the higher, the better; Pairs: a time, the lower, the better. */
+    fun submitRecord(context: Context, game: GameType, value: Int, size: Int = 0): NewRecord? {
+        if (game == GameType.SPRINT && value <= 0) return null // 0 correct answers is not a record
+        val previous = record(context, game, size)
+        val better = previous == null || if (game == GameType.PAIRS) value < previous else value > previous
+        if (!better) return null
+        prefs(context).edit { putInt(recordKey(game, size), value) }
+        recordsVersion++
+        return if (previous == null) NewRecord.FIRST else NewRecord.BETTER
     }
 
-    fun formaterRecord(jeu: TypeJeu, valeur: Int): String =
-        if (jeu == TypeJeu.PAIRES) "%d,%d s".format(valeur / 10, valeur % 10) else countLabel(valeur, "point")
+    fun formatRecord(game: GameType, value: Int): String =
+        if (game == GameType.PAIRS) "%d,%d s".format(value / 10, value % 10) else countLabel(value, "point")
 }

@@ -1,158 +1,245 @@
 package io.github.jibrilfr.fahimtu.ui.alphabet
 
 /**
- * Isole un bout d'arabe glissé dans une phrase française : sans ces marques, « ا, ي ou و » s'affiche dans le
- * désordre (l'algorithme bidirectionnel range la virgule et les espaces avec l'arabe). La marque du début
- * garde aussi la phrase en sens français quand elle commence par de l'arabe.
+ * Isolates a bit of Arabic slipped into a French sentence: without these marks, « ا, ي ou و » is displayed out of
+ * order (the bidirectional algorithm groups the comma and the spaces with the Arabic). The mark at the start also
+ * keeps the sentence in French direction when it begins with Arabic.
  */
-fun ar(arabe: String) = "‎$arabe‎"
+fun inlineArabic(arabic: String) = "\u200E$arabic\u200E"
 
 /**
- * Les 28 lettres, dans l'ordre alphabétique traditionnel (celui du pack son : 01 = alif … 28 = yâ').
- * La prononciation s'écrit de deux façons, comme partout dans l'appli (réglage Phonétique) : « française »
- * (dj, h, ch…, celle de `pipeline/phonetique.py`) ou « académique » (ǧ, ḥ, š…).
- * [lieeApres] : la lettre se lie à la suivante (sinon, comme ا د ذ ر ز و, elle n'a que 2 formes).
- * [precisionFr] : pour une lettre « forte » qui s'écrit comme une autre en écriture française (ح et ه : « h »,
- * ط et ت : « t »…), une courte précision (« h du fond de la gorge », « t appuyé ») ; [precisionCourteFr] pour la
- * grille. L'écriture académique n'en a pas besoin : elle les distingue déjà (ḥ, ṭ…).
+ * The 28 letters, in the traditional alphabetical order (the one of the sound pack: 01 = alif … 28 = yâ').
+ * The pronunciation is written in two ways, as everywhere in the app (Phonetics setting): « French »
+ * (dj, h, ch…, the one of `pipeline/phonetique.py`) or « academic » (ǧ, ḥ, š…).
+ * [joinsNext]: the letter joins the next one (otherwise, like ا د ذ ر ز و, it only has 2 forms).
+ * [frenchHint]: for a « strong » letter written like another one in French writing (ح and ه: « h »,
+ * ط and ت: « t »…), a short clarification (« h du fond de la gorge », « t appuyé »); [frenchShortHint] for the
+ * grid. The academic writing does not need it: it already tells them apart (ḥ, ṭ…).
  */
-data class Lettre(
-    val numero: Int,
-    val arabe: String,
-    val nomFr: String,
-    val nomAcad: String,
-    val sonFr: String,
-    val sonAcad: String,
-    /** Conseil de prononciation. {â}, {î}, {oû} : voyelles longues, écrites selon le réglage. */
-    private val astuceBrute: String,
-    val lieeApres: Boolean = true,
-    private val precisionFr: String? = null,
-    private val precisionCourteFr: String? = null,
+data class Letter(
+    val number: Int,
+    val arabic: String,
+    val frenchName: String,
+    val academicName: String,
+    val frenchSound: String,
+    val academicSound: String,
+    /** Pronunciation tip. {â}, {î}, {oû}: long vowels, written according to the setting. */
+    private val rawTip: String,
+    val joinsNext: Boolean = true,
+    private val frenchHint: String? = null,
+    private val frenchShortHint: String? = null
 ) {
-    val isolee get() = arabe
-    val debut get() = if (lieeApres) "${arabe}ـ" else arabe
-    val milieu get() = if (lieeApres) "ـ${arabe}ـ" else "ـ$arabe"
-    val fin get() = "ـ$arabe"
+    val isolatedForm get() = arabic
+    val initialForm get() = if (joinsNext) "${arabic}ـ" else arabic
+    val medialForm get() = if (joinsNext) "ـ${arabic}ـ" else "ـ$arabic"
+    val finalForm get() = "ـ$arabic"
 
-    fun nom(acad: Boolean) = if (acad) nomAcad else nomFr
-    fun son(acad: Boolean) = if (acad) sonAcad else sonFr
-    fun astuce(acad: Boolean) = styler(astuceBrute, acad)
+    fun name(academic: Boolean) = if (academic) academicName else frenchName
 
-    /** « h du fond de la gorge », seulement en écriture française. */
-    fun precision(acad: Boolean): String? = if (acad) null else precisionFr
+    fun sound(academic: Boolean) = if (academic) academicSound else frenchSound
 
-    /** « gorge », « appuyé » : la précision en un mot, sous le nom dans la grille. */
-    fun precisionCourte(acad: Boolean): String? = if (acad) null else precisionCourteFr
+    fun tip(academic: Boolean) = styleText(rawTip, academic)
 
-    /** Le nom suivi de sa précision : « hâ' (h du fond de la gorge) ». */
-    fun nomPrecis(acad: Boolean) = nom(acad) + (precision(acad)?.let { " ($it)" } ?: "")
+    /** « h du fond de la gorge », only in French writing. */
+    fun hint(academic: Boolean): String? = if (academic) null else frenchHint
 
-    /** La lecture d'une syllabe suivie de la précision : « ta (t appuyé) ». */
-    fun transcriptionPrecise(voyelle: Voyelle, acad: Boolean) = transcription(voyelle, acad) + (precision(acad)?.let { " ($it)" } ?: "")
+    /** « gorge », « appuyé »: the clarification in one word, under the name in the grid. */
+    fun shortHint(academic: Boolean): String? = if (academic) null else frenchShortHint
+
+    /** The name followed by its clarification: « hâ' (h du fond de la gorge) ». */
+    fun nameWithHint(academic: Boolean) = name(academic) + (hint(academic)?.let { " ($it)" } ?: "")
+
+    /** The reading of a syllable followed by the clarification: « ta (t appuyé) ». */
+    fun transcriptionWithHint(vowel: Vowel, academic: Boolean) = transcription(vowel, academic) + (hint(academic)?.let { " ($it)" } ?: "")
 
     /**
-     * La syllabe avec une voyelle : a, i ou ou. Un alif qui porte une voyelle prend la hamza : أَ, إِ, أُ
-     * (jamais une voyelle posée sur un alif nu).
+     * The syllable with a vowel: a, i or ou. An alif that carries a vowel takes the hamza: أَ, إِ, أُ
+     * (never a vowel placed on a bare alif).
      */
-    fun syllabe(voyelle: Voyelle) = if (numero == 1) {
-        when (voyelle) {
-            Voyelle.A -> "أَ"
-            Voyelle.I -> "إِ"
-            Voyelle.OU -> "أُ"
+    fun syllable(vowel: Vowel) = if (number == 1) {
+        when (vowel) {
+            Vowel.A -> "أَ"
+            Vowel.I -> "إِ"
+            Vowel.U -> "أُ"
         }
     } else {
-        arabe + voyelle.signe
+        arabic + vowel.mark
     }
 
-    fun transcription(voyelle: Voyelle, acad: Boolean) = (if (numero == 1) "" else son(acad)) + voyelle.son(acad)
+    fun transcription(vowel: Vowel, academic: Boolean) = (if (number == 1) "" else sound(academic)) + vowel.sound(academic)
 }
 
-enum class Voyelle(val code: String, val signe: String, private val sonFr: String, private val sonAcad: String, val nom: String) {
+/** The three short vowels. [code] is the one of the sound file names of the Alphabet pack (« 02_ou.mp3 »). */
+enum class Vowel(
+    val code: String,
+    val mark: String,
+    private val frenchSound: String,
+    private val academicSound: String,
+    val arabicName: String
+) {
     A("a", "َ", "a", "a", "fatha"),
     I("i", "ِ", "i", "i", "kasra"),
-    OU("ou", "ُ", "ou", "u", "damma");
+    U("ou", "ُ", "ou", "u", "damma");
 
-    fun son(acad: Boolean) = if (acad) sonAcad else sonFr
+    fun sound(academic: Boolean) = if (academic) academicSound else frenchSound
 }
 
-/** Remplace {â}, {î}, {oû} et {ou} par leur écriture selon le réglage Phonétique. */
-fun styler(texte: String, acad: Boolean): String = texte
-    .replace("{â}", if (acad) "ā" else "â")
-    .replace("{î}", if (acad) "ī" else "î")
-    .replace("{oû}", if (acad) "ū" else "oû")
-    .replace("{ou}", if (acad) "u" else "ou")
+/** Replaces {â}, {î}, {oû} and {ou} with their writing according to the Phonetics setting. */
+fun styleText(text: String, academic: Boolean): String = text
+    .replace("{â}", if (academic) "ā" else "â")
+    .replace("{î}", if (academic) "ī" else "î")
+    .replace("{oû}", if (academic) "ū" else "oû")
+    .replace("{ou}", if (academic) "u" else "ou")
 
-val LETTRES = listOf(
-    Lettre(1, "ا", "alif", "alif", "", "",
-        "Il allonge un « a » : ${ar("بَا")} = b{â}. Pour porter lui-même une voyelle, il prend un petit signe, la hamza " +
-            "${ar("ء")} : ${ar("أَ")} (a), ${ar("إِ")} (i), ${ar("أُ")} ({ou}).", lieeApres = false),
-    Lettre(2, "ب", "bâ'", "bāʾ", "b", "b", "Comme le b français. Un point dessous."),
-    Lettre(3, "ت", "tâ'", "tāʾ", "t", "t", "Comme le t français. Deux points dessus."),
-    Lettre(4, "ث", "thâ'", "ṯāʾ", "th", "ṯ", "Le « th » anglais de « think ». Trois points dessus."),
-    Lettre(5, "ج", "djîm", "ǧīm", "dj", "ǧ", "« dj », comme dans « djinn »."),
-    Lettre(6, "ح", "hâ'", "ḥāʾ", "h", "ḥ", "Un h soufflé du fond de la gorge, comme pour embuer une vitre.",
-        precisionFr = "h du fond de la gorge", precisionCourteFr = "gorge"),
-    Lettre(7, "خ", "khâ'", "ḫāʾ", "kh", "ḫ", "Un r raclé, comme la jota espagnole ou le « ch » allemand de « Bach »."),
-    Lettre(8, "د", "dâl", "dāl", "d", "d", "Comme le d français.", lieeApres = false),
-    Lettre(9, "ذ", "dhâl", "ḏāl", "dh", "ḏ", "Le « th » anglais de « this ».", lieeApres = false),
-    Lettre(10, "ر", "râ'", "rāʾ", "r", "r", "Un r roulé, du bout de la langue.", lieeApres = false),
-    Lettre(11, "ز", "zây", "zāy", "z", "z", "Comme le z français.", lieeApres = false),
-    Lettre(12, "س", "sîn", "sīn", "s", "s", "Comme le s de « sel »."),
-    Lettre(13, "ش", "chîn", "šīn", "ch", "š", "Comme le ch de « chat »."),
-    Lettre(14, "ص", "sâd", "ṣād", "s", "ṣ", "Un s « emphatique » : la langue s’aplatit, le son est plus grave.",
-        precisionFr = "s appuyé", precisionCourteFr = "appuyé"),
-    Lettre(15, "ض", "dâd", "ḍād", "d", "ḍ", "Un d emphatique, grave. La lettre propre à l’arabe.",
-        precisionFr = "d appuyé", precisionCourteFr = "appuyé"),
-    Lettre(16, "ط", "tâ'", "ṭāʾ", "t", "ṭ", "Un t emphatique, grave.",
-        precisionFr = "t appuyé", precisionCourteFr = "appuyé"),
-    Lettre(17, "ظ", "dhâ'", "ẓāʾ", "dh", "ẓ", "Le « th » de « this », en emphatique (grave).",
-        precisionFr = "dh appuyé", precisionCourteFr = "appuyé"),
-    Lettre(18, "ع", "‘ayn", "ʿayn", "‘", "ʿ", "Une contraction du fond de la gorge. Sans équivalent en français : écoute bien."),
-    Lettre(19, "غ", "ghayn", "ġayn", "gh", "ġ", "Le r grasseyé du français, comme dans « Paris »."),
-    Lettre(20, "ف", "fâ'", "fāʾ", "f", "f", "Comme le f français. Un point dessus."),
-    Lettre(21, "ق", "qâf", "qāf", "q", "q", "Un k pris tout au fond de la gorge. Deux points dessus."),
-    Lettre(22, "ك", "kâf", "kāf", "k", "k", "Comme le k français."),
-    Lettre(23, "ل", "lâm", "lām", "l", "l", "Comme le l français."),
-    Lettre(24, "م", "mîm", "mīm", "m", "m", "Comme le m français."),
-    Lettre(25, "ن", "noûn", "nūn", "n", "n", "Comme le n français. Un point dessus."),
-    Lettre(26, "ه", "hâ'", "hāʾ", "h", "h", "Un h expiré, léger, comme dans le « hop ! » anglais."),
-    Lettre(27, "و", "wâw", "wāw", "w", "w", "Comme « w », ou allonge un « {ou} » : ${ar("بُو")} = b{oû}.", lieeApres = false),
-    Lettre(28, "ي", "yâ'", "yāʾ", "y", "y", "Comme « y », ou allonge un « i » : ${ar("بِي")} = b{î}. Deux points dessous."),
+val LETTERS = listOf(
+    Letter(
+        1,
+        "ا",
+        "alif",
+        "alif",
+        "",
+        "",
+        "Il allonge un « a » : ${inlineArabic("بَا")} = b{â}. Pour porter lui-même une voyelle, il prend un petit signe, la hamza " +
+            "${inlineArabic("ء")} : ${inlineArabic("أَ")} (a), ${inlineArabic("إِ")} (i), ${inlineArabic("أُ")} ({ou}).",
+        joinsNext = false
+    ),
+    Letter(2, "ب", "bâ'", "bāʾ", "b", "b", "Comme le b français. Un point dessous."),
+    Letter(3, "ت", "tâ'", "tāʾ", "t", "t", "Comme le t français. Deux points dessus."),
+    Letter(4, "ث", "thâ'", "ṯāʾ", "th", "ṯ", "Le « th » anglais de « think ». Trois points dessus."),
+    Letter(5, "ج", "djîm", "ǧīm", "dj", "ǧ", "« dj », comme dans « djinn »."),
+    Letter(
+        6,
+        "ح",
+        "hâ'",
+        "ḥāʾ",
+        "h",
+        "ḥ",
+        "Un h soufflé du fond de la gorge, comme pour embuer une vitre.",
+        frenchHint = "h du fond de la gorge",
+        frenchShortHint = "gorge"
+    ),
+    Letter(7, "خ", "khâ'", "ḫāʾ", "kh", "ḫ", "Un r raclé, comme la jota espagnole ou le « ch » allemand de « Bach »."),
+    Letter(8, "د", "dâl", "dāl", "d", "d", "Comme le d français.", joinsNext = false),
+    Letter(9, "ذ", "dhâl", "ḏāl", "dh", "ḏ", "Le « th » anglais de « this ».", joinsNext = false),
+    Letter(10, "ر", "râ'", "rāʾ", "r", "r", "Un r roulé, du bout de la langue.", joinsNext = false),
+    Letter(11, "ز", "zây", "zāy", "z", "z", "Comme le z français.", joinsNext = false),
+    Letter(12, "س", "sîn", "sīn", "s", "s", "Comme le s de « sel »."),
+    Letter(13, "ش", "chîn", "šīn", "ch", "š", "Comme le ch de « chat »."),
+    Letter(
+        14,
+        "ص",
+        "sâd",
+        "ṣād",
+        "s",
+        "ṣ",
+        "Un s « emphatique » : la langue s’aplatit, le son est plus grave.",
+        frenchHint = "s appuyé",
+        frenchShortHint = "appuyé"
+    ),
+    Letter(
+        15,
+        "ض",
+        "dâd",
+        "ḍād",
+        "d",
+        "ḍ",
+        "Un d emphatique, grave. La lettre propre à l’arabe.",
+        frenchHint = "d appuyé",
+        frenchShortHint = "appuyé"
+    ),
+    Letter(
+        16,
+        "ط",
+        "tâ'",
+        "ṭāʾ",
+        "t",
+        "ṭ",
+        "Un t emphatique, grave.",
+        frenchHint = "t appuyé",
+        frenchShortHint = "appuyé"
+    ),
+    Letter(
+        17,
+        "ظ",
+        "dhâ'",
+        "ẓāʾ",
+        "dh",
+        "ẓ",
+        "Le « th » de « this », en emphatique (grave).",
+        frenchHint = "dh appuyé",
+        frenchShortHint = "appuyé"
+    ),
+    Letter(18, "ع", "‘ayn", "ʿayn", "‘", "ʿ", "Une contraction du fond de la gorge. Sans équivalent en français : écoute bien."),
+    Letter(19, "غ", "ghayn", "ġayn", "gh", "ġ", "Le r grasseyé du français, comme dans « Paris »."),
+    Letter(20, "ف", "fâ'", "fāʾ", "f", "f", "Comme le f français. Un point dessus."),
+    Letter(21, "ق", "qâf", "qāf", "q", "q", "Un k pris tout au fond de la gorge. Deux points dessus."),
+    Letter(22, "ك", "kâf", "kāf", "k", "k", "Comme le k français."),
+    Letter(23, "ل", "lâm", "lām", "l", "l", "Comme le l français."),
+    Letter(24, "م", "mîm", "mīm", "m", "m", "Comme le m français."),
+    Letter(25, "ن", "noûn", "nūn", "n", "n", "Comme le n français. Un point dessus."),
+    Letter(26, "ه", "hâ'", "hāʾ", "h", "h", "Un h expiré, léger, comme dans le « hop ! » anglais."),
+    Letter(
+        27,
+        "و",
+        "wâw",
+        "wāw",
+        "w",
+        "w",
+        "Comme « w », ou allonge un « {ou} » : ${inlineArabic("بُو")} = b{oû}.",
+        joinsNext = false
+    ),
+    Letter(28, "ي", "yâ'", "yāʾ", "y", "y", "Comme « y », ou allonge un « i » : ${inlineArabic("بِي")} = b{î}. Deux points dessous.")
 )
 
-/** Les familles de formes : on apprend une forme, puis les points qui changent tout (cahier des charges, §10). */
-data class Famille(val cle: String, val titre: String, val lettres: List<Int>, private val explicationBrute: (Boolean) -> String) {
-    /** Le numéro de la leçon (1 à 13). */
-    val rang: Int get() = FAMILLES.indexOf(this) + 1
+/** The families of shapes: you learn a shape, then the dots that change everything (specifications, §10). */
+data class LetterFamily(val key: String, val title: String, val letterNumbers: List<Int>, private val rawExplanation: (Boolean) -> String) {
+    /** The number of the lesson (1 to 13). */
+    val lessonNumber: Int get() = FAMILIES.indexOf(this) + 1
 
-    fun explication(acad: Boolean) = explicationBrute(acad)
+    fun explanation(academic: Boolean) = rawExplanation(academic)
 
-    /** Les noms des lettres : « bâ', tâ', thâ' » ; « hâ' (gorge) » pour une lettre forte en écriture française. */
-    fun noms(acad: Boolean) = lettres.joinToString(", ") { n ->
-        lettre(n).let { l -> l.nom(acad) + (l.precisionCourte(acad)?.let { " ($it)" } ?: "") }
+    /** The names of the letters: « bâ', tâ', thâ' »; « hâ' (gorge) » for a strong letter in French writing. */
+    fun names(academic: Boolean) = letterNumbers.joinToString(", ") { n ->
+        letter(n).let { l -> l.name(academic) + (l.shortHint(academic)?.let { " ($it)" } ?: "") }
     }
 }
 
-private fun n(numero: Int, acad: Boolean) = lettre(numero).nom(acad)
+private fun letterName(number: Int, academic: Boolean) = letter(number).name(academic)
 
-val FAMILLES = listOf(
-    Famille("f1", "ا", listOf(1)) { "Le alif : un trait vertical. Il ne se lie jamais à la lettre qui suit." },
-    Famille("f2", "ب ت ث", listOf(2, 3, 4)) { "La même forme de barque, seuls les points changent : 1 dessous, 2 dessus, 3 dessus." },
-    Famille("f3", "ج ح خ", listOf(5, 6, 7)) { a ->
-        "Une même forme : un point dessous (${n(5, a)}), aucun (${n(6, a)}), un point dessus (${n(7, a)})."
+val FAMILIES = listOf(
+    LetterFamily("f1", "ا", listOf(1)) { "Le alif : un trait vertical. Il ne se lie jamais à la lettre qui suit." },
+    LetterFamily("f2", "ب ت ث", listOf(2, 3, 4)) {
+        "La même forme de barque, seuls les points changent : 1 dessous, 2 dessus, 3 dessus."
     },
-    Famille("f4", "د ذ", listOf(8, 9)) { "Un petit crochet, avec ou sans point. Ne se lie pas à la lettre qui suit." },
-    Famille("f5", "ر ز", listOf(10, 11)) { "Une virgule qui descend sous la ligne, avec ou sans point. Ne se lie pas à la lettre qui suit." },
-    Famille("f6", "س ش", listOf(12, 13)) { a -> "Trois petites dents : sans point (${n(12, a)}) ou avec trois points (${n(13, a)})." },
-    Famille("f7", "ص ض", listOf(14, 15)) { a -> "Une boucle couchée suivie d’une petite dent ; un point en plus pour ${n(15, a)}." },
-    Famille("f8", "ط ظ", listOf(16, 17)) { a -> "Une boucle avec une hampe ; un point en plus pour ${n(17, a)}." },
-    Famille("f9", "ع غ", listOf(18, 19)) { a -> "Une forme de petit 3 ; un point dessus pour ${n(19, a)}." },
-    Famille("f10", "ف ق", listOf(20, 21)) { a -> "Une petite tête ronde : un point (${n(20, a)}) ou deux (${n(21, a)})." },
-    Famille("f11", "ك ل", listOf(22, 23)) { a -> "Deux lettres hautes : ${n(22, a)} a un petit signe dedans, ${n(23, a)} descend en crochet." },
-    Famille("f12", "م ن", listOf(24, 25)) { a -> "${n(24, a).replaceFirstChar { it.uppercase() }} : une petite boucle. ${n(25, a).replaceFirstChar { it.uppercase() }} : une coupe avec un point." },
-    Famille("f13", "ه و ي", listOf(26, 27, 28)) { a ->
-        "Les trois dernières. ${n(27, a).replaceFirstChar { it.uppercase() }} et ${n(28, a)} servent aussi à allonger « ${if (a) "u" else "ou"} » et « i »."
+    LetterFamily("f3", "ج ح خ", listOf(5, 6, 7)) { a ->
+        "Une même forme : un point dessous (${letterName(5, a)}), aucun (${letterName(6, a)}), un point dessus (${letterName(7, a)})."
     },
+    LetterFamily("f4", "د ذ", listOf(8, 9)) { "Un petit crochet, avec ou sans point. Ne se lie pas à la lettre qui suit." },
+    LetterFamily("f5", "ر ز", listOf(10, 11)) {
+        "Une virgule qui descend sous la ligne, avec ou sans point. Ne se lie pas à la lettre qui suit."
+    },
+    LetterFamily("f6", "س ش", listOf(12, 13)) { a ->
+        "Trois petites dents : sans point (${letterName(12, a)}) ou avec trois points (${letterName(13, a)})."
+    },
+    LetterFamily("f7", "ص ض", listOf(14, 15)) { a ->
+        "Une boucle couchée suivie d’une petite dent ; un point en plus pour ${letterName(15, a)}."
+    },
+    LetterFamily("f8", "ط ظ", listOf(16, 17)) { a -> "Une boucle avec une hampe ; un point en plus pour ${letterName(17, a)}." },
+    LetterFamily("f9", "ع غ", listOf(18, 19)) { a -> "Une forme de petit 3 ; un point dessus pour ${letterName(19, a)}." },
+    LetterFamily("f10", "ف ق", listOf(20, 21)) { a ->
+        "Une petite tête ronde : un point (${letterName(20, a)}) ou deux (${letterName(21, a)})."
+    },
+    LetterFamily("f11", "ك ل", listOf(22, 23)) { a ->
+        "Deux lettres hautes : ${letterName(22, a)} a un petit signe dedans, ${letterName(23, a)} descend en crochet."
+    },
+    LetterFamily("f12", "م ن", listOf(24, 25)) { a ->
+        "${letterName(24, a).replaceFirstChar { it.uppercase() }} : une petite boucle. " +
+            "${letterName(25, a).replaceFirstChar { it.uppercase() }} : une coupe avec un point."
+    },
+    LetterFamily("f13", "ه و ي", listOf(26, 27, 28)) { a ->
+        "Les trois dernières. ${letterName(27, a).replaceFirstChar { it.uppercase() }} et ${letterName(28, a)} " +
+            "servent aussi à allonger « ${if (a) "u" else "ou"} » et « i »."
+    }
 )
 
-fun lettre(numero: Int) = LETTRES[numero - 1]
+fun letter(number: Int) = LETTERS[number - 1]

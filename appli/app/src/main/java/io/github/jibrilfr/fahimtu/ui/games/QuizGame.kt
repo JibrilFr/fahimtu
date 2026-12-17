@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.jeux
+package io.github.jibrilfr.fahimtu.ui.games
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -50,148 +50,157 @@ import io.github.jibrilfr.fahimtu.ui.words.rememberVerse
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
-/** Ce que montre une question. */
-sealed interface Enonce {
-    data class Arabe(val texte: String) : Enonce
+/** What a question shows. */
+sealed interface QuestionPrompt {
+    data class Arabic(val text: String) : QuestionPrompt
 
-    data class Francais(val texte: String) : Enonce
+    data class French(val text: String) : QuestionPrompt
 
-    data class Phonetique(val mot: Word) : Enonce
+    data class Phonetic(val word: Word) : QuestionPrompt
 
-    data class Verset(val reference: Reference) : Enonce
+    data class Verse(val reference: Reference) : QuestionPrompt
 
-    data class Son(val motId: Int) : Enonce
+    data class Sound(val wordId: Int) : QuestionPrompt
 }
 
 /**
- * Une question à 4 choix. [apres] : une précision affichée avec la correction.
- * [choixMots] : pour des choix en arabe, le mot de chaque choix (sa phonétique et son son).
+ * A 4-choice question. [note]: a detail shown with the correction.
+ * [choiceWordIds]: for choices in Arabic, the word of each choice (its phonetics and its sound).
  */
-data class Qcm(
-    val motId: Int,
-    val consigne: String,
-    val enonce: Enonce,
-    val choix: List<String>,
-    val choixArabes: Boolean,
-    val bon: Int,
-    val apres: String? = null,
-    val choixMots: List<Int>? = null
+data class GameQuestion(
+    val wordId: Int,
+    val instruction: String,
+    val prompt: QuestionPrompt,
+    val choices: List<String>,
+    val arabicChoices: Boolean,
+    val correctIndex: Int,
+    val note: String? = null,
+    val choiceWordIds: List<Int>? = null
 )
 
 /**
- * Moteur commun des jeux à 4 choix : Quiz, Mot en contexte, Racines, Écoute, Pluriels, Formes.
- * Rien ne bouge au-dessus des choix après la réponse : la correction vient dessous, et le bouton Suivant
- * a sa place réservée dès le départ (grisé tant qu'on n'a pas répondu).
+ * Common engine of the 4-choice games: Quiz, Mot en contexte, Racines, Écoute, Pluriels, Formes.
+ * Nothing moves above the choices after the answer: the correction comes below, and the Suivant button
+ * has its place reserved from the start (greyed out until the user answers).
  */
 @Composable
-fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
+fun MultipleChoiceGame(
+    game: GameType,
+    questions: List<GameQuestion>,
+    onAnswer: (WordResult) -> Unit,
+    onFinish: (GameResult) -> Unit,
+    onQuit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val ctx = LocalAppContext.current
-    val affichage = LocalDisplayOptions.current
-    val retour = LocalHapticFeedback.current
+    val display = LocalDisplayOptions.current
+    val haptics = LocalHapticFeedback.current
     var index by remember(questions) { mutableIntStateOf(0) }
-    var choisi by remember(questions) { mutableStateOf<Int?>(null) }
-    val resultats = remember(questions) { mutableStateListOf<Resultat>() }
-    val revision by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
+    var selected by remember(questions) { mutableStateOf<Int?>(null) }
+    val results = remember(questions) { mutableStateListOf<WordResult>() }
+    val diskVersion by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
 
     if (questions.isEmpty()) {
-        PartieVide(jeu.titre, quitter)
+        EmptyGame(game.title, onQuit, modifier)
         return
     }
     val q = questions[index]
-    val mot = ctx.database.word(q.motId)
-    // Chaque question repart du haut.
-    val defilement = remember(questions, index) { ScrollState(0) }
-    // Les choix en arabe : leur phonétique (selon le réglage) et, si le pack est là, leur son.
-    val motsChoix = remember(q) { q.choixMots?.map { ctx.database.word(it) } }
-    val sonsChoix = remember(q, revision) { q.choixMots?.map { ctx.soundState(it) == SoundState.AVAILABLE } }
-    val avancement = (index + if (choisi != null) 1 else 0) / questions.size.toFloat()
+    val word = ctx.database.word(q.wordId)
+    // Each question starts again from the top.
+    val scrollState = remember(questions, index) { ScrollState(0) }
+    // The choices in Arabic: their phonetics (depending on the setting) and, if the pack is there, their sound.
+    val choiceWords = remember(q) { q.choiceWordIds?.map { ctx.database.word(it) } }
+    val choiceSounds = remember(q, diskVersion) { q.choiceWordIds?.map { ctx.soundState(it) == SoundState.AVAILABLE } }
+    val progress = (index + if (selected != null) 1 else 0) / questions.size.toFloat()
 
-    CadreJeu(jeu.titre, avancement, quitter, droite = "${index + 1} / ${questions.size}") {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(defilement), horizontalAlignment = Alignment.CenterHorizontally) {
+    GameFrame(game.title, progress, onQuit, modifier, trailing = "${index + 1} / ${questions.size}") {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(12.dp))
-            when (val e = q.enonce) {
-                is Enonce.Arabe -> ArabicText(e.texte, size = 56f)
+            when (val prompt = q.prompt) {
+                is QuestionPrompt.Arabic -> ArabicText(prompt.text, size = 56f)
 
-                is Enonce.Francais -> Text(
-                    e.texte,
+                is QuestionPrompt.French -> Text(
+                    prompt.text,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
 
-                is Enonce.Phonetique -> Text(
-                    if (affichage.academicPhonetics) e.mot.academicPhonetic else e.mot.frenchPhonetic,
+                is QuestionPrompt.Phonetic -> Text(
+                    if (display.academicPhonetics) prompt.word.academicPhonetic else prompt.word.frenchPhonetic,
                     style = MaterialTheme.typography.displaySmall,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
 
-                // La traduction du verset ne vient qu'avec la correction, sous les choix (sinon tout descendrait).
-                is Enonce.Verset -> VerseCard(e.reference, arabicSize = 24f, withTranslation = false)
+                // The translation of the verse only comes with the correction, under the choices (otherwise
+                // everything would move down).
+                is QuestionPrompt.Verse -> VerseCard(prompt.reference, arabicSize = 24f, withTranslation = false)
 
-                is Enonce.Son -> {
-                    LaunchedEffect(index) { ctx.playWord(e.motId) }
-                    SoundCircle({ ctx.playWord(e.motId) }, "Réécouter", Modifier.padding(8.dp), size = LARGE_SOUND_BUTTON_SIZE)
+                is QuestionPrompt.Sound -> {
+                    LaunchedEffect(index) { ctx.playWord(prompt.wordId) }
+                    SoundCircle({ ctx.playWord(prompt.wordId) }, "Réécouter", Modifier.padding(8.dp), size = LARGE_SOUND_BUTTON_SIZE)
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(q.consigne, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(q.instruction, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
-            q.choix.forEachIndexed { i, texte ->
-                val etat = when {
-                    choisi == null -> EtatChoix.NEUTRE
-                    i == q.bon -> EtatChoix.BON
-                    i == choisi -> EtatChoix.FAUX
-                    else -> EtatChoix.ETEINT
+            q.choices.forEachIndexed { i, text ->
+                val state = when {
+                    selected == null -> ChoiceState.NEUTRAL
+                    i == q.correctIndex -> ChoiceState.CORRECT
+                    i == selected -> ChoiceState.WRONG
+                    else -> ChoiceState.DIMMED
                 }
-                val motChoix = motsChoix?.getOrNull(i)
-                val phonetique = motChoix?.takeIf { affichage.phonetics }
-                    ?.let { if (affichage.academicPhonetics) it.academicPhonetic else it.frenchPhonetic }
-                val son = sonsChoix?.getOrNull(i) == true && motChoix != null
-                BoutonChoix(
-                    texte,
-                    q.choixArabes,
-                    etat,
-                    sousTexte = phonetique,
-                    fin = if (son) {
-                        { SoundCircle({ ctx.playWord(motChoix.id) }, "Écouter ce choix") }
+                val choiceWord = choiceWords?.getOrNull(i)
+                val phonetic = choiceWord?.takeIf { display.phonetics }
+                    ?.let { if (display.academicPhonetics) it.academicPhonetic else it.frenchPhonetic }
+                val hasSound = choiceSounds?.getOrNull(i) == true && choiceWord != null
+                ChoiceButton(
+                    text,
+                    q.arabicChoices,
+                    state,
+                    subtitle = phonetic,
+                    trailingContent = if (hasSound) {
+                        { SoundCircle({ ctx.playWord(choiceWord.id) }, "Écouter ce choix") }
                     } else {
                         null
+                    },
+                    onClick = {
+                        selected = i
+                        haptics.performHapticFeedback(if (i == q.correctIndex) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+                        val r = WordResult(q.wordId, i == q.correctIndex)
+                        results.add(r)
+                        onAnswer(r)
                     }
-                ) {
-                    choisi = i
-                    retour.performHapticFeedback(if (i == q.bon) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
-                    val r = Resultat(q.motId, i == q.bon)
-                    resultats.add(r)
-                    noter(r)
-                }
+                )
             }
-            // La correction, sous les choix : le mot, sa prononciation (avec le son) et son sens. Elle défile
-            // jusque sous les yeux dès qu'elle apparaît (sinon elle reste sous le bord de l'écran).
-            if (choisi != null && mot != null) {
-                val voir = remember(q) { BringIntoViewRequester() }
-                Correction(q, mot, Modifier.bringIntoViewRequester(voir))
+            // The correction, under the choices: the word, its pronunciation (with the sound) and its meaning. It
+            // scrolls into view as soon as it appears (otherwise it stays below the edge of the screen).
+            if (selected != null && word != null) {
+                val bringIntoView = remember(q) { BringIntoViewRequester() }
+                Correction(q, word, Modifier.bringIntoViewRequester(bringIntoView))
                 LaunchedEffect(q) {
-                    // Une image le temps que la correction (et la traduction du verset) prenne sa place.
+                    // One frame for the correction (and the translation of the verse) to take its place.
                     withFrameNanos { }
                     delay(150)
-                    voir.bringIntoView()
+                    bringIntoView.bringIntoView()
                 }
             }
             Spacer(Modifier.height(8.dp))
         }
-        // En bas : le message (✓ ou ✗) et le bouton Suivant, à une place fixe.
-        val c = choisi
+        // At the bottom: the message (✓ or ✗) and the Suivant button, at a fixed place.
+        val s = selected
         Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp)) {
             Column(Modifier.fillMaxWidth().heightIn(min = 30.dp)) {
-                if (c != null) {
-                    val bon = c == q.bon
-                    MessageReponse(
-                        bon,
+                if (s != null) {
+                    val correct = s == q.correctIndex
+                    AnswerMessage(
+                        correct,
                         when {
-                            bon -> "Bien joué !"
-                            q.choixArabes -> "Raté : la bonne réponse est marquée en vert"
-                            else -> "Raté : c’était « ${q.choix[q.bon]} »"
+                            correct -> "Bien joué !"
+                            q.arabicChoices -> "Raté : la bonne réponse est marquée en vert"
+                            else -> "Raté : c’était « ${q.choices[q.correctIndex]} »"
                         }
                     )
                 }
@@ -200,63 +209,63 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                 onClick = {
                     if (index + 1 < questions.size) {
                         index++
-                        choisi = null
+                        selected = null
                     } else {
-                        terminer(
-                            FinPartie(
-                                resultats.toList(),
-                                "${resultats.count { it.reussi }} / ${questions.size}",
+                        onFinish(
+                            GameResult(
+                                results.toList(),
+                                "${results.count { it.correct }} / ${questions.size}",
                                 detail = "bonnes réponses"
                             )
                         )
                     }
                 },
-                enabled = c != null,
+                enabled = s != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 4.dp)
             ) { Text(if (index + 1 < questions.size) "Suivant" else "Voir le résultat", style = MaterialTheme.typography.titleMedium) }
         }
     }
 }
 
-/** La correction d'une question : le mot de base (dit comme tel s'il était montré sous une autre forme). */
+/** The correction of a question: the base word (said as such if it was shown in another form). */
 @Composable
-private fun Correction(q: Qcm, mot: Word, modifier: Modifier = Modifier) {
-    val e = q.enonce
-    // Dans un verset, un pluriel ou une forme de verbe, le mot montré n'est pas le mot de base : on le dit.
-    val autreForme = e is Enonce.Verset || (e is Enonce.Arabe && e.texte != mot.arabic)
+private fun Correction(q: GameQuestion, word: Word, modifier: Modifier = Modifier) {
+    val prompt = q.prompt
+    // In a verse, a plural or a verb form, the word shown is not the base word: we say so.
+    val otherForm = prompt is QuestionPrompt.Verse || (prompt is QuestionPrompt.Arabic && prompt.text != word.arabic)
     Column(
         modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (autreForme) {
+        if (otherForm) {
             Text(
-                if (e is Enonce.Verset) "Le mot surligné, sous sa forme de base :" else "Le mot de base :",
+                if (prompt is QuestionPrompt.Verse) "Le mot surligné, sous sa forme de base :" else "Le mot de base :",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
-        ArabicText(mot.arabic, size = 34f, lineHeightFactor = 1.6f)
-        if (e is Enonce.Phonetique) {
-            SoundButton(mot.id, Modifier.padding(top = 4.dp))
+        ArabicText(word.arabic, size = 34f, lineHeightFactor = 1.6f)
+        if (prompt is QuestionPrompt.Phonetic) {
+            SoundButton(word.id, Modifier.padding(top = 4.dp))
         } else {
-            Pronunciation(mot, Modifier.padding(top = 4.dp))
+            Pronunciation(word, Modifier.padding(top = 4.dp))
         }
         Text(
-            mot.meaning,
+            word.meaning,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 4.dp)
         )
-        if (e is Enonce.Verset) {
-            rememberVerse(e.reference)?.translation?.let { t ->
+        if (prompt is QuestionPrompt.Verse) {
+            rememberVerse(prompt.reference)?.translation?.let { t ->
                 Text(t, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
             }
         }
-        if (q.apres != null) {
+        if (q.note != null) {
             Text(
-                q.apres,
+                q.note,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -266,71 +275,78 @@ private fun Correction(q: Qcm, mot: Word, modifier: Modifier = Modifier) {
     }
 }
 
-// ====================================================================== fabrication des questions
+// ====================================================================== building the questions
 
-private fun qcmSens(base: WordDatabase, mot: Word, hasard: Random, consigne: String, enonce: Enonce): Qcm? {
-    val leurres = Jeux.leurres(base, mot, hasard)
-    if (leurres.size < 3) return null
-    val choix = (leurres + mot).shuffled(hasard)
-    return Qcm(mot.id, consigne, enonce, choix.map { it.meaning }, false, choix.indexOf(mot))
+private fun meaningQuestion(
+    database: WordDatabase,
+    word: Word,
+    random: Random,
+    instruction: String,
+    prompt: QuestionPrompt
+): GameQuestion? {
+    val distractors = Games.distractors(database, word, random)
+    if (distractors.size < 3) return null
+    val choices = (distractors + word).shuffled(random)
+    return GameQuestion(word.id, instruction, prompt, choices.map { it.meaning }, false, choices.indexOf(word))
 }
 
-/** Quiz : arabe → français, français → arabe ou phonétique → sens, en alternance. */
-fun questionsQuiz(base: WordDatabase, mots: List<Word>, hasard: Random): List<Qcm> = mots.mapIndexedNotNull { i, mot ->
+/** Quiz: Arabic → French, French → Arabic or phonetics → meaning, in turn. */
+fun quizQuestions(database: WordDatabase, words: List<Word>, random: Random): List<GameQuestion> = words.mapIndexedNotNull { i, word ->
     when (i % 3) {
-        0 -> qcmSens(base, mot, hasard, "Que veut dire ce mot ?", Enonce.Arabe(mot.arabic))
+        0 -> meaningQuestion(database, word, random, "Que veut dire ce mot ?", QuestionPrompt.Arabic(word.arabic))
 
         1 -> {
-            val leurres = Jeux.leurres(base, mot, hasard)
-            if (leurres.size < 3) {
+            val distractors = Games.distractors(database, word, random)
+            if (distractors.size < 3) {
                 null
             } else {
-                val choix = (leurres + mot).shuffled(hasard)
-                Qcm(
-                    mot.id,
+                val choices = (distractors + word).shuffled(random)
+                GameQuestion(
+                    word.id,
                     "Quel mot arabe veut dire cela ?",
-                    Enonce.Francais(mot.meaning),
-                    choix.map { it.arabic },
+                    QuestionPrompt.French(word.meaning),
+                    choices.map { it.arabic },
                     true,
-                    choix.indexOf(mot),
-                    choixMots = choix.map { it.id }
+                    choices.indexOf(word),
+                    choiceWordIds = choices.map { it.id }
                 )
             }
         }
 
-        else -> qcmSens(base, mot, hasard, "Que veut dire ce mot ?", Enonce.Phonetique(mot))
+        else -> meaningQuestion(database, word, random, "Que veut dire ce mot ?", QuestionPrompt.Phonetic(word))
     }
 }
 
-/** Mot en contexte : un vrai verset où le mot est surligné. */
-fun questionsContexte(base: WordDatabase, mots: List<Word>, hasard: Random): List<Qcm> = mots.mapNotNull { mot ->
-    val places = base.occurrences(mot.id)
+/** Mot en contexte: a real verse where the word is highlighted. */
+fun contextQuestions(database: WordDatabase, words: List<Word>, random: Random): List<GameQuestion> = words.mapNotNull { word ->
+    val places = database.occurrences(word.id)
     if (places.isEmpty()) return@mapNotNull null
-    val ref = places[hasard.nextInt(places.size)]
-    qcmSens(base, mot, hasard, "Que veut dire le mot surligné ?", Enonce.Verset(ref))
+    val ref = places[random.nextInt(places.size)]
+    meaningQuestion(database, word, random, "Que veut dire le mot surligné ?", QuestionPrompt.Verse(ref))
 }
 
-/** Racines : retrouver la racine (3 lettres) d'un mot parmi 4. */
-fun questionsRacines(base: WordDatabase, mots: List<Word>, nombre: Int, hasard: Random): List<Qcm> {
-    val avecRacine = mots.filter { it.rootId != null }
-    val toutesRacines = base.words.mapNotNull { it.rootId }.distinct()
-    return avecRacine.take(nombre).mapNotNull { mot ->
-        val bonne = base.root(mot.rootId!!) ?: return@mapNotNull null
-        val autres = toutesRacines.filter { it != bonne.id }.shuffled(hasard).take(3).mapNotNull { base.root(it) }
-        if (autres.size < 3) return@mapNotNull null
-        val choix = (autres + bonne).shuffled(hasard)
-        Qcm(
-            mot.id,
+/** Racines: find the root (3 letters) of a word among 4. */
+fun rootQuestions(database: WordDatabase, words: List<Word>, count: Int, random: Random): List<GameQuestion> {
+    val withRoot = words.filter { it.rootId != null }
+    val allRoots = database.words.mapNotNull { it.rootId }.distinct()
+    return withRoot.take(count).mapNotNull { word ->
+        val correct = database.root(word.rootId!!) ?: return@mapNotNull null
+        val others = allRoots.filter { it != correct.id }.shuffled(random).take(3).mapNotNull { database.root(it) }
+        if (others.size < 3) return@mapNotNull null
+        val choices = (others + correct).shuffled(random)
+        GameQuestion(
+            word.id,
             "De quelle racine vient ce mot ?",
-            Enonce.Arabe(mot.arabic),
-            choix.map { "${it.letters}   ·   ${it.meaning ?: ""}" },
+            QuestionPrompt.Arabic(word.arabic),
+            choices.map { "${it.letters}   ·   ${it.meaning ?: ""}" },
             false,
-            choix.indexOf(bonne),
-            apres = "Racine ${bonne.letters}" + (bonne.meaning?.let { " : $it" } ?: "") + "."
+            choices.indexOf(correct),
+            note = "Racine ${correct.letters}" + (correct.meaning?.let { " : $it" } ?: "") + "."
         )
     }
 }
 
-/** Écoute : on entend le mot récité, on retrouve son sens. */
-fun questionsEcoute(base: WordDatabase, mots: List<Word>, hasard: Random): List<Qcm> =
-    mots.mapNotNull { mot -> qcmSens(base, mot, hasard, "Que veut dire le mot que tu entends ?", Enonce.Son(mot.id)) }
+/** Écoute: the user hears the recited word and finds its meaning. */
+fun listeningQuestions(database: WordDatabase, words: List<Word>, random: Random): List<GameQuestion> = words.mapNotNull { word ->
+    meaningQuestion(database, word, random, "Que veut dire le mot que tu entends ?", QuestionPrompt.Sound(word.id))
+}
