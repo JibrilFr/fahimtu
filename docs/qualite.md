@@ -6,6 +6,7 @@ Ces outils vérifient le code automatiquement. Ils tournent sur GitHub à chaque
 | Outil | Pour quoi | Réglages |
 |---|---|---|
 | Tests unitaires (JUnit) | La logique de l'appli donne les bons résultats (ViewModels compris : voir `docs/architecture.md`) | `appli/app/src/test/` |
+| Tests d'interface (Compose) | Les parcours importants marchent dans la vraie appli, sur un émulateur | `appli/app/src/androidTest/` |
 | Android Lint | Erreurs propres à Android (ressources, compatibilité, Compose…) | `lint { … }` dans `appli/app/build.gradle.kts` |
 | ktlint (+ règles Compose) | Mise en forme du Kotlin, bonnes pratiques Compose | `.editorconfig` à la racine |
 | ruff | Erreurs et mise en forme du Python (`pipeline/`, `research/`) | `ruff.toml` à la racine |
@@ -54,6 +55,50 @@ python -m ruff check .                          # erreurs (ajouter --fix pour co
 python -m ruff format .                         # remet en forme
 python -m pytest                                # tests du pipeline
 ```
+
+## Tests d'interface
+
+Ils lancent la vraie appli sur un émulateur et la font utiliser comme le ferait quelqu'un, en touchant l'écran
+(`appli/app/src/androidTest/`, Compose UI Test). Quatre parcours :
+
+| Test | Parcours |
+|---|---|
+| `OnboardingTest` | Premier lancement : bienvenue, les questions une à une, les sons (« Plus tard »), puis l'Accueil |
+| `SessionTest` | Séance du jour : l'astuce des petits mots remise à plus tard, les nouveaux mots, le quiz, l'écran de fin, puis l'Accueil qui compte les mots vus |
+| `KeepWordTest` | Onglet Mots → « Tous » → un mot → « Garder » : pastille sur l'onglet, le mot dans « Mots gardés », la pastille s'en va |
+| `QuranTest` | Onglet Coran : rechercher « baqara », ouvrir la sourate, toucher un mot et voir son sens dans sa fiche |
+
+Comment ils restent fiables :
+
+- **Partir d'un état connu.** Chaque test tourne dans son propre processus (« orchestrateur » d'AndroidX,
+  `testOptions` dans `build.gradle.kts`) et `FahimtuTestRunner` efface la progression (`progression.db`) et les
+  réglages avant le démarrage de l'appli : chaque test commence comme un premier lancement. Seuls les sons déjà
+  téléchargés et la copie de la base de mots sont gardés (gros fichiers). Seule l'appli de test (« Fahimtu (dev) »,
+  paquet `.dev`) est touchée, jamais l'appli officielle.
+- **Les textes de l'appli**, pas des copies : les tests cherchent `R.string…` (et les descriptions TalkBack, les rôles
+  « bouton », « onglet »), sans `testTag` ajouté dans le code.
+- **Des attentes, jamais de pause fixe** (`waitFor`, `waitForGone` dans `UiTestTools.kt`). En cas d'échec, l'écran
+  est écrit dans le journal (`adb logcat -s UiTest`, ou le fichier logcat du rapport).
+- **Pas de réseau, pas de son** : aucun téléchargement n'est lancé, et les sons ne se jouent pas d'eux-mêmes.
+
+**Attention : ils effacent la progression de « Fahimtu (dev) » sur l'appareil.** Les lancer sur un émulateur, jamais
+sur son téléphone. Sur l'ordinateur (PowerShell, depuis `appli/`, un émulateur démarré) :
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices   # vérifier quel appareil est branché
+$env:ANDROID_SERIAL = "emulator-5554"                                # force l'émulateur (un téléphone peut être branché)
+.\gradlew.bat connectedDebugAndroidTest
+# Un seul test :
+.\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=io.github.jibrilfr.fahimtu.SessionTest"
+```
+
+Rapport : `appli/app/build/reports/androidTests/connected/debug/index.html`. Après les tests, l'APK de dev installée
+est celle des tests (même appli) : réinstaller l'APK normale si besoin (`adb install -r app\build\outputs\apk\debug\app-debug.apk`).
+
+Sur GitHub, ils ne tournent pas à chaque pull request (une vingtaine de minutes) : onglet **Actions → Vérification →
+Run workflow**, choisir la branche. Le job « Tests d'interface (émulateur) » démarre un émulateur Android 14
+(`reactivecircus/android-emulator-runner`) ; en cas d'échec, les rapports sont téléchargeables
+(« rapports-interface »).
 
 ## Ce qui est mis de côté (« baseline »)
 

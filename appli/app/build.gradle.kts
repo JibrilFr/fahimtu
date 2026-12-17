@@ -43,7 +43,8 @@ android {
         versionCode = 5
         versionName = "0.4.1"
         manifestPlaceholders["nomAppli"] = "Fahimtu"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Interface tests (src/androidTest): a runner that starts each test from a blank progress (docs/qualite.md).
+        testInstrumentationRunner = "io.github.jibrilfr.fahimtu.FahimtuTestRunner"
     }
 
     // Release signing key: provided by GitHub Actions (environment variables), never in Git.
@@ -81,6 +82,13 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // Interface tests: each test runs in its own process (orchestrator), so nothing stays in memory from one test to the
+    // next; FahimtuTestRunner erases the progress and the settings before the app starts.
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        animationsDisabled = true
     }
 
     // Android Lint (./gradlew lintDebug): the warnings already present are set aside in lint-baseline.xml;
@@ -132,6 +140,14 @@ dependencies {
     testImplementation("org.json:json:20250517")
     // ViewModel tests: a test Main dispatcher and virtual time (same version as the coroutines of the app).
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+
+    // Interface tests (./gradlew connectedDebugAndroidTest, docs/qualite.md).
+    androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestUtil("androidx.test:orchestrator:1.6.1")
 
     // ktlint rules specific to Jetpack Compose.
     ktlintRuleset("io.nlopez.compose.rules:ktlint:0.7.0")
