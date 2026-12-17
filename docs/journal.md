@@ -2,6 +2,14 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Versions 0.4.0 et 0.4.1
+
+- **0.4.0** publiée avec les noms des lettres.
+- **Liste des sourates** (PR #57) : le titre et la carte « Reprendre » défilent avec la liste ; la recherche reste collée en haut et s'affine quand on descend (56 → 44 dp), reprend sa taille quand on remonte. La liste s'ouvre en haut (et non plus sur la sourate en cours) pour que « Reprendre » soit visible.
+- **Barre du bas compacte** : sur tous les écrans à onglets, elle devient une pilule plus petite (icônes seules) quand on fait défiler vers le bas, et redevient normale dès qu'on remonte un peu, en changeant d'onglet ou en touchant l'onglet actif. La capsule, le glisser, la pastille, la mini-pilule de « Garder », la pilule « Écouter » et la barre de lecture suivent.
+- **Version de test** : plus aucune recherche de mise à jour (ni bouton, ni téléchargement) ; À propos dit « elle se met à jour à la main ».
+- **0.4.1** publiée avec ces corrections.
+
 ## 17/12/2026 — Les noms des lettres
 
 - **Recherche** des enregistrements des noms des 28 lettres (Commons, Wiktionnaire, Lingua Libre, Hugging Face, Kaggle, Mendeley, GitHub, sites de Qaida, synthèse vocale). Deux sources libres sérieuses : GCompris (GPL) et un enregistrement de Wikipédia arabe (GFDL). L'utilisateur a écouté les deux : GCompris dit « alifoun, bâ'oun… » (terminaison grammaticale), il a choisi **Wikipédia arabe (Ibraheem alex, GFDL)**.
