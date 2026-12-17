@@ -45,9 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.data.AppSettings
+import io.github.jibrilfr.fahimtu.data.ImportFailedException
 import io.github.jibrilfr.fahimtu.data.ThemeMode
 import io.github.jibrilfr.fahimtu.data.Versions
+import io.github.jibrilfr.fahimtu.data.readBackupText
 import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.ui.AppContext
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -61,6 +64,7 @@ import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -162,10 +166,15 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 try {
                     withContext(Dispatchers.IO) {
                         val json = ctx.progress.exportJson(ctx.settings.toJson())
-                        context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } ?: throw IOException()
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                            ?: throw IOException("File could not be opened")
                     }
                     ctx.showMessage("Progression exportée")
-                } catch (_: Exception) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Any app can provide the file (Drive, a USB key…) and fail its own way: always the same clear message.
+                    AppLog.error("Progress not exported", e)
                     ctx.showMessage("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
                 }
             }
@@ -176,11 +185,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         if (uri != null) {
             scope.launch {
                 val backup = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val json =
-                            context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: throw IOException()
-                        parseBackup(json)
-                    }.getOrNull()
+                    readBackup {
+                        context.contentResolver.openInputStream(uri)?.use { readBackupText(it) }
+                            ?: throw IOException("File could not be opened")
+                    }
                 }
                 if (backup == null) {
                     ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
@@ -322,14 +330,20 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             onConfirm = {
                 backupToImport = null
                 scope.launch {
-                    try {
-                        val settingsFromFile = withContext(Dispatchers.IO) { ctx.progress.importJson(backup.json) }
+                    // Once started, the import goes to the end even if the screen is left: never the progress of the
+                    // file with the old settings.
+                    withContext(NonCancellable) {
+                        val settingsFromFile = try {
+                            withContext(Dispatchers.IO) { ctx.progress.importJson(backup.json) }
+                        } catch (e: ImportFailedException) {
+                            // The import happens in one block: if it fails, nothing has been replaced.
+                            AppLog.error("Progress not imported", e)
+                            ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                            return@withContext
+                        }
                         settingsFromFile?.let { ctx.settings.loadJson(it) }
                         withContext(Dispatchers.IO) { Reminder.schedule(context) }
                         ctx.showMessage("Progression importée")
-                    } catch (_: Exception) {
-                        // The import happens in one block: if it fails, nothing has been replaced.
-                        ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
                     }
                 }
             }
