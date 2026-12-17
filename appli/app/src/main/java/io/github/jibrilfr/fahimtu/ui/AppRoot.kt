@@ -22,7 +22,7 @@ import io.github.jibrilfr.fahimtu.FahimtuApp
 import io.github.jibrilfr.fahimtu.data.PhoneticStyle
 import io.github.jibrilfr.fahimtu.ui.components.DisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
-import io.github.jibrilfr.fahimtu.ui.onboarding.EcranOnboarding
+import io.github.jibrilfr.fahimtu.ui.onboarding.OnboardingScreen
 import io.github.jibrilfr.fahimtu.ui.theme.FahimtuTheme
 
 /** The root of the interface: the theme, then the loading screen, the onboarding or the main shell. */
@@ -44,7 +44,7 @@ fun AppRoot(app: FahimtuApp, modifier: Modifier = Modifier) {
                 when {
                     db == null && databaseError -> PreparationFailed { app.prepareDatabase() }
                     db == null -> Loading()
-                    !settings.onboardingDone -> EcranOnboarding(app, db)
+                    !settings.onboardingDone -> OnboardingScreen(app, db)
                     else -> MainShell(app, db)
                 }
             }

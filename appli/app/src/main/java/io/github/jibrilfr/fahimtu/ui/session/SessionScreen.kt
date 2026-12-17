@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.seance
+package io.github.jibrilfr.fahimtu.ui.session
 
 import android.Manifest
 import android.os.Build
@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -26,22 +25,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cancel
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,108 +43,108 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.CardFront
+import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
+import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
 import io.github.jibrilfr.fahimtu.ui.countLabel
-import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
+/** A session (specification, §6): the reviews as cards, then the new words with their quiz. */
 @Composable
-fun EcranSeance(type: SessionType) {
+fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
 
-    // Ce que la séance va contenir, calculé une fois en l'ouvrant.
+    // What the session will contain, computed once when it opens.
     val plan = remember {
-        val aujourdhui = ctx.today()
-        val parcours = LearningPath(ctx.database.words, ctx.database.totalOccurrences, ctx.progress.cards.value, aujourdhui)
-        val rythme = ctx.settings.current.pace
-        val restant = (rythme - parcours.learnedToday()).coerceAtLeast(0)
-        val revisions = if (type == SessionType.LEARN) emptyList() else parcours.dueWords().map { it.id }
-        val nouveaux = when (type) {
+        val today = ctx.today()
+        val path = LearningPath(ctx.database.words, ctx.database.totalOccurrences, ctx.progress.cards.value, today)
+        val pace = ctx.settings.current.pace
+        val remaining = (pace - path.learnedToday()).coerceAtLeast(0)
+        val reviews = if (type == SessionType.LEARN) emptyList() else path.dueWords().map { it.id }
+        val newWords = when (type) {
             SessionType.REVIEW -> emptyList()
 
-            // « Seulement apprendre » quand l'objectif du jour est atteint : « Encore 5 mots ».
-            SessionType.LEARN -> parcours.newWordQueue().take(if (restant > 0) restant else 5).map { it.id }
+            // « Seulement apprendre » when the goal of the day is reached: « Encore 5 mots ».
+            SessionType.LEARN -> path.newWordQueue().take(if (remaining > 0) remaining else 5).map { it.id }
 
-            SessionType.ALL -> parcours.newWordQueue().take(restant).map { it.id }
+            SessionType.ALL -> path.newWordQueue().take(remaining).map { it.id }
         }
-        revisions to nouveaux
+        reviews to newWords
     }
 
-    // La leçon « Les petits mots collés » n'interrompt plus la séance : c'est une astuce à voir une fois,
-    // proposée sur l'Accueil (décision du 17/12/2026).
-    val etat = remember { EtatSeance(ctx, plan.first, plan.second) }
+    // The lesson « Les petits mots collés » no longer interrupts the session: it is a tip to see once,
+    // offered on Home (decision of 17/12/2026).
+    val state = remember { SessionState(ctx, plan.first, plan.second) }
 
-    // Quitter en plein groupe ferait perdre les mots présentés pas encore passés au quiz : on demande d'abord.
-    var confirmerArret by remember { mutableStateOf(false) }
-    val quitter: () -> Unit = {
-        if (etat.aPerdre > 0) {
-            confirmerArret = true
+    // Leaving in the middle of a group would lose the words introduced but not yet quizzed: we ask first.
+    var confirmStop by remember { mutableStateOf(false) }
+    val leave: () -> Unit = {
+        if (state.unsavedWords > 0) {
+            confirmStop = true
         } else {
             ctx.nav.close()
         }
     }
-    BackHandler(enabled = etat.aPerdre > 0) { confirmerArret = true }
-    if (confirmerArret) {
+    BackHandler(enabled = state.unsavedWords > 0) { confirmStop = true }
+    if (confirmStop) {
         AlertDialog(
-            onDismissRequest = { confirmerArret = false },
+            onDismissRequest = { confirmStop = false },
             title = { Text("Arrêter la séance ?") },
             text = {
-                val n = etat.aPerdre
-                val deja = etat.dejaEnregistres
+                val n = state.unsavedWords
+                val saved = state.savedWords
                 Text(
                     "Tu n’as pas encore fait le petit quiz sur ${if (n > 1) "les $n derniers mots" else "le dernier mot"} : " +
                         "${if (n > 1) "ils resteront" else "il restera"} à découvrir." +
                         when {
-                            deja == 0 -> ""
-                            deja == 1 -> " Le mot que tu as déjà fait est enregistré."
-                            else -> " Les $deja mots que tu as déjà faits sont enregistrés."
+                            saved == 0 -> ""
+                            saved == 1 -> " Le mot que tu as déjà fait est enregistré."
+                            else -> " Les $saved mots que tu as déjà faits sont enregistrés."
                         }
                 )
             },
-            // Ordre Material : l'action qui confirme (« Arrêter ») à droite, « Continuer » à gauche.
+            // Material order: the confirming action (« Arrêter ») on the right, « Continuer » on the left.
             confirmButton = {
                 TextButton(onClick = {
-                    confirmerArret = false
+                    confirmStop = false
                     ctx.nav.close()
                 }) { Text("Arrêter") }
             },
-            dismissButton = { TextButton(onClick = { confirmerArret = false }) { Text("Continuer la séance") } }
+            dismissButton = { TextButton(onClick = { confirmStop = false }) { Text("Continuer la séance") } }
         )
     }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        // ---------------------------------------------------------------- barre du haut : fermer + avancement
+    Column(modifier.fillMaxSize().safeDrawingPadding()) {
+        // ---------------------------------------------------------------- top bar: close + progress
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = quitter) { Icon(Icons.Rounded.Close, "Arrêter la séance") }
-            Avancement(etat.avancement, Modifier.weight(1f).padding(horizontal = 8.dp))
-            // Un seul compteur, celui de ce qu'on fait en ce moment.
+            IconButton(onClick = leave) { Icon(Icons.Rounded.Close, "Arrêter la séance") }
+            SessionProgressBar(state.progress, Modifier.weight(1f).padding(horizontal = 8.dp))
+            // A single counter, the one of what is being done right now.
             Text(
-                when (val e = etat.etape) {
-                    is Etape.Carte -> "Révision ${(etat.cartesFaites + 1).coerceAtMost(etat.totalCartes)} / ${etat.totalCartes}"
-                    is Etape.Presentation -> "Nouveau mot ${e.numero} / ${e.total}"
-                    is Etape.Quiz -> "Question ${e.numero} / ${e.total}"
-                    Etape.Fin -> ""
+                when (val s = state.step) {
+                    is Step.Card -> "Révision ${(state.cardsDone + 1).coerceAtMost(state.totalCards)} / ${state.totalCards}"
+                    is Step.NewWord -> "Nouveau mot ${s.number} / ${s.total}"
+                    is Step.Quiz -> "Question ${s.number} / ${s.total}"
+                    Step.End -> ""
                 },
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -158,49 +152,41 @@ fun EcranSeance(type: SessionType) {
             )
         }
         AnimatedContent(
-            targetState = etat.etape,
+            targetState = state.step,
             transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
             modifier = Modifier.weight(1f),
-            label = "etape"
-        ) { e ->
-            when (e) {
-                is Etape.Carte -> key(e) { CarteRevision(e, etat) }
-                is Etape.Presentation -> Presentation(e, etat)
-                is Etape.Quiz -> Quiz(e, etat)
-                Etape.Fin -> Fin(etat)
+            label = "step"
+        ) { s ->
+            when (s) {
+                is Step.Card -> key(s) { ReviewCardStep(s, state) }
+                is Step.NewWord -> NewWordStep(s, state)
+                is Step.Quiz -> QuizStep(s, state)
+                Step.End -> SessionEnd(state)
             }
         }
     }
 }
 
-/** La barre d'avancement du tour en cours. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-internal fun Avancement(p: Float, modifier: Modifier = Modifier) {
-    val anime by animateFloatAsState(p, label = "avancement")
-    LinearWavyProgressIndicator(progress = { anime }, modifier = modifier)
-}
-
-// ====================================================================== carte de révision
+// ====================================================================== review card
 
 @Composable
-private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
+private fun ReviewCardStep(s: Step.Card, state: SessionState) {
     val ctx = LocalAppContext.current
-    val motId = e.motId
-    // Le verset d'exemple de la séance (pas deux fois le même verset pour deux mots).
-    val mot = ctx.database.word(motId)?.let { it.copy(example = etat.exemple(motId)) } ?: return
-    var retournee by remember(motId) { mutableStateOf(false) }
-    // Un appui trop rapide après le changement de carte (double appui sur « Su ») ne retourne pas la carte.
-    val retourner: () -> Unit = {
-        if (etat.peutRetourner(e)) {
-            retournee = true
+    val wordId = s.wordId
+    // The example verse of the session (not the same verse twice for two words).
+    val word = ctx.database.word(wordId)?.let { it.copy(example = state.exampleFor(wordId)) } ?: return
+    var flipped by remember(wordId) { mutableStateOf(false) }
+    // A touch too fast after the card changed (double tap on « Su ») does not flip the card.
+    val flip: () -> Unit = {
+        if (state.canFlip(s)) {
+            flipped = true
         }
     }
-    val rotation by animateFloatAsState(if (retournee) 180f else 0f, tween(420), label = "retournement")
-    val carte = ctx.progress.card(motId)
-    val aujourdhui = ctx.today()
-    val pastille = carte.status.label
-    val neutre = MaterialTheme.colorScheme.onSurface
+    val rotation by animateFloatAsState(if (flipped) 180f else 0f, tween(420), label = "flip")
+    val card = ctx.progress.card(wordId)
+    val today = ctx.today()
+    val badge = card.status.label
+    val neutral = MaterialTheme.colorScheme.onSurface
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Box(
@@ -209,61 +195,61 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
                     rotationY = rotation
                     cameraDistance = 14f * density
                 }
-                .clip(io.github.jibrilfr.fahimtu.ui.components.CardShape)
+                .clip(CardShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    enabled = !retournee,
+                    enabled = !flipped,
                     onClickLabel = "Voir la réponse"
-                ) { retourner() },
+                ) { flip() },
             contentAlignment = Alignment.Center
         ) {
             if (rotation <= 90f) {
-                io.github.jibrilfr.fahimtu.ui.components.CardFront(
-                    { ArabicText(mot.arabic, size = 72f, color = neutre, lineHeightFactor = 1.4f) },
+                CardFront(
+                    { ArabicText(word.arabic, size = 72f, color = neutral, lineHeightFactor = 1.4f) },
                     "Touche la carte pour voir la réponse",
-                    motId,
-                    pastille
+                    wordId,
+                    badge
                 )
             } else {
                 Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
-                    io.github.jibrilfr.fahimtu.ui.components.WordCardContent(
-                        mot,
-                        pastille,
-                        onKnowAlready = { etat.connuPendantCarte(e) },
-                        arabicColor = neutre
+                    WordCardContent(
+                        word,
+                        badge,
+                        onKnowAlready = { state.markKnownOnCard(s) },
+                        arabicColor = neutral
                     )
                 }
             }
         }
-        if (!retournee) {
-            Button(onClick = retourner, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+        if (!flipped) {
+            Button(onClick = flip, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
                 Text("Voir la réponse", style = MaterialTheme.typography.titleMedium)
             }
         } else {
-            val jours = carte.daysIfKnown(aujourdhui)
-            io.github.jibrilfr.fahimtu.ui.components.RecallButtons(
+            val days = card.daysIfKnown(today)
+            RecallButtons(
                 "Revient tout à l’heure",
-                if (jours <= 1) "Revient demain" else "Revient dans $jours jours",
-                onDontKnow = { etat.repondreCarte(e, false) },
-                onKnow = { etat.repondreCarte(e, true) },
+                if (days <= 1) "Revient demain" else "Revient dans $days jours",
+                onDontKnow = { state.answerCard(s, false) },
+                onKnow = { state.answerCard(s, true) },
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
     }
 }
 
-// ====================================================================== nouveaux mots : présentation
+// ====================================================================== new words: introduction
 
 @Composable
-private fun Presentation(e: Etape.Presentation, etat: EtatSeance) {
+private fun NewWordStep(s: Step.NewWord, state: SessionState) {
     val ctx = LocalAppContext.current
-    val mot = ctx.database.word(e.motId)?.let { it.copy(example = etat.exemple(e.motId)) } ?: return
+    val word = ctx.database.word(s.wordId)?.let { it.copy(example = state.exampleFor(s.wordId)) } ?: return
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        if (e.annonce != null) {
+        if (s.announcement != null) {
             Text(
-                e.annonce,
+                s.announcement,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
@@ -271,85 +257,36 @@ private fun Presentation(e: Etape.Presentation, etat: EtatSeance) {
             )
         }
         Box(
-            Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp).clip(io.github.jibrilfr.fahimtu.ui.components.CardShape)
+            Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp).clip(CardShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
-            io.github.jibrilfr.fahimtu.ui.components.WordCardContent(
-                mot,
+            WordCardContent(
+                word,
                 "Nouveau mot",
-                onKnowAlready = { etat.connuPendantPresentation(e) },
+                onKnowAlready = { state.markKnownOnNewWord(s) },
                 arabicColor = MaterialTheme.colorScheme.onSurface
             )
         }
-        Button(onClick = { etat.suivantPresentation(e) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
-            Text(if (e.dernierDuGroupe) "Passer au quiz" else "Suivant", style = MaterialTheme.typography.titleMedium)
+        Button(onClick = { state.nextAfterNewWord(s) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+            Text(if (s.lastInGroup) "Passer au quiz" else "Suivant", style = MaterialTheme.typography.titleMedium)
         }
     }
 }
 
-// ====================================================================== nouveaux mots : quiz
-
-/** État d'un choix de réponse, une fois la réponse donnée. */
-enum class EtatReponse { NEUTRE, BON, FAUX, ETEINT }
-
-/**
- * Un choix de réponse du quiz (séance, leçon des petits mots). Juste ou faux se lit aussi sans la couleur :
- * une coche ou une croix, et un libellé pour les lecteurs d'écran. Le rouge reste doux, même en sombre.
- */
-@Composable
-fun ChoixReponse(texte: String, etat: EtatReponse, onClick: () -> Unit) {
-    val succes = LocalAppColors.current.success
-    val erreur = MaterialTheme.colorScheme.error
-    val (fond, bord) = when (etat) {
-        EtatReponse.NEUTRE -> MaterialTheme.colorScheme.surfaceContainerLow to Color.Transparent
-        EtatReponse.BON -> succes.copy(alpha = 0.16f) to succes
-        EtatReponse.FAUX -> erreur.copy(alpha = 0.10f) to erreur.copy(alpha = 0.6f)
-        EtatReponse.ETEINT -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f) to Color.Transparent
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(fond)
-            .border(2.dp, bord, RoundedCornerShape(20.dp))
-            .clickable(enabled = etat == EtatReponse.NEUTRE, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            texte,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).padding(vertical = 2.dp),
-            color = if (etat == EtatReponse.ETEINT) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-        )
-        when (etat) {
-            EtatReponse.BON -> Icon(Icons.Rounded.CheckCircle, "Bonne réponse", tint = succes, modifier = Modifier.size(22.dp))
-            EtatReponse.FAUX -> Icon(Icons.Rounded.Cancel, "Ta réponse, fausse", tint = erreur, modifier = Modifier.size(22.dp))
-            else -> Unit
-        }
-    }
-}
-
-/** Sous les choix : « Bonne réponse ! » ou « Pas tout à fait. C'était : … », avec une icône. */
-@Composable
-fun Verdict(juste: Boolean, bonneReponse: String) {
-    val couleur = if (juste) LocalAppColors.current.success else MaterialTheme.colorScheme.error
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (juste) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = couleur, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(
-            if (juste) "Bonne réponse !" else "Pas tout à fait. C’était : « $bonneReponse »",
-            style = MaterialTheme.typography.titleSmall
-        )
-    }
-}
+// ====================================================================== new words: quiz
 
 @Composable
-private fun Quiz(e: Etape.Quiz, etat: EtatSeance) {
+private fun QuizStep(s: Step.Quiz, state: SessionState) {
     val ctx = LocalAppContext.current
-    val mot = ctx.database.word(e.question.motId) ?: return
-    val affichage = LocalDisplayOptions.current
-    var choisi by remember(e) { mutableStateOf<Int?>(null) }
+    val word = ctx.database.word(s.question.wordId) ?: return
+    val display = LocalDisplayOptions.current
+    var chosen by remember(s) { mutableStateOf<Int?>(null) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(
                 "Petit quiz",
                 style = MaterialTheme.typography.labelLarge,
@@ -357,45 +294,45 @@ private fun Quiz(e: Etape.Quiz, etat: EtatSeance) {
                 modifier = Modifier.padding(top = 16.dp)
             )
             Spacer(Modifier.height(16.dp))
-            ArabicText(mot.arabic, size = 56f, color = MaterialTheme.colorScheme.onSurface)
-            // La phonétique n'apparaît qu'avec la correction ; sa place est gardée pour que rien ne saute.
-            if (affichage.phonetics) {
+            ArabicText(word.arabic, size = 56f, color = MaterialTheme.colorScheme.onSurface)
+            // The phonetics only appear with the correction; their room is kept so that nothing jumps.
+            if (display.phonetics) {
                 Text(
-                    if (affichage.academicPhonetics) mot.academicPhonetic else mot.frenchPhonetic,
+                    if (display.academicPhonetics) word.academicPhonetic else word.frenchPhonetic,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.alpha(if (choisi != null) 1f else 0f)
+                    modifier = Modifier.alpha(if (chosen != null) 1f else 0f)
                 )
             }
             Spacer(Modifier.height(8.dp))
             Text("Que veut dire ce mot ?", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(20.dp))
-            e.question.choix.forEach { c ->
-                val etatChoix = when {
-                    choisi == null -> EtatReponse.NEUTRE
-                    c.id == mot.id -> EtatReponse.BON
-                    c.id == choisi -> EtatReponse.FAUX
-                    else -> EtatReponse.ETEINT
+            s.question.choices.forEach { c ->
+                val choiceState = when {
+                    chosen == null -> AnswerState.NEUTRAL
+                    c.id == word.id -> AnswerState.CORRECT
+                    c.id == chosen -> AnswerState.WRONG
+                    else -> AnswerState.DIMMED
                 }
-                ChoixReponse(c.meaning, etatChoix) { if (etat.repondreQuiz(e, c.id)) choisi = c.id }
+                AnswerChoice(c.meaning, choiceState, onClick = { if (state.answerQuiz(s, c.id)) chosen = c.id })
             }
-            choisi?.let { Verdict(it == mot.id, mot.meaning) }
+            chosen?.let { AnswerVerdict(it == word.id, word.meaning) }
             Spacer(Modifier.height(12.dp))
         }
-        if (choisi != null) {
-            Button(onClick = { etat.suivantQuiz(e) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+        if (chosen != null) {
+            Button(onClick = { state.nextQuestion(s) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
                 Text("Suivant", style = MaterialTheme.typography.titleMedium)
             }
         }
     }
 }
 
-// ====================================================================== fin
+// ====================================================================== end
 
 @Composable
-private fun Fin(etat: EtatSeance) {
+private fun SessionEnd(state: SessionState) {
     val ctx = LocalAppContext.current
-    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
+    val settings by ctx.settings.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         ctx.settings.update { it.copy(reminderEnabled = ok, reminderOffered = true) }
@@ -416,20 +353,20 @@ private fun Fin(etat: EtatSeance) {
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(12.dp))
-        val lignes = buildList {
-            if (etat.bilanAppris > 0) add(countLabel(etat.bilanAppris, "nouveau mot", "nouveaux mots"))
-            if (etat.bilanRevus > 0) add(countLabel(etat.bilanRevus, "mot revu", "mots revus"))
-            if (etat.rates.isNotEmpty()) add("${etat.rates.size} à retravailler")
+        val lines = buildList {
+            if (state.learnedCount > 0) add(countLabel(state.learnedCount, "nouveau mot", "nouveaux mots"))
+            if (state.reviewedCount > 0) add(countLabel(state.reviewedCount, "mot revu", "mots revus"))
+            if (state.missed.isNotEmpty()) add("${state.missed.size} à retravailler")
         }
         Text(
-            if (lignes.isEmpty()) "Rien à réviser pour l’instant." else lignes.joinToString(" · "),
+            if (lines.isEmpty()) "Rien à réviser pour l’instant." else lines.joinToString(" · "),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(32.dp))
 
-        // Le rappel est proposé une seule fois, à la fin de la première séance.
-        if (!reglages.reminderOffered) {
+        // The reminder is offered only once, at the end of the first session.
+        if (!settings.reminderOffered) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(
                     20.dp
@@ -466,8 +403,8 @@ private fun Fin(etat: EtatSeance) {
             Spacer(Modifier.height(24.dp))
         }
 
-        // Les mots ratés, à revoir : chacun ouvre sa fiche.
-        if (etat.rates.isNotEmpty()) {
+        // The missed words, to review: each one opens its sheet.
+        if (state.missed.isNotEmpty()) {
             Text("À revoir", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
             Text(
                 "Les mots ratés aujourd’hui. Ils reviendront vite en révision ; touche-en un pour revoir sa fiche.",
@@ -475,30 +412,33 @@ private fun Fin(etat: EtatSeance) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
             )
-            etat.rates.mapNotNull { ctx.database.word(it) }.forEach { m ->
+            state.missed.mapNotNull { ctx.database.word(it) }.forEach { w ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                        .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.open(io.github.jibrilfr.fahimtu.ui.Screen.WordSheet(m.id)) }
+                        .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.open(Screen.WordSheet(w.id)) }
                         .padding(vertical = 6.dp, horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ArabicText(m.arabic, size = 24f, modifier = Modifier.width(96.dp))
+                    ArabicText(w.arabic, size = 24f, modifier = Modifier.width(96.dp))
                     Spacer(Modifier.width(12.dp))
-                    Text(m.meaning, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text(w.meaning, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 }
             }
             Spacer(Modifier.height(24.dp))
         }
-        // Objectif du jour pas encore atteint : on propose de le terminer ; sinon « Encore 5 mots ? ».
-        val restants = remember(etat.bilanAppris) {
-            val aujourdhui = ctx.today()
-            (reglages.pace - ctx.progress.cards.value.values.count { !it.alreadyKnown && it.seenOn == aujourdhui }).coerceAtLeast(0)
+        // Goal of the day not reached yet: we offer to finish it; otherwise « Encore 5 mots ? ».
+        val remaining = remember(state.learnedCount) {
+            val today = ctx.today()
+            (settings.pace - ctx.progress.cards.value.values.count { !it.alreadyKnown && it.seenOn == today }).coerceAtLeast(0)
         }
-        val resteDesMots = remember(etat.bilanAppris) { etat.resteDesMots() }
-        if (resteDesMots) {
-            Button(onClick = { etat.encore(if (restants > 0) restants else 5) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        val wordsLeft = remember(state.learnedCount) { state.hasWordsLeft() }
+        if (wordsLeft) {
+            Button(
+                onClick = { state.learnMore(if (remaining > 0) remaining else 5) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            ) {
                 Text(
-                    if (restants > 0) "Continuer : ${countLabel(restants, "nouveau mot", "nouveaux mots")}" else "Encore 5 mots ?",
+                    if (remaining > 0) "Continuer : ${countLabel(remaining, "nouveau mot", "nouveaux mots")}" else "Encore 5 mots ?",
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -512,52 +452,5 @@ private fun Fin(etat: EtatSeance) {
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l’accueil") }
-    }
-}
-
-/**
- * Modules Pluriels et Formes des verbes (cahier des charges, §8) : avec le mot, ses formes les plus fréquentes
- * réellement présentes dans le Coran, pour les reconnaître en lisant.
- */
-@Composable
-fun FormesDesModules(mot: Word) {
-    val ctx = LocalAppContext.current
-    val reglages = ctx.settings.current
-    // Lecture de la base hors du fil principal.
-    val formes by produceState(emptyList<io.github.jibrilfr.fahimtu.data.WordForm>(), mot.id, reglages.pluralsModule, reglages.formsModule) {
-        if (!reglages.pluralsModule && !reglages.formsModule) return@produceState
-        value = withContext(Dispatchers.IO) {
-            val toutes = ctx.database.forms(mot.id).filter {
-                io.github.jibrilfr.fahimtu.data.WordSearch.normalizeArabic(it.form) !=
-                    io.github.jibrilfr.fahimtu.data.WordSearch.normalizeArabic(mot.arabic)
-            }
-            when {
-                reglages.pluralsModule && mot.category == io.github.jibrilfr.fahimtu.data.Category.NOUN ->
-                    toutes.filter { it.description == "pluriel" }.take(2)
-
-                reglages.formsModule && mot.category == io.github.jibrilfr.fahimtu.data.Category.VERB ->
-                    toutes.distinctBy { it.description }.take(3)
-
-                else -> emptyList()
-            }
-        }
-    }
-    if (formes.isEmpty()) return
-    Spacer(Modifier.height(12.dp))
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
-            .padding(horizontal = 14.dp, vertical = 8.dp)
-    ) {
-        formes.forEach { f ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ArabicText(f.form, size = 24f)
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    io.github.jibrilfr.fahimtu.ui.jeux.etiquetteForme(f.description) + " · ${f.occurrences} fois",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-        }
     }
 }

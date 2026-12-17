@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.seance
+package io.github.jibrilfr.fahimtu.ui.session
 
 import android.os.SystemClock
 import androidx.compose.runtime.Stable
@@ -9,352 +9,355 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.jibrilfr.fahimtu.data.Reference
+import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.Fsrs
 import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.review.QuizChoices
+import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.AppContext
 import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlin.random.Random
 
-/** Ce que la séance montre en ce moment. */
-sealed interface Etape {
-    /** [passage] : un mot « Pas su » qui revient est une nouvelle carte (elle se présente face cachée). */
-    data class Carte(val motId: Int, val passage: Int = 0) : Etape
+/** What the session shows right now. */
+sealed interface Step {
+    /** [pass]: a « Pas su » word that comes back is a new card (it shows face down). */
+    data class Card(val wordId: Int, val pass: Int = 0) : Step
 
     /**
-     * Présentation d'un nouveau mot. [numero] / [total] : sa place parmi les nouveaux mots de la séance.
-     * [annonce] : une phrase pour annoncer le passage des révisions aux nouveaux mots.
+     * Introduction of a new word. [number] / [total]: its place among the new words of the session.
+     * [announcement]: a sentence announcing the move from reviews to new words.
      */
-    data class Presentation(val motId: Int, val numero: Int, val total: Int, val dernierDuGroupe: Boolean, val annonce: String? = null) :
-        Etape
+    data class NewWord(val wordId: Int, val number: Int, val total: Int, val lastInGroup: Boolean, val announcement: String? = null) : Step
 
-    data class Quiz(val question: Question, val numero: Int, val total: Int) : Etape
+    data class Quiz(val question: QuizQuestion, val number: Int, val total: Int) : Step
 
-    data object Fin : Etape
+    data object End : Step
 }
 
-data class Question(val motId: Int, val choix: List<io.github.jibrilfr.fahimtu.data.Word>)
+data class QuizQuestion(val wordId: Int, val choices: List<Word>)
 
 /**
- * Déroulé d'une séance (cahier des charges, §6) : d'abord les révisions en cartes,
- * puis les nouveaux mots par groupes de 5 (présentation, puis quiz de 5 questions).
+ * Course of a session (specification, §6): first the reviews as cards, then the new words in groups of 5
+ * (introduction, then a quiz of 5 questions).
  *
- * Chaque réponse est enregistrée tout de suite : une carte dès « Su » ou « Pas su », un nouveau mot dès sa
- * réponse au quiz. Si on quitte, on ne perd que les mots présentés pas encore passés au quiz ([aPerdre]).
+ * Each answer is saved at once: a card as soon as « Su » or « Pas su » is touched, a new word as soon as it is
+ * answered in the quiz. When leaving, only the words introduced but not yet quizzed are lost ([unsavedWords]).
  *
- * Chaque action dit sur quelle étape elle porte : un appui sur une carte qui s'en va, ou trop rapide
- * juste après le changement de carte (double appui), est ignoré.
+ * Each action says which step it is about: a touch on a card that is leaving, or too fast right after the card
+ * changed (double tap), is ignored.
  */
 @Stable
-class EtatSeance(private val ctx: AppContext, revisions: List<Int>, private var nouveaux: List<Int>) {
-    private val aujourdhui = ctx.today()
-    private val hasard = Random(aujourdhui)
+class SessionState(private val ctx: AppContext, reviews: List<Int>, private var newWords: List<Int>) {
+    private val today = ctx.today()
+    private val random = Random(today)
 
-    /** Cartes à revoir : un mot « pas su » revient en fin de file. */
-    private val fileCartes = ArrayDeque(revisions)
-    private val groupe = ArrayList<Int>()
-    private var indexPresentation = 0
-    private var questions: List<Question> = emptyList()
-    private var indexQuestion = 0
-    private val repondus = HashSet<Int>()
-    private var passages = 0
+    /** Cards to review: a word « pas su » comes back at the end of the queue. */
+    private val cardQueue = ArrayDeque(reviews)
+    private val group = ArrayList<Int>()
+    private var introductionIndex = 0
+    private var questions: List<QuizQuestion> = emptyList()
+    private var questionIndex = 0
+    private val answered = HashSet<Int>()
+    private var passes = 0
 
-    /** Mots ratés aujourd'hui dans cette séance : s'ils sont sus ensuite, ils reviennent quand même demain. */
-    private val ratesAujourdhui = HashSet<Int>()
+    /** Words missed today in this session: if they are known afterwards, they still come back tomorrow. */
+    private val missedToday = HashSet<Int>()
 
-    /** Les nouveaux mots déjà présentés dans ce tour (pour « Nouveau mot 3 / 10 »). */
-    private val presentes = ArrayList<Int>()
-    private val revus = HashSet<Int>()
+    /** The new words already introduced in this round (for « Nouveau mot 3 / 10 »). */
+    private val introduced = ArrayList<Int>()
+    private val reviewed = HashSet<Int>()
 
-    /** Versets d'exemple déjà montrés dans la séance (sourate, verset), et celui retenu pour chaque mot. */
-    private val versetsMontres = HashSet<Pair<Int, Int>>()
-    private val exemples = HashMap<Int, String?>()
+    /** Example verses already shown in the session (surah, verse), and the one chosen for each word. */
+    private val shownVerses = HashSet<Pair<Int, Int>>()
+    private val examples = HashMap<Int, String?>()
 
     /**
-     * Le verset d'exemple de ce mot pour cette séance : le sien, sauf s'il a déjà servi pour un autre mot de la séance
-     * (on en prend alors un autre, s'il y en a). Choisi une fois, quand le mot est montré pour la première fois.
+     * The example verse of this word for this session: its own, unless it was already used for another word of the
+     * session (another one is then taken, if there is one). Chosen once, when the word is shown for the first time.
      */
-    fun exemple(motId: Int): String? = exemples[motId] ?: ctx.database.word(motId)?.example
+    fun exampleFor(wordId: Int): String? = examples[wordId] ?: ctx.database.word(wordId)?.example
 
-    private fun retenirExemple(motId: Int) {
-        if (motId in exemples) return
-        val sien = ctx.database.word(motId)?.example
-        val ref = Reference.parse(sien)
-        val choisi = if (ref != null && (ref.surah to ref.verse) in versetsMontres) {
-            ctx.database.exampleExcluding(motId, versetsMontres) ?: sien
+    private fun pickExample(wordId: Int) {
+        if (wordId in examples) return
+        val own = ctx.database.word(wordId)?.example
+        val reference = Reference.parse(own)
+        val chosen = if (reference != null && (reference.surah to reference.verse) in shownVerses) {
+            ctx.database.exampleExcluding(wordId, shownVerses) ?: own
         } else {
-            sien
+            own
         }
-        Reference.parse(choisi)?.let { versetsMontres += it.surah to it.verse }
-        exemples[motId] = choisi
+        Reference.parse(chosen)?.let { shownVerses += it.surah to it.verse }
+        examples[wordId] = chosen
     }
 
-    /** Les mots ratés pendant la séance (cartes « Pas su » et erreurs au quiz), pour l'écran de fin. */
-    val rates = mutableStateListOf<Int>()
+    /** The words missed during the session (« Pas su » cards and quiz mistakes), for the end screen. */
+    val missed = mutableStateListOf<Int>()
 
-    private fun noterRate(id: Int) {
-        if (id !in rates) rates.add(id)
+    private fun noteMissed(id: Int) {
+        if (id !in missed) missed.add(id)
     }
 
-    var etape by mutableStateOf<Etape>(Etape.Fin)
+    var step by mutableStateOf<Step>(Step.End)
         private set
 
-    /** Moment du dernier changement d'étape, pour ignorer les doubles appuis. */
-    private var dernierChangement = 0L
+    /** Time of the last step change, to ignore double taps. */
+    private var lastStepChange = 0L
 
-    private fun montrer(e: Etape) {
-        when (e) {
-            is Etape.Carte -> retenirExemple(e.motId)
-            is Etape.Presentation -> retenirExemple(e.motId)
+    private fun show(s: Step) {
+        when (s) {
+            is Step.Card -> pickExample(s.wordId)
+            is Step.NewWord -> pickExample(s.wordId)
             else -> Unit
         }
-        etape = e
-        dernierChangement = SystemClock.uptimeMillis()
+        step = s
+        lastStepChange = SystemClock.uptimeMillis()
     }
 
-    /** Vrai si un appui peut compter : pas pendant le passage d'une carte à l'autre. */
-    fun pret(): Boolean = SystemClock.uptimeMillis() - dernierChangement >= DELAI_APPUI_MS
+    /** True if a touch can count: not while moving from one card to the next. */
+    fun isReady(): Boolean = SystemClock.uptimeMillis() - lastStepChange >= TAP_DELAY_MS
 
-    private fun accepte(e: Etape): Boolean = etape == e && pret()
+    private fun accepts(s: Step): Boolean = step == s && isReady()
 
-    // ------------------------------------------------------------------ avancement (un tour = la séance, ou « Encore 5 mots »)
+    // ------------------------------------------------------------------ progress (a round = the session, or « Encore 5 mots »)
 
-    var totalCartes by mutableIntStateOf(revisions.size)
+    var totalCards by mutableIntStateOf(reviews.size)
         private set
-    var cartesFaites by mutableIntStateOf(0)
+    var cardsDone by mutableIntStateOf(0)
         private set
-    var nouveauxTotal by mutableIntStateOf(nouveaux.size)
-        private set
-
-    /** Un demi-point pour la présentation d'un mot, un demi-point pour sa question du quiz. */
-    var nouveauxFaits by mutableFloatStateOf(0f)
+    var newWordsTotal by mutableIntStateOf(newWords.size)
         private set
 
-    /** Avancement du tour, de 0 à 1. */
-    val avancement: Float
+    /** Half a point for the introduction of a word, half a point for its quiz question. */
+    var newWordsDone by mutableFloatStateOf(0f)
+        private set
+
+    /** Progress of the round, from 0 to 1. */
+    val progress: Float
         get() {
-            val total = totalCartes + nouveauxTotal
-            return if (total == 0) 1f else ((cartesFaites + nouveauxFaits) / total).coerceIn(0f, 1f)
+            val total = totalCards + newWordsTotal
+            return if (total == 0) 1f else ((cardsDone + newWordsDone) / total).coerceIn(0f, 1f)
         }
 
-    /** Mots présentés (« Suivant ») mais pas encore passés au quiz : c'est ce qu'on perdrait en quittant. */
-    var aPerdre by mutableIntStateOf(0)
+    /** Words introduced (« Suivant ») but not yet quizzed: that is what would be lost by leaving. */
+    var unsavedWords by mutableIntStateOf(0)
         private set
 
-    /** Mots déjà enregistrés pendant cette séance (revus, appris au quiz ou marqués « su »). */
-    val dejaEnregistres: Int get() = bilanRevus + bilanAppris + nbConnus
-    private var nbConnus by mutableIntStateOf(0)
+    /** Words already saved during this session (reviewed, learned in the quiz or marked « su »). */
+    val savedWords: Int get() = reviewedCount + learnedCount + knownCount
+    private var knownCount by mutableIntStateOf(0)
 
-    // ------------------------------------------------------------------ bilan affiché à la fin
+    // ------------------------------------------------------------------ summary shown at the end
 
-    /** Mots différents revus en cartes. */
-    var bilanRevus by mutableIntStateOf(0)
+    /** Different words reviewed as cards. */
+    var reviewedCount by mutableIntStateOf(0)
         private set
-    var bilanAppris by mutableIntStateOf(0)
+    var learnedCount by mutableIntStateOf(0)
         private set
 
     init {
-        ctx.progress.recordSession(aujourdhui)
-        avancer()
+        ctx.progress.recordSession(today)
+        advance()
     }
 
-    // ------------------------------------------------------------------ cartes de révision
+    // ------------------------------------------------------------------ review cards
 
-    fun repondreCarte(e: Etape.Carte, su: Boolean) {
-        if (!accepte(e)) return
-        var apres = ctx.progress.card(e.motId).reviewed(su, aujourdhui)
-        if (!su) {
-            ratesAujourdhui += e.motId
-            noterRate(e.motId)
+    fun answerCard(s: Step.Card, known: Boolean) {
+        if (!accepts(s)) return
+        var after = ctx.progress.card(s.wordId).reviewed(known, today)
+        if (!known) {
+            missedToday += s.wordId
+            noteMissed(s.wordId)
         }
-        // Un mot raté puis su dans la même séance revient le lendemain (cahier des charges, §6).
-        if (su && e.motId in ratesAujourdhui) apres = apres.copy(due = aujourdhui + 1)
-        ctx.progress.save(apres)
-        ctx.progress.recordAnswer(e.motId, if (su) Fsrs.GOOD else Fsrs.AGAIN, "carte", aujourdhui)
-        if (revus.add(e.motId)) bilanRevus = revus.size
-        fileCartes.removeFirst()
-        if (su) cartesFaites++ else fileCartes.addLast(e.motId)
-        if (fileCartes.isEmpty()) ctx.progress.markActiveDay(aujourdhui)
-        avancer()
+        // A word missed then known in the same session comes back the next day (specification, §6).
+        if (known && s.wordId in missedToday) after = after.copy(due = today + 1)
+        ctx.progress.save(after)
+        // "carte": the kind of answer, stored in the progress database (do not change).
+        ctx.progress.recordAnswer(s.wordId, if (known) Fsrs.GOOD else Fsrs.AGAIN, "carte", today)
+        if (reviewed.add(s.wordId)) reviewedCount = reviewed.size
+        cardQueue.removeFirst()
+        if (known) cardsDone++ else cardQueue.addLast(s.wordId)
+        if (cardQueue.isEmpty()) ctx.progress.markActiveDay(today)
+        advance()
     }
 
-    /** Retourner la carte : ignoré juste après un changement de carte (double appui sur « Su »). */
-    fun peutRetourner(e: Etape.Carte): Boolean = accepte(e)
+    /** Flipping the card: ignored right after a card change (double tap on « Su »). */
+    fun canFlip(s: Step.Card): Boolean = accepts(s)
 
-    /** « Je le connais déjà » sur une carte : le mot sort de la révision. « Annuler » le remet dans la séance. */
-    fun connuPendantCarte(e: Etape.Carte) {
-        if (!accepte(e)) return
-        val avant = ctx.progress.card(e.motId)
-        ctx.progress.save(avant.copy(alreadyKnown = true))
-        nbConnus++
-        fileCartes.removeAll { it == e.motId }
-        cartesFaites++
-        if (fileCartes.isEmpty()) ctx.progress.markActiveDay(aujourdhui)
-        ctx.showMessage("Marqué comme su") { annulerConnuCarte(e.motId, avant) }
-        avancer()
+    /** « Je le connais déjà » on a card: the word leaves the review. « Annuler » puts it back in the session. */
+    fun markKnownOnCard(s: Step.Card) {
+        if (!accepts(s)) return
+        val before = ctx.progress.card(s.wordId)
+        ctx.progress.save(before.copy(alreadyKnown = true))
+        knownCount++
+        cardQueue.removeAll { it == s.wordId }
+        cardsDone++
+        if (cardQueue.isEmpty()) ctx.progress.markActiveDay(today)
+        ctx.showMessage("Marqué comme su") { undoKnownOnCard(s.wordId, before) }
+        advance()
     }
 
-    private fun annulerConnuCarte(motId: Int, avant: io.github.jibrilfr.fahimtu.review.ReviewCard) {
-        ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = avant.alreadyKnown))
-        nbConnus = (nbConnus - 1).coerceAtLeast(0)
-        cartesFaites = (cartesFaites - 1).coerceAtLeast(0)
-        if (etape is Etape.Carte || etape == Etape.Fin) {
-            // On revient tout de suite sur ce mot.
-            fileCartes.addFirst(motId)
-            avancer()
+    private fun undoKnownOnCard(wordId: Int, before: ReviewCard) {
+        ctx.progress.save(ctx.progress.card(wordId).copy(alreadyKnown = before.alreadyKnown))
+        knownCount = (knownCount - 1).coerceAtLeast(0)
+        cardsDone = (cardsDone - 1).coerceAtLeast(0)
+        if (step is Step.Card || step == Step.End) {
+            // Back to this word right away.
+            cardQueue.addFirst(wordId)
+            advance()
         } else {
-            // Un groupe de nouveaux mots est en cours : la carte reviendra juste après.
-            fileCartes.addLast(motId)
+            // A group of new words is in progress: the card will come back right after.
+            cardQueue.addLast(wordId)
         }
     }
 
-    // ------------------------------------------------------------------ nouveaux mots
+    // ------------------------------------------------------------------ new words
 
-    fun suivantPresentation(e: Etape.Presentation) {
-        if (!accepte(e)) return
-        indexPresentation++
-        nouveauxFaits += 0.5f
-        aPerdre++
-        avancer()
+    fun nextAfterNewWord(s: Step.NewWord) {
+        if (!accepts(s)) return
+        introductionIndex++
+        newWordsDone += 0.5f
+        unsavedWords++
+        advance()
     }
 
-    /** « Je le connais déjà » à la présentation : le mot ne sera pas demandé au quiz. « Annuler » le remet. */
-    fun connuPendantPresentation(e: Etape.Presentation) {
-        if (!accepte(e)) return
-        val avant = ctx.progress.card(e.motId)
-        ctx.progress.save(avant.copy(alreadyKnown = true))
-        nbConnus++
-        groupe.remove(e.motId)
-        nouveauxFaits += 1f
-        ctx.showMessage("Marqué comme su") { annulerConnuPresentation(e.motId, avant) }
-        avancer()
+    /** « Je le connais déjà » at the introduction: the word will not be asked in the quiz. « Annuler » puts it back. */
+    fun markKnownOnNewWord(s: Step.NewWord) {
+        if (!accepts(s)) return
+        val before = ctx.progress.card(s.wordId)
+        ctx.progress.save(before.copy(alreadyKnown = true))
+        knownCount++
+        group.remove(s.wordId)
+        newWordsDone += 1f
+        ctx.showMessage("Marqué comme su") { undoKnownOnNewWord(s.wordId, before) }
+        advance()
     }
 
-    private fun annulerConnuPresentation(motId: Int, avant: io.github.jibrilfr.fahimtu.review.ReviewCard) {
-        ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = avant.alreadyKnown))
-        nbConnus = (nbConnus - 1).coerceAtLeast(0)
-        nouveauxFaits = (nouveauxFaits - 1f).coerceAtLeast(0f)
-        if (etape is Etape.Presentation && indexPresentation <= groupe.size) {
-            // Toujours dans les présentations du même groupe : le mot revient tout de suite.
-            groupe.add(indexPresentation, motId)
-            montrerPresentation()
+    private fun undoKnownOnNewWord(wordId: Int, before: ReviewCard) {
+        ctx.progress.save(ctx.progress.card(wordId).copy(alreadyKnown = before.alreadyKnown))
+        knownCount = (knownCount - 1).coerceAtLeast(0)
+        newWordsDone = (newWordsDone - 1f).coerceAtLeast(0f)
+        if (step is Step.NewWord && introductionIndex <= group.size) {
+            // Still in the introductions of the same group: the word comes back right away.
+            group.add(introductionIndex, wordId)
+            showNewWord()
         } else {
-            // Le groupe est au quiz (ou fini) : le mot ouvre le groupe suivant.
-            nouveaux = listOf(motId) + nouveaux
-            if (etape == Etape.Fin) avancer()
+            // The group is at the quiz (or finished): the word opens the next group.
+            newWords = listOf(wordId) + newWords
+            if (step == Step.End) advance()
         }
     }
 
-    /** Réponse au quiz. Le mot est enregistré tout de suite. Renvoie faux si l'appui est ignoré. */
-    fun repondreQuiz(e: Etape.Quiz, motChoisi: Int): Boolean {
-        if (!accepte(e) || e.question.motId in repondus) return false
-        val id = e.question.motId
-        val juste = motChoisi == id
-        repondus += id
-        if (!juste) noterRate(id)
-        ctx.progress.recordAnswer(id, if (juste) Fsrs.GOOD else Fsrs.AGAIN, "quiz", aujourdhui)
-        // Le mot entre dans la révision dès sa réponse : il est retenu même si on quitte la séance ensuite.
-        ctx.progress.save(ctx.progress.card(id).introduced(juste, aujourdhui))
-        ctx.progress.markActiveDay(aujourdhui)
-        bilanAppris++
-        aPerdre = (aPerdre - 1).coerceAtLeast(0)
+    /** Answer to the quiz. The word is saved at once. Returns false if the touch is ignored. */
+    fun answerQuiz(s: Step.Quiz, chosenWordId: Int): Boolean {
+        if (!accepts(s) || s.question.wordId in answered) return false
+        val id = s.question.wordId
+        val correct = chosenWordId == id
+        answered += id
+        if (!correct) noteMissed(id)
+        // "quiz": the kind of answer, stored in the progress database (do not change).
+        ctx.progress.recordAnswer(id, if (correct) Fsrs.GOOD else Fsrs.AGAIN, "quiz", today)
+        // The word enters the review as soon as it is answered: it is kept even if the session is left afterwards.
+        ctx.progress.save(ctx.progress.card(id).introduced(correct, today))
+        ctx.progress.markActiveDay(today)
+        learnedCount++
+        unsavedWords = (unsavedWords - 1).coerceAtLeast(0)
         return true
     }
 
-    fun suivantQuiz(e: Etape.Quiz) {
-        if (!accepte(e) || e.question.motId !in repondus) return
-        indexQuestion++
-        nouveauxFaits += 0.5f
-        avancer()
+    fun nextQuestion(s: Step.Quiz) {
+        if (!accepts(s) || s.question.wordId !in answered) return
+        questionIndex++
+        newWordsDone += 0.5f
+        advance()
     }
 
-    /** Reste-t-il des mots à apprendre (pour « Encore 5 mots ? ») ? */
-    fun resteDesMots(): Boolean = parcours().newWordQueue().isNotEmpty()
+    /** Are there words left to learn (for « Encore 5 mots ? »)? */
+    fun hasWordsLeft(): Boolean = learningPath().newWordQueue().isNotEmpty()
 
-    /** « Encore N mots ? » en fin de séance : un nouveau tour, avec sa propre barre d'avancement. */
-    fun encore(n: Int = 5): Boolean {
-        val suite = parcours().newWordQueue().take(n).map { it.id }
-        if (suite.isEmpty()) return false
-        nouveaux = suite
-        totalCartes = fileCartes.size
-        cartesFaites = 0
-        nouveauxTotal = suite.size
-        nouveauxFaits = 0f
-        presentes.clear()
-        avancer()
+    /** « Encore N mots ? » at the end of the session: a new round, with its own progress bar. */
+    fun learnMore(n: Int = 5): Boolean {
+        val next = learningPath().newWordQueue().take(n).map { it.id }
+        if (next.isEmpty()) return false
+        newWords = next
+        totalCards = cardQueue.size
+        cardsDone = 0
+        newWordsTotal = next.size
+        newWordsDone = 0f
+        introduced.clear()
+        advance()
         return true
     }
 
-    private fun parcours() = LearningPath(ctx.database.words, ctx.database.totalOccurrences, ctx.progress.cards.value, aujourdhui)
+    private fun learningPath() = LearningPath(ctx.database.words, ctx.database.totalOccurrences, ctx.progress.cards.value, today)
 
-    // ------------------------------------------------------------------ déroulé
+    // ------------------------------------------------------------------ course
 
-    private fun montrerPresentation() {
-        val id = groupe[indexPresentation]
-        val annonce = if (presentes.isEmpty() && totalCartes > 0) {
-            "Révisions finies ! Maintenant, ${countLabel(nouveauxTotal, "nouveau mot", "nouveaux mots")}."
+    private fun showNewWord() {
+        val id = group[introductionIndex]
+        val announcement = if (introduced.isEmpty() && totalCards > 0) {
+            "Révisions finies ! Maintenant, ${countLabel(newWordsTotal, "nouveau mot", "nouveaux mots")}."
         } else {
             null
         }
-        if (id !in presentes) presentes += id
-        montrer(
-            Etape.Presentation(
+        if (id !in introduced) introduced += id
+        show(
+            Step.NewWord(
                 id,
-                presentes.indexOf(id) + 1,
-                nouveauxTotal.coerceAtLeast(presentes.size),
-                dernierDuGroupe = indexPresentation == groupe.lastIndex,
-                annonce = annonce
+                introduced.indexOf(id) + 1,
+                newWordsTotal.coerceAtLeast(introduced.size),
+                lastInGroup = introductionIndex == group.lastIndex,
+                announcement = announcement
             )
         )
     }
 
-    private fun avancer() {
-        // 1. Un groupe de nouveaux mots en cours : on le finit avant toute autre chose.
-        if (groupe.isNotEmpty()) {
-            // Présentation des mots du groupe.
-            if (indexPresentation < groupe.size) {
-                montrerPresentation()
+    private fun advance() {
+        // 1. A group of new words in progress: it is finished before anything else.
+        if (group.isNotEmpty()) {
+            // Introduction of the words of the group.
+            if (introductionIndex < group.size) {
+                showNewWord()
                 return
             }
-            // Quiz sur le groupe, une fois tous les mots présentés.
+            // Quiz on the group, once all the words are introduced.
             if (questions.isEmpty()) {
-                questions = groupe.shuffled(hasard).map { id ->
-                    Question(id, QuizChoices.choices(ctx.database.word(id)!!, ctx.database.words, groupe, hasard))
+                questions = group.shuffled(random).map { id ->
+                    QuizQuestion(id, QuizChoices.choices(ctx.database.word(id)!!, ctx.database.words, group, random))
                 }
-                indexQuestion = 0
+                questionIndex = 0
             }
-            if (indexQuestion < questions.size) {
-                montrer(Etape.Quiz(questions[indexQuestion], indexQuestion + 1, questions.size))
+            if (questionIndex < questions.size) {
+                show(Step.Quiz(questions[questionIndex], questionIndex + 1, questions.size))
                 return
             }
-            // Groupe terminé (chaque mot a déjà été enregistré à sa réponse).
-            groupe.clear()
+            // Group finished (each word was already saved when answered).
+            group.clear()
             questions = emptyList()
-            indexPresentation = 0
-            aPerdre = 0
+            introductionIndex = 0
+            unsavedWords = 0
         }
 
-        // 2. Les cartes de révision.
-        fileCartes.firstOrNull()?.let {
-            montrer(Etape.Carte(it, passages++))
+        // 2. The review cards.
+        cardQueue.firstOrNull()?.let {
+            show(Step.Card(it, passes++))
             return
         }
 
-        // 3. Groupe suivant.
-        if (nouveaux.isNotEmpty()) {
-            groupe.addAll(nouveaux.take(TAILLE_GROUPE))
-            nouveaux = nouveaux.drop(TAILLE_GROUPE)
-            indexPresentation = 0
-            montrerPresentation()
+        // 3. Next group.
+        if (newWords.isNotEmpty()) {
+            group.addAll(newWords.take(GROUP_SIZE))
+            newWords = newWords.drop(GROUP_SIZE)
+            introductionIndex = 0
+            showNewWord()
             return
         }
-        montrer(Etape.Fin)
+        show(Step.End)
     }
 
     companion object {
-        const val TAILLE_GROUPE = 5
+        const val GROUP_SIZE = 5
 
-        /** Pendant ce délai après un changement de carte, les appuis sont ignorés. */
-        const val DELAI_APPUI_MS = 350L
+        /** During this delay after a card change, touches are ignored. */
+        const val TAP_DELAY_MS = 350L
     }
 }

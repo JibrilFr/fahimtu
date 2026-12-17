@@ -40,17 +40,17 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
-import io.github.jibrilfr.fahimtu.ui.accueil.EcranMaProgression
 import io.github.jibrilfr.fahimtu.ui.alphabet.EcranLeconAlphabet
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.home.MyProgressScreen
 import io.github.jibrilfr.fahimtu.ui.jeux.EcranPartie
-import io.github.jibrilfr.fahimtu.ui.mots.EcranLeconPetitsMots
-import io.github.jibrilfr.fahimtu.ui.mots.EcranVersets
-import io.github.jibrilfr.fahimtu.ui.mots.PanneauFiche
 import io.github.jibrilfr.fahimtu.ui.reglages.EcranAPropos
 import io.github.jibrilfr.fahimtu.ui.reglages.EcranReglages
 import io.github.jibrilfr.fahimtu.ui.reglages.EcranTelechargements
-import io.github.jibrilfr.fahimtu.ui.seance.EcranSeance
+import io.github.jibrilfr.fahimtu.ui.session.SessionScreen
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsLessonScreen
+import io.github.jibrilfr.fahimtu.ui.words.VersesScreen
+import io.github.jibrilfr.fahimtu.ui.words.WordSheetPanel
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
@@ -82,12 +82,12 @@ internal fun OpenScreens(nav: Navigator, hazeState: HazeState) {
                 when (val screen = d.entry.screen) {
                     is Screen.WordSheet -> {
                         // Only the first word sheet, laid on the tabs, blurs what is behind.
-                        PanneauFiche(
+                        WordSheetPanel(
                             screen.wordId,
                             screen.fromVerse,
-                            etatFlou = if (d.index == 0) hazeState else null,
-                            recouverte = entries.getOrNull(d.index + 1) != null,
-                            surFermer = { nav.close() }
+                            blurState = if (d.index == 0) hazeState else null,
+                            covered = entries.getOrNull(d.index + 1) != null,
+                            onClose = { nav.close() }
                         )
                     }
 
@@ -98,14 +98,14 @@ internal fun OpenScreens(nav: Navigator, hazeState: HazeState) {
                         onExitEnd = { d.exiting?.let { nav.onExitFinished(it) } }
                     ) {
                         when (screen) {
-                            is Screen.Session -> EcranSeance(screen.type)
-                            is Screen.Verses -> EcranVersets(screen.wordId)
+                            is Screen.Session -> SessionScreen(screen.type)
+                            is Screen.Verses -> VersesScreen(screen.wordId)
                             is Screen.Game -> EcranPartie(screen.game, screen.source, screen.count)
                             Screen.Settings -> EcranReglages()
                             Screen.Downloads -> EcranTelechargements()
                             is Screen.AlphabetLesson -> EcranLeconAlphabet(screen.key)
-                            Screen.MyProgress -> EcranMaProgression()
-                            Screen.AttachedWordsLesson -> EcranLeconPetitsMots()
+                            Screen.MyProgress -> MyProgressScreen()
+                            Screen.AttachedWordsLesson -> AttachedWordsLessonScreen()
                             Screen.About -> EcranAPropos()
                             is Screen.WordSheet -> Unit
                         }

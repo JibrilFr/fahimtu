@@ -1,6 +1,6 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.ui.mots.arabeIsole
+import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -12,17 +12,17 @@ class ArabicIsolationTest {
 
     @Test
     fun `each Arabic word is isolated, the arrow stays between them`() {
-        assertEquals("${fsi}قَلْب$pdi → ${fsi}قُلُوب$pdi", "قَلْب → قُلُوب".arabeIsole())
+        assertEquals("${fsi}قَلْب$pdi → ${fsi}قُلُوب$pdi", "قَلْب → قُلُوب".isolateArabic())
     }
 
     @Test
     fun `consecutive Arabic words stay together`() {
-        assertEquals("Pluriel : ${fsi}يَوْمَ ٱلْحَسْرَة$pdi (19:39).", "Pluriel : يَوْمَ ٱلْحَسْرَة (19:39).".arabeIsole())
+        assertEquals("Pluriel : ${fsi}يَوْمَ ٱلْحَسْرَة$pdi (19:39).", "Pluriel : يَوْمَ ٱلْحَسْرَة (19:39).".isolateArabic())
     }
 
     @Test
     fun `a text without Arabic does not change`() {
         val text = "cœur, esprit"
-        assertSame(text, text.arabeIsole())
+        assertSame(text, text.isolateArabic())
     }
 }

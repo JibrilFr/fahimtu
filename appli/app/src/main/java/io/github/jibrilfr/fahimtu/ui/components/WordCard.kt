@@ -40,10 +40,10 @@ import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
-import io.github.jibrilfr.fahimtu.ui.mots.AideMemoire
-import io.github.jibrilfr.fahimtu.ui.mots.BlocVerset
-import io.github.jibrilfr.fahimtu.ui.seance.FormesDesModules
+import io.github.jibrilfr.fahimtu.ui.session.ModuleForms
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
+import io.github.jibrilfr.fahimtu.ui.words.MemoryAid
+import io.github.jibrilfr.fahimtu.ui.words.VerseCard
 
 /** The shape of the word cards (review, presentation, Cards game). */
 val CardShape = RoundedCornerShape(36.dp)
@@ -105,10 +105,10 @@ fun WordCardContent(
         )
         Text(word.meaning, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Pronunciation(word, autoPlay = autoPlay)
-        word.knownInFrench?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
-        FormesDesModules(word)
+        word.knownInFrench?.let { MemoryAid("Tu connais sûrement déjà ce mot : $it") }
+        ModuleForms(word)
         Reference.parse(word.example)?.let { ref ->
-            BlocVerset(ref, tailleArabe = 20f)
+            VerseCard(ref, arabicSize = 20f)
             TextButton(onClick = { ctx.nav.open(Screen.WordSheet(word.id, ref)) }) { Text("Voir le mot dans son verset") }
         }
         if (onKnowAlready != null) {

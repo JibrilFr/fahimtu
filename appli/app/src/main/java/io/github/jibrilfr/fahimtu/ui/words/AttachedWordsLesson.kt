@@ -1,8 +1,7 @@
-package io.github.jibrilfr.fahimtu.ui.mots
+package io.github.jibrilfr.fahimtu.ui.words
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material3.Button
@@ -43,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,72 +51,64 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Morpheme
-import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.SectionTitle
-import io.github.jibrilfr.fahimtu.ui.seance.ChoixReponse
-import io.github.jibrilfr.fahimtu.ui.seance.EtatReponse
-import io.github.jibrilfr.fahimtu.ui.seance.Verdict
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.session.AnswerChoice
+import io.github.jibrilfr.fahimtu.ui.session.AnswerState
+import io.github.jibrilfr.fahimtu.ui.session.AnswerVerdict
+import io.github.jibrilfr.fahimtu.ui.session.SessionProgressBar
 
-const val LECON_PETITS_MOTS = "petits_mots"
-
-/**
- * La leçon des petits mots collés est une « astuce à voir une fois » (décision du 17/12/2026) : le même nom et
- * la même icône d'ampoule partout (Accueil, fiche d'un mot, Ma progression), sans numéro de leçon.
- */
-const val NOM_ASTUCE = "Les petits mots collés"
-val IconeAstuce: ImageVector get() = Icons.Rounded.Lightbulb
-
-/** Barre de titre des écrans plein écran : retour + titre. */
-@Composable
-fun BarreTitre(titre: String, surRetour: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = surRetour) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
-        Text(titre, style = MaterialTheme.typography.titleLarge)
-    }
-}
+/** Key of the lesson in the progress database (stored value: do not change). */
+const val ATTACHED_WORDS_LESSON = "petits_mots"
 
 /**
- * L'astuce « Les petits mots collés » (cahier des charges, §6) : les préfixes et les pronoms qui se collent aux mots.
- * Une explication unique, à voir une fois (proposée sur l'Accueil tant qu'elle n'est pas faite). Elle n'est validée
- * qu'avec au moins [SEUIL_LECON] bonnes réponses sur 5, ou avec « Je les connais déjà ».
+ * The lesson on the small attached words is a « tip to see once » (decision of 17/12/2026): the same name and the
+ * same light-bulb icon everywhere (Home, word sheet, My progress), without a lesson number.
+ */
+const val TIP_NAME = "Les petits mots collés"
+val TipIcon: ImageVector get() = Icons.Rounded.Lightbulb
+
+/** Correct answers out of 5 needed to pass the lesson. */
+private const val PASS_THRESHOLD = 4
+
+/**
+ * The tip « Les petits mots collés » (specification, §6): the prefixes and pronouns that stick to words.
+ * A single explanation, to see once (offered on Home until it is done). It is only passed with at least
+ * [PASS_THRESHOLD] correct answers out of 5, or with « Je les connais déjà ».
  */
 @Composable
-fun EcranLeconPetitsMots() {
+fun AttachedWordsLessonScreen(modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
-    // Une sélection des morceaux les plus utiles, dans l'ordre où on les rencontre.
+    // A selection of the most useful pieces, in the order they are met.
     val prefixes = listOf("و|CONJ", "ف|REM", "ب|P", "ل|P", "ك|P", "س|FUT", "ال|DET", "أ|INTG", "ي|VOC")
     val suffixes = listOf("PRON|3MS", "PRON|3FS", "PRON|3MP", "PRON|2MS", "PRON|2MP", "PRON|1S", "PRON|1P")
-    val parCle = ctx.database.morphemes.associateBy { it.key }
-    val pronoms = ctx.database.words.filter { it.inSmallWordsLesson }
-    val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
-    var exercices by remember { mutableStateOf(false) }
-    val faite = LECON_PETITS_MOTS in lecons
-    if (exercices) {
-        // Le retour ramène à la leçon, sans tout fermer.
-        BackHandler { exercices = false }
-        ExercicesPetitsMots(
-            prefixes.mapNotNull { parCle[it] } + suffixes.mapNotNull { parCle[it] },
-            revoirLecon = { exercices = false },
-            terminer = { ctx.nav.close() }
+    val byKey = ctx.database.morphemes.associateBy { it.key }
+    val pronouns = ctx.database.words.filter { it.inSmallWordsLesson }
+    val lessons by ctx.progress.lessons.collectAsStateWithLifecycle()
+    var exercises by remember { mutableStateOf(false) }
+    val done = ATTACHED_WORDS_LESSON in lessons
+    if (exercises) {
+        // Back returns to the lesson, without closing everything.
+        BackHandler { exercises = false }
+        AttachedWordsExercises(
+            prefixes.mapNotNull { byKey[it] } + suffixes.mapNotNull { byKey[it] },
+            backToLesson = { exercises = false },
+            finish = { ctx.nav.close() },
+            modifier = modifier
         )
         return
     }
 
-    Column(Modifier.fillMaxSize()) {
-        BarreTitre(NOM_ASTUCE) { ctx.nav.close() }
+    Column(modifier.fillMaxSize()) {
+        TitleBar(TIP_NAME, onBack = { ctx.nav.close() })
         LazyColumn(
             Modifier.weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)
         ) {
-            item { PastilleAstuce(Modifier.padding(bottom = 12.dp), faite = faite) }
+            item { TipBadge(Modifier.padding(bottom = 12.dp), done = done) }
             item {
                 Text(
                     "En arabe, beaucoup de petits mots s’écrivent collés au mot suivant ou au mot précédent. " +
@@ -131,10 +119,10 @@ fun EcranLeconPetitsMots() {
                 )
             }
             item { SectionTitle("Collés au début du mot") }
-            items(prefixes.mapNotNull { parCle[it] }) { LigneMorceau(it) }
+            items(prefixes.mapNotNull { byKey[it] }) { MorphemeRow(it) }
             item { SectionTitle("Collés à la fin du mot") }
-            items(suffixes.mapNotNull { parCle[it] }) { LigneMorceau(it) }
-            if (pronoms.isNotEmpty()) {
+            items(suffixes.mapNotNull { byKey[it] }) { MorphemeRow(it) }
+            if (pronouns.isNotEmpty()) {
                 item { SectionTitle("Les pronoms à apprendre") }
                 item {
                     Text(
@@ -145,8 +133,8 @@ fun EcranLeconPetitsMots() {
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
-                items(pronoms, key = { it.id }) { m ->
-                    LigneMot(m, ctx.progress.card(m.id)) { ctx.nav.open(Screen.WordSheet(m.id)) }
+                items(pronouns, key = { it.id }) { w ->
+                    WordRow(w, ctx.progress.card(w.id), onClick = { ctx.nav.open(Screen.WordSheet(w.id)) })
                 }
             }
         }
@@ -154,14 +142,14 @@ fun EcranLeconPetitsMots() {
             Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                 .padding(bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 12.dp)
         ) {
-            Button(onClick = { exercices = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(if (faite) "Refaire les exercices" else "J’ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
+            Button(onClick = { exercises = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(if (done) "Refaire les exercices" else "J’ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
             }
-            if (!faite) {
-                // Pour qui les connaît déjà : l'astuce est marquée faite et ne revient plus sur l'Accueil.
+            if (!done) {
+                // For those who already know them: the tip is marked done and no longer comes back on Home.
                 TextButton(
                     onClick = {
-                        ctx.progress.markLessonDone(LECON_PETITS_MOTS)
+                        ctx.progress.markLessonDone(ATTACHED_WORDS_LESSON)
                         ctx.nav.close()
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -171,32 +159,29 @@ fun EcranLeconPetitsMots() {
     }
 }
 
-/** « Astuce à voir une fois · 3 min » (ou « Astuce vue » une fois faite), avec l'ampoule. */
+/** « Astuce à voir une fois · 3 min » (or « Astuce vue » once done), with the light bulb. */
 @Composable
-fun PastilleAstuce(modifier: Modifier = Modifier, faite: Boolean = false) {
+fun TipBadge(modifier: Modifier = Modifier, done: Boolean = false) {
     val c = MaterialTheme.colorScheme
     Row(
         modifier.clip(RoundedCornerShape(50)).background(c.tertiaryContainer).padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(IconeAstuce, null, tint = c.onTertiaryContainer, modifier = Modifier.size(16.dp))
+        Icon(TipIcon, null, tint = c.onTertiaryContainer, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
         Text(
-            if (faite) "Astuce vue · à revoir quand tu veux" else "Astuce à voir une fois · 3 min",
+            if (done) "Astuce vue · à revoir quand tu veux" else "Astuce à voir une fois · 3 min",
             style = MaterialTheme.typography.labelMedium,
             color = c.onTertiaryContainer
         )
     }
 }
 
-/** Bonnes réponses sur 5 pour valider la leçon. */
-private const val SEUIL_LECON = 4
-
 @Composable
-private fun LigneMorceau(m: Morpheme) {
+private fun MorphemeRow(m: Morpheme) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        // Le morceau garde sa forme attachée sans long trait (voir BaseMots.formeCollee) : ses voyelles restent posées
-        // sur la lettre, et une vraie marge le sépare de son explication.
+        // The piece keeps its attached form without a long stroke (see WordDatabase.attachedForm): its vowels stay on
+        // the letter, and a real margin separates it from its explanation.
         Box(
             Modifier.widthIn(min = 84.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
                 .padding(horizontal = 14.dp, vertical = 4.dp),
@@ -210,115 +195,115 @@ private fun LigneMorceau(m: Morpheme) {
     }
 }
 
-/** 5 questions : un petit mot collé, que veut-il dire ? La leçon est validée dès l'écran de score, si le score suffit. */
+/** 5 questions: a small attached word, what does it mean? The lesson is passed as soon as the score screen shows, if the score is enough. */
 @Composable
-private fun ExercicesPetitsMots(morceaux: List<Morpheme>, revoirLecon: () -> Unit, terminer: () -> Unit) {
+private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> Unit, finish: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
-    // Chaque essai tire de nouvelles questions.
-    var essai by remember { mutableIntStateOf(0) }
-    val questions = remember(essai) {
-        val h = kotlin.random.Random(System.nanoTime())
-        morceaux.shuffled(h).take(5).map { m ->
-            val choix = (morceaux.filter { it.name != m.name }.shuffled(h).take(3) + m).shuffled(h)
-            m to choix
+    // Each attempt draws new questions.
+    var attempt by remember { mutableIntStateOf(0) }
+    val questions = remember(attempt) {
+        val random = kotlin.random.Random(System.nanoTime())
+        pieces.shuffled(random).take(5).map { m ->
+            val choices = (pieces.filter { it.name != m.name }.shuffled(random).take(3) + m).shuffled(random)
+            m to choices
         }
     }
-    var index by remember(essai) { mutableIntStateOf(0) }
-    var choisi by remember(essai) { mutableStateOf<Int?>(null) }
-    var justes by remember(essai) { mutableIntStateOf(0) }
-    val fini = index >= questions.size
-    val reussie = fini && justes >= SEUIL_LECON
+    var index by remember(attempt) { mutableIntStateOf(0) }
+    var chosen by remember(attempt) { mutableStateOf<Int?>(null) }
+    var correct by remember(attempt) { mutableIntStateOf(0) }
+    val finished = index >= questions.size
+    val passed = finished && correct >= PASS_THRESHOLD
 
-    // Enregistrée dès l'arrivée sur l'écran de score : sortir par « retour » ne la fait pas perdre.
-    LaunchedEffect(reussie) { if (reussie) ctx.progress.markLessonDone(LECON_PETITS_MOTS) }
+    // Saved as soon as the score screen shows: leaving with « back » does not lose it.
+    LaunchedEffect(passed) { if (passed) ctx.progress.markLessonDone(ATTACHED_WORDS_LESSON) }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+    Column(modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = revoirLecon) { Icon(Icons.Rounded.Close, "Revenir à la leçon") }
-            io.github.jibrilfr.fahimtu.ui.seance.Avancement(
-                if (fini) 1f else index / questions.size.toFloat(),
+            IconButton(onClick = backToLesson) { Icon(Icons.Rounded.Close, "Revenir à la leçon") }
+            SessionProgressBar(
+                if (finished) 1f else index / questions.size.toFloat(),
                 Modifier.weight(1f).padding(horizontal = 8.dp)
             )
             Text(
-                if (fini) "" else "${index + 1} / ${questions.size}",
+                if (finished) "" else "${index + 1} / ${questions.size}",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(end = 12.dp)
             )
         }
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            if (fini) {
+            if (finished) {
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        "$justes / ${questions.size}",
+                        "$correct / ${questions.size}",
                         style = MaterialTheme.typography.displayMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        if (reussie) "Bravo, leçon réussie !" else "Pas encore tout à fait",
+                        if (passed) "Bravo, leçon réussie !" else "Pas encore tout à fait",
                         style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        if (reussie) {
+                        if (passed) {
                             "Tu reconnais les petits mots collés : ils vont t’aider dans presque chaque verset."
                         } else {
-                            "Il faut $SEUIL_LECON bonnes réponses sur ${questions.size} pour valider la leçon. Relis-la ou réessaie."
+                            "Il faut $PASS_THRESHOLD bonnes réponses sur ${questions.size} pour valider la leçon. Relis-la ou réessaie."
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
                 }
-                if (reussie) {
-                    Button(onClick = terminer, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                if (passed) {
+                    Button(onClick = finish, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                         Text("Terminer", style = MaterialTheme.typography.titleMedium)
                     }
                 } else {
-                    Button(onClick = { essai++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    Button(onClick = { attempt++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                         Text("Recommencer", style = MaterialTheme.typography.titleMedium)
                     }
-                    OutlinedButton(onClick = revoirLecon, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
+                    OutlinedButton(onClick = backToLesson, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
                         Text("Revoir la leçon")
                     }
                 }
                 Spacer(Modifier.height(8.dp))
             } else {
-                val (bon, choix) = questions[index]
+                val (answer, choices) = questions[index]
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Spacer(Modifier.height(16.dp))
-                    ArabicText(bon.arabic ?: "", size = 56f)
+                    ArabicText(answer.arabic ?: "", size = 56f)
                     Text(
                         "Que veut dire ce petit mot collé ?",
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
-                    choix.forEachIndexed { i, m ->
-                        val etat = when {
-                            choisi == null -> EtatReponse.NEUTRE
-                            m == bon -> EtatReponse.BON
-                            i == choisi -> EtatReponse.FAUX
-                            else -> EtatReponse.ETEINT
+                    choices.forEachIndexed { i, m ->
+                        val state = when {
+                            chosen == null -> AnswerState.NEUTRAL
+                            m == answer -> AnswerState.CORRECT
+                            i == chosen -> AnswerState.WRONG
+                            else -> AnswerState.DIMMED
                         }
-                        ChoixReponse(m.name, etat) {
-                            if (choisi == null) {
-                                choisi = i
-                                if (m == bon) justes++
+                        AnswerChoice(m.name, state, onClick = {
+                            if (chosen == null) {
+                                chosen = i
+                                if (m == answer) correct++
                             }
-                        }
+                        })
                     }
-                    choisi?.let { c ->
-                        Verdict(choix[c] == bon, bon.name)
+                    chosen?.let { c ->
+                        AnswerVerdict(choices[c] == answer, answer.name)
                         Text(
-                            bon.explanation,
+                            answer.explanation,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 8.dp)
@@ -326,11 +311,11 @@ private fun ExercicesPetitsMots(morceaux: List<Morpheme>, revoirLecon: () -> Uni
                     }
                     Spacer(Modifier.height(12.dp))
                 }
-                if (choisi != null) {
+                if (chosen != null) {
                     Button(
                         onClick = {
                             index++
-                            choisi = null
+                            chosen = null
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)
                     ) {
