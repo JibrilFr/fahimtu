@@ -1,0 +1,61 @@
+name: Erreur dans un mot ou une traduction
+description: Un sens faux, une traduction mal rendue, une phonétique fausse, un son qui ne correspond pas au mot.
+title: "[Erreur] "
+labels: ["erreur de données"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler une erreur ! Chaque correction est recoupée avec plusieurs sources avant d'entrer dans l'appli.
+        Tu ne lis pas l'arabe ? Pas de souci : donne la phonétique ou le sens affiché dans l'appli.
+  - type: input
+    id: mot
+    attributes:
+      label: Le mot
+      description: En arabe si tu peux, sinon sa phonétique ou le sens affiché dans l'appli.
+      placeholder: "ex. كِتَاب (kitâb, « livre »)"
+    validations:
+      required: true
+  - type: input
+    id: verset
+    attributes:
+      label: Le verset
+      description: Où tu as vu le mot (sourate:verset). Laisse vide si l'erreur est sur la fiche du mot en général.
+      placeholder: "ex. 2:255"
+    validations:
+      required: false
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type d'erreur
+      options:
+        - Sens du mot
+        - Sens du mot dans ce verset
+        - Traduction du verset
+        - Phonétique
+        - Son (mauvais mot, coupé, décalé)
+        - Racine ou famille du mot
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: faux
+    attributes:
+      label: Ce qui est faux
+      description: Ce que l'appli affiche ou fait entendre.
+    validations:
+      required: true
+  - type: textarea
+    id: juste
+    attributes:
+      label: Ce qui serait juste
+      description: Ce que tu proposes à la place, si tu le sais.
+    validations:
+      required: false
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Si possible, d'où vient ta correction (dictionnaire, traduction, tafsir, lien).
+    validations:
+      required: false
