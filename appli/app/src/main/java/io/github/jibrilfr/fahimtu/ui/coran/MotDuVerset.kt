@@ -61,7 +61,7 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
-import io.github.jibrilfr.fahimtu.ui.mots.arabeIsole
+import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
@@ -207,7 +207,7 @@ fun ContenuMotDuVerset(d: MotDuVersetCharge, base: Word?) {
         // Le mot à mot peut différer du sens courant (« Tous les compliments » contre « louange ») : on donne les deux.
         if (ici != null && base != null) {
             Text(
-                "Sens de base : ${base.meaning}".arabeIsole(),
+                "Sens de base : ${base.meaning}".isolateArabic(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -320,7 +320,7 @@ fun TuilesMorceaux(mot: QuranWord, modifier: Modifier = Modifier) {
                 )
                 sens?.let {
                     Text(
-                        it.arabeIsole(),
+                        it.isolateArabic(),
                         style = MaterialTheme.typography.bodySmall,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
@@ -361,17 +361,17 @@ fun ComprendreLeMot(mot: QuranWord, titre: @Composable () -> Unit) {
                 contentAlignment = Alignment.Center
             ) { ArabicText(p.form, size = 22f, color = couleur, lineHeightFactor = 1.6f) }
             Spacer(Modifier.width(12.dp))
-            Text(explication.arabeIsole(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(explication.isolateArabic(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         }
     }
     if (mot.parts.any { it.role != "mot" }) {
         // L'astuce de départ : même nom et même ampoule que sur l'Accueil et dans Ma progression.
         val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
-        val vue = io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS in lecons
+        val vue = io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON in lecons
         TextButton(onClick = { ctx.nav.open(Screen.AttachedWordsLesson) }) {
-            Icon(io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce, null, Modifier.size(18.dp))
+            Icon(io.github.jibrilfr.fahimtu.ui.words.TipIcon, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("${if (vue) "Revoir" else "Voir"} l’astuce « ${io.github.jibrilfr.fahimtu.ui.mots.NOM_ASTUCE} »")
+            Text("${if (vue) "Revoir" else "Voir"} l’astuce « ${io.github.jibrilfr.fahimtu.ui.words.TIP_NAME} »")
         }
     }
 }

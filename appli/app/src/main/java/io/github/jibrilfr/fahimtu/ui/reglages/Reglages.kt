@@ -110,10 +110,10 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.ChoiceSheet
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
+import io.github.jibrilfr.fahimtu.ui.components.TitleBar
 import io.github.jibrilfr.fahimtu.ui.components.UpdateActions
 import io.github.jibrilfr.fahimtu.ui.countLabel
-import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
-import io.github.jibrilfr.fahimtu.ui.mots.signalerErreur
+import io.github.jibrilfr.fahimtu.ui.words.reportError
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
@@ -303,7 +303,7 @@ fun EcranReglages() {
     val flouPossible = Build.VERSION.SDK_INT >= 31
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre(section?.titre ?: "Réglages") { if (section != null && !ouvertSurPage) section = null else ctx.nav.close() }
+        TitleBar(section?.titre ?: "Réglages", onBack = { if (section != null && !ouvertSurPage) section = null else ctx.nav.close() })
         AnimatedContent(
             targetState = section,
             transitionSpec = {
@@ -662,7 +662,7 @@ fun EcranReglages() {
                                 "Signaler une erreur",
                                 ctx.database.contact,
                                 Icons.Rounded.Feedback,
-                                onClick = { signalerErreur(context, ctx.database.contact, null) }
+                                onClick = { reportError(context, ctx.database.contact, null) }
                             )
                         }
                     }
