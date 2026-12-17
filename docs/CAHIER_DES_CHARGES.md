@@ -825,6 +825,15 @@ Finitions demandées par l'utilisateur :
 - Les branches de travail déjà fusionnées sont supprimées.
 - La clé de signature est créée par l'utilisateur (mot de passe choisi par lui) avec `appli/creer-cle-signature.ps1`, et gardée dans `Documents\Fahimtu-cle\` ; il doit la sauvegarder ailleurs.
 
+### Décisions du 17/12/2026 au soir (à faire après le passage du code en anglais)
+
+- **Aucun son ne se lance tout seul** (séances, leçons, jeux) : on touche le bouton son. Réglage « Lire les sons automatiquement », désactivé par défaut.
+- **Carte de nouvelle version** tout en haut de l'Accueil, en **rouge pastel** (accordé à chaque palette), pour qu'on ne puisse pas la manquer.
+- **Astuce des petits mots collés** : à la première séance, un petit écran explique en une phrase et un exemple visuel (« Leçon unique · 3 minutes ») et propose « La faire maintenant », « Plus tard » ou « Jamais ». La carte quitte l'Accueil et va dans l'onglet Mots, **sobre** (tuile neutre, petite ampoule grise, sans jaune ni pastille) ; elle disparaît une fois faite ou après « Jamais » ; on la revoit depuis la fiche d'un mot.
+- **Recherche des listes (Coran et Mots)** : la barre de recherche n'est plus collée en haut et ne rétrécit plus ; dès qu'elle sort de l'écran, un bouton rond avec une loupe, en verre dépoli comme la barre du bas, apparaît en haut à droite ; le toucher déploie la recherche sur toute la largeur, dans le même style.
+- **Notifications de téléchargement** : sons hors ligne et nouvelle version de l'appli, notification silencieuse avec l'avancée.
+- **Bouton de téléchargement sur l'Accueil**, à gauche de l'engrenage, toujours affiché pendant un téléchargement (notifications autorisées ou non) : cercle qui se remplit autour d'une flèche ; il ouvre Sons hors ligne.
+
 ---
 
 ## 17. Tâches manuelles et à faire plus tard
