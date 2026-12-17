@@ -6,14 +6,14 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Récitation qui continue appli quittée, avec sa notification de lecture. -->
+    <!-- Recitation that keeps playing once the app is left, with its playback notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
-    <!-- Téléchargement des sons : service de premier plan, pour qu'un long téléchargement continue appli quittée. -->
+    <!-- Sound downloads: foreground service, so that a long download continues once the app is left. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
-    <!-- Mise à jour depuis GitHub : l'appli ouvre l'installeur d'Android avec l'APK téléchargé. -->
+    <!-- Update from GitHub: the app opens the Android installer with the downloaded APK. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
@@ -38,7 +38,7 @@
         </activity>
 
         <service
-            android:name=".audio.ServiceLecture"
+            android:name=".audio.RecitationService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
@@ -47,24 +47,26 @@
         </service>
 
         <receiver
-            android:name=".rappel.RecepteurRappel"
+            android:name=".reminder.ReminderReceiver"
             android:exported="false" />
 
         <receiver
-            android:name=".rappel.RecepteurDemarrage"
+            android:name=".reminder.BootReceiver"
             android:exported="false">
+            <!-- Schedules the reminder again after a phone restart and after an app update. -->
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
-        <!-- Téléchargement des sons (notification « Fahimtu télécharge… »). -->
+        <!-- Sound downloads (« Fahimtu télécharge… » notification). -->
         <service
-            android:name=".audio.ServiceTelechargement"
+            android:name=".audio.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- Donne à l'installeur d'Android l'accès à l'APK de la mise à jour, et à rien d'autre. -->
+        <!-- Gives the Android installer access to the update APK, and to nothing else. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.mise-a-jour"

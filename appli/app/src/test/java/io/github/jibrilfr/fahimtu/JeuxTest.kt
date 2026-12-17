@@ -1,21 +1,21 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.donnees.Categorie
-import io.github.jibrilfr.fahimtu.donnees.Mot
-import io.github.jibrilfr.fahimtu.revision.Carte
+import io.github.jibrilfr.fahimtu.data.Category
+import io.github.jibrilfr.fahimtu.data.Word
+import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.jeux.Jeux
 import io.github.jibrilfr.fahimtu.ui.jeux.SourceMots
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class JeuxTest {
-    private fun mot(id: Int, sens: String, occurrences: Int = 10, arabe: String = "م$id") = Mot(
-        id = id, arabe = arabe, arabeNu = arabe, racineId = null, categorie = Categorie.NOM, occurrences = occurrences,
-        palier = null, phonetiqueFr = "", phonetiqueAcad = "", sens = sens, theme = null, dejaConnuFr = null, note = null,
-        leconPetitsMots = false, exemple = null,
+    private fun mot(id: Int, sens: String, occurrences: Int = 10, arabe: String = "م$id") = Word(
+        id = id, arabic = arabe, bareArabic = arabe, rootId = null, category = Category.NOUN, occurrences = occurrences,
+        tier = null, frenchPhonetic = "", academicPhonetic = "", meaning = sens, theme = null, knownInFrench = null, note = null,
+        inSmallWordsLesson = false, example = null
     )
 
     @Test
@@ -47,8 +47,8 @@ class JeuxTest {
     @Test
     fun `seuls les mots en revision ou gardes reviennent plus tot`() {
         assertFalse(Jeux.revientPlusTot(null)) // jamais vu, pas gardé
-        assertTrue(Jeux.revientPlusTot(Carte(1, vuLe = 100)))
-        assertFalse(Jeux.revientPlusTot(Carte(1, connu = true)))
-        assertTrue(Jeux.revientPlusTot(Carte(1, gardeLe = 5)))
+        assertTrue(Jeux.revientPlusTot(ReviewCard(1, seenOn = 100)))
+        assertFalse(Jeux.revientPlusTot(ReviewCard(1, alreadyKnown = true)))
+        assertTrue(Jeux.revientPlusTot(ReviewCard(1, keptAt = 5)))
     }
 }

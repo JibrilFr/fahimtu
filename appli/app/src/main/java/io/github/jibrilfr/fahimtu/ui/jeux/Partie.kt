@@ -4,10 +4,10 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import io.github.jibrilfr.fahimtu.donnees.BaseMots
-import io.github.jibrilfr.fahimtu.donnees.Categorie
-import io.github.jibrilfr.fahimtu.donnees.Mot
-import io.github.jibrilfr.fahimtu.revision.Carte
+import io.github.jibrilfr.fahimtu.data.Category
+import io.github.jibrilfr.fahimtu.data.Word
+import io.github.jibrilfr.fahimtu.data.WordDatabase
+import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.nombre
 import kotlin.math.abs
@@ -25,7 +25,7 @@ enum class TypeJeu(val titre: String, val description: String) {
     RACINES("Racines", "Retrouve la famille d’un mot"),
     ECOUTE("Écoute", "Entends un mot, trouve son sens"),
     PLURIELS("Pluriels", "Reconnais le singulier d’un pluriel"),
-    FORMES("Formes", "Reconnais le verbe sous sa forme"),
+    FORMES("Formes", "Reconnais le verbe sous sa forme")
 }
 
 /** Nombre minimum de mots pour lancer une partie (il faut au moins 5 mots pour Paires). */
@@ -41,17 +41,18 @@ object SourceMots {
     val BASES = listOf(
         Triple("mes", "Mes mots", "Les mots déjà vus : appris en séance, ou que tu as marqués « je le connais déjà »"),
         Triple("garde", "Mots gardés", "Les mots que tu as gardés avec le marque-page, même pas encore appris"),
-        Triple("tous", "Tous les mots", "Y compris ceux que tu n’as pas encore appris (les plus fréquents d’abord)"),
+        Triple("tous", "Tous les mots", "Y compris ceux que tu n’as pas encore appris (les plus fréquents d’abord)")
     )
 
     fun base(cle: String) = cle.substringBefore('|').let { if (it == "liste") "garde" else it }
+
     fun filtre(cle: String): String? = cle.substringAfter('|', "").ifEmpty { null }
 
     /** Le filtre en clair : pas de jargon (« Palier 80 % » devient « Les mots qui font 80 % du Coran »). */
     fun libelleFiltre(f: String): String = when {
         f.startsWith("p") -> "Les mots qui font ${f.drop(1)} % du Coran"
         f.startsWith("t:") -> f.drop(2)
-        f.startsWith("c:") -> Categorie.valueOf(f.drop(2)).pluriel
+        f.startsWith("c:") -> Category.fromStoredName(f.drop(2)).plural
         else -> f
     }
 
@@ -61,20 +62,20 @@ object SourceMots {
     fun libelle(cle: String): String =
         (BASES.firstOrNull { it.first == base(cle) }?.second ?: "Mes mots") + (filtre(cle)?.let { " · " + libelleFiltre(it) } ?: "")
 
-    fun mots(cle: String, base: BaseMots, cartes: Map<Int, Carte>): List<Mot> {
-        fun c(id: Int) = cartes[id] ?: Carte(id)
+    fun mots(cle: String, base: WordDatabase, cartes: Map<Int, ReviewCard>): List<Word> {
+        fun c(id: Int) = cartes[id] ?: ReviewCard(id)
         val ensemble = when (base(cle)) {
-            "garde" -> base.mots.filter { c(it.id).garde }
-            "tous" -> base.mots
-            else -> base.mots.filter { c(it.id).vu }
+            "garde" -> base.words.filter { c(it.id).kept }
+            "tous" -> base.words
+            else -> base.words.filter { c(it.id).seen }
         }
         val f = filtre(cle)
         return ensemble.filter { m ->
-            m.sens.isNotBlank() && when {
+            m.meaning.isNotBlank() && when {
                 f == null -> true
-                f.startsWith("p") -> (m.palier ?: 999) <= (f.drop(1).toIntOrNull() ?: 95)
+                f.startsWith("p") -> (m.tier ?: 999) <= (f.drop(1).toIntOrNull() ?: 95)
                 f.startsWith("t:") -> m.theme == f.drop(2)
-                f.startsWith("c:") -> m.categorie.name == f.drop(2)
+                f.startsWith("c:") -> m.category.storedName == f.drop(2)
                 else -> true
             }
         }
@@ -85,7 +86,7 @@ object SourceMots {
      * d'occurrences) : les mots courants sortent bien plus souvent que les mots qui n'apparaissent qu'une fois.
      * Sinon, un simple mélange.
      */
-    fun tirage(cle: String, mots: List<Mot>, hasard: Random): List<Mot> {
+    fun tirage(cle: String, mots: List<Word>, hasard: Random): List<Word> {
         if (base(cle) != "tous") return mots.shuffled(hasard)
         // Tirage pondéré sans remise (Efraimidis et Spirakis) : clé = ln(u) / poids, on garde les plus grandes.
         return mots.map { m ->
@@ -107,7 +108,7 @@ data class FinPartie(
     val score: String,
     val valeurRecord: Int? = null,
     val detail: String? = null,
-    val tailleRecord: Int = 0,
+    val tailleRecord: Int = 0
 )
 
 /** Un record battu : le premier de ce jeu, ou mieux que l'ancien. */
@@ -119,56 +120,70 @@ object Jeux {
         val aujourdhui = ctx.aujourdhui()
         resultats.groupBy { it.motId }.forEach { (id, r) ->
             val reussi = r.all { it.reussi }
-            val carte = ctx.progression.carte(id)
+            val carte = ctx.progression.card(id)
             when {
                 // Un mot gardé joué avant d'avoir été appris : le jeu compte comme sa première rencontre.
-                !carte.vu && carte.garde -> ctx.progression.enregistrer(carte.apprise(reussi, aujourdhui))
+                !carte.seen && carte.kept -> ctx.progression.save(carte.introduced(reussi, aujourdhui))
+
                 // Un mot jamais vu joué depuis un palier : rien ne change, il reste dans la file des nouveaux mots.
-                !carte.vu -> Unit
+                !carte.seen -> Unit
+
                 // Un mot raté revient plus tôt : demain au plus tard.
-                !reussi && !carte.connu -> {
+                !reussi && !carte.alreadyKnown -> {
                     val demain = aujourdhui + 1
-                    if ((carte.echeance ?: Long.MAX_VALUE) > demain) ctx.progression.enregistrer(carte.copy(echeance = demain))
+                    if ((carte.due ?: Long.MAX_VALUE) > demain) ctx.progression.save(carte.copy(due = demain))
                 }
             }
-            r.forEach { ctx.progression.noterReponse(id, if (it.reussi) 3 else 1, "jeu", aujourdhui) }
+            r.forEach { ctx.progression.recordAnswer(id, if (it.reussi) 3 else 1, "jeu", aujourdhui) }
         }
     }
 
     /** Un mot raté dans un jeu revient-il plus tôt en révision ? Oui s'il est déjà en révision, ou gardé. */
-    fun revientPlusTot(carte: Carte?): Boolean = carte != null && (carte.garde || (carte.vu && !carte.connu))
+    fun revientPlusTot(carte: ReviewCard?): Boolean = carte != null && (carte.kept || (carte.seen && !carte.alreadyKnown))
 
     /** Trois mauvais sens plausibles : même nature, fréquence proche, sens différent. */
-    fun leurres(base: BaseMots, mot: Mot, hasard: Random, n: Int = 3, exclure: Set<Int> = emptySet()): List<Mot> {
-        val sens = mot.sens.lowercase()
-        val proches = base.mots.filter {
-            it.id != mot.id && it.id !in exclure && it.sens.isNotBlank() && it.sens.lowercase() != sens && abs(it.id - mot.id) <= 400
+    fun leurres(base: WordDatabase, mot: Word, hasard: Random, n: Int = 3, exclure: Set<Int> = emptySet()): List<Word> {
+        val sens = mot.meaning.lowercase()
+        val proches = base.words.filter {
+            it.id != mot.id && it.id !in exclure && it.meaning.isNotBlank() && it.meaning.lowercase() != sens && abs(it.id - mot.id) <= 400
         }
-        val memeNature = proches.filter { it.categorie == mot.categorie }
-        return (if (memeNature.size >= n) memeNature else proches).shuffled(hasard).distinctBy { it.sens.lowercase() }.take(n)
+        val memeNature = proches.filter { it.category == mot.category }
+        return (if (memeNature.size >= n) memeNature else proches).shuffled(hasard).distinctBy { it.meaning.lowercase() }.take(n)
     }
 
     /**
      * Pourquoi ce jeu ne peut pas se lancer avec ces mots (null : il peut). On s'arrête dès qu'on a trouvé assez de
      * mots jouables, pour rester rapide même avec « Tous les mots ».
      */
-    fun manque(jeu: TypeJeu, mots: List<Mot>, base: BaseMots, aUnSon: (Int) -> Boolean): String? {
+    fun manque(jeu: TypeJeu, mots: List<Word>, base: WordDatabase, aUnSon: (Int) -> Boolean): String? {
         if (mots.size < MOTS_MINIMUM) return "Il te faut au moins $MOTS_MINIMUM mots"
-        fun assez(jouable: (Mot) -> Boolean) = mots.asSequence().filter(jouable).take(MOTS_MINIMUM).count() >= MOTS_MINIMUM
+
+        fun assez(jouable: (Word) -> Boolean) = mots.asSequence().filter(jouable).take(MOTS_MINIMUM).count() >= MOTS_MINIMUM
         return when (jeu) {
-            TypeJeu.PAIRES -> if (mots.asSequence().map { it.sens.trim().lowercase() }.distinct().take(MOTS_MINIMUM).count() >= MOTS_MINIMUM) null
-                else "Il te faut $MOTS_MINIMUM mots de sens différents"
+            TypeJeu.PAIRES -> if (mots.asSequence().map { it.meaning.trim().lowercase() }.distinct().take(MOTS_MINIMUM).count() >=
+                MOTS_MINIMUM
+            ) {
+                null
+            } else {
+                "Il te faut $MOTS_MINIMUM mots de sens différents"
+            }
+
             TypeJeu.CONTEXTE -> if (assez { it.occurrences > 0 }) null else "Il te faut $MOTS_MINIMUM mots présents dans un verset"
-            TypeJeu.RACINES -> if (assez { it.racineId != null }) null else "Il te faut $MOTS_MINIMUM mots avec une racine"
+
+            TypeJeu.RACINES -> if (assez { it.rootId != null }) null else "Il te faut $MOTS_MINIMUM mots avec une racine"
+
             TypeJeu.ECOUTE -> if (assez { aUnSon(it.id) }) null else "Il te faut $MOTS_MINIMUM mots qui ont un son"
+
             TypeJeu.PLURIELS -> if (assez { aUnPluriel(base, it) }) null else "Il te faut $MOTS_MINIMUM noms qui ont un pluriel"
+
             TypeJeu.FORMES -> if (assez { aDesFormes(base, it) }) null else "Il te faut $MOTS_MINIMUM verbes avec leurs formes"
+
             else -> null
         }
     }
 
     /** Paires : jamais deux cases avec le même sens (ni le même mot arabe) dans une partie. */
-    fun motsPaires(mots: List<Mot>): List<Mot> = mots.distinctBy { it.sens.trim().lowercase() }.distinctBy { it.arabe }
+    fun motsPaires(mots: List<Word>): List<Word> = mots.distinctBy { it.meaning.trim().lowercase() }.distinctBy { it.arabic }
 
     // ------------------------------------------------------------------ records (Sprint et Paires)
 

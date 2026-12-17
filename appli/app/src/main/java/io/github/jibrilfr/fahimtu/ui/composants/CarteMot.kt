@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,8 +39,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jibrilfr.fahimtu.donnees.Mot
-import io.github.jibrilfr.fahimtu.donnees.Reference
+import io.github.jibrilfr.fahimtu.data.Reference
+import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.mots.AideMemoire
@@ -54,21 +54,26 @@ val FormeCarte = RoundedCornerShape(36.dp)
 @Composable
 fun EnTeteCarte(motId: Int, pastille: String?) {
     val ctx = LocalContexte.current
-    val garde = ctx.progression.cartes.collectAsStateWithLifecycle().value[motId]?.garde == true
+    val garde = ctx.progression.cards.collectAsStateWithLifecycle().value[motId]?.kept == true
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (pastille != null) {
             Text(
                 pastille,
                 Modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
         Spacer(Modifier.weight(1f))
         val repere = rememberRepere()
         IconButton(onClick = { ctx.garder(motId, repere.centre) }) {
-            IconeGarder(garde, if (garde) "Retirer des mots gardés" else "Garder ce mot",
-                teinte = if (garde) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, repere = repere)
+            IconeGarder(
+                garde,
+                if (garde) "Retirer des mots gardés" else "Garder ce mot",
+                teinte = if (garde) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                repere = repere
+            )
         }
     }
 }
@@ -79,34 +84,38 @@ fun EnTeteCarte(motId: Int, pastille: String?) {
  */
 @Composable
 fun ContenuCarteMot(
-    mot: Mot,
+    mot: Word,
     pastille: String?,
     autoSon: Boolean = true,
     connuDeja: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     /** Couleur du mot arabe. Null : la couleur de sa nature. La séance la laisse neutre (décision du 16/12/2026). */
-    couleurArabe: Color? = null,
+    couleurArabe: Color? = null
 ) {
     val ctx = LocalContexte.current
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         EnTeteCarte(mot.id, pastille)
-        TexteArabe(mot.arabe, taille = 64f, couleur = couleurArabe ?: LocalCouleurs.current.nature(mot.categorie), interligne = 1.4f)
-        Text(mot.sens, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        TexteArabe(mot.arabic, taille = 64f, couleur = couleurArabe ?: LocalCouleurs.current.nature(mot.category), interligne = 1.4f)
+        Text(mot.meaning, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Prononciation(mot, auto = autoSon)
-        mot.dejaConnuFr?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
+        mot.knownInFrench?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
         io.github.jibrilfr.fahimtu.ui.seance.FormesDesModules(mot)
-        Reference.lire(mot.exemple)?.let { ref ->
+        Reference.parse(mot.example)?.let { ref ->
             BlocVerset(ref, tailleArabe = 20f)
             TextButton(onClick = { ctx.nav.ouvrir(Ecran.Fiche(mot.id, ref)) }) { Text("Voir le mot dans son verset") }
         }
         if (connuDeja != null) {
             TextButton(onClick = connuDeja) {
-                Text("Je le connais déjà", style = MaterialTheme.typography.titleSmall, textDecoration = TextDecoration.Underline,
-                    color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "Je le connais déjà",
+                    style = MaterialTheme.typography.titleSmall,
+                    textDecoration = TextDecoration.Underline,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
         // De la marge sous « Je le connais déjà » : avec une grande police, il reste visible en faisant défiler, même
@@ -123,8 +132,12 @@ fun RectoCarte(texte: @Composable () -> Unit, consigne: String, motId: Int, past
         Spacer(Modifier.weight(1f))
         texte()
         Spacer(Modifier.weight(1f))
-        Text(consigne, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(bottom = 8.dp))
+        Text(
+            consigne,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
     }
 }
 
@@ -136,12 +149,22 @@ fun RectoCarte(texte: @Composable () -> Unit, consigne: String, motId: Int, past
 fun BoutonsSuPasSu(detailPasSu: String?, detailSu: String?, pasSu: () -> Unit, su: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         BoutonReponse(
-            "Pas su", detailPasSu, Icons.Rounded.Close, RoundedCornerShape(28.dp, 10.dp, 10.dp, 28.dp),
-            MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, pasSu,
+            "Pas su",
+            detailPasSu,
+            Icons.Rounded.Close,
+            RoundedCornerShape(28.dp, 10.dp, 10.dp, 28.dp),
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.onSurface,
+            pasSu
         )
         BoutonReponse(
-            "Su", detailSu, Icons.Rounded.Done, RoundedCornerShape(10.dp, 28.dp, 28.dp, 10.dp),
-            MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, su,
+            "Su",
+            detailSu,
+            Icons.Rounded.Done,
+            RoundedCornerShape(10.dp, 28.dp, 28.dp, 10.dp),
+            MaterialTheme.colorScheme.primary,
+            MaterialTheme.colorScheme.onPrimary,
+            su
         )
     }
 }
@@ -154,12 +177,12 @@ private fun RowScope.BoutonReponse(
     forme: RoundedCornerShape,
     fond: Color,
     texte: Color,
-    onClick: () -> Unit,
+    onClick: () -> Unit
 ) {
     Column(
         Modifier.weight(1f).fillMaxWidth().clip(forme).background(fond).clickable(onClick = onClick).padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icone, null, tint = texte, modifier = Modifier.size(20.dp))

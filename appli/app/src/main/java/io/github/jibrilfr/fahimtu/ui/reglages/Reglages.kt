@@ -96,13 +96,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jibrilfr.fahimtu.donnees.Mode
-import io.github.jibrilfr.fahimtu.donnees.Palette
-import io.github.jibrilfr.fahimtu.donnees.ResultatVerification
-import io.github.jibrilfr.fahimtu.donnees.StylePhonetique
-import io.github.jibrilfr.fahimtu.donnees.Traduction
-import io.github.jibrilfr.fahimtu.donnees.Versions
-import io.github.jibrilfr.fahimtu.rappel.Rappel
+import io.github.jibrilfr.fahimtu.data.Palette
+import io.github.jibrilfr.fahimtu.data.PhoneticStyle
+import io.github.jibrilfr.fahimtu.data.ThemeMode
+import io.github.jibrilfr.fahimtu.data.Translation
+import io.github.jibrilfr.fahimtu.data.UpdateCheckResult
+import io.github.jibrilfr.fahimtu.data.Versions
+import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.ui.Contexte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
@@ -114,12 +114,6 @@ import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 import io.github.jibrilfr.fahimtu.ui.mots.signalerErreur
 import io.github.jibrilfr.fahimtu.ui.nombre
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
@@ -127,6 +121,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Les pages des Réglages, chacune ouverte depuis la liste (comme les réglages des Pixel). */
 enum class SectionReglages(val titre: String) {
@@ -134,7 +134,7 @@ enum class SectionReglages(val titre: String) {
     AFFICHAGE("Affichage et thème"),
     CORAN("Coran et sons"),
     DONNEES("Mes données"),
-    A_PROPOS("À propos"),
+    A_PROPOS("À propos")
 }
 
 /** Les réglages qu'un autre écran peut montrer : la bonne page s'ouvre et la ligne clignote (voir [ouvrirReglage]). */
@@ -152,7 +152,7 @@ enum class Reglage(val section: SectionReglages) {
     NOMS_ONGLETS(SectionReglages.AFFICHAGE),
     FLOU(SectionReglages.AFFICHAGE),
     TRADUCTION(SectionReglages.CORAN),
-    RECITATEUR(SectionReglages.CORAN),
+    RECITATEUR(SectionReglages.CORAN)
 }
 
 /** Le réglage à montrer à la prochaine ouverture des Réglages. Lu une seule fois, puis oublié. */
@@ -172,10 +172,11 @@ fun Contexte.ouvrirReglage(reglage: Reglage) {
 @Composable
 fun EcranReglages() {
     val ctx = LocalContexte.current
-    val r by ctx.reglages.reglages.collectAsStateWithLifecycle()
+    val r by ctx.reglages.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val portee = rememberCoroutineScope()
-    fun modifier(f: (io.github.jibrilfr.fahimtu.donnees.Reglages) -> io.github.jibrilfr.fahimtu.donnees.Reglages) = ctx.reglages.modifier(f)
+
+    fun modifier(f: (io.github.jibrilfr.fahimtu.data.AppSettings) -> io.github.jibrilfr.fahimtu.data.AppSettings) = ctx.reglages.update(f)
 
     // Ouvert par un autre écran sur un réglage précis : on ouvre sa page, puis sa ligne clignote.
     val demande = remember { reglageDemande.also { reglageDemande = null } }
@@ -184,7 +185,12 @@ fun EcranReglages() {
     LaunchedEffect(demande) {
         if (demande == null) return@LaunchedEffect
         delay(350) // le temps que la page s'affiche
-        repeat(3) { clignote = demande; delay(450); clignote = null; delay(300) }
+        repeat(3) {
+            clignote = demande
+            delay(450)
+            clignote = null
+            delay(300)
+        }
     }
     // Ouvert directement sur une page (raccourci depuis un autre écran) : le retour ramène à cet écran,
     // pas à la liste des sections.
@@ -214,74 +220,86 @@ fun EcranReglages() {
     // ---------------------------------------------------------------- export / import (fichier choisi par l'utilisateur)
     // Lire et écrire toute la progression prend du temps après quelques mois : hors du fil principal.
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) portee.launch {
-            try {
-                withContext(Dispatchers.IO) {
-                    val texte = ctx.progression.exporter(ctx.reglages.enJson())
-                    context.contentResolver.openOutputStream(uri)?.use { it.write(texte.toByteArray()) } ?: throw IOException()
+        if (uri != null) {
+            portee.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val texte = ctx.progression.exportJson(ctx.reglages.toJson())
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(texte.toByteArray()) } ?: throw IOException()
+                    }
+                    ctx.message("Progression exportée")
+                } catch (_: Exception) {
+                    ctx.message("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
                 }
-                ctx.message("Progression exportée")
-            } catch (_: Exception) {
-                ctx.message("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
             }
         }
     }
     // Le fichier est lu et vérifié avant toute question : un mauvais fichier est signalé tout de suite.
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) portee.launch {
-            val lue = withContext(Dispatchers.IO) {
-                runCatching {
-                    val texte = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: throw IOException()
-                    lireSauvegarde(texte)
-                }.getOrNull()
+        if (uri != null) {
+            portee.launch {
+                val lue = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val texte =
+                            context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: throw IOException()
+                        lireSauvegarde(texte)
+                    }.getOrNull()
+                }
+                if (lue == null) {
+                    ctx.message("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                } else {
+                    sauvegardeAImporter = lue
+                }
             }
-            if (lue == null) ctx.message("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
-            else sauvegardeAImporter = lue
         }
     }
 
     // ---------------------------------------------------------------- rappel et notifications
     // Sans notifications, l'interrupteur ne doit pas paraître actif : on le vérifie à chaque retour sur l'écran.
-    var permis by remember { mutableStateOf(Rappel.notificationsPermises(context)) }
+    var permis by remember { mutableStateOf(Reminder.notificationsAllowed(context)) }
     // L'utilisateur a voulu le rappel, mais les notifications sont coupées : on l'active dès qu'elles reviennent.
     var enAttente by remember { mutableStateOf(false) }
+
     fun activerRappel() {
         enAttente = false
-        modifier { it.copy(rappelActif = true, rappelPropose = true) }
-        Rappel.programmer(context)
+        modifier { it.copy(reminderEnabled = true, reminderOffered = true) }
+        Reminder.schedule(context)
     }
     LifecycleResumeEffect(Unit) {
-        permis = Rappel.notificationsPermises(context)
+        permis = Reminder.notificationsAllowed(context)
         if (enAttente && permis) activerRappel()
         onPauseOrDispose {}
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        permis = Rappel.notificationsPermises(context)
+        permis = Reminder.notificationsAllowed(context)
         if (ok && permis) activerRappel() else enAttente = true
     }
+
     fun basculerRappel(v: Boolean) {
         if (!v) {
             enAttente = false
-            modifier { it.copy(rappelActif = false, rappelPropose = true) }
-            Rappel.programmer(context)
+            modifier { it.copy(reminderEnabled = false, reminderOffered = true) }
+            Reminder.schedule(context)
             return
         }
-        permis = Rappel.notificationsPermises(context)
+        permis = Reminder.notificationsAllowed(context)
         when {
             permis -> activerRappel()
+
             // Android 13 et plus : on demande la permission ; un refus définitif répond « non » tout de suite.
             Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ->
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+
             // Notifications coupées dans les réglages du téléphone : seul l'utilisateur peut les rallumer.
             else -> enAttente = true
         }
     }
-    val rappelVisible = r.rappelActif && permis
+    val rappelVisible = r.reminderEnabled && permis
     // Une requête en base : seulement quand l'heure peut avoir changé, pas à chaque image.
-    val heureRappel = remember(r.rappelHeureFixe, rappelVisible) { Rappel.heure(context) }
+    val heureRappel = remember(r.reminderFixedTime, rappelVisible) { Reminder.timeOfDay(context) }
     val texteHeure = "%d h %02d".format(heureRappel / 60, heureRappel % 60)
-    val pctArabe = (r.tailleArabe * 100).roundToInt()
+    val pctArabe = (r.arabicSize * 100).roundToInt()
     val flouPossible = Build.VERSION.SDK_INT >= 31
 
     Column(Modifier.fillMaxSize()) {
@@ -296,7 +314,7 @@ fun EcranReglages() {
                 (slideInHorizontally(tween(260)) { if (versPage) it / 5 else -s * it / 5 } + fadeIn(tween(220))) togetherWith
                     (slideOutHorizontally(tween(200)) { if (versPage) -it / 5 else s * it / 5 } + fadeOut(tween(120)))
             },
-            label = "section",
+            label = "section"
         ) { page ->
             Column(
                 Modifier.fillMaxSize()
@@ -310,7 +328,7 @@ fun EcranReglages() {
                     }
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = LocalMargeBas.current + 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 when (page) {
                     // ------------------------------------------------------------ la liste des sections
@@ -318,152 +336,213 @@ fun EcranReglages() {
                         Groupe {
                             val rappel = when {
                                 !rappelVisible -> "sans rappel"
-                                r.rappelHeureFixe == null -> "rappel vers $texteHeure"
+                                r.reminderFixedTime == null -> "rappel vers $texteHeure"
                                 else -> "rappel à $texteHeure"
                             }
                             Ligne(
-                                "Mon apprentissage", "Objectif ${r.objectif} % · ${nombre(r.rythme, "mot")} par jour · $rappel",
-                                Icons.Rounded.School, onClick = { section = SectionReglages.APPRENTISSAGE },
+                                "Mon apprentissage",
+                                "Objectif ${r.goal} % · ${nombre(r.pace, "mot")} par jour · $rappel",
+                                Icons.Rounded.School,
+                                onClick = { section = SectionReglages.APPRENTISSAGE }
                             )
-                            val theme = when (r.mode) {
-                                Mode.AUTO -> "thème auto"
-                                Mode.CLAIR -> "thème clair"
-                                Mode.SOMBRE -> "thème sombre"
+                            val theme = when (r.themeMode) {
+                                ThemeMode.AUTO -> "thème auto"
+                                ThemeMode.LIGHT -> "thème clair"
+                                ThemeMode.DARK -> "thème sombre"
                             }
                             Ligne(
-                                "Affichage et thème", "${r.palette.libelle} · $theme · arabe à $pctArabe %",
-                                Icons.Rounded.Palette, onClick = { section = SectionReglages.AFFICHAGE },
+                                "Affichage et thème",
+                                "${r.palette.label} · $theme · arabe à $pctArabe %",
+                                Icons.Rounded.Palette,
+                                onClick = { section = SectionReglages.AFFICHAGE }
                             )
                             Ligne(
-                                "Coran et sons", "${r.traduction.libelle} · ${r.recitateur.libelle}",
-                                Icons.Rounded.AutoStories, onClick = { section = SectionReglages.CORAN },
+                                "Coran et sons",
+                                "${r.translation.label} · ${r.reciter.label}",
+                                Icons.Rounded.AutoStories,
+                                onClick = { section = SectionReglages.CORAN }
                             )
-                            Ligne("Sons hors ligne", "Alphabet, mots récités, récitation du Coran", Icons.Rounded.CloudDownload,
-                                onClick = { ctx.nav.ouvrir(Ecran.Telechargements) })
+                            Ligne(
+                                "Sons hors ligne",
+                                "Alphabet, mots récités, récitation du Coran",
+                                Icons.Rounded.CloudDownload,
+                                onClick = { ctx.nav.ouvrir(Ecran.Telechargements) }
+                            )
                         }
                         Groupe {
-                            Ligne("Mes données", "Exporter ou importer ta progression", Icons.Rounded.SettingsBackupRestore,
-                                onClick = { section = SectionReglages.DONNEES })
-                            Ligne("À propos", "Version ${Versions.nettoyer(ctx.app.misesAJour.versionInstallee)}, crédits et licences, signaler une erreur", Icons.Rounded.Info,
-                                onClick = { section = SectionReglages.A_PROPOS })
+                            Ligne(
+                                "Mes données",
+                                "Exporter ou importer ta progression",
+                                Icons.Rounded.SettingsBackupRestore,
+                                onClick = { section = SectionReglages.DONNEES }
+                            )
+                            Ligne(
+                                "À propos",
+                                "Version ${Versions.clean(ctx.app.updater.installedVersion)}, crédits et licences, signaler une erreur",
+                                Icons.Rounded.Info,
+                                onClick = { section = SectionReglages.A_PROPOS }
+                            )
                         }
                     }
 
                     // ------------------------------------------------------------ ce qui change l'apprentissage
                     SectionReglages.APPRENTISSAGE -> {
-                    Groupe {
-                        Montrable(Reglage.OBJECTIF, clignote) { enAvant ->
-                            Ligne("Objectif", "Comprendre ${r.objectif} % des mots du Coran", Icons.Rounded.Flag, enAvant = enAvant, dessous = {
-                                Choix(listOf("80 %", "90 %", "95 %"), listOf(80, 90, 95).indexOf(r.objectif)) { i ->
-                                    modifier { it.copy(objectif = listOf(80, 90, 95)[i]) }
-                                }
-                            })
-                        }
-                        val rythmes = listOf(5, 10, 15)
-                        Montrable(Reglage.RYTHME, clignote) { enAvant ->
-                            Ligne("Rythme", nombre(r.rythme, "nouveau mot", "nouveaux mots") + " par jour", Icons.Rounded.Speed, enAvant = enAvant, dessous = {
-                                Choix(listOf("5", "10", "15", "Autre…"), rythmes.indexOf(r.rythme).let { if (it < 0) 3 else it }) { i ->
-                                    if (i < 3) modifier { it.copy(rythme = rythmes[i]) } else dialogue = "rythme"
-                                }
-                            })
-                        }
-                    }
-                    // Les deux options facultatives, à part : ce n'est pas une leçon, elles enrichissent les séances,
-                    // les jeux et la fiche des mots.
-                    Column {
-                        Text(
-                            "Aller plus loin",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 20.dp, top = 8.dp).semantics { heading() },
-                        )
-                        Text(
-                            "Ces formes s’ajoutent à tes séances, aux jeux et à la fiche des mots.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp),
-                        )
                         Groupe {
-                            Montrable(Reglage.PLURIELS, clignote) { enAvant ->
-                                Ligne("Les pluriels", "cœur → cœurs", Icons.Rounded.Layers, enAvant = enAvant,
-                                    interrupteur = r.modulePluriels, surInterrupteur = { v -> modifier { it.copy(modulePluriels = v) } })
+                            Montrable(Reglage.OBJECTIF, clignote) { enAvant ->
+                                Ligne("Objectif", "Comprendre ${r.goal} % des mots du Coran", Icons.Rounded.Flag, enAvant = enAvant, dessous = {
+                                    Choix(listOf("80 %", "90 %", "95 %"), listOf(80, 90, 95).indexOf(r.goal)) { i ->
+                                        modifier { it.copy(goal = listOf(80, 90, 95)[i]) }
+                                    }
+                                })
                             }
-                            Montrable(Reglage.FORMES, clignote) { enAvant ->
-                                Ligne("Les formes des verbes", "il a dit → il dit", Icons.Rounded.Transform, enAvant = enAvant,
-                                    interrupteur = r.moduleFormes, surInterrupteur = { v -> modifier { it.copy(moduleFormes = v) } })
+                            val rythmes = listOf(5, 10, 15)
+                            Montrable(Reglage.RYTHME, clignote) { enAvant ->
+                                Ligne("Rythme", nombre(r.pace, "nouveau mot", "nouveaux mots") + " par jour", Icons.Rounded.Speed, enAvant = enAvant, dessous = {
+                                    Choix(listOf("5", "10", "15", "Autre…"), rythmes.indexOf(r.pace).let { if (it < 0) 3 else it }) { i ->
+                                        if (i < 3) modifier { it.copy(pace = rythmes[i]) } else dialogue = "rythme"
+                                    }
+                                })
                             }
                         }
-                    }
-                    Groupe {
-                        // Décision du 16/12/2026 : ici plutôt que dans « Avancé », pour qu'un débutant le trouve.
-                        Montrable(Reglage.ONGLET_ALPHABET, clignote) { enAvant ->
-                            Ligne("Onglet Alphabet", "Pour apprendre à lire l’arabe, lettre par lettre", Icons.Rounded.TextFields, enAvant = enAvant,
-                                interrupteur = r.ongletAlphabet, surInterrupteur = { v -> modifier { it.copy(ongletAlphabet = v) } })
+                        // Les deux options facultatives, à part : ce n'est pas une leçon, elles enrichissent les séances,
+                        // les jeux et la fiche des mots.
+                        Column {
+                            Text(
+                                "Aller plus loin",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 20.dp, top = 8.dp).semantics { heading() }
+                            )
+                            Text(
+                                "Ces formes s’ajoutent à tes séances, aux jeux et à la fiche des mots.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp)
+                            )
+                            Groupe {
+                                Montrable(Reglage.PLURIELS, clignote) { enAvant ->
+                                    Ligne(
+                                        "Les pluriels",
+                                        "cœur → cœurs",
+                                        Icons.Rounded.Layers,
+                                        enAvant = enAvant,
+                                        interrupteur = r.pluralsModule,
+                                        surInterrupteur = { v -> modifier { it.copy(pluralsModule = v) } }
+                                    )
+                                }
+                                Montrable(Reglage.FORMES, clignote) { enAvant ->
+                                    Ligne(
+                                        "Les formes des verbes",
+                                        "il a dit → il dit",
+                                        Icons.Rounded.Transform,
+                                        enAvant = enAvant,
+                                        interrupteur = r.formsModule,
+                                        surInterrupteur = { v -> modifier { it.copy(formsModule = v) } }
+                                    )
+                                }
+                            }
                         }
-                        Montrable(Reglage.RAPPEL, clignote) { enAvant ->
-                            Ligne("Rappel quotidien", "Un par jour, jamais si ta séance est faite", Icons.Rounded.Notifications, enAvant = enAvant,
-                                interrupteur = rappelVisible, surInterrupteur = { v -> basculerRappel(v) }, dessous = if (!rappelVisible) null else {
-                                {
-                                    // Automatique par défaut ; « Heure fixe » ouvre tout de suite le choix de l'heure.
-                                    Choix(listOf("Auto", "Heure fixe"), if (r.rappelHeureFixe == null) 0 else 1) { i ->
-                                        if (i == 0) {
-                                            modifier { it.copy(rappelHeureFixe = null) }
-                                            Rappel.programmer(context)
-                                        } else {
-                                            dialogue = "heure"
+                        Groupe {
+                            // Décision du 16/12/2026 : ici plutôt que dans « Avancé », pour qu'un débutant le trouve.
+                            Montrable(Reglage.ONGLET_ALPHABET, clignote) { enAvant ->
+                                Ligne(
+                                    "Onglet Alphabet",
+                                    "Pour apprendre à lire l’arabe, lettre par lettre",
+                                    Icons.Rounded.TextFields,
+                                    enAvant = enAvant,
+                                    interrupteur = r.alphabetTab,
+                                    surInterrupteur = { v -> modifier { it.copy(alphabetTab = v) } }
+                                )
+                            }
+                            Montrable(Reglage.RAPPEL, clignote) { enAvant ->
+                                Ligne(
+                                    "Rappel quotidien",
+                                    "Un par jour, jamais si ta séance est faite",
+                                    Icons.Rounded.Notifications,
+                                    enAvant = enAvant,
+                                    interrupteur = rappelVisible,
+                                    surInterrupteur = { v -> basculerRappel(v) },
+                                    dessous = if (!rappelVisible) {
+                                        null
+                                    } else {
+                                        {
+                                            // Automatique par défaut ; « Heure fixe » ouvre tout de suite le choix de l'heure.
+                                            Choix(listOf("Auto", "Heure fixe"), if (r.reminderFixedTime == null) 0 else 1) { i ->
+                                                if (i == 0) {
+                                                    modifier { it.copy(reminderFixedTime = null) }
+                                                    Reminder.schedule(context)
+                                                } else {
+                                                    dialogue = "heure"
+                                                }
+                                            }
                                         }
                                     }
+                                )
+                            }
+                            if ((r.reminderEnabled || enAttente) && !permis) {
+                                // Le bouton sous le texte, pas à côté : le titre tient sur une ligne.
+                                Ligne(
+                                    "Les notifications sont coupées",
+                                    "Sans elles, le rappel ne peut pas sonner. Autorise-les dans les réglages du téléphone.",
+                                    Icons.Rounded.NotificationsOff,
+                                    couleurIcone = MaterialTheme.colorScheme.error,
+                                    dessous = {
+                                        TextButton(
+                                            onClick = { Reminder.openNotificationSettings(context) },
+                                            modifier = Modifier.padding(start = 56.dp, bottom = 6.dp)
+                                        ) { Text("Ouvrir les réglages du téléphone") }
+                                    }
+                                )
+                            }
+                            if (rappelVisible) {
+                                if (r.reminderFixedTime == null) {
+                                    Ligne(
+                                        "Vers $texteHeure",
+                                        "Calculée d’après l’heure de tes séances (18 h au début)",
+                                        Icons.Rounded.Schedule
+                                    )
+                                } else {
+                                    Ligne(
+                                        "À $texteHeure",
+                                        "Touche pour changer l’heure",
+                                        Icons.Rounded.Schedule,
+                                        onClick = { dialogue = "heure" }
+                                    )
                                 }
-                            })
-                        }
-                        if ((r.rappelActif || enAttente) && !permis) {
-                            // Le bouton sous le texte, pas à côté : le titre tient sur une ligne.
-                            Ligne(
-                                "Les notifications sont coupées",
-                                "Sans elles, le rappel ne peut pas sonner. Autorise-les dans les réglages du téléphone.",
-                                Icons.Rounded.NotificationsOff,
-                                couleurIcone = MaterialTheme.colorScheme.error,
-                                dessous = {
-                                    TextButton(
-                                        onClick = { Rappel.ouvrirReglages(context) },
-                                        modifier = Modifier.padding(start = 56.dp, bottom = 6.dp),
-                                    ) { Text("Ouvrir les réglages du téléphone") }
-                                },
-                            )
-                        }
-                        if (rappelVisible) {
-                            if (r.rappelHeureFixe == null) {
-                                Ligne("Vers $texteHeure", "Calculée d’après l’heure de tes séances (18 h au début)", Icons.Rounded.Schedule)
-                            } else {
-                                Ligne("À $texteHeure", "Touche pour changer l’heure", Icons.Rounded.Schedule, onClick = { dialogue = "heure" })
                             }
                         }
-                    }
                     }
 
                     // ------------------------------------------------------------ ce qu'on voit
                     SectionReglages.AFFICHAGE -> Groupe {
                         Montrable(Reglage.PALETTE, clignote) { enAvant ->
-                            Ligne("Palette", r.palette.libelle, Icons.Rounded.Palette, enAvant = enAvant, onClick = { dialogue = "palette" })
+                            Ligne("Palette", r.palette.label, Icons.Rounded.Palette, enAvant = enAvant, onClick = { dialogue = "palette" })
                         }
-                        val explicationMode = when (r.mode) {
-                            Mode.AUTO -> "Auto : suit le réglage du téléphone"
-                            Mode.CLAIR -> "Toujours clair"
-                            Mode.SOMBRE -> "Toujours sombre"
+                        val explicationMode = when (r.themeMode) {
+                            ThemeMode.AUTO -> "Auto : suit le réglage du téléphone"
+                            ThemeMode.LIGHT -> "Toujours clair"
+                            ThemeMode.DARK -> "Toujours sombre"
                         }
                         Montrable(Reglage.MODE, clignote) { enAvant ->
                             Ligne("Mode", explicationMode, Icons.Rounded.DarkMode, enAvant = enAvant, dessous = {
-                                Choix(listOf("Auto", "Clair", "Sombre"), r.mode.ordinal) { i -> modifier { it.copy(mode = Mode.entries[i]) } }
+                                Choix(listOf("Auto", "Clair", "Sombre"), r.themeMode.ordinal) { i ->
+                                    modifier { it.copy(themeMode = ThemeMode.entries[i]) }
+                                }
                             })
                         }
                         Montrable(Reglage.TAILLE_ARABE, clignote) { enAvant ->
                             Ligne("Taille de l’arabe", "$pctArabe %", Icons.Rounded.Translate, enAvant = enAvant, dessous = {
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     Slider(
-                                        r.tailleArabe, { v -> modifier { it.copy(tailleArabe = (v * 20).roundToInt() / 20f) } },
-                                        valueRange = 0.8f..1.6f, steps = 15,
+                                        r.arabicSize,
+                                        { v -> modifier { it.copy(arabicSize = (v * 20).roundToInt() / 20f) } },
+                                        valueRange = 0.8f..1.6f,
+                                        steps = 15,
                                         // TalkBack lirait la position sur la barre (« 25 % ») : on lui donne la vraie taille.
-                                        modifier = Modifier.weight(1f).semantics { stateDescription = "$pctArabe %" },
+                                        modifier = Modifier.weight(1f).semantics { stateDescription = "$pctArabe %" }
                                     )
                                     Spacer(Modifier.size(12.dp))
                                     TexteArabe("كِتَاب", taille = 22f)
@@ -471,27 +550,46 @@ fun EcranReglages() {
                             })
                         }
                         Montrable(Reglage.PHONETIQUE, clignote) { enAvant ->
-                            Ligne("Phonétique", "Avec la réponse, jamais quand tu dois deviner", Icons.Rounded.Abc, enAvant = enAvant,
-                                interrupteur = r.phonetique, surInterrupteur = { v -> modifier { it.copy(phonetique = v) } },
-                                dessous = if (!r.phonetique) null else {
-                                {
-                                    Choix(StylePhonetique.entries.map { it.libelle }, r.stylePhonetique.ordinal) { i ->
-                                        modifier { it.copy(stylePhonetique = StylePhonetique.entries[i]) }
+                            Ligne(
+                                "Phonétique",
+                                "Avec la réponse, jamais quand tu dois deviner",
+                                Icons.Rounded.Abc,
+                                enAvant = enAvant,
+                                interrupteur = r.phonetics,
+                                surInterrupteur = { v -> modifier { it.copy(phonetics = v) } },
+                                dessous = if (!r.phonetics) {
+                                    null
+                                } else {
+                                    {
+                                        Choix(PhoneticStyle.entries.map { it.label }, r.phoneticStyle.ordinal) { i ->
+                                            modifier { it.copy(phoneticStyle = PhoneticStyle.entries[i]) }
+                                        }
+                                        // Deux mots où les deux écritures diffèrent vraiment (« ou » / « u », « dj » / « ǧ »).
+                                        Text(
+                                            if (r.phoneticStyle ==
+                                                PhoneticStyle.FRENCH
+                                            ) {
+                                                "Exemple : « rasoûl » (messager), « djanna » (paradis). Avec les sons du français."
+                                            } else {
+                                                "Exemple : « rasūl » (messager), « ǧanna » (paradis). L’écriture des spécialistes."
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
+                                        )
                                     }
-                                    // Deux mots où les deux écritures diffèrent vraiment (« ou » / « u », « dj » / « ǧ »).
-                                    Text(
-                                        if (r.stylePhonetique == StylePhonetique.FRANCAISE) "Exemple : « rasoûl » (messager), « djanna » (paradis). Avec les sons du français."
-                                        else "Exemple : « rasūl » (messager), « ǧanna » (paradis). L’écriture des spécialistes.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
-                                    )
                                 }
-                            })
+                            )
                         }
                         Montrable(Reglage.NOMS_ONGLETS, clignote) { enAvant ->
-                            Ligne("Noms sous les icônes", "Dans la barre du bas", Icons.Rounded.Title, enAvant = enAvant,
-                                interrupteur = r.nomsOnglets, surInterrupteur = { v -> modifier { it.copy(nomsOnglets = v) } })
+                            Ligne(
+                                "Noms sous les icônes",
+                                "Dans la barre du bas",
+                                Icons.Rounded.Title,
+                                enAvant = enAvant,
+                                interrupteur = r.tabLabels,
+                                surInterrupteur = { v -> modifier { it.copy(tabLabels = v) } }
+                            )
                         }
                         // Décision du 16/12/2026 au soir : l'effet de flou rejoint « Affichage et thème » (plus de groupe « Avancé »).
                         Montrable(Reglage.FLOU, clignote) { enAvant ->
@@ -501,8 +599,9 @@ fun EcranReglages() {
                                 Icons.Rounded.BlurOn,
                                 enAvant = enAvant,
                                 // Avant Android 12, le flou n'existe pas : l'interrupteur ne doit pas paraître allumé.
-                                interrupteur = r.flou && flouPossible, surInterrupteur = { v -> modifier { it.copy(flou = v) } },
-                                interrupteurActif = flouPossible,
+                                interrupteur = r.blur && flouPossible,
+                                surInterrupteur = { v -> modifier { it.copy(blur = v) } },
+                                interrupteurActif = flouPossible
                             )
                         }
                     }
@@ -510,13 +609,29 @@ fun EcranReglages() {
                     // ------------------------------------------------------------ tout ce qui touche au Coran et aux sons
                     SectionReglages.CORAN -> Groupe {
                         Montrable(Reglage.TRADUCTION, clignote) { enAvant ->
-                            Ligne("Traduction", r.traduction.libelle, Icons.Rounded.AutoStories, enAvant = enAvant, onClick = { dialogue = "traduction" })
+                            Ligne(
+                                "Traduction",
+                                r.translation.label,
+                                Icons.Rounded.AutoStories,
+                                enAvant = enAvant,
+                                onClick = { dialogue = "traduction" }
+                            )
                         }
                         Montrable(Reglage.RECITATEUR, clignote) { enAvant ->
-                            Ligne("Récitateur", r.recitateur.libelle, Icons.Rounded.RecordVoiceOver, enAvant = enAvant, onClick = { dialogue = "recitateur" })
+                            Ligne(
+                                "Récitateur",
+                                r.reciter.label,
+                                Icons.Rounded.RecordVoiceOver,
+                                enAvant = enAvant,
+                                onClick = { dialogue = "recitateur" }
+                            )
                         }
-                        Ligne("Sons hors ligne", "Alphabet, mots récités, récitation du Coran", Icons.Rounded.CloudDownload,
-                            onClick = { ctx.nav.ouvrir(Ecran.Telechargements) })
+                        Ligne(
+                            "Sons hors ligne",
+                            "Alphabet, mots récités, récitation du Coran",
+                            Icons.Rounded.CloudDownload,
+                            onClick = { ctx.nav.ouvrir(Ecran.Telechargements) }
+                        )
                     }
 
                     SectionReglages.DONNEES -> Groupe {
@@ -531,10 +646,18 @@ fun EcranReglages() {
                     SectionReglages.A_PROPOS -> {
                         GroupeVersion()
                         Groupe {
-                            Ligne("Crédits et licences", "Sources des textes et des sons, polices, code", Icons.Rounded.Info,
-                                onClick = { ctx.nav.ouvrir(Ecran.APropos) })
-                            Ligne("Signaler une erreur", ctx.base.contact, Icons.Rounded.Feedback,
-                                onClick = { signalerErreur(context, ctx.base.contact, null) })
+                            Ligne(
+                                "Crédits et licences",
+                                "Sources des textes et des sons, polices, code",
+                                Icons.Rounded.Info,
+                                onClick = { ctx.nav.ouvrir(Ecran.APropos) }
+                            )
+                            Ligne(
+                                "Signaler une erreur",
+                                ctx.base.contact,
+                                Icons.Rounded.Feedback,
+                                onClick = { signalerErreur(context, ctx.base.contact, null) }
+                            )
                         }
                     }
                 }
@@ -545,10 +668,14 @@ fun EcranReglages() {
     // ---------------------------------------------------------------- dialogues
     when (dialogue) {
         "traduction" -> PanneauChoix(
-            "Traduction du Coran", Traduction.entries.map { it.libelle to descriptionTraduction(it) }, r.traduction.ordinal, { dialogue = null },
-        ) { i -> modifier { it.copy(traduction = Traduction.entries[i]) } }
+            "Traduction du Coran",
+            Translation.entries.map { it.label to descriptionTraduction(it) },
+            r.translation.ordinal,
+            { dialogue = null }
+        ) { i -> modifier { it.copy(translation = Translation.entries[i]) } }
+
         "rythme" -> {
-            var valeur by remember { mutableStateOf(r.rythme.toFloat()) }
+            var valeur by remember { mutableStateOf(r.pace.toFloat()) }
             val n = valeur.roundToInt()
             AlertDialog(
                 onDismissRequest = { dialogue = null },
@@ -556,29 +683,51 @@ fun EcranReglages() {
                 text = {
                     Column {
                         Text(nombre(n, "mot"), style = MaterialTheme.typography.headlineSmall)
-                        Slider(valeur, { valeur = it }, valueRange = 1f..40f, steps = 38,
-                            modifier = Modifier.semantics { stateDescription = nombre(n, "mot") })
+                        Slider(
+                            valeur,
+                            { valeur = it },
+                            valueRange = 1f..40f,
+                            steps = 38,
+                            modifier = Modifier.semantics { stateDescription = nombre(n, "mot") }
+                        )
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { modifier { it.copy(rythme = n) }; dialogue = null }) { Text("OK") }
+                    TextButton(onClick = {
+                        modifier { it.copy(pace = n) }
+                        dialogue = null
+                    }) { Text("OK") }
                 },
-                dismissButton = { TextButton(onClick = { dialogue = null }) { Text("Annuler") } },
+                dismissButton = { TextButton(onClick = { dialogue = null }) { Text("Annuler") } }
             )
         }
+
         "recitateur" -> PanneauChoix(
             "Récitateur",
-            io.github.jibrilfr.fahimtu.audio.Recitateur.entries.map { it.libelle to descriptionRecitateur(it) },
-            r.recitateur.ordinal, { dialogue = null },
-        ) { i -> modifier { it.copy(recitateur = io.github.jibrilfr.fahimtu.audio.Recitateur.entries[i]) } }
+            io.github.jibrilfr.fahimtu.audio.Reciter.entries.map { it.label to descriptionRecitateur(it) },
+            r.reciter.ordinal,
+            { dialogue = null }
+        ) { i -> modifier { it.copy(reciter = io.github.jibrilfr.fahimtu.audio.Reciter.entries[i]) } }
+
         "palette" -> {
-            val palettes = Palette.entries.filter { it != Palette.TELEPHONE || Build.VERSION.SDK_INT >= 31 }
-            PanneauChoix("Palette", palettes.map { it.libelle to null }, palettes.indexOf(r.palette), { dialogue = null },
-                pastilles = palettes.map { p -> when (p) { Palette.OR -> Color(0xFFD9B26A); Palette.EMERAUDE -> Color(0xFF1F8A62); Palette.TELEPHONE -> null } },
+            val palettes = Palette.entries.filter { it != Palette.SYSTEM || Build.VERSION.SDK_INT >= 31 }
+            PanneauChoix(
+                "Palette",
+                palettes.map { it.label to null },
+                palettes.indexOf(r.palette),
+                { dialogue = null },
+                pastilles = palettes.map { p ->
+                    when (p) {
+                        Palette.GOLD -> Color(0xFFD9B26A);
+                        Palette.EMERALD -> Color(0xFF1F8A62);
+                        Palette.SYSTEM -> null
+                    }
+                }
             ) { i -> modifier { it.copy(palette = palettes[i]) } }
         }
+
         "heure" -> {
-            val h = remember { Rappel.heure(context) }
+            val h = remember { Reminder.timeOfDay(context) }
             val etat = rememberTimePickerState(h / 60, h % 60, is24Hour = true)
             var clavier by remember { mutableStateOf(false) }
             AlertDialog(
@@ -587,22 +736,25 @@ fun EcranReglages() {
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (clavier) TimeInput(etat) else TimePicker(etat)
-                        TextButton(onClick = { clavier = !clavier }) { Text(if (clavier) "Choisir sur le cadran" else "Taper l’heure au clavier") }
+                        TextButton(onClick = { clavier = !clavier }) {
+                            Text(if (clavier) "Choisir sur le cadran" else "Taper l’heure au clavier")
+                        }
                     }
                 },
                 confirmButton = {
                     TextButton(onClick = {
-                        modifier { it.copy(rappelHeureFixe = etat.hour * 60 + etat.minute) }
-                        Rappel.programmer(context); dialogue = null
+                        modifier { it.copy(reminderFixedTime = etat.hour * 60 + etat.minute) }
+                        Reminder.schedule(context)
+                        dialogue = null
                     }) { Text("OK") }
                 },
-                dismissButton = { TextButton(onClick = { dialogue = null }) { Text("Annuler") } },
+                dismissButton = { TextButton(onClick = { dialogue = null }) { Text("Annuler") } }
             )
         }
     }
 
     sauvegardeAImporter?.let { s ->
-        val motsActuels = remember { ctx.progression.cartes.value.values.count { it.vu } }
+        val motsActuels = remember { ctx.progression.cards.value.values.count { it.seen } }
         AlertDialog(
             onDismissRequest = { sauvegardeAImporter = null },
             title = { Text("Remplacer ta progression ?") },
@@ -612,9 +764,9 @@ fun EcranReglages() {
                     sauvegardeAImporter = null
                     portee.launch {
                         try {
-                            val reglagesDuFichier = withContext(Dispatchers.IO) { ctx.progression.importer(s.texte) }
-                            reglagesDuFichier?.let { ctx.reglages.depuisJson(it) }
-                            withContext(Dispatchers.IO) { Rappel.programmer(context) }
+                            val reglagesDuFichier = withContext(Dispatchers.IO) { ctx.progression.importJson(s.texte) }
+                            reglagesDuFichier?.let { ctx.reglages.loadJson(it) }
+                            withContext(Dispatchers.IO) { Reminder.schedule(context) }
                             ctx.message("Progression importée")
                         } catch (_: Exception) {
                             // L'import se fait d'un bloc : en cas d'échec, rien n'a été remplacé.
@@ -623,7 +775,7 @@ fun EcranReglages() {
                     }
                 }) { Text("Remplacer") }
             },
-            dismissButton = { TextButton(onClick = { sauvegardeAImporter = null }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { sauvegardeAImporter = null }) { Text("Annuler") } }
         )
     }
 }
@@ -636,24 +788,24 @@ fun EcranReglages() {
 @Composable
 private fun GroupeVersion() {
     val ctx = LocalContexte.current
-    val r by ctx.reglages.reglages.collectAsStateWithLifecycle()
-    val maj = ctx.app.misesAJour
+    val r by ctx.reglages.settings.collectAsStateWithLifecycle()
+    val maj = ctx.app.updater
     val portee = rememberCoroutineScope()
-    var resultat by remember { mutableStateOf<ResultatVerification?>(null) }
+    var resultat by remember { mutableStateOf<UpdateCheckResult?>(null) }
     var enCours by remember { mutableStateOf(false) }
-    if (maj.versionDeTest) {
+    if (maj.isDevBuild) {
         Groupe {
             Ligne(
-                "Version ${Versions.nettoyer(maj.versionInstallee)}",
+                "Version ${Versions.clean(maj.installedVersion)}",
                 "Version de test : elle se met à jour à la main.",
-                Icons.Rounded.NewReleases,
+                Icons.Rounded.NewReleases
             )
         }
         return
     }
     Groupe {
         Ligne(
-            "Version ${Versions.nettoyer(maj.versionInstallee)}",
+            "Version ${Versions.clean(maj.installedVersion)}",
             null,
             Icons.Rounded.NewReleases,
             dessous = {
@@ -662,42 +814,45 @@ private fun GroupeVersion() {
                     onClick = {
                         enCours = true
                         portee.launch {
-                            resultat = maj.verifier()
+                            resultat = maj.check()
                             enCours = false
                         }
                     },
-                    modifier = Modifier.padding(start = 56.dp),
+                    modifier = Modifier.padding(start = 56.dp)
                 ) { Text(if (enCours) "Vérification…" else "Vérifier maintenant") }
                 val reponse = resultat
                 if (!enCours && reponse != null) {
                     Column(Modifier.fillMaxWidth().padding(start = 68.dp, end = 16.dp, bottom = 10.dp)) {
                         Text(
                             when (reponse) {
-                                ResultatVerification.AJour -> "Tu as la dernière version."
-                                is ResultatVerification.Nouvelle -> "Nouvelle version ${reponse.nouvelle.version} disponible."
-                                ResultatVerification.SansConnexion -> "Impossible de vérifier : pas de connexion."
-                                ResultatVerification.Indisponible -> "Impossible de vérifier : GitHub ne répond pas. Réessaie plus tard."
+                                UpdateCheckResult.UpToDate -> "Tu as la dernière version."
+                                is UpdateCheckResult.Available -> "Nouvelle version ${reponse.newVersion.version} disponible."
+                                UpdateCheckResult.Offline -> "Impossible de vérifier : pas de connexion."
+                                UpdateCheckResult.Unavailable -> "Impossible de vérifier : GitHub ne répond pas. Réessaie plus tard."
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (reponse is ResultatVerification.Nouvelle) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (reponse is UpdateCheckResult.Available) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                         // Télécharger, puis installer : le même bouton que la carte de l'Accueil.
-                        if (reponse is ResultatVerification.Nouvelle) {
-                            ActionsMiseAJour(reponse.nouvelle, Modifier.offset(x = (-12).dp))
+                        if (reponse is UpdateCheckResult.Available) {
+                            ActionsMiseAJour(reponse.newVersion, Modifier.offset(x = (-12).dp))
                         }
                     }
                 } else {
                     Spacer(Modifier.size(4.dp))
                 }
-            },
+            }
         )
         Ligne(
             "Vérifier les mises à jour",
             "Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.",
             Icons.Rounded.Update,
-            interrupteur = r.verifierMisesAJour,
-            surInterrupteur = { v -> ctx.reglages.modifier { it.copy(verifierMisesAJour = v) } },
+            interrupteur = r.checkForUpdates,
+            surInterrupteur = { v -> ctx.reglages.update { it.copy(checkForUpdates = v) } }
         )
     }
 }
@@ -725,7 +880,11 @@ internal class SauvegardeLue(val texte: String, val motsVus: Int, val exporteLe:
 internal fun lireSauvegarde(texte: String): SauvegardeLue {
     val racine = JSONObject(texte)
     require(racine.optString("format") == "fahimtu-progression")
-    fun JSONObject.nombreOuRien(cle: String) { if (has(cle) && !isNull(cle)) getDouble(cle) }
+
+    fun JSONObject.nombreOuRien(cle: String) {
+        if (has(cle) && !isNull(cle)) getDouble(cle)
+    }
+
     fun JSONArray?.objets(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
     var motsVus = 0
     racine.optJSONArray("cartes").objets().forEach { o ->
@@ -735,9 +894,15 @@ internal fun lireSauvegarde(texte: String): SauvegardeLue {
         if (vu) motsVus++
     }
     racine.optJSONArray("reponses").objets().forEach { o ->
-        o.getLong("moment"); o.getLong("jour"); o.getInt("mot_id"); o.getInt("note")
+        o.getLong("moment")
+        o.getLong("jour")
+        o.getInt("mot_id")
+        o.getInt("note")
     }
-    racine.optJSONArray("seances").objets().forEach { o -> o.getLong("debut"); o.getLong("jour") }
+    racine.optJSONArray("seances").objets().forEach { o ->
+        o.getLong("debut")
+        o.getLong("jour")
+    }
     racine.optJSONArray("jours_actifs")?.let { a -> for (i in 0 until a.length()) a.getLong(i) }
     racine.optJSONArray("lecons")?.let { a -> for (i in 0 until a.length()) a.getString(i) }
     val exporteLe = if (racine.has("exporte_le") && !racine.isNull("exporte_le")) racine.getLong("exporte_le") else null
@@ -751,19 +916,22 @@ private fun texteImport(s: SauvegardeLue, motsActuels: Int): String {
         val mois = jour.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH))
         " du ${if (jour.dayOfMonth == 1) "1er" else jour.dayOfMonth.toString()} $mois"
     } ?: ""
-    val contenu = if (s.motsVus == 0) "ne contient encore aucun mot vu"
-    else "contient ${nombre(s.motsVus, "mot déjà vu", "mots déjà vus")}"
+    val contenu = if (s.motsVus == 0) {
+        "ne contient encore aucun mot vu"
+    } else {
+        "contient ${nombre(s.motsVus, "mot déjà vu", "mots déjà vus")}"
+    }
     val actuels = if (motsActuels == 0) "tu n’en as encore aucun" else "tu en as $motsActuels en ce moment"
     return "La sauvegarde$date $contenu ; $actuels. Elle remplacera ta progression actuelle : " +
         "pense à l’exporter d’abord si tu veux la garder."
 }
 
 /** Une ligne par traduction, pour choisir sans connaître les noms. */
-private fun descriptionTraduction(t: Traduction): String? = when (t) {
-    Traduction.HAMIDULLAH -> "La plus connue, en français classique"
-    Traduction.MAACH -> "Récente, en français simple"
-    Traduction.MONTADA -> "Récente, en français courant"
-    Traduction.MUKHTASAR -> "Explique le sens de chaque verset, plus long à lire"
+private fun descriptionTraduction(t: Translation): String? = when (t) {
+    Translation.HAMIDULLAH -> "La plus connue, en français classique"
+    Translation.MAACH -> "Récente, en français simple"
+    Translation.MONTADA -> "Récente, en français courant"
+    Translation.MUKHTASAR -> "Explique le sens de chaque verset, plus long à lire"
 }
 
 /**
@@ -780,7 +948,7 @@ private fun Choix(options: List<String>, choisi: Int, choisir: (Int) -> Unit) {
                     Modifier.fillMaxWidth()
                         .selectable(selected = choisi == i, role = Role.RadioButton, onClick = { choisir(i) })
                         .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(selected = choisi == i, onClick = null)
                     Spacer(Modifier.size(12.dp))

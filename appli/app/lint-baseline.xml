@@ -190,39 +190,6 @@
 
     <issue
         id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="                prefs.edit().putLong(VERSION_COPIEE, versionAppli).apply()"
-        errorLine2="                ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/donnees/BaseMots.kt"
-            line="245"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                .setUri(local(v)?.let { Uri.fromFile(it) } ?: Uri.parse(recitateur.url(sourate, v)))"
-        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/audio/Lecteur.kt"
-            line="210"
-            column="63"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                .setUri(f?.let { Uri.fromFile(it) } ?: Uri.parse(recitateur.url(ref.sourate, ref.verset)))"
-        errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/audio/Lecteur.kt"
-            line="347"
-            column="56"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
         message="Use the KTX extension function `Int.toDrawable` instead?"
         errorLine1="        window.setBackgroundDrawable(ColorDrawable(if (sombre) 0xFF0F1117.toInt() else 0xFFEDE4D2.toInt()))"
         errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -262,50 +229,6 @@
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/coran/PositionLecture.kt"
             line="46"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SQLiteDatabase.transaction` instead?"
-        errorLine1="        d.beginTransaction()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/donnees/Progression.kt"
-            line="165"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefs(context).edit().putLong(&quot;dernier_rappel&quot;, LocalDate.now().toEpochDay()).apply()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/rappel/Rappel.kt"
-            line="111"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="                prefs.edit().putInt(pack.id, pack.version).apply()"
-        errorLine2="                ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/audio/Telechargements.kt"
-            line="287"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefs.edit().remove(id).apply()"
-        errorLine2="        ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/audio/Telechargements.kt"
-            line="306"
             column="9"/>
     </issue>
 
