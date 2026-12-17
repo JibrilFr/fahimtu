@@ -6,9 +6,11 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,12 +28,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -56,7 +56,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -207,8 +217,11 @@ fun EcranMots() {
     // Toucher l'onglet Mots quand on y est déjà : retour en haut de la liste.
     io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etatListe.animateScrollToItem(0) }
 
-    // La pastille de l'onglet Mots compte les mots gardés pas encore regardés : les voir la remet à zéro.
-    LaunchedEffect(selection) { if (selection == Selection.MOTS_GARDES) ctx.motsGardesVus() }
+    // La pastille de l'onglet Mots compte les mots gardés pas encore regardés : les voir la remet à zéro
+    // (aussi pour un mot gardé pendant qu'on regarde déjà « Mots gardés »).
+    val gardesNonVus = remember(cartes, ctx.gardesVusJusqua) { ctx.nbGardesNonVus(cartes) }
+    val nbGardes = remember(cartes) { cartes.values.count { it.garde } }
+    LaunchedEffect(selection, gardesNonVus) { if (selection == Selection.MOTS_GARDES) ctx.motsGardesVus() }
 
     // ------------------------------------------------------------ la liste, calculée en arrière-plan
     val criteres = Criteres(requete.trim(), selection, statut, categorie, theme, tri)
@@ -236,8 +249,6 @@ fun EcranMots() {
         etatListe.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
     }
 
-    val nbSus = remember(cartes) { cartes.values.count { it.statut == Statut.SU } }
-    val nbEnCours = remember(cartes) { cartes.values.count { it.statut == Statut.EN_COURS } }
     val themes = remember(ctx.base, categorie, theme) {
         // Seulement les thèmes qui existent pour la nature choisie (les thèmes sont surtout posés sur les noms).
         (ctx.base.mots.filter { categorie == null || it.categorie == categorie }.mapNotNull { it.theme } + listOfNotNull(theme))
@@ -258,29 +269,39 @@ fun EcranMots() {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalMargeBas.current),
         ) {
             if (requete.isBlank()) {
+                // Explique la pastille à chiffre de l'onglet Mots : des mots gardés pas encore regardés.
+                if (gardesNonVus > 0 && selection != Selection.MOTS_GARDES) {
+                    item(key = "gardes_non_vus") {
+                        BandeauGardes(gardesNonVus) { choisirSelection(Selection.MOTS_GARDES) }
+                    }
+                }
                 item(key = "selection") {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         Selection.entries.forEachIndexed { i, s ->
+                            // « Mots gardés (2) » : le nombre de mots gardés. L'espace insécable garde « (2) »
+                            // collé à « gardés » quand le libellé passe à la ligne.
+                            val libelle = if (s == Selection.MOTS_GARDES && nbGardes > 0) "${s.libelle}\u00A0($nbGardes)" else s.libelle
                             SegmentedButton(
                                 selected = selection == s,
                                 onClick = { choisirSelection(s) },
                                 shape = SegmentedButtonDefaults.itemShape(i, Selection.entries.size),
                                 // Coche sur le choix actif, comme les autres sélecteurs de l'appli ; avec une grande
-                                // police, le libellé passe sur deux lignes.
-                            ) { Text(s.libelle, textAlign = TextAlign.Center, maxLines = 2) }
+                                // police, le libellé passe à la ligne.
+                            ) { Text(libelle, textAlign = TextAlign.Center, maxLines = 3) }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                 }
                 item(key = "filtres") {
-                    // Toutes les puces sont visibles : elles passent à la ligne au lieu d'être coupées.
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PuceStatut("$nbSus ${accord(nbSus, "su")}", statut == Statut.SU) {
-                            statut = if (statut == Statut.SU) null else Statut.SU
-                        }
-                        PuceStatut("$nbEnCours en cours", statut == Statut.EN_COURS) {
-                            statut = if (statut == Statut.EN_COURS) null else Statut.EN_COURS
-                        }
+                    // Une seule rangée de puces, qui défile de côté si elle dépasse (fondu sur le bord).
+                    RangeeDefilante(Modifier.padding(bottom = 8.dp)) {
+                        Menu(
+                            titre = "Statut",
+                            options = listOf(Statut.SU.libelle, Statut.EN_COURS.libelle),
+                            choisi = when (statut) { Statut.SU -> 0; Statut.EN_COURS -> 1; else -> null },
+                            tous = "Tous les statuts",
+                            entete = "« Su » : retenu au moins trois semaines, ou déjà connu. « En cours » : en train d’être appris.",
+                        ) { i -> statut = when (i) { 0 -> Statut.SU; 1 -> Statut.EN_COURS; else -> null } }
                         Menu(
                             titre = "Nature",
                             options = Categorie.entries.map { it.pluriel },
@@ -296,14 +317,15 @@ fun EcranMots() {
                             tous = "Tous les thèmes",
                         ) { i -> theme = i?.let { themes[it] } }
                         Menu(
-                            titre = "Tri : ${tri.libelle}",
+                            titre = "Tri",
+                            // Le tri par défaut (fréquence) ne s'affiche pas : la puce reste courte.
+                            libelle = if (tri == Tri.FREQUENCE) "Tri" else "Tri : ${tri.libelle}",
                             options = tris.map { it.libelle },
                             choisi = tris.indexOf(tri),
+                            entete = "Trier par",
                         ) { i -> tri = tris[i ?: 0] }
                     }
-                    Spacer(Modifier.height(8.dp))
                 }
-                item(key = "lecon") { LienLecon { ctx.nav.ouvrir(Ecran.LeconPetitsMots) } }
             } else {
                 liste?.takeIf { it.isNotEmpty() }?.let { l ->
                     item(key = "nombre") {
@@ -362,15 +384,70 @@ private fun ChampRecherche(requete: String, changer: (String) -> Unit, surValide
     )
 }
 
+/**
+ * « 2 mots gardés depuis ta dernière visite · Voir » : explique la pastille à chiffre de l'onglet Mots.
+ * Le toucher ouvre « Mots gardés », ce qui remet la pastille à zéro.
+ */
 @Composable
-private fun PuceStatut(texte: String, choisie: Boolean, basculer: () -> Unit) {
-    FilterChip(
-        selected = choisie,
-        onClick = basculer,
-        label = { Text(texte) },
-        leadingIcon = if (choisie) {
-            { Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }
-        } else null,
+private fun BandeauGardes(n: Int, voir: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp)).background(c.primaryContainer)
+            .clickable(onClickLabel = "Voir les mots gardés", role = Role.Button, onClick = voir)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Bookmark, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(
+            "${nombre(n, "mot gardé", "mots gardés")} depuis ta dernière visite",
+            style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer, modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(12.dp))
+        Text("Voir", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = c.primary)
+    }
+}
+
+/**
+ * Une rangée de puces qui défile de côté quand elle dépasse. Elle va d'un bord à l'autre de l'écran (par-dessus
+ * la marge [marge] de la liste) et s'estompe sur le bord où il reste des puces à voir.
+ */
+@Composable
+private fun RangeeDefilante(modifier: Modifier = Modifier, marge: Dp = 16.dp, contenu: @Composable RowScope.() -> Unit) {
+    val defilement = rememberScrollState()
+    Row(
+        modifier
+            .layout { mesurable, contraintes ->
+                if (!contraintes.hasBoundedWidth) {
+                    val p = mesurable.measure(contraintes)
+                    return@layout layout(p.width, p.height) { p.place(0, 0) }
+                }
+                val extra = (marge * 2).roundToPx()
+                val p = mesurable.measure(contraintes.copy(minWidth = contraintes.minWidth + extra, maxWidth = contraintes.maxWidth + extra))
+                layout(contraintes.maxWidth, p.height) { p.place(-extra / 2, 0) }
+            }
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                val fondu = 28.dp.toPx()
+                if (defilement.canScrollBackward) {
+                    drawRect(
+                        Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fondu),
+                        size = Size(fondu, size.height), blendMode = BlendMode.DstIn,
+                    )
+                }
+                if (defilement.canScrollForward) {
+                    drawRect(
+                        Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fondu, endX = size.width),
+                        topLeft = Offset(size.width - fondu, 0f), size = Size(fondu, size.height), blendMode = BlendMode.DstIn,
+                    )
+                }
+            }
+            .horizontalScroll(defilement)
+            .padding(horizontal = marge),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = contenu,
     )
 }
 
@@ -381,12 +458,14 @@ private fun Pastille(couleur: Color) {
 }
 
 /**
- * Une puce qui ouvre un menu. Avec [tous], c'est un filtre : la puce choisie montre une croix pour l'enlever,
- * et le menu propose [tous] en premier. Sans [tous] (le tri), il y a toujours un choix.
+ * Une puce qui ouvre un menu. Avec [tous], c'est un filtre : la puce choisie montre le choix (« Nature : Verbes »)
+ * et une croix pour l'enlever, et le menu propose [tous] en premier. Sans [tous] (le tri), il y a toujours un choix,
+ * et la puce montre [libelle].
  */
 @Composable
 private fun Menu(
     titre: String,
+    libelle: String = titre,
     options: List<String>,
     choisi: Int?,
     tous: String? = null,
@@ -400,7 +479,7 @@ private fun Menu(
         FilterChip(
             selected = filtreActif,
             onClick = { ouvert = true },
-            label = { Text(if (filtreActif) options[choisi!!] else titre) },
+            label = { Text(if (filtreActif) "$titre : ${options[choisi!!]}" else libelle, maxLines = 1) },
             leadingIcon = if (filtreActif && pastilles != null) {
                 { Pastille(pastilles[choisi!!]) }
             } else null,
@@ -439,27 +518,6 @@ private fun Menu(
                 )
             }
         }
-    }
-}
-
-/** Lien vers la leçon : une carte avec une flèche, pour ne pas la confondre avec un filtre. */
-@Composable
-private fun LienLecon(ouvrir: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp).clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer).clickable(onClick = ouvrir)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Rounded.School, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text("Leçon : les petits mots collés", style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Text("« et », « par », « le »… collés au début ou à la fin des mots", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer)
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
 
