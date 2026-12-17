@@ -1,0 +1,36 @@
+# Dependabot propose chaque mois une pull request (par famille) pour mettre à jour les bibliothèques.
+# La vérification (verification.yml) tourne sur chaque proposition : on fusionne si elle est verte.
+version: 2
+updates:
+  # Appli Android : plugins Gradle et bibliothèques (Compose, AndroidX, Media3…).
+  - package-ecosystem: gradle
+    directory: /appli
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Mise à jour Gradle"
+    groups:
+      gradle:
+        patterns: ["*"]
+
+  # Actions utilisées par les workflows GitHub.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Mise à jour Actions"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Outils Python de développement (requirements-dev.txt : ruff).
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Mise à jour Python"
+    groups:
+      python:
+        patterns: ["*"]

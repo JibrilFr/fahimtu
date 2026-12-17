@@ -48,4 +48,11 @@ $env:PATH = $env:PATH -replace '"',''   # le PATH contient un guillemet en trop 
 adb install -r app\build\outputs\apk\debug\app-debug.apk   # « Fahimtu (dev) » sur le téléphone ou l'émulateur
 ```
 
+Avant une pull request, lancer les mêmes contrôles que GitHub (détails dans `docs/qualite.md`) :
+
+```powershell
+.\gradlew.bat ktlintCheck testDebugUnitTest lintDebug assembleDebug   # depuis appli/ ; ktlintFormat remet en forme
+python -m ruff check . ; python -m ruff format --check .             # depuis la racine
+```
+
 Les mots à mots de QUL demandent un compte gratuit : ils se téléchargent à la main (voir `pipeline/README.md`).

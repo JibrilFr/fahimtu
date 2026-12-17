@@ -1,0 +1,67 @@
+# Outils de qualité du code
+
+Ces outils vérifient le code automatiquement. Ils tournent sur GitHub à chaque pull request
+(workflow « Vérification », `.github/workflows/verification.yml`) et peuvent se lancer sur l'ordinateur.
+
+| Outil | Pour quoi | Réglages |
+|---|---|---|
+| Tests unitaires (JUnit) | La logique de l'appli donne les bons résultats | `appli/app/src/test/` |
+| Android Lint | Erreurs propres à Android (ressources, compatibilité, Compose…) | `lint { … }` dans `appli/app/build.gradle.kts` |
+| ktlint (+ règles Compose) | Mise en forme du Kotlin, bonnes pratiques Compose | `.editorconfig` à la racine |
+| ruff | Erreurs et mise en forme du Python (`pipeline/`, `recherche/`) | `ruff.toml` à la racine |
+| Tests du pipeline | Typographie et phonétique | `python pipeline/typographie.py`, `python pipeline/phonetique.py` |
+| Dependabot | Propose chaque mois les mises à jour des bibliothèques | `.github/dependabot.yml` |
+
+## Lancer les contrôles sur l'ordinateur
+
+Appli (PowerShell, depuis `appli/`, la base `build/fahimtu.sqlite` doit exister) :
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+$env:PATH = $env:PATH -replace '"',''
+.\gradlew.bat ktlintCheck testDebugUnitTest lintDebug assembleDebug   # tout ce que vérifie GitHub
+.\gradlew.bat ktlintFormat                                         # remet en forme le Kotlin automatiquement
+```
+
+Rapports : `appli/app/build/reports/` (lint : `lint-results-debug.html`, ktlint : `ktlint/`).
+
+Python (depuis la racine) :
+
+```powershell
+python -m pip install -r requirements-dev.txt   # une fois : installe ruff
+python -m ruff check .                          # erreurs (ajouter --fix pour corriger ce qui peut l'être)
+python -m ruff format .                         # remet en forme
+python pipeline/typographie.py
+python pipeline/phonetique.py
+```
+
+## Ce qui est mis de côté pour l'instant (« baseline »)
+
+Les outils sont arrivés après le code : le code existant ne respecte pas encore toutes les règles.
+Pour que la vérification passe dès aujourd'hui, les problèmes **déjà présents** sont mis de côté ;
+seuls les **nouveaux** problèmes font échouer la vérification. Le passage du code en anglais
+(renommage + reformatage complet) doit faire disparaître ces mises de côté :
+
+- **ktlint** : `appli/app/ktlint-baseline.xml` (environ 3 700 écarts, surtout de mise en forme :
+  retours à la ligne, virgules finales, indentation). Elle repère les écarts par ligne et colonne :
+  dès qu'on modifie un fichier, ses écarts décalés réapparaissent. Il faut donc lancer `ktlintFormat`
+  sur les fichiers qu'on touche. Pour la retirer : `.\gradlew.bat ktlintFormat`, corriger à la main ce
+  qui reste (`ktlintCheck`), supprimer le fichier et la ligne `baseline.set(…)` dans `appli/app/build.gradle.kts`.
+- **Android Lint** : `appli/app/lint-baseline.xml` (5 erreurs, 22 avertissements, 5 suggestions).
+  Les erreurs : dans `ui/mots/Verset.kt`, le caractère invisible U+FEFF écrit tel quel dans les plages
+  de lettres arabes (`ByteOrderMark` ×3, `BidiSpoofing`) : l'écrire `﻿` ; dans le manifeste,
+  le service de lecture audio exporté (`ExportedService`, normal pour Media3 : à justifier par un
+  `tools:ignore`). Les avertissements : surtout `UseKtx`, `AutoboxingStateCreation`, `ModifierParameter`.
+  Après correction : régénérer avec `.\gradlew.bat updateLintBaseline` (ou supprimer le fichier s'il ne
+  reste rien).
+- **ruff** : dans `ruff.toml`, les sections marquées « TEMPORAIRE » : liste des règles tolérées fichier
+  par fichier (`[lint.per-file-ignores]`) et liste des fichiers pas encore mis en forme (`[format] exclude`).
+  Pour les retirer : `python -m ruff format .`, `python -m ruff check --fix .`, corriger le reste, puis
+  supprimer ces deux sections.
+
+## Rendre la vérification obligatoire avant de fusionner (pas encore activé)
+
+Aujourd'hui, la vérification s'affiche sur chaque pull request mais ne bloque rien. Pour l'imposer :
+GitHub → dépôt → **Settings → Branches → Add branch ruleset** (ou *Rules → Rulesets*), cible `main`,
+cocher **Require status checks to pass** et ajouter les contrôles « Appli Android » et « Scripts Python ».
+Laisser le propriétaire dans **Bypass list** pour pouvoir fusionner en cas d'urgence.
