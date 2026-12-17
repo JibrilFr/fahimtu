@@ -40,10 +40,10 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Title
+import androidx.compose.material.icons.rounded.Transform
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
@@ -84,6 +85,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -342,7 +344,8 @@ fun EcranReglages() {
                     }
 
                     // ------------------------------------------------------------ ce qui change l'apprentissage
-                    SectionReglages.APPRENTISSAGE -> Groupe {
+                    SectionReglages.APPRENTISSAGE -> {
+                    Groupe {
                         Montrable(Reglage.OBJECTIF, clignote) { enAvant ->
                             Ligne("Objectif", "Comprendre ${r.objectif} % des mots du Coran", Icons.Rounded.Flag, enAvant = enAvant, dessous = {
                                 Choix(listOf("80 %", "90 %", "95 %"), listOf(80, 90, 95).indexOf(r.objectif)) { i ->
@@ -358,14 +361,34 @@ fun EcranReglages() {
                                 }
                             })
                         }
-                        Montrable(Reglage.PLURIELS, clignote) { enAvant ->
-                            Ligne("Les pluriels", "Reconnaître les pluriels (cœur → cœurs)", Icons.Rounded.Extension, enAvant = enAvant,
-                                interrupteur = r.modulePluriels, surInterrupteur = { v -> modifier { it.copy(modulePluriels = v) } })
+                    }
+                    // Les deux options facultatives, à part : ce n'est pas une leçon, elles enrichissent les séances,
+                    // les jeux et la fiche des mots.
+                    Column {
+                        Text(
+                            "Aller plus loin",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 20.dp, top = 8.dp).semantics { heading() },
+                        )
+                        Text(
+                            "Ces formes s’ajoutent à tes séances, aux jeux et à la fiche des mots.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp),
+                        )
+                        Groupe {
+                            Montrable(Reglage.PLURIELS, clignote) { enAvant ->
+                                Ligne("Les pluriels", "cœur → cœurs", Icons.Rounded.Layers, enAvant = enAvant,
+                                    interrupteur = r.modulePluriels, surInterrupteur = { v -> modifier { it.copy(modulePluriels = v) } })
+                            }
+                            Montrable(Reglage.FORMES, clignote) { enAvant ->
+                                Ligne("Les formes des verbes", "il a dit → il dit", Icons.Rounded.Transform, enAvant = enAvant,
+                                    interrupteur = r.moduleFormes, surInterrupteur = { v -> modifier { it.copy(moduleFormes = v) } })
+                            }
                         }
-                        Montrable(Reglage.FORMES, clignote) { enAvant ->
-                            Ligne("Les formes des verbes", "Reconnaître les formes (dire → ils disent)", Icons.Rounded.Extension, enAvant = enAvant,
-                                interrupteur = r.moduleFormes, surInterrupteur = { v -> modifier { it.copy(moduleFormes = v) } })
-                        }
+                    }
+                    Groupe {
                         // Décision du 16/12/2026 : ici plutôt que dans « Avancé », pour qu'un débutant le trouve.
                         Montrable(Reglage.ONGLET_ALPHABET, clignote) { enAvant ->
                             Ligne("Onglet Alphabet", "Pour apprendre à lire l’arabe, lettre par lettre", Icons.Rounded.TextFields, enAvant = enAvant,
@@ -409,6 +432,7 @@ fun EcranReglages() {
                                 Ligne("À $texteHeure", "Touche pour changer l’heure", Icons.Rounded.Schedule, onClick = { dialogue = "heure" })
                             }
                         }
+                    }
                     }
 
                     // ------------------------------------------------------------ ce qu'on voit
