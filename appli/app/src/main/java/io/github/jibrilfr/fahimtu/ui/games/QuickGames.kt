@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.jeux
+package io.github.jibrilfr.fahimtu.ui.games
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,37 +69,43 @@ import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
-// ====================================================================== Cartes (dans les deux sens)
+// ====================================================================== Cards (in both directions)
 
 @Composable
-fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
+fun CardsGame(
+    words: List<Word>,
+    onAnswer: (WordResult) -> Unit,
+    onFinish: (GameResult) -> Unit,
+    onQuit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val ctx = LocalAppContext.current
     var index by remember { mutableIntStateOf(0) }
-    val resultats = remember { mutableStateListOf<Resultat>() }
-    if (mots.isEmpty()) {
-        PartieVide(TypeJeu.CARTES.titre, quitter)
+    val results = remember { mutableStateListOf<WordResult>() }
+    if (words.isEmpty()) {
+        EmptyGame(GameType.CARDS.title, onQuit, modifier)
         return
     }
-    val mot = mots[index]
-    // Une carte sur deux dans l'autre sens : français → arabe.
-    val versArabe = index % 2 == 1
+    val word = words[index]
+    // One card out of two in the other direction: French → Arabic.
+    val toArabic = index % 2 == 1
 
-    fun repondre(su: Boolean) {
-        val r = Resultat(mot.id, su)
-        resultats.add(r)
-        noter(r)
-        if (index + 1 < mots.size) {
+    fun answer(known: Boolean) {
+        val r = WordResult(word.id, known)
+        results.add(r)
+        onAnswer(r)
+        if (index + 1 < words.size) {
             index++
         } else {
-            terminer(FinPartie(resultats.toList(), "${resultats.count { it.reussi }} / ${mots.size}", detail = "mots sus"))
+            onFinish(GameResult(results.toList(), "${results.count { it.correct }} / ${words.size}", detail = "mots sus"))
         }
     }
 
-    CadreJeu(TypeJeu.CARTES.titre, index / mots.size.toFloat(), quitter, droite = "${index + 1} / ${mots.size}") {
-        // Une carte neuve à chaque mot : elle arrive face cachée, sans jamais montrer sa réponse pendant l'animation.
-        key(index, mot.id) {
-            var retournee by remember { mutableStateOf(false) }
-            val rotation by animateFloatAsState(if (retournee) 180f else 0f, tween(420), label = "retournement")
+    GameFrame(GameType.CARDS.title, index / words.size.toFloat(), onQuit, modifier, trailing = "${index + 1} / ${words.size}") {
+        // A new card for each word: it arrives face down, never showing its answer during the animation.
+        key(index, word.id) {
+            var flipped by remember { mutableStateOf(false) }
+            val rotation by animateFloatAsState(if (flipped) 180f else 0f, tween(420), label = "flip")
             Box(
                 Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp)
                     .graphicsLayer {
@@ -106,60 +113,60 @@ fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie)
                         cameraDistance = 14f * density
                     }
                     .clip(CardShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(remember { MutableInteractionSource() }, null, enabled = !retournee) { retournee = true },
+                    .clickable(remember { MutableInteractionSource() }, null, enabled = !flipped) { flipped = true },
                 contentAlignment = Alignment.Center
             ) {
-                val carte = ctx.progress.card(mot.id)
-                val pastille = carte.status.label
+                val card = ctx.progress.card(word.id)
+                val badge = card.status.label
                 if (rotation <= 90f) {
                     CardFront(
                         {
-                            if (versArabe) {
+                            if (toArabic) {
                                 Text(
-                                    mot.meaning,
+                                    word.meaning,
                                     fontSize = 30.sp,
                                     lineHeight = 36.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     textAlign = TextAlign.Center
                                 )
                             } else {
-                                ArabicText(mot.arabic, size = 72f, lineHeightFactor = 1.4f)
+                                ArabicText(word.arabic, size = 72f, lineHeightFactor = 1.4f)
                             }
                         },
-                        if (versArabe) "Quel est le mot arabe ? Touche pour voir" else "Que veut dire ce mot ? Touche pour voir",
-                        mot.id,
-                        pastille
+                        if (toArabic) "Quel est le mot arabe ? Touche pour voir" else "Que veut dire ce mot ? Touche pour voir",
+                        word.id,
+                        badge
                     )
                 } else {
                     Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
-                        // « Je le connais déjà » seulement pour un mot qui n'est pas déjà su (sinon le lien le retirerait).
-                        val dejaSu = carte.alreadyKnown || carte.status == Status.LEARNED
+                        // « Je le connais déjà » only for a word that is not already known (otherwise the link would remove it).
+                        val alreadyKnown = card.alreadyKnown || card.status == Status.LEARNED
                         WordCardContent(
-                            mot,
-                            pastille,
-                            onKnowAlready = if (dejaSu) {
+                            word,
+                            badge,
+                            onKnowAlready = if (alreadyKnown) {
                                 null
                             } else {
                                 {
-                                    marquerConnu(ctx, mot.id)
-                                    repondre(true)
+                                    markKnownDuringGame(ctx, word.id)
+                                    answer(true)
                                 }
                             }
                         )
                     }
                 }
             }
-            if (!retournee) {
-                Button({ retournee = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+            if (!flipped) {
+                Button({ flipped = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
                     Text("Voir la réponse", style = MaterialTheme.typography.titleMedium)
                 }
             } else {
-                // Dans les jeux, seuls les ratés comptent : pas de « revient dans… ».
+                // In the games, only the misses count: no « revient dans… ».
                 RecallButtons(
                     null,
                     null,
-                    onDontKnow = { repondre(false) },
-                    onKnow = { repondre(true) },
+                    onDontKnow = { answer(false) },
+                    onKnow = { answer(true) },
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
@@ -168,153 +175,166 @@ fun JeuCartes(mots: List<Word>, noter: (Resultat) -> Unit, terminer: (FinPartie)
 }
 
 /**
- * « Je le connais déjà » pendant une partie : le mot compte comme su. « Annuler » ne remet que ce choix, pas toute
- * la carte d'avant : la réponse de la partie, enregistrée juste après, est gardée.
+ * « Je le connais déjà » during a game: the word counts as known. « Annuler » only reverts this choice, not the whole
+ * previous card: the game's answer, saved right after, is kept.
  */
-private fun marquerConnu(ctx: AppContext, motId: Int) {
-    val avant = ctx.progress.card(motId).alreadyKnown
-    ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = true))
-    ctx.showMessage("Marqué comme su") { ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = avant)) }
+private fun markKnownDuringGame(ctx: AppContext, wordId: Int) {
+    val before = ctx.progress.card(wordId).alreadyKnown
+    ctx.progress.save(ctx.progress.card(wordId).copy(alreadyKnown = true))
+    ctx.showMessage("Marqué comme su") { ctx.progress.save(ctx.progress.card(wordId).copy(alreadyKnown = before)) }
 }
 
-/** Un gros bouton de réponse (Sprint), avec une icône pour ne pas compter que sur la couleur. */
+/** A big answer button (Sprint), with an icon so as not to rely on color alone. */
 @Composable
-private fun GrosBouton(texte: String, icone: ImageVector, fond: Color, teinte: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun BigButton(
+    text: String,
+    icon: ImageVector,
+    containerColor: Color,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
-        modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(24.dp)).background(fond).clickable(onClick = onClick).padding(
+        modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(24.dp)).background(containerColor).clickable(onClick = onClick).padding(
             horizontal = 8.dp
         ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Icon(icone, null, tint = teinte)
+        Icon(icon, null, tint = tint)
         Spacer(Modifier.width(8.dp))
-        Text(texte, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
-// ====================================================================== Paires
+// ====================================================================== Pairs
 
-/** Un côté de Paires : les mots arabes à gauche, les sens à droite. */
-private enum class Cote { ARABE, SENS }
+/** A side of Pairs: the Arabic words on the left, the meanings on the right. */
+private enum class Side { ARABIC, MEANING }
 
 /**
- * Paires : relier 5 mots arabes à leur sens, par manches de 5. On peut commencer par n'importe quel côté.
- * Jamais deux cases avec le même sens. Le record est le temps total (en dixièmes de seconde), un par nombre de paires.
+ * Pairs: match 5 Arabic words with their meaning, in rounds of 5. The user can start from either side.
+ * Never two tiles with the same meaning. The record is the total time (in tenths of a second), one per number of pairs.
  */
 @Composable
-fun JeuPaires(
-    tous: List<Word>,
-    nombre: Int,
-    enPause: Boolean,
-    noter: (Resultat) -> Unit,
-    terminer: (FinPartie) -> Unit,
-    quitter: () -> Unit
+fun PairsGame(
+    allWords: List<Word>,
+    count: Int,
+    paused: Boolean,
+    onAnswer: (WordResult) -> Unit,
+    onFinish: (GameResult) -> Unit,
+    onQuit: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val manches = remember {
-        val uniques = Jeux.motsPaires(tous)
-        uniques.take(nombre.coerceAtLeast(5)).chunked(5).filter { it.size == 5 }.ifEmpty { listOf(uniques.take(5)) }
+    val rounds = remember {
+        val unique = Games.distinctPairWords(allWords)
+        unique.take(count.coerceAtLeast(5)).chunked(5).filter { it.size == 5 }.ifEmpty { listOf(unique.take(5)) }
     }
-    if (manches.first().size < 2) {
-        PartieVide(TypeJeu.PAIRES.titre, quitter)
+    if (rounds.first().size < 2) {
+        EmptyGame(GameType.PAIRS.title, onQuit, modifier)
         return
     }
-    var manche by remember { mutableIntStateOf(0) }
-    val resultats = remember { mutableStateListOf<Resultat>() }
-    val chrono by rememberChrono(enPause)
+    var round by remember { mutableIntStateOf(0) }
+    val results = remember { mutableStateListOf<WordResult>() }
+    val stopwatch by rememberStopwatch(paused)
 
-    val mots = manches[manche]
-    val gauche = remember(manche) { mots.shuffled() }
-    val droite = remember(manche) { mots.shuffled() }
-    val trouves = remember(manche) { mutableStateListOf<Int>() }
-    var choix by remember(manche) { mutableStateOf<Pair<Cote, Int>?>(null) }
-    var erreur by remember(manche) { mutableStateOf<Pair<Int, Int>?>(null) }
-    val rates = remember(manche) { mutableStateListOf<Int>() }
-    val total = manches.sumOf { it.size }
+    val words = rounds[round]
+    val left = remember(round) { words.shuffled() }
+    val right = remember(round) { words.shuffled() }
+    val found = remember(round) { mutableStateListOf<Int>() }
+    var selection by remember(round) { mutableStateOf<Pair<Side, Int>?>(null) }
+    var mistake by remember(round) { mutableStateOf<Pair<Int, Int>?>(null) }
+    val missed = remember(round) { mutableStateListOf<Int>() }
+    val total = rounds.sumOf { it.size }
 
-    LaunchedEffect(erreur) {
-        if (erreur != null) {
+    LaunchedEffect(mistake) {
+        if (mistake != null) {
             delay(500)
-            erreur = null
+            mistake = null
         }
     }
-    LaunchedEffect(trouves.size) {
-        if (trouves.size == mots.size) {
+    val currentOnFinish by rememberUpdatedState(onFinish)
+    LaunchedEffect(found.size) {
+        if (found.size == words.size) {
             delay(350)
-            if (manche + 1 < manches.size) {
-                manche++
+            if (round + 1 < rounds.size) {
+                round++
             } else {
-                val dixiemes = (chrono / 100).toInt()
-                terminer(
-                    FinPartie(
-                        resultats.toList(),
-                        Jeux.formaterRecord(TypeJeu.PAIRES, dixiemes),
-                        dixiemes,
+                val tenths = (stopwatch / 100).toInt()
+                currentOnFinish(
+                    GameResult(
+                        results.toList(),
+                        Games.formatRecord(GameType.PAIRS, tenths),
+                        tenths,
                         detail = "pour relier ${countLabel(total, "paire")}",
-                        tailleRecord = total
+                        recordSize = total
                     )
                 )
             }
         }
     }
 
-    fun toucher(cote: Cote, id: Int) {
-        val c = choix
+    fun onTileClick(side: Side, id: Int) {
+        val s = selection
         when {
-            // Rien de choisi, ou on change d'avis sur le même côté : on (re)choisit.
-            c == null || c.first == cote -> choix = cote to id
+            // Nothing selected, or a change of mind on the same side: (re)select.
+            s == null || s.first == side -> selection = side to id
 
-            // Une case de chaque côté : bonne paire ou erreur. Le mot raté est celui touché en premier.
-            c.second == id -> {
-                trouves.add(id)
-                choix = null
-                val r = Resultat(id, id !in rates)
-                resultats.add(r)
-                noter(r)
+            // One tile on each side: right pair or mistake. The missed word is the one touched first.
+            s.second == id -> {
+                found.add(id)
+                selection = null
+                val r = WordResult(id, id !in missed)
+                results.add(r)
+                onAnswer(r)
             }
 
             else -> {
-                if (c.second !in rates) rates.add(c.second)
-                erreur = if (cote == Cote.SENS) c.second to id else id to c.second
-                choix = null
+                if (s.second !in missed) missed.add(s.second)
+                mistake = if (side == Side.MEANING) s.second to id else id to s.second
+                selection = null
             }
         }
     }
 
-    val dixiemes = chrono / 100
-    CadreJeu(
-        TypeJeu.PAIRES.titre,
-        (manche * 5 + trouves.size) / total.toFloat(),
-        quitter,
-        droite = "%d,%d s".format(dixiemes / 10, dixiemes % 10)
+    val tenths = stopwatch / 100
+    GameFrame(
+        GameType.PAIRS.title,
+        (round * 5 + found.size) / total.toFloat(),
+        onQuit,
+        modifier,
+        trailing = "%d,%d s".format(tenths / 10, tenths % 10)
     ) {
         Text(
             "Relie chaque mot à son sens, en commençant par le côté que tu veux",
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(vertical = 12.dp)
         )
-        // Une rangée par paire de cases : les deux colonnes restent alignées.
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            gauche.indices.forEach { i ->
-                val g = gauche[i]
-                val d = droite[i]
+        // One row per pair of tiles: the two columns stay aligned.
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            left.indices.forEach { i ->
+                val l = left[i]
+                val r = right[i]
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CasePaire(
-                        trouve = g.id in trouves,
-                        choisi = choix == (Cote.ARABE to g.id),
-                        faux = erreur?.first == g.id,
+                    PairTile(
+                        found = l.id in found,
+                        selected = selection == (Side.ARABIC to l.id),
+                        wrong = mistake?.first == l.id,
                         modifier = Modifier.weight(1f),
-                        onClick = { toucher(Cote.ARABE, g.id) }
-                    ) { ArabicText(g.arabic, size = 28f, lineHeightFactor = 1.6f) }
-                    CasePaire(
-                        trouve = d.id in trouves,
-                        choisi = choix == (Cote.SENS to d.id),
-                        faux = erreur?.second == d.id,
+                        onClick = { onTileClick(Side.ARABIC, l.id) }
+                    ) { ArabicText(l.arabic, size = 28f, lineHeightFactor = 1.6f) }
+                    PairTile(
+                        found = r.id in found,
+                        selected = selection == (Side.MEANING to r.id),
+                        wrong = mistake?.second == r.id,
                         modifier = Modifier.weight(1f),
-                        onClick = { toucher(Cote.SENS, d.id) }
+                        onClick = { onTileClick(Side.MEANING, r.id) }
                     ) {
                         Text(
-                            d.meaning,
+                            r.meaning,
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
@@ -328,143 +348,147 @@ fun JeuPaires(
 }
 
 @Composable
-private fun CasePaire(
-    trouve: Boolean,
-    choisi: Boolean,
-    faux: Boolean,
-    modifier: Modifier = Modifier,
+private fun PairTile(
+    found: Boolean,
+    selected: Boolean,
+    wrong: Boolean,
     onClick: () -> Unit,
-    contenu: @Composable () -> Unit
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val succes = LocalAppColors.current.success
-    // Une paire trouvée s'efface (contour vert, sans fond) : les cases encore à jouer restent les plus visibles.
-    val fond by animateColorAsState(
+    val success = LocalAppColors.current.success
+    // A found pair fades (green outline, no background): the tiles still to play stay the most visible.
+    val containerColor by animateColorAsState(
         when {
-            trouve -> Color.Transparent
-            faux -> c.error.copy(alpha = 0.14f)
-            choisi -> c.primaryContainer
+            found -> Color.Transparent
+            wrong -> c.error.copy(alpha = 0.14f)
+            selected -> c.primaryContainer
             else -> c.surfaceContainerHigh
         },
-        label = "case"
+        label = "tile"
     )
-    val bord = when {
-        trouve -> succes.copy(alpha = 0.6f)
-        faux -> c.error
-        choisi -> c.primary
+    val borderColor = when {
+        found -> success.copy(alpha = 0.6f)
+        wrong -> c.error
+        selected -> c.primary
         else -> Color.Transparent
     }
     Box(
         modifier.fillMaxHeight().heightIn(min = 72.dp).clip(RoundedCornerShape(20.dp))
-            .background(fond).border(if (trouve) 1.dp else 2.dp, bord, RoundedCornerShape(20.dp))
-            .clickable(enabled = !trouve, onClick = onClick).padding(8.dp),
+            .background(containerColor).border(if (found) 1.dp else 2.dp, borderColor, RoundedCornerShape(20.dp))
+            .clickable(enabled = !found, onClick = onClick).padding(8.dp),
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.alpha(if (trouve) 0.5f else 1f)) { contenu() }
-        if (faux) Icon(Icons.Rounded.Close, "Pas la bonne paire", tint = c.error, modifier = Modifier.align(Alignment.TopEnd).size(18.dp))
-        if (trouve) Icon(Icons.Rounded.Check, "Paire trouvée", tint = succes, modifier = Modifier.align(Alignment.TopEnd).size(18.dp))
+        Box(Modifier.alpha(if (found) 0.5f else 1f)) { content() }
+        if (wrong) Icon(Icons.Rounded.Close, "Pas la bonne paire", tint = c.error, modifier = Modifier.align(Alignment.TopEnd).size(18.dp))
+        if (found) Icon(Icons.Rounded.Check, "Paire trouvée", tint = success, modifier = Modifier.align(Alignment.TopEnd).size(18.dp))
     }
 }
 
 // ====================================================================== Sprint
 
-/** Sprint : 60 secondes de vrai ou faux. Le score (bonnes réponses) est le record. */
+/** Sprint: 60 seconds of true or false. The score (correct answers) is the record. */
 @Composable
-fun JeuSprint(
-    mots: List<Word>,
-    hasard: Random,
-    enPause: Boolean,
-    noter: (Resultat) -> Unit,
-    terminer: (FinPartie) -> Unit,
-    quitter: () -> Unit
+fun SprintGame(
+    words: List<Word>,
+    random: Random,
+    paused: Boolean,
+    onAnswer: (WordResult) -> Unit,
+    onFinish: (GameResult) -> Unit,
+    onQuit: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    if (mots.isEmpty()) {
-        PartieVide(TypeJeu.SPRINT.titre, quitter)
+    if (words.isEmpty()) {
+        EmptyGame(GameType.SPRINT.title, onQuit, modifier)
         return
     }
-    // « 3, 2, 1 » avant de lancer le chrono.
-    var compte by remember { mutableIntStateOf(3) }
+    // « 3, 2, 1 » before starting the stopwatch.
+    var countdown by remember { mutableIntStateOf(3) }
     LaunchedEffect(Unit) {
-        while (compte > 0) {
+        while (countdown > 0) {
             delay(700)
-            compte--
+            countdown--
         }
     }
-    if (compte > 0) {
-        CadreJeu(TypeJeu.SPRINT.titre, null, quitter) {
+    if (countdown > 0) {
+        GameFrame(GameType.SPRINT.title, null, onQuit, modifier) {
             Column(
                 Modifier.weight(1f).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Text("Vrai ou faux, le plus vite possible", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                Text("$compte", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+                Text("$countdown", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
             }
         }
         return
     }
-    JeuSprintLance(mots, hasard, enPause, noter, terminer, quitter)
+    RunningSprintGame(words, random, paused, onAnswer, onFinish, onQuit, modifier)
 }
 
 @Composable
-private fun JeuSprintLance(
-    mots: List<Word>,
-    hasard: Random,
-    enPause: Boolean,
-    noter: (Resultat) -> Unit,
-    terminer: (FinPartie) -> Unit,
-    quitter: () -> Unit
+private fun RunningSprintGame(
+    words: List<Word>,
+    random: Random,
+    paused: Boolean,
+    onAnswer: (WordResult) -> Unit,
+    onFinish: (GameResult) -> Unit,
+    onQuit: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val ctx = LocalAppContext.current
-    val retour = LocalHapticFeedback.current
-    val duree = 60_000L
-    // Le chrono s'arrête quand l'appli passe en arrière-plan (et pendant « Arrêter la partie ? »).
-    val ecoule by rememberChrono(enPause)
-    val resultats = remember { mutableStateListOf<Resultat>() }
+    val haptics = LocalHapticFeedback.current
+    val duration = 60_000L
+    // The stopwatch stops when the app goes to the background (and during « Arrêter la partie ? »).
+    val elapsed by rememberStopwatch(paused)
+    val results = remember { mutableStateListOf<WordResult>() }
     var index by remember { mutableIntStateOf(0) }
-    // La réponse précédente : juste, ou ratée avec le vrai sens. Affichée au-dessus, sans colorer la question suivante.
-    var precedente by remember { mutableStateOf<Pair<Boolean, Word>?>(null) }
+    // The previous answer: right, or missed with the real meaning. Shown above, without coloring the next question.
+    var previous by remember { mutableStateOf<Pair<Boolean, Word>?>(null) }
 
-    // La question : un mot et un sens, juste une fois sur deux.
+    // The question: a word and a meaning, right one time out of two.
     val question = remember(index) {
-        val mot = mots[index % mots.size]
-        val juste = hasard.nextBoolean()
-        val sens = if (juste) mot.meaning else Jeux.leurres(ctx.database, mot, hasard, 1).firstOrNull()?.meaning ?: mot.meaning
-        Triple(mot, sens, juste || sens == mot.meaning)
+        val word = words[index % words.size]
+        val right = random.nextBoolean()
+        val meaning = if (right) word.meaning else Games.distractors(ctx.database, word, random, 1).firstOrNull()?.meaning ?: word.meaning
+        Triple(word, meaning, right || meaning == word.meaning)
     }
-    val fini = ecoule >= duree
-    LaunchedEffect(fini) {
-        if (fini) {
-            val score = resultats.count { it.reussi }
-            terminer(FinPartie(resultats.toList(), countLabel(score, "point"), score, detail = "bonnes réponses en 60 secondes"))
+    val finished = elapsed >= duration
+    val currentOnFinish by rememberUpdatedState(onFinish)
+    LaunchedEffect(finished) {
+        if (finished) {
+            val score = results.count { it.correct }
+            currentOnFinish(GameResult(results.toList(), countLabel(score, "point"), score, detail = "bonnes réponses en 60 secondes"))
         }
     }
 
-    fun repondre(vrai: Boolean) {
-        if (fini) return
-        val bon = vrai == question.third
-        retour.performHapticFeedback(if (bon) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
-        val r = Resultat(question.first.id, bon)
-        resultats.add(r)
-        noter(r)
-        precedente = bon to question.first
+    fun answer(isTrue: Boolean) {
+        if (finished) return
+        val correct = isTrue == question.third
+        haptics.performHapticFeedback(if (correct) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+        val r = WordResult(question.first.id, correct)
+        results.add(r)
+        onAnswer(r)
+        previous = correct to question.first
         index++
     }
 
-    val restant = (duree - ecoule).coerceAtLeast(0) / 1000
-    val couleurs = LocalAppColors.current
+    val remaining = (duration - elapsed).coerceAtLeast(0) / 1000
+    val appColors = LocalAppColors.current
     val c = MaterialTheme.colorScheme
-    CadreJeu(
-        TypeJeu.SPRINT.titre,
-        ecoule / duree.toFloat(),
-        quitter,
-        droite = "$restant s · ${countLabel(resultats.count { it.reussi }, "point")}"
+    GameFrame(
+        GameType.SPRINT.title,
+        elapsed / duration.toFloat(),
+        onQuit,
+        modifier,
+        trailing = "$remaining s · ${countLabel(results.count { it.correct }, "point")}"
     ) {
-        // Place réservée : la ligne ne fait rien bouger quand elle apparaît.
+        // Reserved place: the line moves nothing when it appears.
         Box(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(vertical = 4.dp), contentAlignment = Alignment.CenterStart) {
-            precedente?.let { (bon, m) ->
+            previous?.let { (correct, w) ->
                 key(index) {
-                    MessageReponse(bon, if (bon) "Juste !" else "Raté : ce mot voulait dire « ${m.meaning} »")
+                    AnswerMessage(correct, if (correct) "Juste !" else "Raté : ce mot voulait dire « ${w.meaning} »")
                 }
             }
         }
@@ -485,10 +509,15 @@ private fun JeuSprintLance(
             )
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GrosBouton("Faux", Icons.Rounded.Close, c.error.copy(alpha = 0.14f), c.error, Modifier.weight(1f)) { repondre(false) }
-            GrosBouton("Vrai", Icons.Rounded.Check, couleurs.success.copy(alpha = 0.18f), couleurs.success, Modifier.weight(1f)) {
-                repondre(true)
-            }
+            BigButton("Faux", Icons.Rounded.Close, c.error.copy(alpha = 0.14f), c.error, { answer(false) }, Modifier.weight(1f))
+            BigButton(
+                "Vrai",
+                Icons.Rounded.Check,
+                appColors.success.copy(alpha = 0.18f),
+                appColors.success,
+                { answer(true) },
+                Modifier.weight(1f)
+            )
         }
     }
 }

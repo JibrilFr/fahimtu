@@ -64,7 +64,7 @@ import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.frostedGlass
-import io.github.jibrilfr.fahimtu.ui.coran.ZoneLecture
+import io.github.jibrilfr.fahimtu.ui.quran.PlaybackZone
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -102,7 +102,7 @@ fun WordSheetPanel(
         val springSpec = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
         // During a recitation, the preview rises by the height of the playback bar: the word stays visible between the
         // top of the preview and the bottom bar of the sheet, laid on it (without going below a third of the screen).
-        val playbackBarTop = ZoneLecture.hautBarre
+        val playbackBarTop = PlaybackZone.barTop
         val navBarBottom = with(density) { WindowInsets.navigationBars.getBottom(this).toFloat() }
         val preview: Float? = if (fromVerse == null) {
             null
@@ -117,8 +117,8 @@ fun WordSheetPanel(
 
         fun target() = if (expanded || preview == null) top else preview
         // The Quran screen keeps the touched word above the preview.
-        if (!covered) SideEffect { ZoneLecture.hautApercu = if (expanded) null else preview }
-        DisposableEffect(Unit) { onDispose { ZoneLecture.hautApercu = null } }
+        if (!covered) SideEffect { PlaybackZone.previewTop = if (expanded) null else preview }
+        DisposableEffect(Unit) { onDispose { PlaybackZone.previewTop = null } }
         // The first time, the panel rises; afterwards (screen rotation…), it goes back into place without animation.
         LaunchedEffect(height, top) {
             if (!alreadyOpened) {
@@ -168,7 +168,9 @@ fun WordSheetPanel(
                 .pointerInput(fromVerse) {
                     detectTapGestures { point ->
                         val word = if (fromVerse != null && !expanded && ctx.nav.stack.size == 1) {
-                            scrim.coordinates?.takeIf { it.isAttached }?.localToWindow(point)?.let { ZoneLecture.motSous?.invoke(it) }
+                            scrim.coordinates?.takeIf { it.isAttached }?.localToWindow(point)?.let {
+                                PlaybackZone.wordUnderPoint?.invoke(it)
+                            }
                         } else {
                             null
                         }

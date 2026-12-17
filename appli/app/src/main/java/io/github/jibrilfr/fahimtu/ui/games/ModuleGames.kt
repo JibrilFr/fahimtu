@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.jeux
+package io.github.jibrilfr.fahimtu.ui.games
 
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
@@ -6,80 +6,82 @@ import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.data.WordSearch
 import kotlin.random.Random
 
-/**
- * Jeux des modules Pluriels et Formes des verbes (cahier des charges, §8) : de la reconnaissance seulement.
- * On montre une forme réellement présente dans le Coran, et on retrouve le mot de base.
+/*
+ * Games of the Plurals and Verb forms modules (specification, §8): recognition only.
+ * We show a form really present in the Quran, and the user finds the base word.
  */
 
 /** « présent 3MP (passif) » → « présent, ils (passif) ». */
-fun etiquetteForme(description: String): String {
-    val personnes = mapOf(
+fun formLabel(description: String): String {
+    val persons = mapOf(
         "1S" to "je", "1P" to "nous", "2MS" to "tu", "2FS" to "tu (fém.)", "2MP" to "vous", "2FP" to "vous (fém.)",
         "2D" to "vous deux", "2MD" to "vous deux", "3MS" to "il", "3FS" to "elle", "3MP" to "ils", "3FP" to "elles",
         "3MD" to "eux deux", "3FD" to "elles deux"
     )
-    val passif = description.contains("passif")
-    val morceaux = description.replace("(passif)", "").trim().split(" ")
-    val temps = morceaux.firstOrNull() ?: return description
-    val personne = morceaux.getOrNull(1)?.let { personnes[it] ?: it }
+    val passive = description.contains("passif")
+    val parts = description.replace("(passif)", "").trim().split(" ")
+    val tense = parts.firstOrNull() ?: return description
+    val person = parts.getOrNull(1)?.let { persons[it] ?: it }
     return buildString {
-        append(temps)
-        if (personne != null) append(", ").append(personne)
-        if (passif) append(" (passif)")
+        append(tense)
+        if (person != null) append(", ").append(person)
+        if (passive) append(" (passif)")
     }
 }
 
-private fun differente(forme: String, mot: Word) = WordSearch.normalizeArabic(forme) != WordSearch.normalizeArabic(mot.arabic)
+private fun isDifferentForm(form: String, word: Word) = WordSearch.normalizeArabic(form) != WordSearch.normalizeArabic(word.arabic)
 
-private fun pluriels(base: WordDatabase, mot: Word) = if (mot.category != Category.NOUN) {
+private fun plurals(database: WordDatabase, word: Word) = if (word.category != Category.NOUN) {
     emptyList()
 } else {
-    base.forms(mot.id).filter { it.description == "pluriel" && differente(it.form, mot) }
+    database.forms(word.id).filter { it.description == "pluriel" && isDifferentForm(it.form, word) }
 }
 
-private fun formesVerbe(base: WordDatabase, mot: Word) =
-    if (mot.category != Category.VERB) emptyList() else base.forms(mot.id).filter { differente(it.form, mot) }
+private fun verbForms(database: WordDatabase, word: Word) =
+    if (word.category != Category.VERB) emptyList() else database.forms(word.id).filter { isDifferentForm(it.form, word) }
 
-/** Ce mot peut-il servir au jeu Pluriels ? (un nom avec un pluriel différent du singulier) */
-fun aUnPluriel(base: WordDatabase, mot: Word): Boolean = pluriels(base, mot).isNotEmpty()
+/** Can this word be used in the Plurals game? (a noun with a plural different from the singular) */
+fun hasPlural(database: WordDatabase, word: Word): Boolean = plurals(database, word).isNotEmpty()
 
-/** Ce mot peut-il servir au jeu Formes ? (un verbe avec au moins une forme différente de la forme de base) */
-fun aDesFormes(base: WordDatabase, mot: Word): Boolean = formesVerbe(base, mot).isNotEmpty()
+/** Can this word be used in the Verb forms game? (a verb with at least one form different from the base form) */
+fun hasVerbForms(database: WordDatabase, word: Word): Boolean = verbForms(database, word).isNotEmpty()
 
-/** Pluriels : on montre un pluriel (قُلُوب), on retrouve le sens du mot (cœur). */
-fun questionsPluriels(base: WordDatabase, mots: List<Word>, nombre: Int, hasard: Random): List<Qcm> = mots.asSequence().mapNotNull { mot ->
-    val pluriels = pluriels(base, mot)
-    if (pluriels.isEmpty()) return@mapNotNull null
-    val forme = pluriels[hasard.nextInt(pluriels.size)]
-    val leurres = Jeux.leurres(base, mot, hasard)
-    if (leurres.size < 3) return@mapNotNull null
-    val choix = (leurres + mot).shuffled(hasard)
-    Qcm(
-        mot.id,
-        "Ce pluriel vient de quel mot ?",
-        Enonce.Arabe(forme.form),
-        choix.map { it.meaning },
-        false,
-        choix.indexOf(mot),
-        apres = "Le mot montré était son pluriel."
-    )
-}.take(nombre).toList()
+/** Plurals: we show a plural (قُلُوب), the user finds the meaning of the word (cœur). */
+fun pluralQuestions(database: WordDatabase, words: List<Word>, count: Int, random: Random): List<GameQuestion> =
+    words.asSequence().mapNotNull { word ->
+        val plurals = plurals(database, word)
+        if (plurals.isEmpty()) return@mapNotNull null
+        val form = plurals[random.nextInt(plurals.size)]
+        val distractors = Games.distractors(database, word, random)
+        if (distractors.size < 3) return@mapNotNull null
+        val choices = (distractors + word).shuffled(random)
+        GameQuestion(
+            word.id,
+            "Ce pluriel vient de quel mot ?",
+            QuestionPrompt.Arabic(form.form),
+            choices.map { it.meaning },
+            false,
+            choices.indexOf(word),
+            note = "Le mot montré était son pluriel."
+        )
+    }.take(count).toList()
 
-/** Formes : on montre une forme du verbe (يَقُولُونَ), on retrouve le verbe (dire) et l'indication « présent, ils ». */
-fun questionsFormes(base: WordDatabase, mots: List<Word>, nombre: Int, hasard: Random): List<Qcm> = mots.asSequence().mapNotNull { mot ->
-    val formes = formesVerbe(base, mot)
-    if (formes.isEmpty()) return@mapNotNull null
-    val forme = formes[hasard.nextInt(formes.size)]
-    val leurres = Jeux.leurres(base, mot, hasard)
-    if (leurres.size < 3) return@mapNotNull null
-    val choix = (leurres + mot).shuffled(hasard)
-    Qcm(
-        mot.id,
-        "De quel verbe est-ce une forme ?",
-        Enonce.Arabe(forme.form),
-        choix.map { it.meaning },
-        false,
-        choix.indexOf(mot),
-        apres = "La forme montrée : ${etiquetteForme(forme.description)}."
-    )
-}.take(nombre).toList()
+/** Verb forms: we show a form of the verb (يَقُولُونَ), the user finds the verb (dire) and the hint « présent, ils ». */
+fun verbFormQuestions(database: WordDatabase, words: List<Word>, count: Int, random: Random): List<GameQuestion> =
+    words.asSequence().mapNotNull { word ->
+        val forms = verbForms(database, word)
+        if (forms.isEmpty()) return@mapNotNull null
+        val form = forms[random.nextInt(forms.size)]
+        val distractors = Games.distractors(database, word, random)
+        if (distractors.size < 3) return@mapNotNull null
+        val choices = (distractors + word).shuffled(random)
+        GameQuestion(
+            word.id,
+            "De quel verbe est-ce une forme ?",
+            QuestionPrompt.Arabic(form.form),
+            choices.map { it.meaning },
+            false,
+            choices.indexOf(word),
+            note = "La forme montrée : ${formLabel(form.description)}."
+        )
+    }.take(count).toList()

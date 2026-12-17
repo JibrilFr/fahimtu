@@ -76,6 +76,7 @@ object TileGroupScope {
     @Composable
     fun TileRow(
         title: String,
+        modifier: Modifier = Modifier,
         subtitle: String? = null,
         icon: ImageVector? = null,
         iconColor: Color = MaterialTheme.colorScheme.primary,
@@ -107,7 +108,7 @@ object TileGroupScope {
 
             else -> Modifier
         }
-        Column(Modifier.fillMaxWidth().clip(TileShape).background(background)) {
+        Column(modifier.fillMaxWidth().clip(TileShape).background(background)) {
             Row(
                 Modifier
                     .fillMaxWidth()

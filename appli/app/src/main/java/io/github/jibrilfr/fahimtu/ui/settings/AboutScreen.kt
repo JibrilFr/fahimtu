@@ -1,4 +1,4 @@
-package io.github.jibrilfr.fahimtu.ui.reglages
+package io.github.jibrilfr.fahimtu.ui.settings
 
 import android.content.Context
 import android.content.Intent
@@ -27,15 +27,17 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
 
-private const val DEPOT = "https://github.com/JibrilFr/fahimtu"
-private const val DEPOT_AUDIO = "https://github.com/JibrilFr/fahimtu-audio"
-private const val COMMONS_NOMS = "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg"
+private const val REPOSITORY_URL = "https://github.com/JibrilFr/fahimtu"
+private const val AUDIO_REPOSITORY_URL = "https://github.com/JibrilFr/fahimtu-audio"
+private const val LETTER_NAMES_COMMONS_URL = "https://commons.wikimedia.org/wiki/File:" +
+    "%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_" +
+    "Arabic_alphabet.ogg"
 
 /**
- * Résumé en français des licences dont le texte brut est long ou en anglais. Le texte complet reste
- * consultable sur place (« Lire la licence complète »), comme la licence Tanzil le demande.
+ * French summary of the licenses whose raw text is long or in English. The full text can still be
+ * read in place (« Lire la licence complète »), as the Tanzil license requires.
  */
-private val RESUMES = mapOf(
+private val LICENSE_SUMMARIES = mapOf(
     "Tanzil" to (
         "Texte arabe du Coran : Tanzil (tanzil.net), version Uthmani 1.1, sous licence Creative Commons " +
             "Attribution 3.0. Reproduit sans aucune modification." to "https://tanzil.net/docs/text_license"
@@ -43,18 +45,18 @@ private val RESUMES = mapOf(
     "QUL" to ("Mot à mot français et anglais : Quranic Universal Library (qul.tarteel.ai)." to "https://qul.tarteel.ai")
 )
 
-private fun ouvrir(context: Context, url: String) {
+private fun openUrl(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     } catch (_: Exception) {}
 }
 
-/** Crédits et licences : chaque source de textes et de sons est citée, comme ses licences le demandent. */
+/** Credits and licenses: each source of texts and sounds is credited, as its licenses require. */
 @Composable
-fun EcranAPropos() {
+fun AboutScreen(modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize()) {
         TitleBar("Crédits et licences", onBack = { ctx.nav.close() })
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = LocalBottomPadding.current + 16.dp),
@@ -66,44 +68,44 @@ fun EcranAPropos() {
                         "Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.database.dataVersion}",
                         "Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité."
                     )
-                    TextButton(onClick = { ouvrir(context, DEPOT) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
+                    TextButton(onClick = { openUrl(context, REPOSITORY_URL) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
                         Text("Code source sur GitHub")
                     }
                 }
             }
 
             TileGroup(title = "Textes et traductions") {
-                ctx.database.licenses.forEach { (source, texte) ->
-                    val resume = RESUMES[source]
+                ctx.database.licenses.forEach { (source, text) ->
+                    val summary = LICENSE_SUMMARIES[source]
                     Tile {
-                        if (resume == null) {
-                            Credit(source, texte)
+                        if (summary == null) {
+                            Credit(source, text)
                         } else {
-                            var complet by rememberSaveable(source) { mutableStateOf(false) }
-                            Credit(source, resume.first)
-                            if (complet) {
+                            var fullText by rememberSaveable(source) { mutableStateOf(false) }
+                            Credit(source, summary.first)
+                            if (fullText) {
                                 Text(
-                                    texte.trim(),
+                                    text.trim(),
                                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp)
                                 )
                             }
                             Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
-                                // Seul le texte de licence brut est en anglais : on le propose, sans l'imposer.
-                                if (texte.trimStart().startsWith("#")) {
-                                    TextButton(onClick = { complet = !complet }) {
-                                        Text(if (complet) "Masquer la licence complète" else "Lire la licence complète (en anglais)")
+                                // Only the raw license text is in English: it is offered, not imposed.
+                                if (text.trimStart().startsWith("#")) {
+                                    TextButton(onClick = { fullText = !fullText }) {
+                                        Text(if (fullText) "Masquer la licence complète" else "Lire la licence complète (en anglais)")
                                     }
                                 }
-                                TextButton(onClick = { ouvrir(context, resume.second) }) { Text("Site de la source") }
+                                TextButton(onClick = { openUrl(context, summary.second) }) { Text("Site de la source") }
                             }
                         }
                     }
                 }
             }
 
-            // Les sons (cahier des charges, §14).
+            // The sounds (specification, §14).
             TileGroup(title = "Sons") {
                 Tile {
                     Credit(
@@ -139,8 +141,10 @@ fun EcranAPropos() {
                             "et mis au même volume ; le texte de la licence est dans le pack."
                     )
                     Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
-                        TextButton(onClick = { ouvrir(context, COMMONS_NOMS) }) { Text("L’enregistrement sur Wikimedia Commons") }
-                        TextButton(onClick = { ouvrir(context, DEPOT_AUDIO) }) { Text("Les packs de sons sur GitHub") }
+                        TextButton(onClick = { openUrl(context, LETTER_NAMES_COMMONS_URL) }) {
+                            Text("L’enregistrement sur Wikimedia Commons")
+                        }
+                        TextButton(onClick = { openUrl(context, AUDIO_REPOSITORY_URL) }) { Text("Les packs de sons sur GitHub") }
                     }
                 }
             }
@@ -149,7 +153,8 @@ fun EcranAPropos() {
                 Tile {
                     Credit(
                         "Kitab",
-                        "Police du texte arabe, par Quran Academy et Khaled Hosny, d'après Scheherazade (SIL), licence SIL Open Font License 1.1."
+                        "Police du texte arabe, par Quran Academy et Khaled Hosny, d'après Scheherazade (SIL), " +
+                            "licence SIL Open Font License 1.1."
                     )
                 }
                 Tile { Credit("Amiri", "Police de Khaled Hosny pour l'icône, licence SIL Open Font License 1.1.") }
@@ -170,12 +175,14 @@ fun EcranAPropos() {
 }
 
 @Composable
-private fun Credit(titre: String, texte: String) {
-    Text(titre, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp))
-    Text(
-        texte,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp)
-    )
+private fun Credit(title: String, text: String) {
+    Column {
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp)
+        )
+    }
 }

@@ -1,15 +1,15 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.ui.jeux.etiquetteForme
+import io.github.jibrilfr.fahimtu.ui.games.formLabel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ModulesTest {
     @Test
-    fun `etiquettes des formes verbales`() {
-        assertEquals("présent, ils", etiquetteForme("présent 3MP"))
-        assertEquals("passé, nous (passif)", etiquetteForme("passé 1P (passif)"))
-        assertEquals("impératif, vous", etiquetteForme("impératif 2MP"))
-        assertEquals("pluriel", etiquetteForme("pluriel"))
+    fun `verb form labels`() {
+        assertEquals("présent, ils", formLabel("présent 3MP"))
+        assertEquals("passé, nous (passif)", formLabel("passé 1P (passif)"))
+        assertEquals("impératif, vous", formLabel("impératif 2MP"))
+        assertEquals("pluriel", formLabel("pluriel"))
     }
 }
