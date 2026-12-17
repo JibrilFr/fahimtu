@@ -214,7 +214,7 @@ fun EcranReglages() {
                 }
                 ctx.message("Progression exportée")
             } catch (_: Exception) {
-                ctx.message("Le fichier n'a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
+                ctx.message("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
             }
         }
     }
@@ -227,7 +227,7 @@ fun EcranReglages() {
                     lireSauvegarde(texte)
                 }.getOrNull()
             }
-            if (lue == null) ctx.message("Ce fichier n'est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n'a pas changé.")
+            if (lue == null) ctx.message("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
             else sauvegardeAImporter = lue
         }
     }
@@ -368,7 +368,7 @@ fun EcranReglages() {
                         }
                         // Décision du 16/12/2026 : ici plutôt que dans « Avancé », pour qu'un débutant le trouve.
                         Montrable(Reglage.ONGLET_ALPHABET, clignote) { enAvant ->
-                            Ligne("Onglet Alphabet", "Pour apprendre à lire l'arabe, lettre par lettre", Icons.Rounded.TextFields, enAvant = enAvant,
+                            Ligne("Onglet Alphabet", "Pour apprendre à lire l’arabe, lettre par lettre", Icons.Rounded.TextFields, enAvant = enAvant,
                                 interrupteur = r.ongletAlphabet, surInterrupteur = { v -> modifier { it.copy(ongletAlphabet = v) } })
                         }
                         Montrable(Reglage.RAPPEL, clignote) { enAvant ->
@@ -404,9 +404,9 @@ fun EcranReglages() {
                         }
                         if (rappelVisible) {
                             if (r.rappelHeureFixe == null) {
-                                Ligne("Vers $texteHeure", "Calculée d'après l'heure de tes séances (18 h au début)", Icons.Rounded.Schedule)
+                                Ligne("Vers $texteHeure", "Calculée d’après l’heure de tes séances (18 h au début)", Icons.Rounded.Schedule)
                             } else {
-                                Ligne("À $texteHeure", "Touche pour changer l'heure", Icons.Rounded.Schedule, onClick = { dialogue = "heure" })
+                                Ligne("À $texteHeure", "Touche pour changer l’heure", Icons.Rounded.Schedule, onClick = { dialogue = "heure" })
                             }
                         }
                     }
@@ -427,7 +427,7 @@ fun EcranReglages() {
                             })
                         }
                         Montrable(Reglage.TAILLE_ARABE, clignote) { enAvant ->
-                            Ligne("Taille de l'arabe", "$pctArabe %", Icons.Rounded.Translate, enAvant = enAvant, dessous = {
+                            Ligne("Taille de l’arabe", "$pctArabe %", Icons.Rounded.Translate, enAvant = enAvant, dessous = {
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Slider(
                                         r.tailleArabe, { v -> modifier { it.copy(tailleArabe = (v * 20).roundToInt() / 20f) } },
@@ -451,7 +451,7 @@ fun EcranReglages() {
                                     // Deux mots où les deux écritures diffèrent vraiment (« ou » / « u », « dj » / « ǧ »).
                                     Text(
                                         if (r.stylePhonetique == StylePhonetique.FRANCAISE) "Exemple : « rasoûl » (messager), « djanna » (paradis). Avec les sons du français."
-                                        else "Exemple : « rasūl » (messager), « ǧanna » (paradis). L'écriture des spécialistes.",
+                                        else "Exemple : « rasūl » (messager), « ǧanna » (paradis). L’écriture des spécialistes.",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
@@ -467,7 +467,7 @@ fun EcranReglages() {
                         Montrable(Reglage.FLOU, clignote) { enAvant ->
                             Ligne(
                                 "Effets de flou",
-                                if (!flouPossible) "À partir d'Android 12" else "Coupés en économie d'énergie",
+                                if (!flouPossible) "À partir d’Android 12" else "Coupés en économie d’énergie",
                                 Icons.Rounded.BlurOn,
                                 enAvant = enAvant,
                                 // Avant Android 12, le flou n'existe pas : l'interrupteur ne doit pas paraître allumé.
@@ -554,7 +554,7 @@ fun EcranReglages() {
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (clavier) TimeInput(etat) else TimePicker(etat)
-                        TextButton(onClick = { clavier = !clavier }) { Text(if (clavier) "Choisir sur le cadran" else "Taper l'heure au clavier") }
+                        TextButton(onClick = { clavier = !clavier }) { Text(if (clavier) "Choisir sur le cadran" else "Taper l’heure au clavier") }
                     }
                 },
                 confirmButton = {
@@ -585,7 +585,7 @@ fun EcranReglages() {
                             ctx.message("Progression importée")
                         } catch (_: Exception) {
                             // L'import se fait d'un bloc : en cas d'échec, rien n'a été remplacé.
-                            ctx.message("Ce fichier n'est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n'a pas changé.")
+                            ctx.message("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
                         }
                     }
                 }) { Text("Remplacer") }
@@ -646,9 +646,9 @@ private fun texteImport(s: SauvegardeLue, motsActuels: Int): String {
     } ?: ""
     val contenu = if (s.motsVus == 0) "ne contient encore aucun mot vu"
     else "contient ${nombre(s.motsVus, "mot déjà vu", "mots déjà vus")}"
-    val actuels = if (motsActuels == 0) "tu n'en as encore aucun" else "tu en as $motsActuels en ce moment"
+    val actuels = if (motsActuels == 0) "tu n’en as encore aucun" else "tu en as $motsActuels en ce moment"
     return "La sauvegarde$date $contenu ; $actuels. Elle remplacera ta progression actuelle : " +
-        "pense à l'exporter d'abord si tu veux la garder."
+        "pense à l’exporter d’abord si tu veux la garder."
 }
 
 /** Une ligne par traduction, pour choisir sans connaître les noms. */

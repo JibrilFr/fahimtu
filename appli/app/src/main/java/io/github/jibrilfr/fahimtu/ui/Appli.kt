@@ -259,7 +259,7 @@ class Contexte(
 
     /** « Tu n'as pas ce pack » : un message avec un bouton qui y mène directement. */
     fun packManquant(pack: String, nom: String) =
-        message("Le pack son « $nom » n'est pas téléchargé", "Télécharger") { ouvrirSons(pack) }
+        message("Le pack son « $nom » n’est pas téléchargé", "Télécharger") { ouvrirSons(pack) }
 
     fun aujourdhui() = Jour.aujourdhui()
 
@@ -273,7 +273,7 @@ class Contexte(
     fun jouerMot(motId: Int) {
         if (lecteur.jouerMot(motId)) return
         if (!audioMotsDisponible()) packManquant("mots", "Mots")
-        else message("Pas d'enregistrement pour ce petit mot collé : il n'est jamais prononcé seul")
+        else message("Pas d’enregistrement pour ce petit mot collé : il n’est jamais prononcé seul")
     }
 
     // ------------------------------------------------------------------ Coran : où on en est
@@ -362,7 +362,7 @@ private fun EchecPreparation(reessayer: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Les mots n'ont pas pu être préparés", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text("Les mots n’ont pas pu être préparés", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(
             "Il manque sans doute un peu de place sur ton téléphone. Libère quelques dizaines de Mo, puis réessaie.",
             Modifier.padding(top = 12.dp, bottom = 24.dp),

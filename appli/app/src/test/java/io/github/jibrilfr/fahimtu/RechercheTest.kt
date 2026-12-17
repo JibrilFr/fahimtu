@@ -50,6 +50,16 @@ class RechercheTest {
     }
 
     @Test
+    fun `apostrophe droite ou typographique, c'est pareil`() {
+        // La base écrit « crainte d’Allah » (apostrophe typographique) ; on tape souvent l'apostrophe droite.
+        val taqwa = mot(500, "تَقْوَىٰ", "taqwâ", "taqwā", "crainte d’Allah, piété")
+        val i = Recherche.indexer(listOf(taqwa))
+        assertEquals(listOf(500), Recherche.chercher(i, "crainte d'Allah").map { it.id })
+        assertEquals(listOf(500), Recherche.chercher(i, "crainte d’Allah").map { it.id })
+        assertEquals(listOf(500), Recherche.chercher(i, "d'allah").map { it.id })
+    }
+
+    @Test
     fun `mot entier avant debut de mot avant le reste`() {
         // « dieu » : la divinité d'abord, les « miséricordieux » ensuite.
         val dieu = ids("dieu")

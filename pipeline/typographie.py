@@ -8,7 +8,11 @@ Règles (sans jamais toucher aux mots) :
   dans un texte qui a déjà des « », les guillemets anglais restent pour les citations dans la citation ;
 - espace insécable avant : ; ! ? (et aucune avant . ou ,) ;
 - espaces en double réduites à une ;
-- numéro de verset en tête (« 117. Je ne leur ai… ») retiré : l'appli affiche déjà la référence.
+- numéro de verset en tête (« 117. Je ne leur ai… ») retiré : l'appli affiche déjà la référence ;
+- apostrophe droite (') → apostrophe typographique (’), comme dans la plupart des textes ([apostrophes]).
+
+[apostrophes] s'applique aussi, seule, aux autres textes français de la base (sens, notes, explications…) :
+voir construire.py. Jamais aux phonétiques ni aux noms translittérés, où l'apostrophe est une valeur technique.
 
 Les guillemets ouverts dans un verset et fermés dans un autre restent tels quels ici (dans la lecture du Coran,
 les versets se suivent). L'appli les apparie quand elle montre un verset seul (versets d'exemple).
@@ -72,11 +76,20 @@ def _guillemets(texte):
     return "".join(res)
 
 
+def apostrophes(texte):
+    """Apostrophes droites (') → typographiques (’), « d''humiliation » (doublée par erreur) → « d’humiliation ».
+    Les translittérations (« 'Âd », « Saba' ») prennent aussi ’ : c'est l'usage des traductions. None reste None."""
+    if not texte:
+        return texte
+    t = re.sub(r"(?<=\w)''(?=\w)", "’", texte)
+    return t.replace("'", "’")
+
+
 def nettoyer(texte):
     """La traduction avec une typographie française propre. None reste None."""
     if not texte:
         return texte
-    t = texte
+    t = apostrophes(texte)
     # Numéro de verset en tête (Montada) : « 117. Je ne… »
     t = re.sub(r"^\d+\.\s+", "", t)
     t = _guillemets(t)
@@ -100,12 +113,13 @@ def nettoyer(texte):
 TESTS = [
     ('Et parmi les gens, il y a ceux qui disent: "Nous croyons en Allah et au Jour Dernier!" tandis qu’en fait',
      "Et parmi les gens, il y a ceux qui disent : « Nous croyons en Allah et au Jour Dernier ! » tandis qu’en fait"),
-    ("acquittez l'aumône (Az- Zakāt) , et inclinez-vous", "acquittez l'aumône (Az- Zakāt), et inclinez-vous"),
+    ("acquittez l'aumône (Az- Zakāt) , et inclinez-vous", "acquittez l’aumône (Az- Zakāt), et inclinez-vous"),
+    ("en état d''humiliation ! Voilà les 'Âd", "en état d’humiliation\u00a0! Voilà les ’Âd"),
     ("C’est un devoir pour les pieux .", "C’est un devoir pour les pieux."),
     ("qu’ils ne l’empruntent pas .Ils ne croyaient pas", "qu’ils ne l’empruntent pas. Ils ne croyaient pas"),
     ("117. Je ne leur ai rien dit", "Je ne leur ai rien dit"),
     ('Ne dites pas: " Favorise- nous (Râ\'inâ) mais dites: " Regarde-nous (Unzurnâ)"; et écoutez!',
-     "Ne dites pas : « Favorise- nous (Râ'inâ) mais dites : « Regarde-nous (Unzurnâ) » ; et écoutez !"),
+     "Ne dites pas : « Favorise- nous (Râ’inâ) mais dites : « Regarde-nous (Unzurnâ) » ; et écoutez !"),
     ("Lorsque Ton Seigneur confia aux Anges: “Je vais établir”",
      "Lorsque Ton Seigneur confia aux Anges : « Je vais établir »"),
     ("Ils disent : « Seigneur ! Ne détourne pas", "Ils disent : « Seigneur ! Ne détourne pas"),
@@ -121,6 +135,13 @@ TESTS = [
     (None, None),
 ]
 
+TESTS_APOSTROPHES = [
+    ("crainte d'Allah", "crainte d’Allah"),
+    ("crainte d’Allah", "crainte d’Allah"),
+    ("Saba'", "Saba’"),
+    (None, None),
+]
+
 
 if __name__ == "__main__":
     import sys
@@ -132,5 +153,11 @@ if __name__ == "__main__":
         if r != attendu:
             echecs += 1
             print(f"ÉCHEC\n  entrée  : {entree!r}\n  obtenu  : {r!r}\n  attendu : {attendu!r}")
-    print(f"{len(TESTS) - echecs}/{len(TESTS)} tests réussis")
+    for entree, attendu in TESTS_APOSTROPHES:
+        r = apostrophes(entree)
+        if r != attendu:
+            echecs += 1
+            print(f"ÉCHEC (apostrophes)\n  entrée  : {entree!r}\n  obtenu  : {r!r}\n  attendu : {attendu!r}")
+    total = len(TESTS) + len(TESTS_APOSTROPHES)
+    print(f"{total - echecs}/{total} tests réussis")
     sys.exit(1 if echecs else 0)

@@ -22,9 +22,9 @@ enum class TypeJeu(val titre: String, val description: String) {
     PAIRES("Paires", "Relie 5 mots à leur sens"),
     SPRINT("Sprint", "60 secondes de vrai ou faux"),
     CONTEXTE("Mot en contexte", "Un vrai verset : que veut dire ce mot ?"),
-    RACINES("Racines", "Retrouve la famille d'un mot"),
+    RACINES("Racines", "Retrouve la famille d’un mot"),
     ECOUTE("Écoute", "Entends un mot, trouve son sens"),
-    PLURIELS("Pluriels", "Reconnais le singulier d'un pluriel"),
+    PLURIELS("Pluriels", "Reconnais le singulier d’un pluriel"),
     FORMES("Formes", "Reconnais le verbe sous sa forme"),
 }
 
@@ -41,7 +41,7 @@ object SourceMots {
     val BASES = listOf(
         Triple("mes", "Mes mots", "Les mots déjà vus : appris en séance, ou que tu as marqués « je le connais déjà »"),
         Triple("garde", "Mots gardés", "Les mots que tu as gardés avec le marque-page, même pas encore appris"),
-        Triple("tous", "Tous les mots", "Y compris ceux que tu n'as pas encore appris (les plus fréquents d'abord)"),
+        Triple("tous", "Tous les mots", "Y compris ceux que tu n’as pas encore appris (les plus fréquents d’abord)"),
     )
 
     fun base(cle: String) = cle.substringBefore('|').let { if (it == "liste") "garde" else it }
