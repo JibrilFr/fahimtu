@@ -1,12 +1,17 @@
 package io.github.jibrilfr.fahimtu.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import io.github.jibrilfr.fahimtu.AppLog
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.games.GameType
 
@@ -16,12 +21,17 @@ import io.github.jibrilfr.fahimtu.ui.games.GameType
  * [storedName]: the name saved in the navigation state when Android closes the app in the background, and the key
  * of each tab's saved state. It keeps the old French value: never change it.
  */
-enum class Tab(val label: String, val storedName: String) {
-    HOME("Accueil", "ACCUEIL"),
-    GAMES("Jeux", "JEUX"),
-    WORDS("Mots", "MOTS"),
-    QURAN("Coran", "CORAN"),
-    ALPHABET("Alphabet", "ALPHABET");
+enum class Tab(@StringRes val labelRes: Int, val storedName: String) {
+    HOME(R.string.app_tab_home, "ACCUEIL"),
+    GAMES(R.string.app_tab_games, "JEUX"),
+    WORDS(R.string.app_tab_words, "MOTS"),
+    QURAN(R.string.app_tab_quran, "CORAN"),
+    ALPHABET(R.string.app_tab_alphabet, "ALPHABET");
+
+    /** The name of the tab, under its icon and for TalkBack. */
+    val label: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(labelRes)
 
     companion object {
         fun fromStoredName(name: String?): Tab? = entries.firstOrNull { it.storedName == name }

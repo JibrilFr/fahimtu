@@ -1,5 +1,9 @@
 package io.github.jibrilfr.fahimtu.ui.games
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalResources
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
@@ -11,17 +15,29 @@ import kotlin.random.Random
  * We show a form really present in the Quran, and the user finds the base word.
  */
 
-/** « présent 3MP (passif) » → « présent, ils (passif) ». */
+/** The persons of the verb forms: code stored in the word database (« 3MP ») → its name (« ils »). */
+val PERSONS: Map<String, Int> = mapOf(
+    "1S" to R.string.games_person_1s, "1P" to R.string.games_person_1p, "2MS" to R.string.games_person_2ms,
+    "2FS" to R.string.games_person_2fs, "2MP" to R.string.games_person_2mp, "2FP" to R.string.games_person_2fp,
+    "2D" to R.string.games_person_2d, "2MD" to R.string.games_person_2d, "3MS" to R.string.games_person_3ms,
+    "3FS" to R.string.games_person_3fs, "3MP" to R.string.games_person_3mp, "3FP" to R.string.games_person_3fp,
+    "3MD" to R.string.games_person_3md, "3FD" to R.string.games_person_3fd
+)
+
+/** « présent 3MP (passif) » → « présent, ils (passif) ». The tense comes from the word database. */
+@Composable
+@ReadOnlyComposable
 fun formLabel(description: String): String {
-    val persons = mapOf(
-        "1S" to "je", "1P" to "nous", "2MS" to "tu", "2FS" to "tu (fém.)", "2MP" to "vous", "2FP" to "vous (fém.)",
-        "2D" to "vous deux", "2MD" to "vous deux", "3MS" to "il", "3FS" to "elle", "3MP" to "ils", "3FP" to "elles",
-        "3MD" to "eux deux", "3FD" to "elles deux"
-    )
+    val resources = LocalResources.current
+    return formLabel(description) { resources.getString(it) }
+}
+
+/** Same, with [text] to read the name of the person (a string resource of [PERSONS]). */
+fun formLabel(description: String, text: (Int) -> String): String {
     val passive = description.contains("passif")
     val parts = description.replace("(passif)", "").trim().split(" ")
     val tense = parts.firstOrNull() ?: return description
-    val person = parts.getOrNull(1)?.let { persons[it] ?: it }
+    val person = parts.getOrNull(1)?.let { code -> PERSONS[code]?.let(text) ?: code }
     return buildString {
         append(tense)
         if (person != null) append(", ").append(person)
@@ -57,12 +73,12 @@ fun pluralQuestions(database: WordDatabase, words: List<Word>, count: Int, rando
         val choices = (distractors + word).shuffled(random)
         GameQuestion(
             word.id,
-            "Ce pluriel vient de quel mot ?",
+            R.string.games_question_plural,
             QuestionPrompt.Arabic(form.form),
             choices.map { it.meaning },
             false,
             choices.indexOf(word),
-            note = "Le mot montré était son pluriel."
+            note = QuestionNote.Plural
         )
     }.take(count).toList()
 
@@ -77,11 +93,11 @@ fun verbFormQuestions(database: WordDatabase, words: List<Word>, count: Int, ran
         val choices = (distractors + word).shuffled(random)
         GameQuestion(
             word.id,
-            "De quel verbe est-ce une forme ?",
+            R.string.games_question_verb_form,
             QuestionPrompt.Arabic(form.form),
             choices.map { it.meaning },
             false,
             choices.indexOf(word),
-            note = "La forme montrée : ${formLabel(form.description)}."
+            note = QuestionNote.VerbForm(form.description)
         )
     }.take(count).toList()

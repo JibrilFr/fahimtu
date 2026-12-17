@@ -27,7 +27,7 @@ class GlobalDownloadTest {
         )
         assertEquals(DownloadKind.SOUNDS, d?.kind)
         assertEquals(45, d?.percent)
-        assertEquals("Téléchargement en cours, 45 %", d?.description)
+        assertEquals(R.string.cd_audio_download_in_progress, d?.descriptionRes)
     }
 
     @Test
@@ -52,15 +52,20 @@ class GlobalDownloadTest {
     fun `sounds waiting for the wifi are said paused`() {
         val d = GlobalDownload.of(mapOf("mots" to DownloadState(0.2f, active = true, waitingForWifi = true)), UpdateDownloadState.Idle)
         assertTrue(d?.paused == true)
-        assertEquals("Téléchargement en pause, 20 %", d?.description)
+        assertEquals(20, d?.percent)
+        assertEquals(R.string.cd_audio_download_paused, d?.descriptionRes)
     }
 
     @Test
     fun `the update notification shows the progress, then that it is ready`() {
         val inProgress = UpdateNotification.contentOf(UpdateDownloadState.InProgress("0.3.0", 0.45f))
-        assertEquals("Téléchargement de la mise à jour · 45 %", inProgress?.text)
+        assertEquals(R.string.notif_update_text_downloading, inProgress?.text)
+        assertEquals(45, inProgress?.textArgument)
         assertEquals(45, inProgress?.percent)
-        assertNull(UpdateNotification.contentOf(UpdateDownloadState.Ready("0.3.0"))?.percent)
+        val ready = UpdateNotification.contentOf(UpdateDownloadState.Ready("0.3.0"))
+        assertEquals(R.string.notif_update_text_ready, ready?.text)
+        assertEquals("0.3.0", ready?.textArgument)
+        assertNull(ready?.percent)
         assertNull(UpdateNotification.contentOf(UpdateDownloadState.Failed("0.3.0")))
         assertNull(UpdateNotification.contentOf(UpdateDownloadState.Idle))
     }

@@ -1,18 +1,35 @@
 package io.github.jibrilfr.fahimtu.data
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.stringResource
+import io.github.jibrilfr.fahimtu.R
+
 /**
- * Part of speech of a word, as stored in the word database ([label]).
+ * Part of speech of a word, as stored in the word database ([databaseLabel]: a value of the database, never translated).
  * [storedName] is the value saved in game word filters ("c:NOM"): it must never change.
+ * [labelRes] / [pluralRes]: the displayed names (« nom », « Noms »).
  */
-enum class Category(val label: String, val plural: String, val storedName: String) {
-    NOUN("nom", "Noms", "NOM"),
-    VERB("verbe", "Verbes", "VERBE"),
-    PARTICLE("mot outil", "Mots outils", "OUTIL"),
-    PROPER_NOUN("nom propre", "Noms propres", "PROPRE")
+enum class Category(val databaseLabel: String, @StringRes val labelRes: Int, @StringRes val pluralRes: Int, val storedName: String) {
+    NOUN("nom", R.string.word_category_noun, R.string.word_category_nouns, "NOM"),
+    VERB("verbe", R.string.word_category_verb, R.string.word_category_verbs, "VERBE"),
+    PARTICLE("mot outil", R.string.word_category_particle, R.string.word_category_particles, "OUTIL"),
+    PROPER_NOUN("nom propre", R.string.word_category_proper_noun, R.string.word_category_proper_nouns, "PROPRE")
     ;
 
+    /** The displayed name, in lower case: « nom », « mot outil ». */
+    val label: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(labelRes)
+
+    /** The displayed name of the group: « Noms », « Mots outils ». */
+    val plural: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(pluralRes)
+
     companion object {
-        fun fromLabel(text: String?): Category = entries.firstOrNull { it.label == text } ?: NOUN
+        fun fromLabel(text: String?): Category = entries.firstOrNull { it.databaseLabel == text } ?: NOUN
 
         /** The category saved under [name] (throws if unknown, like `valueOf`). */
         fun fromStoredName(name: String): Category = entries.first { it.storedName == name }
@@ -71,10 +88,14 @@ data class Reference(val surah: Int, val verse: Int, val position: Int? = null) 
 data class Verse(val reference: Reference, val words: List<String>, val translation: String?)
 
 /** Status of a word for the user (specification, §6). */
-enum class Status(val label: String) {
-    NEW("Nouveau"),
-    LEARNING("En cours"),
-    LEARNED("Su")
+enum class Status(@StringRes val labelRes: Int) {
+    NEW(R.string.word_status_new),
+    LEARNING(R.string.word_status_learning),
+    LEARNED(R.string.word_status_learned);
+
+    val label: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(labelRes)
 }
 
 /** A part of a Quran word: prefix, base word or suffix (specification, §7). */

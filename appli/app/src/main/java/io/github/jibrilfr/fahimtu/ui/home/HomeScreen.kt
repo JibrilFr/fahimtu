@@ -55,6 +55,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
@@ -81,7 +83,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.UpdateCard
 import io.github.jibrilfr.fahimtu.ui.components.WindowBounds
-import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
 import io.github.jibrilfr.fahimtu.ui.words.TipBadge
 import io.github.jibrilfr.fahimtu.ui.words.TipIcon
@@ -123,10 +125,10 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         // ---------------------------------------------------------------- header
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                ScreenTitle("Accueil")
+                ScreenTitle(stringResource(R.string.home_title))
                 if (streak >= 2) {
                     Text(
-                        "$streak jours de suite",
+                        pluralText(R.plurals.home_streak, streak, streak),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -134,7 +136,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             }
             // During any download (sounds or new version), on the left of the gear.
             DownloadButton(onShowUpdate = { coroutines.launch { scroll.animateScrollTo(0) } })
-            IconButton(onClick = { ctx.nav.open(Screen.Settings) }) { Icon(Icons.Rounded.Settings, "Réglages") }
+            IconButton(onClick = { ctx.nav.open(Screen.Settings) }) {
+                Icon(Icons.Rounded.Settings, stringResource(R.string.cd_home_settings))
+            }
         }
         Spacer(Modifier.height(16.dp))
 
@@ -144,19 +148,25 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         // ---------------------------------------------------------------- progress: what you understand, what you have seen
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable(onClickLabel = "Voir ma progression", role = Role.Button) { ctx.nav.open(Screen.MyProgress) }
+                .clickable(onClickLabel = stringResource(R.string.cd_home_open_progress), role = Role.Button) {
+                    ctx.nav.open(Screen.MyProgress)
+                }
                 .padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Tu comprends",
+                    stringResource(R.string.home_understand),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
                 // Makes it visible that the card can be touched.
-                Text("Ma progression", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    stringResource(R.string.home_my_progress),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 Icon(
                     Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     null,
@@ -166,7 +176,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             }
             Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(end = 8.dp)) {
                 Text(
-                    "${formatPercent(understood)} %",
+                    stringResource(R.string.home_percent, formatPercent(understood)),
                     fontSize = 64.sp,
                     lineHeight = 64.sp,
                     fontWeight = FontWeight.Bold,
@@ -175,7 +185,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "des mots du Coran",
+                    stringResource(R.string.home_of_quran_words),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f).padding(bottom = 8.dp)
@@ -198,7 +208,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         Row(
             // Flexible height: with a large font, the pill grows instead of being cut.
             Modifier.fillMaxWidth().heightIn(min = 80.dp).clip(RoundedCornerShape(40.dp)).background(MaterialTheme.colorScheme.primary)
-                .clickable(onClickLabel = "Lancer la séance", role = Role.Button) {
+                .clickable(onClickLabel = stringResource(R.string.cd_home_start_session), role = Role.Button) {
                     ctx.nav.open(Screen.Session(if (nothingToDo) SessionType.LEARN else SessionType.ALL))
                 }
                 .padding(start = 26.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
@@ -207,9 +217,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(
                     when {
-                        nothingToDo -> "Séance terminée"
-                        toReview > 0 && newToday == 0 -> "Révision du jour"
-                        else -> "Séance du jour"
+                        nothingToDo -> stringResource(R.string.home_session_done)
+                        toReview > 0 && newToday == 0 -> stringResource(R.string.home_session_review)
+                        else -> stringResource(R.string.home_session_today)
                     },
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -217,15 +227,15 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 )
                 Text(
                     when {
-                        nothingToDo && queue.isEmpty() -> "Tu as vu tous les mots"
+                        nothingToDo && queue.isEmpty() -> stringResource(R.string.home_session_all_seen)
 
-                        nothingToDo -> "Encore 5 mots ?"
+                        nothingToDo -> stringResource(R.string.common_five_more)
 
                         else -> listOfNotNull(
-                            toReview.takeIf { it > 0 }?.let { countLabel(it, "mot") + " à revoir" },
-                            newToday.takeIf { it > 0 }?.let { countLabel(it, "nouveau mot", "nouveaux mots") },
-                            // Non-breaking spaces: « environ 7 min » is not cut before « min ».
-                            "environ\u00A0${LearningPath.durationMinutes(toReview, newToday)}\u00A0min"
+                            toReview.takeIf { it > 0 }?.let { pluralText(R.plurals.home_session_to_review, it, it) },
+                            newToday.takeIf { it > 0 }?.let { pluralText(R.plurals.home_new_words, it, it) },
+                            // Non-breaking spaces (in the resource): « environ 7 min » is not cut before « min ».
+                            stringResource(R.string.home_session_duration, LearningPath.durationMinutes(toReview, newToday))
                         ).joinToString(" · ")
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -241,9 +251,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         }
         if (!nothingToDo && toReview > 0 && newToday > 0) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { ctx.nav.open(Screen.Session(SessionType.REVIEW)) }) { Text("Seulement réviser") }
+                TextButton(onClick = { ctx.nav.open(Screen.Session(SessionType.REVIEW)) }) {
+                    Text(stringResource(R.string.home_only_review))
+                }
                 Text("·")
-                TextButton(onClick = { ctx.nav.open(Screen.Session(SessionType.LEARN)) }) { Text("Seulement apprendre") }
+                TextButton(onClick = { ctx.nav.open(Screen.Session(SessionType.LEARN)) }) {
+                    Text(stringResource(R.string.home_only_learn))
+                }
             }
         } else {
             Spacer(Modifier.height(12.dp))
@@ -253,10 +267,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         val reviewedToday = cards.values.count { it.lastReviewDay == today && it.seenOn != today }
         if (reviewedToday + learnedToday > 0) {
             Text(
-                "Aujourd’hui : " + listOfNotNull(
-                    reviewedToday.takeIf { it > 0 }?.let { countLabel(it, "mot revu", "mots revus") },
-                    learnedToday.takeIf { it > 0 }?.let { countLabel(it, "nouveau mot", "nouveaux mots") }
-                ).joinToString(" · "),
+                stringResource(
+                    R.string.home_today_summary,
+                    listOfNotNull(
+                        reviewedToday.takeIf { it > 0 }?.let { pluralText(R.plurals.home_today_reviewed, it, it) },
+                        learnedToday.takeIf { it > 0 }?.let { pluralText(R.plurals.home_new_words, it, it) }
+                    ).joinToString(" · ")
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
@@ -276,9 +293,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 itemVerticalAlignment = Alignment.Bottom
             ) {
-                Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
                 Text(
-                    "$learnedToday / ${settings.pace} aujourd’hui",
+                    stringResource(R.string.home_next_words),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(end = 12.dp)
+                )
+                Text(
+                    stringResource(R.string.home_next_words_today, learnedToday, settings.pace),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

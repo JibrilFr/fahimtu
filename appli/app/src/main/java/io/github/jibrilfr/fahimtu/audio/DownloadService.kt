@@ -18,7 +18,7 @@ import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
-import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.quantityText
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -100,18 +100,25 @@ class DownloadService : Service() {
         // In airplane mode, do not talk about Wi-Fi: there is no connection at all.
         val offline = paused && active.values.filter { it.waitingForWifi }.all { it.offline }
         val (text, progress) = when {
-            full != null -> "Récitation : ${full.done} / ${full.total} sourates · ${(full.progress * 100).roundToInt()} %" to full.progress
+            full != null -> getString(
+                R.string.notif_download_recitation,
+                full.done,
+                full.total,
+                (full.progress * 100).roundToInt()
+            ) to full.progress
 
             active.keys.any { it.startsWith("rec:") } -> {
                 val n = active.keys.count { it.startsWith("rec:") }
-                countLabel(n, "sourate") + " en cours" to active.filterKeys { it.startsWith("rec:") }.values.minOf { it.progress }
+                resources.quantityText(R.plurals.notif_download_surahs, n, n) to
+                    active.filterKeys { it.startsWith("rec:") }.values.minOf { it.progress }
             }
 
             active.isNotEmpty() -> {
-                "Sons de l’appli · ${(active.values.minOf { it.progress } * 100).roundToInt()} %" to active.values.minOf { it.progress }
+                getString(R.string.notif_download_sounds, (active.values.minOf { it.progress } * 100).roundToInt()) to
+                    active.values.minOf { it.progress }
             }
 
-            else -> "Préparation…" to 0f
+            else -> getString(R.string.notif_download_preparing) to 0f
         }
         val open = PendingIntent.getActivity(
             this,
@@ -131,15 +138,15 @@ class DownloadService : Service() {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
                 when {
-                    offline -> "Fahimtu attend une connexion"
-                    paused -> "Fahimtu attend le Wi-Fi"
-                    else -> "Fahimtu télécharge…"
+                    offline -> getString(R.string.notif_download_title_offline)
+                    paused -> getString(R.string.notif_download_title_wifi)
+                    else -> getString(R.string.notif_download_title)
                 }
             )
             .setContentText(
                 when {
-                    offline -> "Pas de connexion : le téléchargement reprendra tout seul"
-                    paused -> "En pause : le téléchargement reprendra en Wi-Fi"
+                    offline -> getString(R.string.notif_download_text_offline)
+                    paused -> getString(R.string.notif_download_text_wifi)
                     else -> text
                 }
             )
@@ -149,7 +156,7 @@ class DownloadService : Service() {
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setContentIntent(open)
-            .addAction(0, "Arrêter", stop)
+            .addAction(0, getString(R.string.notif_download_stop), stop)
             .build()
     }
 
@@ -175,8 +182,12 @@ class DownloadService : Service() {
         }
 
         internal fun createChannel(context: Context) {
-            val channel = NotificationChannel(CHANNEL_ID, "Téléchargements", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "L’avancement des sons et des mises à jour en cours de téléchargement"
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.notif_channel_downloads),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = context.getString(R.string.notif_channel_downloads_description)
                 setShowBadge(false)
                 setSound(null, null)
                 enableVibration(false)

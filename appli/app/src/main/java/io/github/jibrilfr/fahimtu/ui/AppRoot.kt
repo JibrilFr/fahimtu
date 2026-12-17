@@ -15,10 +15,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.FahimtuApp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.PhoneticStyle
 import io.github.jibrilfr.fahimtu.ui.components.DisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
@@ -61,7 +63,11 @@ private fun Loading() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         LoadingIndicator()
-        Text("Préparation des mots…", Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.app_preparing_words),
+            Modifier.padding(top = 16.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -73,13 +79,17 @@ private fun PreparationFailed(onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Les mots n’ont pas pu être préparés", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(
-            "Il manque sans doute un peu de place sur ton téléphone. Libère quelques dizaines de Mo, puis réessaie.",
+            stringResource(R.string.app_preparation_failed_title),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            stringResource(R.string.app_preparation_failed_text),
             Modifier.padding(top = 12.dp, bottom = 24.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        Button(onClick = onRetry) { Text("Réessayer") }
+        Button(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
     }
 }

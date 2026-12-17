@@ -5,9 +5,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import io.github.jibrilfr.fahimtu.AppLog
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
-import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
@@ -78,20 +80,32 @@ internal fun parseBackup(json: String): ParsedBackup {
 }
 
 /** « La sauvegarde du 12 décembre 2026 contient 340 mots déjà vus ; tu en as 120 en ce moment… » */
+@Composable
 private fun importSummary(backup: ParsedBackup, currentSeenWords: Int): String {
     val date = backup.exportedAt?.let {
         val day = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
         val month = day.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH))
-        " du ${if (day.dayOfMonth == 1) "1er" else day.dayOfMonth.toString()} $month"
-    } ?: ""
-    val content = if (backup.seenWords == 0) {
-        "ne contient encore aucun mot vu"
-    } else {
-        "contient ${countLabel(backup.seenWords, "mot déjà vu", "mots déjà vus")}"
+        if (day.dayOfMonth == 1) {
+            stringResource(R.string.settings_import_date_first_day, month)
+        } else {
+            stringResource(R.string.settings_import_date_day, day.dayOfMonth, month)
+        }
     }
-    val current = if (currentSeenWords == 0) "tu n’en as encore aucun" else "tu en as $currentSeenWords en ce moment"
-    return "La sauvegarde$date $content ; $current. Elle remplacera ta progression actuelle : " +
-        "pense à l’exporter d’abord si tu veux la garder."
+    val content = if (backup.seenWords == 0) {
+        stringResource(R.string.settings_import_backup_no_words)
+    } else {
+        pluralText(R.plurals.settings_import_backup_words, backup.seenWords, backup.seenWords)
+    }
+    val current = if (currentSeenWords == 0) {
+        stringResource(R.string.settings_import_current_no_words)
+    } else {
+        pluralText(R.plurals.settings_import_current_words, currentSeenWords, currentSeenWords)
+    }
+    return if (date != null) {
+        stringResource(R.string.settings_import_backup_dated, date, content, current)
+    } else {
+        stringResource(R.string.settings_import_backup, content, current)
+    }
 }
 
 /** « Remplacer ta progression ? »: compares the backup with the current progress before replacing it. */
@@ -101,9 +115,9 @@ internal fun ImportBackupDialog(backup: ParsedBackup, onDismiss: () -> Unit, onC
     val currentSeenWords = remember { ctx.progress.cards.value.values.count { it.seen } }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Remplacer ta progression ?") },
+        title = { Text(stringResource(R.string.settings_import_dialog_title)) },
         text = { Text(importSummary(backup, currentSeenWords)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Remplacer") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } }
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.settings_import_dialog_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
 }

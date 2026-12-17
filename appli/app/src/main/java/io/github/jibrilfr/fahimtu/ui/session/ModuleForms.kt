@@ -18,7 +18,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordForm
@@ -65,7 +67,7 @@ fun ColumnScope.ModuleForms(word: Word, modifier: Modifier = Modifier) {
                 ArabicText(f.form, size = 24f)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    formLabel(f.description) + " · ${f.occurrences} fois",
+                    stringResource(R.string.session_form_occurrences, formLabel(f.description), f.occurrences),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )

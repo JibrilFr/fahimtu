@@ -19,8 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.UpdateCheckResult
 import io.github.jibrilfr.fahimtu.data.Versions
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -44,8 +46,8 @@ internal fun VersionGroup() {
     if (updater.isDevBuild) {
         TileGroup {
             TileRow(
-                "Version ${Versions.clean(updater.installedVersion)}",
-                subtitle = "Version de test : elle se met à jour à la main.",
+                stringResource(R.string.update_version, Versions.clean(updater.installedVersion)),
+                subtitle = stringResource(R.string.update_dev_build),
                 icon = Icons.Rounded.NewReleases
             )
         }
@@ -53,7 +55,7 @@ internal fun VersionGroup() {
     }
     TileGroup {
         TileRow(
-            "Version ${Versions.clean(updater.installedVersion)}",
+            stringResource(R.string.update_version, Versions.clean(updater.installedVersion)),
             subtitle = null,
             icon = Icons.Rounded.NewReleases,
             below = {
@@ -67,16 +69,16 @@ internal fun VersionGroup() {
                         }
                     },
                     modifier = Modifier.padding(start = 56.dp)
-                ) { Text(if (checking) "Vérification…" else "Vérifier maintenant") }
+                ) { Text(stringResource(if (checking) R.string.update_checking else R.string.update_check_now)) }
                 val answer = result
                 if (!checking && answer != null) {
                     Column(Modifier.fillMaxWidth().padding(start = 68.dp, end = 16.dp, bottom = 10.dp)) {
                         Text(
                             when (answer) {
-                                UpdateCheckResult.UpToDate -> "Tu as la dernière version."
-                                is UpdateCheckResult.Available -> "Nouvelle version ${answer.newVersion.version} disponible."
-                                UpdateCheckResult.Offline -> "Impossible de vérifier : pas de connexion."
-                                UpdateCheckResult.Unavailable -> "Impossible de vérifier : GitHub ne répond pas. Réessaie plus tard."
+                                UpdateCheckResult.UpToDate -> stringResource(R.string.update_up_to_date)
+                                is UpdateCheckResult.Available -> stringResource(R.string.update_available, answer.newVersion.version)
+                                UpdateCheckResult.Offline -> stringResource(R.string.update_check_offline)
+                                UpdateCheckResult.Unavailable -> stringResource(R.string.update_check_unavailable)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (answer is UpdateCheckResult.Available) {
@@ -96,8 +98,8 @@ internal fun VersionGroup() {
             }
         )
         TileRow(
-            "Vérifier les mises à jour",
-            subtitle = "Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.",
+            stringResource(R.string.update_auto_check),
+            subtitle = stringResource(R.string.update_auto_check_summary),
             icon = Icons.Rounded.Update,
             checked = settings.checkForUpdates,
             onCheckedChange = { v -> ctx.settings.update { it.copy(checkForUpdates = v) } }

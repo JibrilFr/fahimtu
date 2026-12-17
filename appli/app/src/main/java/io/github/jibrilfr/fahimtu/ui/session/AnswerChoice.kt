@@ -25,7 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /** The progress bar of the current round (session, attached words lesson). */
@@ -67,8 +69,16 @@ fun AnswerChoice(text: String, state: AnswerState, onClick: () -> Unit, modifier
             color = if (state == AnswerState.DIMMED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
         )
         when (state) {
-            AnswerState.CORRECT -> Icon(Icons.Rounded.CheckCircle, "Bonne réponse", tint = success, modifier = Modifier.size(22.dp))
-            AnswerState.WRONG -> Icon(Icons.Rounded.Cancel, "Ta réponse, fausse", tint = error, modifier = Modifier.size(22.dp))
+            AnswerState.CORRECT -> Icon(
+                Icons.Rounded.CheckCircle,
+                stringResource(R.string.cd_common_correct),
+                tint = success,
+                modifier = Modifier.size(22.dp)
+            )
+
+            AnswerState.WRONG ->
+                Icon(Icons.Rounded.Cancel, stringResource(R.string.cd_common_wrong), tint = error, modifier = Modifier.size(22.dp))
+
             else -> Unit
         }
     }
@@ -82,7 +92,7 @@ fun AnswerVerdict(correct: Boolean, rightAnswer: String, modifier: Modifier = Mo
         Icon(if (correct) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = color, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(10.dp))
         Text(
-            if (correct) "Bonne réponse !" else "Pas tout à fait. C’était : « $rightAnswer »",
+            if (correct) stringResource(R.string.session_answer_right) else stringResource(R.string.session_answer_wrong, rightAnswer),
             style = MaterialTheme.typography.titleSmall
         )
     }

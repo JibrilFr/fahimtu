@@ -1,5 +1,8 @@
 package io.github.jibrilfr.fahimtu.ui.alphabet
 
+import android.content.res.Resources
+import androidx.annotation.StringRes
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.AppContext
@@ -19,10 +22,16 @@ data class AlphabetQuestion(
     val wordId: Int? = null
 )
 
-/** The exercises of a letter family lesson. */
-internal fun familyQuestions(ctx: AppContext, family: LetterFamily, random: Random, academic: Boolean): List<AlphabetQuestion> {
+/** The exercises of a letter family lesson. [resources]: the texts of the questions. */
+internal fun familyQuestions(
+    ctx: AppContext,
+    resources: Resources,
+    family: LetterFamily,
+    random: Random,
+    academic: Boolean
+): List<AlphabetQuestion> {
     val here = family.letterNumbers.map(::letter)
-    if (here.size == 1) return singleLetterQuestions(ctx, here.first(), random, academic)
+    if (here.size == 1) return singleLetterQuestions(ctx, resources, here.first(), random, academic)
     // The decoys: the family first, then the letters already seen, if needed the next ones.
     val before = LETTERS.filter { it.number < family.letterNumbers.first() }
     val after = LETTERS.filter { it.number > family.letterNumbers.last() && it.number - family.letterNumbers.last() <= 4 }
@@ -42,14 +51,19 @@ internal fun familyQuestions(ctx: AppContext, family: LetterFamily, random: Rand
         val choices = (decoys + letter).shuffled(random)
         val correctIndex = choices.indexOf(letter)
         val sound = ctx.syllableSound(letter, vowel)
-        val explanation =
-            "${inlineArabic(letter.syllable(vowel))} = « $reading » : ${letter.nameWithHint(academic)}, " +
-                "avec ${vowel.arabicName} (${vowel.markDescription()})."
+        val explanation = resources.getString(
+            R.string.alphabet_explanation_syllable,
+            inlineArabic(letter.syllable(vowel)),
+            reading,
+            letter.nameWithHint(academic),
+            vowel.arabicName,
+            resources.getString(vowel.markDescription())
+        )
         when (if (types[i] == 0 && sound == null) 2 else types[i]) {
             0 -> AlphabetQuestion(
                 sound,
                 null,
-                "Quelle syllabe entends-tu ?",
+                resources.getString(R.string.alphabet_q_which_syllable),
                 choices.map { it.syllable(vowel) },
                 true,
                 correctIndex,
@@ -59,7 +73,7 @@ internal fun familyQuestions(ctx: AppContext, family: LetterFamily, random: Rand
             1 -> AlphabetQuestion(
                 null,
                 letter.syllable(vowel),
-                "Comment se lit cette syllabe ?",
+                resources.getString(R.string.alphabet_q_read_syllable),
                 choices.map { it.transcriptionWithHint(vowel, academic) },
                 false,
                 correctIndex,
@@ -69,7 +83,7 @@ internal fun familyQuestions(ctx: AppContext, family: LetterFamily, random: Rand
             else -> AlphabetQuestion(
                 null,
                 null,
-                "Où lis-tu « $reading » ?",
+                resources.getString(R.string.alphabet_q_where, reading),
                 choices.map { it.syllable(vowel) },
                 true,
                 correctIndex,
@@ -80,82 +94,108 @@ internal fun familyQuestions(ctx: AppContext, family: LetterFamily, random: Rand
     return questions.shuffled(random)
 }
 
-/** The small mark of the vowel, in words. */
+/** The small mark of the vowel, in words (« un trait dessus »). */
+@StringRes
 private fun Vowel.markDescription() = when (this) {
-    Vowel.A -> "un trait dessus"
-    Vowel.I -> "un trait dessous"
-    Vowel.U -> "un petit ${inlineArabic("و")} dessus"
+    Vowel.A -> R.string.alphabet_mark_fatha
+    Vowel.I -> R.string.alphabet_mark_kasra
+    Vowel.U -> R.string.alphabet_mark_damma
 }
 
 /**
  * The alif lesson has only one letter: the questions are about the vowel it carries (أَ, إِ, أُ),
  * each one only once, without decoys taken from letters not seen yet.
  */
-private fun singleLetterQuestions(ctx: AppContext, letter: Letter, random: Random, academic: Boolean): List<AlphabetQuestion> =
-    Vowel.entries.flatMap { vowel ->
-        val order = Vowel.entries.shuffled(random)
-        val correctIndex = order.indexOf(vowel)
-        val reading = letter.transcription(vowel, academic)
-        val explanation =
-            "${inlineArabic(letter.syllable(vowel))} = « $reading » : ${vowel.arabicName} (${vowel.markDescription()}), " +
-                "avec la hamza sur le alif."
-        val sound = ctx.syllableSound(letter, vowel)
-        val order2 = Vowel.entries.shuffled(random)
-        listOf(
-            if (sound != null) {
-                AlphabetQuestion(
-                    sound,
-                    null,
-                    "Quelle syllabe entends-tu ?",
-                    order.map { letter.syllable(it) },
-                    true,
-                    correctIndex,
-                    explanation
-                )
-            } else {
-                AlphabetQuestion(null, null, "Où lis-tu « $reading » ?", order.map { letter.syllable(it) }, true, correctIndex, explanation)
-            },
+private fun singleLetterQuestions(
+    ctx: AppContext,
+    resources: Resources,
+    letter: Letter,
+    random: Random,
+    academic: Boolean
+): List<AlphabetQuestion> = Vowel.entries.flatMap { vowel ->
+    val order = Vowel.entries.shuffled(random)
+    val correctIndex = order.indexOf(vowel)
+    val reading = letter.transcription(vowel, academic)
+    val explanation = resources.getString(
+        R.string.alphabet_explanation_alif,
+        inlineArabic(letter.syllable(vowel)),
+        reading,
+        vowel.arabicName,
+        resources.getString(vowel.markDescription())
+    )
+    val sound = ctx.syllableSound(letter, vowel)
+    val order2 = Vowel.entries.shuffled(random)
+    listOf(
+        if (sound != null) {
             AlphabetQuestion(
+                sound,
                 null,
-                letter.syllable(vowel),
-                "Comment se lit cette syllabe ?",
-                order2.map { letter.transcription(it, academic) },
-                false,
-                order2.indexOf(vowel),
+                resources.getString(R.string.alphabet_q_which_syllable),
+                order.map { letter.syllable(it) },
+                true,
+                correctIndex,
                 explanation
             )
+        } else {
+            AlphabetQuestion(
+                null,
+                null,
+                resources.getString(R.string.alphabet_q_where, reading),
+                order.map { letter.syllable(it) },
+                true,
+                correctIndex,
+                explanation
+            )
+        },
+        AlphabetQuestion(
+            null,
+            letter.syllable(vowel),
+            resources.getString(R.string.alphabet_q_read_syllable),
+            order2.map { letter.transcription(it, academic) },
+            false,
+            order2.indexOf(vowel),
+            explanation
         )
-    }.shuffled(random)
-
-/** The exercises of the vowels and signs lesson. */
-internal fun vowelQuestions(random: Random, academic: Boolean): List<AlphabetQuestion> {
-    // The Arabic, its reading (French, academic) and the explanation shown after the answer.
-    val items = listOf(
-        listOf("بَ", "ba", "ba", "Fatha, un trait dessus : a."),
-        listOf("بِ", "bi", "bi", "Kasra, un trait dessous : i."),
-        listOf("بُ", "bou", "bu", "Damma, un petit ${inlineArabic("و")} dessus : {ou}."),
-        listOf("بَا", "bâ", "bā", "Fatha suivie de ${inlineArabic("ا")} : {â}, un « a » long."),
-        listOf("بِي", "bî", "bī", "Kasra suivie de ${inlineArabic("ي")} : {î}, un « i » long."),
-        listOf("بُو", "boû", "bū", "Damma suivie de ${inlineArabic("و")} : {oû}, un « {ou} » long."),
-        listOf("مِنْ", "min", "min", "Le soukoun sur ${inlineArabic("ن")} : pas de voyelle après."),
-        listOf("رَبّ", "rabb", "rabb", "La shadda sur ${inlineArabic("ب")} : la lettre est doublée."),
-        listOf("كِتَابٌ", "kitâboun", "kitābun", "Le tanwin en fin de mot : la damma doublée se lit « {ou}n »."),
-        listOf("قُلْ", "qoul", "qul", "Damma sur ${inlineArabic("ق")}, puis soukoun sur ${inlineArabic("ل")} : pas de voyelle après."),
-        listOf("نُورٌ", "noûroun", "nūrun", "${inlineArabic("و")} allonge le « {ou} », puis le tanwin ajoute « {ou}n »."),
-        listOf("دِينِ", "dîni", "dīni", "${inlineArabic("ي")} allonge le « i », puis une kasra : « i ».")
     )
-    val reading = { item: List<String> -> if (academic) item[2] else item[1] }
+}.shuffled(random)
+
+/** An item of the vowels and signs exercises: the Arabic, its reading (French, academic) and the explanation shown after the answer. */
+private data class VowelItem(val arabic: String, val french: String, val academic: String, @StringRes val explanation: Int)
+
+/** The exercises of the vowels and signs lesson. [resources]: the texts of the questions. */
+internal fun vowelQuestions(resources: Resources, random: Random, academic: Boolean): List<AlphabetQuestion> {
+    val items = listOf(
+        VowelItem("بَ", "ba", "ba", R.string.alphabet_vowel_ex_fatha),
+        VowelItem("بِ", "bi", "bi", R.string.alphabet_vowel_ex_kasra),
+        VowelItem("بُ", "bou", "bu", R.string.alphabet_vowel_ex_damma),
+        VowelItem("بَا", "bâ", "bā", R.string.alphabet_vowel_ex_long_a),
+        VowelItem("بِي", "bî", "bī", R.string.alphabet_vowel_ex_long_i),
+        VowelItem("بُو", "boû", "bū", R.string.alphabet_vowel_ex_long_u),
+        VowelItem("مِنْ", "min", "min", R.string.alphabet_vowel_ex_sukun),
+        VowelItem("رَبّ", "rabb", "rabb", R.string.alphabet_vowel_ex_shadda),
+        VowelItem("كِتَابٌ", "kitâboun", "kitābun", R.string.alphabet_vowel_ex_tanwin),
+        VowelItem("قُلْ", "qoul", "qul", R.string.alphabet_vowel_ex_qul),
+        VowelItem("نُورٌ", "noûroun", "nūrun", R.string.alphabet_vowel_ex_nurun),
+        VowelItem("دِينِ", "dîni", "dīni", R.string.alphabet_vowel_ex_dini)
+    )
+    val reading = { item: VowelItem -> if (academic) item.academic else item.french }
     return items.shuffled(random).take(8).map { item ->
         val others = items.filter { it != item }.map(reading).shuffled(random).take(3)
         val choices = (others + reading(item)).shuffled(random)
         AlphabetQuestion(
             null,
-            item[0],
-            "Comment se lit ceci ?",
+            item.arabic,
+            resources.getString(R.string.alphabet_q_read_this),
             choices,
             false,
             choices.indexOf(reading(item)),
-            explanation = "${inlineArabic(item[0])} = « ${reading(item)} ». ${styleText(item[3], academic)}"
+            explanation = resources.getString(
+                R.string.alphabet_explanation_vowel,
+                inlineArabic(item.arabic),
+                reading(item),
+                // {ou}, {â}…: the long vowels, written according to the Phonetics setting.
+                styleText(resources.getString(item.explanation), academic)
+            )
         )
     }
 }
@@ -177,8 +217,8 @@ private fun isReadable(arabic: String): Boolean {
     return i < 0 || i == arabic.lastIndex
 }
 
-/** Reading real words: frequent nouns of the vocabulary list, to read then to listen to. */
-internal fun wordQuestions(ctx: AppContext, random: Random, academic: Boolean): List<AlphabetQuestion> {
+/** Reading real words: frequent nouns of the vocabulary list, to read then to listen to. [resources]: the texts of the questions. */
+internal fun wordQuestions(ctx: AppContext, resources: Resources, random: Random, academic: Boolean): List<AlphabetQuestion> {
     val reading = { word: Word -> if (academic) word.academicPhonetic else word.frenchPhonetic }
     val words = ctx.database.words
         .filter { it.category == Category.NOUN && (it.tier ?: 999) <= 80 && reading(it).isNotBlank() && isReadable(it.arabic) }
@@ -191,11 +231,11 @@ internal fun wordQuestions(ctx: AppContext, random: Random, academic: Boolean): 
         AlphabetQuestion(
             null,
             word.arabic,
-            "Comment se lit ce mot ?",
+            resources.getString(R.string.alphabet_q_read_word),
             choices.map(reading),
             false,
             choices.indexOf(word),
-            explanation = "${inlineArabic(word.arabic)} = ${reading(word)} : « ${word.meaning} »",
+            explanation = resources.getString(R.string.alphabet_explanation_word, inlineArabic(word.arabic), reading(word), word.meaning),
             wordId = word.id
         )
     }

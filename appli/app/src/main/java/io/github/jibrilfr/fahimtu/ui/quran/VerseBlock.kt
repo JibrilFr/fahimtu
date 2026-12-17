@@ -45,6 +45,8 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.RecitationState
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.review.ReviewCard
@@ -89,6 +92,7 @@ internal fun VerseBlock(
 ) {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val display = LocalDisplayOptions.current
     val scale = display.arabicScale
     val appColors = LocalAppColors.current
@@ -125,6 +129,7 @@ internal fun VerseBlock(
             card.mastery >= KEPT_MASTERY_THRESHOLD -> c.primary.copy(alpha = if (appColors.isDark) 0.45f else 0.38f)
             else -> c.primary.copy(alpha = if (appColors.isDark) 0.22f else 0.14f)
         }
+        val meaningDescription = w.meaningHere?.let { stringResource(R.string.cd_quran_word_meaning, it) }
         Text(
             w.form,
             style = style,
@@ -159,9 +164,11 @@ internal fun VerseBlock(
                 )
                 .semantics {
                     val pronunciation = VersePhonetics.transcribe(w.form, display.academicPhonetics)
-                    contentDescription = listOfNotNull(pronunciation, w.meaningHere?.let { "« $it »" }).joinToString(", ")
+                    contentDescription = listOfNotNull(pronunciation, meaningDescription).joinToString(", ")
                 }
-                .clickable(onClickLabel = "Voir le sens de ce mot") { ctx.nav.open(Screen.WordSheet(w.wordId, w.reference)) }
+                .clickable(onClickLabel = stringResource(R.string.cd_quran_see_word_meaning)) {
+                    ctx.nav.open(Screen.WordSheet(w.wordId, w.reference))
+                }
                 .padding(horizontal = 5.dp)
         )
     }
@@ -181,36 +188,39 @@ internal fun VerseBlock(
                     Box {
                         Box(
                             Modifier.padding(horizontal = 4.dp).size(32.dp).clip(CircleShape)
-                                .background(c.secondaryContainer).clickable(onClickLabel = "Écouter ou copier ce verset") { menu = true },
+                                .background(c.secondaryContainer)
+                                .clickable(onClickLabel = stringResource(R.string.cd_quran_verse_menu)) { menu = true },
                             contentAlignment = Alignment.Center
                         ) {
+                            val verseDescription = stringResource(R.string.cd_quran_verse_number, number)
                             Text(
                                 "$number",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = c.onSecondaryContainer,
                                 maxLines = 1,
                                 softWrap = false,
-                                modifier = Modifier.semantics { contentDescription = "Verset $number" }
+                                modifier = Modifier.semantics { contentDescription = verseDescription }
                             )
                         }
                         // The menu reads from left to right, like the rest of the app.
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem({ Text("Écouter ce verset") }, {
+                                DropdownMenuItem({ Text(stringResource(R.string.quran_menu_listen_verse)) }, {
                                     menu = false
                                     ctx.playQuran(surah, number, number)
                                 })
-                                DropdownMenuItem({ Text("Écouter depuis ce verset") }, {
+                                DropdownMenuItem({ Text(stringResource(R.string.quran_menu_listen_from_verse)) }, {
                                     menu = false
                                     ctx.playQuran(surah, number, ctx.database.surahs[surah - 1].verseCount)
                                 })
-                                DropdownMenuItem({ Text("Copier le verset") }, {
+                                DropdownMenuItem({ Text(stringResource(R.string.quran_menu_copy_verse)) }, {
                                     menu = false
                                     val text =
                                         words.joinToString(" ") { it.form } + (translation?.let { "\n$it" } ?: "") + "\n($surah:$number)"
+                                    val label = resources.getString(R.string.quran_clip_label, surah, number)
                                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                        .setPrimaryClip(ClipData.newPlainText("Verset $surah:$number", text))
-                                    ctx.showMessage("Verset copié")
+                                        .setPrimaryClip(ClipData.newPlainText(label, text))
+                                    ctx.showMessage(resources.getString(R.string.quran_verse_copied))
                                 })
                             }
                         }

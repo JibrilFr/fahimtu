@@ -6,6 +6,8 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppSettings
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
@@ -23,7 +25,7 @@ internal fun QuranSettingsPage(
     TileGroup {
         HighlightableSetting(SettingItem.TRANSLATION, blinking) { highlighted ->
             TileRow(
-                "Traduction",
+                stringResource(R.string.settings_translation),
                 subtitle = settings.translation.label,
                 icon = Icons.Rounded.AutoStories,
                 highlighted = highlighted,
@@ -32,7 +34,7 @@ internal fun QuranSettingsPage(
         }
         HighlightableSetting(SettingItem.RECITER, blinking) { highlighted ->
             TileRow(
-                "Récitateur",
+                stringResource(R.string.settings_reciter),
                 subtitle = settings.reciter.label,
                 icon = Icons.Rounded.RecordVoiceOver,
                 highlighted = highlighted,
@@ -43,8 +45,8 @@ internal fun QuranSettingsPage(
         // questions whose sound is the question itself (Écoute game, « Quelle syllabe entends-tu ? ») still play it.
         HighlightableSetting(SettingItem.AUTO_PLAY_SOUNDS, blinking) { highlighted ->
             TileRow(
-                "Lire les sons automatiquement",
-                subtitle = "Le mot se fait entendre dès qu’il s’affiche",
+                stringResource(R.string.settings_auto_play),
+                subtitle = stringResource(R.string.settings_auto_play_summary),
                 icon = Icons.AutoMirrored.Rounded.VolumeUp,
                 highlighted = highlighted,
                 checked = settings.autoPlaySounds,
@@ -52,8 +54,8 @@ internal fun QuranSettingsPage(
             )
         }
         TileRow(
-            "Sons hors ligne",
-            subtitle = "Alphabet, mots récités, récitation du Coran",
+            stringResource(R.string.settings_offline_sounds),
+            subtitle = stringResource(R.string.settings_offline_sounds_summary),
             icon = Icons.Rounded.CloudDownload,
             onClick = { ctx.nav.open(Screen.Downloads) }
         )

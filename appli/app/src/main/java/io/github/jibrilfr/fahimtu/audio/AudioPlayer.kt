@@ -8,6 +8,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -23,6 +24,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import io.github.jibrilfr.fahimtu.AppLog
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.VerseTiming
 import io.github.jibrilfr.fahimtu.data.WordDatabase
@@ -163,7 +165,7 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
                 playing = false,
                 loading = false,
                 offline = network,
-                error = if (network) NO_CONNECTION else "Récitation impossible : réessaie dans un instant"
+                error = context.getString(if (network) NO_CONNECTION else R.string.audio_recitation_failed)
             )
         }
     }
@@ -198,21 +200,22 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
         // No network and no download: say so right away.
         if (!allLocal && !isOnline()) {
             stopRecitationService()
-            mutableState.value = RecitationState(surah, from, error = NO_CONNECTION, offline = true, reciter = reciter)
+            mutableState.value = RecitationState(surah, from, error = context.getString(NO_CONNECTION), offline = true, reciter = reciter)
             return
         }
         mutableState.value = RecitationState(surah, from, playing = true, loading = true, reciter = reciter)
-        val name = database.surahs.getOrNull(surah - 1)?.name ?: "Sourate $surah"
+        val name = database.surahs.getOrNull(surah - 1)?.name ?: context.getString(R.string.audio_surah_fallback, surah)
         val items = (from..to).map { v ->
+            val title = context.getString(R.string.audio_media_title, name, v)
             MediaItem.Builder()
                 .setMediaId("$surah:$v")
                 .setUri(localFile(v)?.let { Uri.fromFile(it) } ?: reciter.url(surah, v).toUri())
                 .setMediaMetadata(
                     MediaMetadata.Builder()
-                        .setTitle("$name, verset $v")
+                        .setTitle(title)
                         .setArtist(reciter.label)
                         .setAlbumTitle("Fahimtu")
-                        .setDisplayTitle("$name, verset $v")
+                        .setDisplayTitle(title)
                         .build()
                 )
                 .build()
@@ -445,7 +448,9 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
     }
 
     companion object {
-        const val NO_CONNECTION = "Pas de connexion : télécharge la récitation dans Sons hors ligne"
+        /** The message without a connection (also shown by the sound button of a verse word). */
+        @StringRes
+        val NO_CONNECTION = R.string.audio_no_connection
         private const val NETWORK_TIMEOUT_MS = 8_000
 
         private val NETWORK_ERRORS = setOf(

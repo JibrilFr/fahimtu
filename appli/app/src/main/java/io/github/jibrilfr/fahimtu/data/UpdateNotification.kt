@@ -3,6 +3,7 @@ package io.github.jibrilfr.fahimtu.data
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.jibrilfr.fahimtu.AppLog
@@ -36,8 +37,8 @@ class UpdateNotification(private val context: Context) {
         )
         val builder = NotificationCompat.Builder(context, DownloadService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(content.title)
-            .setContentText(content.text)
+            .setContentTitle(context.getString(content.title))
+            .setContentText(context.getString(content.text, content.textArgument))
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setContentIntent(open)
@@ -56,8 +57,11 @@ class UpdateNotification(private val context: Context) {
         }
     }
 
-    /** What the notification says; [percent] null: no progress bar (download finished). */
-    data class Content(val title: String, val text: String, val percent: Int?)
+    /**
+     * What the notification says: [title], and [text] with its value [textArgument] (the percentage, or the version);
+     * [percent] null: no progress bar (download finished).
+     */
+    data class Content(@StringRes val title: Int, @StringRes val text: Int, val textArgument: Any, val percent: Int?)
 
     companion object {
         /** Number of the notification (the reminder is 1, the sound downloads 2). */
@@ -68,12 +72,13 @@ class UpdateNotification(private val context: Context) {
         fun contentOf(state: UpdateDownloadState): Content? = when (state) {
             is UpdateDownloadState.InProgress -> {
                 val percent = (state.progress * 100).roundToInt().coerceIn(0, 100)
-                Content("Fahimtu télécharge…", "Téléchargement de la mise à jour · $percent %", percent)
+                Content(R.string.notif_update_title_downloading, R.string.notif_update_text_downloading, percent, percent)
             }
 
             is UpdateDownloadState.Ready -> Content(
-                "Mise à jour prête",
-                "Touche pour ouvrir Fahimtu et installer la version ${state.version}",
+                R.string.notif_update_title_ready,
+                R.string.notif_update_text_ready,
+                state.version,
                 null
             )
 

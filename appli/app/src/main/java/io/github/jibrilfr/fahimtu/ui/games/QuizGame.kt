@@ -1,5 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.games
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -29,10 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
@@ -63,18 +67,30 @@ sealed interface QuestionPrompt {
     data class Sound(val wordId: Int) : QuestionPrompt
 }
 
+/** A detail shown with the correction of a question. */
+sealed interface QuestionNote {
+    /** « Le mot montré était son pluriel. » */
+    data object Plural : QuestionNote
+
+    /** « La forme montrée : présent, ils. » ([description]: as stored in the word database). */
+    data class VerbForm(val description: String) : QuestionNote
+
+    /** « Racine ك ت ب : écrire. » */
+    data class Root(val letters: String, val meaning: String?) : QuestionNote
+}
+
 /**
- * A 4-choice question. [note]: a detail shown with the correction.
+ * A 4-choice question. [instruction]: the question asked (string resource). [note]: a detail shown with the correction.
  * [choiceWordIds]: for choices in Arabic, the word of each choice (its phonetics and its sound).
  */
 data class GameQuestion(
     val wordId: Int,
-    val instruction: String,
+    @StringRes val instruction: Int,
     val prompt: QuestionPrompt,
     val choices: List<String>,
     val arabicChoices: Boolean,
     val correctIndex: Int,
-    val note: String? = null,
+    val note: QuestionNote? = null,
     val choiceWordIds: List<Int>? = null
 )
 
@@ -95,6 +111,7 @@ fun MultipleChoiceGame(
     val ctx = LocalAppContext.current
     val display = LocalDisplayOptions.current
     val haptics = LocalHapticFeedback.current
+    val resources = LocalResources.current
     var index by remember(questions) { mutableIntStateOf(0) }
     var selected by remember(questions) { mutableStateOf<Int?>(null) }
     val results = remember(questions) { mutableStateListOf<WordResult>() }
@@ -113,7 +130,7 @@ fun MultipleChoiceGame(
     val choiceSounds = remember(q, diskVersion) { q.choiceWordIds?.map { ctx.soundState(it) == SoundState.AVAILABLE } }
     val progress = (index + if (selected != null) 1 else 0) / questions.size.toFloat()
 
-    GameFrame(game.title, progress, onQuit, modifier, trailing = "${index + 1} / ${questions.size}") {
+    GameFrame(game.title, progress, onQuit, modifier, trailing = stringResource(R.string.games_counter, index + 1, questions.size)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(12.dp))
             when (val prompt = q.prompt) {
@@ -141,11 +158,16 @@ fun MultipleChoiceGame(
                     // The Écoute game: the sound is the question, so it plays even with « Lire les sons
                     // automatiquement » off.
                     LaunchedEffect(index) { ctx.playWord(prompt.wordId) }
-                    SoundCircle({ ctx.playWord(prompt.wordId) }, "Réécouter", Modifier.padding(8.dp), size = LARGE_SOUND_BUTTON_SIZE)
+                    SoundCircle(
+                        { ctx.playWord(prompt.wordId) },
+                        stringResource(R.string.cd_common_listen_again),
+                        Modifier.padding(8.dp),
+                        size = LARGE_SOUND_BUTTON_SIZE
+                    )
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(q.instruction, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(stringResource(q.instruction), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
             q.choices.forEachIndexed { i, text ->
                 val state = when {
@@ -158,13 +180,14 @@ fun MultipleChoiceGame(
                 val phonetic = choiceWord?.takeIf { display.phonetics }
                     ?.let { if (display.academicPhonetics) it.academicPhonetic else it.frenchPhonetic }
                 val hasSound = choiceSounds?.getOrNull(i) == true && choiceWord != null
+                val listenLabel = stringResource(R.string.cd_games_listen_choice)
                 ChoiceButton(
                     text,
                     q.arabicChoices,
                     state,
                     subtitle = phonetic,
                     trailingContent = if (hasSound) {
-                        { SoundCircle({ ctx.playWord(choiceWord.id) }, "Écouter ce choix") }
+                        { SoundCircle({ ctx.playWord(choiceWord.id) }, listenLabel) }
                     } else {
                         null
                     },
@@ -200,9 +223,9 @@ fun MultipleChoiceGame(
                     AnswerMessage(
                         correct,
                         when {
-                            correct -> "Bien joué !"
-                            q.arabicChoices -> "Raté : la bonne réponse est marquée en vert"
-                            else -> "Raté : c’était « ${q.choices[q.correctIndex]} »"
+                            correct -> stringResource(R.string.games_answer_right)
+                            q.arabicChoices -> stringResource(R.string.games_answer_missed_arabic)
+                            else -> stringResource(R.string.games_answer_missed, q.choices[q.correctIndex])
                         }
                     )
                 }
@@ -216,15 +239,20 @@ fun MultipleChoiceGame(
                         onFinish(
                             GameResult(
                                 results.toList(),
-                                "${results.count { it.correct }} / ${questions.size}",
-                                detail = "bonnes réponses"
+                                resources.getString(R.string.games_counter, results.count { it.correct }, questions.size),
+                                detail = resources.getString(R.string.games_quiz_detail)
                             )
                         )
                     }
                 },
                 enabled = s != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 4.dp)
-            ) { Text(if (index + 1 < questions.size) "Suivant" else "Voir le résultat", style = MaterialTheme.typography.titleMedium) }
+            ) {
+                Text(
+                    stringResource(if (index + 1 < questions.size) R.string.common_next else R.string.games_see_result),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
     }
 }
@@ -242,7 +270,9 @@ private fun Correction(q: GameQuestion, word: Word, modifier: Modifier = Modifie
     ) {
         if (otherForm) {
             Text(
-                if (prompt is QuestionPrompt.Verse) "Le mot surligné, sous sa forme de base :" else "Le mot de base :",
+                stringResource(
+                    if (prompt is QuestionPrompt.Verse) R.string.games_correction_highlighted else R.string.games_correction_base_word
+                ),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -267,7 +297,7 @@ private fun Correction(q: GameQuestion, word: Word, modifier: Modifier = Modifie
         }
         if (q.note != null) {
             Text(
-                q.note,
+                noteText(q.note),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -277,13 +307,25 @@ private fun Correction(q: GameQuestion, word: Word, modifier: Modifier = Modifie
     }
 }
 
+/** The text of a note of the correction. */
+@Composable
+private fun noteText(note: QuestionNote): String = when (note) {
+    QuestionNote.Plural -> stringResource(R.string.games_note_plural)
+
+    is QuestionNote.VerbForm -> stringResource(R.string.games_note_verb_form, formLabel(note.description))
+
+    is QuestionNote.Root ->
+        note.meaning?.let { stringResource(R.string.games_note_root_meaning, note.letters, it) }
+            ?: stringResource(R.string.games_note_root, note.letters)
+}
+
 // ====================================================================== building the questions
 
 private fun meaningQuestion(
     database: WordDatabase,
     word: Word,
     random: Random,
-    instruction: String,
+    @StringRes instruction: Int,
     prompt: QuestionPrompt
 ): GameQuestion? {
     val distractors = Games.distractors(database, word, random)
@@ -295,7 +337,7 @@ private fun meaningQuestion(
 /** Quiz: Arabic → French, French → Arabic or phonetics → meaning, in turn. */
 fun quizQuestions(database: WordDatabase, words: List<Word>, random: Random): List<GameQuestion> = words.mapIndexedNotNull { i, word ->
     when (i % 3) {
-        0 -> meaningQuestion(database, word, random, "Que veut dire ce mot ?", QuestionPrompt.Arabic(word.arabic))
+        0 -> meaningQuestion(database, word, random, R.string.games_question_meaning, QuestionPrompt.Arabic(word.arabic))
 
         1 -> {
             val distractors = Games.distractors(database, word, random)
@@ -305,7 +347,7 @@ fun quizQuestions(database: WordDatabase, words: List<Word>, random: Random): Li
                 val choices = (distractors + word).shuffled(random)
                 GameQuestion(
                     word.id,
-                    "Quel mot arabe veut dire cela ?",
+                    R.string.games_question_arabic,
                     QuestionPrompt.French(word.meaning),
                     choices.map { it.arabic },
                     true,
@@ -315,7 +357,7 @@ fun quizQuestions(database: WordDatabase, words: List<Word>, random: Random): Li
             }
         }
 
-        else -> meaningQuestion(database, word, random, "Que veut dire ce mot ?", QuestionPrompt.Phonetic(word))
+        else -> meaningQuestion(database, word, random, R.string.games_question_meaning, QuestionPrompt.Phonetic(word))
     }
 }
 
@@ -324,7 +366,7 @@ fun contextQuestions(database: WordDatabase, words: List<Word>, random: Random):
     val places = database.occurrences(word.id)
     if (places.isEmpty()) return@mapNotNull null
     val ref = places[random.nextInt(places.size)]
-    meaningQuestion(database, word, random, "Que veut dire le mot surligné ?", QuestionPrompt.Verse(ref))
+    meaningQuestion(database, word, random, R.string.games_question_highlighted, QuestionPrompt.Verse(ref))
 }
 
 /** Racines: find the root (3 letters) of a word among 4. */
@@ -338,17 +380,17 @@ fun rootQuestions(database: WordDatabase, words: List<Word>, count: Int, random:
         val choices = (others + correct).shuffled(random)
         GameQuestion(
             word.id,
-            "De quelle racine vient ce mot ?",
+            R.string.games_question_root,
             QuestionPrompt.Arabic(word.arabic),
             choices.map { "${it.letters}   ·   ${it.meaning ?: ""}" },
             false,
             choices.indexOf(correct),
-            note = "Racine ${correct.letters}" + (correct.meaning?.let { " : $it" } ?: "") + "."
+            note = QuestionNote.Root(correct.letters, correct.meaning)
         )
     }
 }
 
 /** Écoute: the user hears the recited word and finds its meaning. */
 fun listeningQuestions(database: WordDatabase, words: List<Word>, random: Random): List<GameQuestion> = words.mapNotNull { word ->
-    meaningQuestion(database, word, random, "Que veut dire le mot que tu entends ?", QuestionPrompt.Sound(word.id))
+    meaningQuestion(database, word, random, R.string.games_question_heard, QuestionPrompt.Sound(word.id))
 }
