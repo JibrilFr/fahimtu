@@ -1,6 +1,7 @@
 package io.github.jibrilfr.fahimtu.data
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -8,13 +9,13 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.BuildConfigLite
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONException
 import org.json.JSONObject
 
 /**
@@ -181,11 +183,12 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
         val result = try {
             val json = fetchJson(LATEST_RELEASE_URL)
             if (json == null) UpdateCheckResult.Unavailable else parseRelease(json)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            // No network: said on request (Settings), tried again at the next launch otherwise.
+            AppLog.debug("Update check: GitHub unreachable", e)
             UpdateCheckResult.Offline
-        } catch (_: Exception) {
+        } catch (e: JSONException) {
+            AppLog.warn("Update check: unexpected answer from GitHub", e)
             UpdateCheckResult.Unavailable
         }
         when (result) {
@@ -246,9 +249,9 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
             mutableDownloadState.value = UpdateDownloadState.InProgress(n.version, 0f)
             val ok = try {
                 n.apk != null && downloadApk(n)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
+            } catch (e: IOException) {
+                // Shown on the card and in Settings (« Réessayer », or the page on GitHub).
+                AppLog.warn("Update ${n.version} not downloaded", e)
                 false
             }
             mutableDownloadState.value = if (ok) UpdateDownloadState.Ready(n.version) else UpdateDownloadState.Failed(n.version)
@@ -258,10 +261,10 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
     /** Does Android allow Fahimtu to install apps? Otherwise, [openInstallPermission] must be opened. */
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** Opens the Android screen « Installer des applis inconnues » for Fahimtu. */
-    fun openInstallPermission(from: Context) {
+    /** Opens the Android screen « Installer des applis inconnues » for Fahimtu. False if it could not be opened. */
+    fun openInstallPermission(from: Context): Boolean {
         val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
-        startActivity(from, intent)
+        return startActivity(from, intent)
     }
 
     /** Opens the Android installer with the already downloaded APK of [version]. False if the file is gone. */
@@ -279,11 +282,16 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
         return startActivity(from, intent)
     }
 
+    /** False if Android could not open the screen: the caller then offers the version's page on GitHub. */
     private fun startActivity(from: Context, intent: Intent): Boolean = try {
         if (from !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         from.startActivity(intent)
         true
-    } catch (_: Exception) {
+    } catch (e: ActivityNotFoundException) {
+        AppLog.warn("No app to open ${intent.action}", e)
+        false
+    } catch (e: SecurityException) {
+        AppLog.warn("Not allowed to open ${intent.action}", e)
         false
     }
 
