@@ -827,7 +827,7 @@ Finitions demandées par l'utilisateur :
 - [ ] **Envoyer les demandes d'autorisation** que Claude rédigera : Mu'alim al-Qur'an et éventuellement QUL / Islamic Network.
 - [ ] Choisir avec l'ami la **traduction par défaut** (Hamidullah en attendant). Récitateur par défaut : Alafasy (16/12/2026).
 - [x] ~~Trouver le nom de l'app~~ (15/12/2026) : **Fahimtu** (فَهِمْتُ, « j'ai compris »).
-- [ ] Trouver l'**icône** de l'app.
+- [x] ~~Trouver l'**icône** de l'app~~ (17/12/2026) : le mot فهم (« compréhension »), calligraphie naskh (police Amiri Bold), en or sur fond nuit.
 - [x] ~~Créer une adresse e-mail pour le projet~~ (15/12/2026) : fahimtu.rule960@passmail.com.
 - [ ] **Signaler à QuranEnc** l'erreur de la traduction de Hamidullah au verset 6:24 (déjà corrigée chez nous, voir `donnees/erreurs_sources.csv`).
 - [ ] **Relire `docs/choix-a-valider.md`** (choix faits pendant la phase 0) et confirmer ou corriger.

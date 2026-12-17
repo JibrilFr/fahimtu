@@ -26,7 +26,7 @@ Les sons sont publiés dans un dépôt à part, [JibrilFr/fahimtu-audio](https:/
 
 | Élément | Licence |
 |---|---|
-| Police [Amiri Quran](https://github.com/aliftype/amiri) (Khaled Hosny) | SIL Open Font License 1.1 (`appli/licences/police-Amiri-OFL.txt`) |
+| Police [Amiri Quran](https://github.com/aliftype/amiri) (Khaled Hosny), et Amiri Bold pour le dessin de l'icône (فهم) | SIL Open Font License 1.1 (`appli/licences/police-Amiri-OFL.txt`) |
 | [Haze](https://github.com/chrisbanes/haze) (Chris Banes), verre dépoli | Apache 2.0 |
 | Jetpack Compose, Material 3, AndroidX dont Media3 pour la récitation (Google) | Apache 2.0 |
 | [FSRS](https://github.com/open-spaced-repetition) : formules et paramètres par défaut, réécrits en Kotlin | MIT |
