@@ -630,8 +630,8 @@ fun EcranReglages() {
 
 /**
  * La version installée et la vérification des mises à jour (décision du 17/12/2026) : l'interrupteur de la
- * vérification quotidienne et « Vérifier maintenant », avec une réponse claire. La version de test ne vérifie
- * rien toute seule (elle n'est jamais publiée), mais le bouton reste là pour essayer.
+ * vérification quotidienne et « Vérifier maintenant », avec une réponse claire. La version de test ne cherche
+ * jamais les mises à jour de l'appli officielle (ni bouton, ni téléchargement) : elle se met à jour à la main.
  */
 @Composable
 private fun GroupeVersion() {
@@ -641,10 +641,20 @@ private fun GroupeVersion() {
     val portee = rememberCoroutineScope()
     var resultat by remember { mutableStateOf<ResultatVerification?>(null) }
     var enCours by remember { mutableStateOf(false) }
+    if (maj.versionDeTest) {
+        Groupe {
+            Ligne(
+                "Version ${Versions.nettoyer(maj.versionInstallee)}",
+                "Version de test : elle se met à jour à la main.",
+                Icons.Rounded.NewReleases,
+            )
+        }
+        return
+    }
     Groupe {
         Ligne(
             "Version ${Versions.nettoyer(maj.versionInstallee)}",
-            if (maj.versionDeTest) "Version de test : pas de vérification automatique" else null,
+            null,
             Icons.Rounded.NewReleases,
             dessous = {
                 TextButton(
@@ -682,15 +692,13 @@ private fun GroupeVersion() {
                 }
             },
         )
-        if (!maj.versionDeTest) {
-            Ligne(
-                "Vérifier les mises à jour",
-                "Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.",
-                Icons.Rounded.Update,
-                interrupteur = r.verifierMisesAJour,
-                surInterrupteur = { v -> ctx.reglages.modifier { it.copy(verifierMisesAJour = v) } },
-            )
-        }
+        Ligne(
+            "Vérifier les mises à jour",
+            "Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.",
+            Icons.Rounded.Update,
+            interrupteur = r.verifierMisesAJour,
+            surInterrupteur = { v -> ctx.reglages.modifier { it.copy(verifierMisesAJour = v) } },
+        )
     }
 }
 

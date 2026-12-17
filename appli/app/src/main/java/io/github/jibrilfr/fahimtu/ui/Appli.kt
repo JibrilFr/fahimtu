@@ -76,6 +76,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -94,6 +97,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
@@ -404,9 +408,51 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
         if (nav.pile.isEmpty() && nav.onglet == Onglet.CORAN && contexte.sourateOuverte) contexte.fermerSourate() else nav.retour()
     }
 
-    // ------------------------------------------------------------------ place des barres du bas
+    // ------------------------------------------------------------------ barre compacte
+    // Faire défiler la page vers le bas compacte la barre des onglets ; vers le haut (même un peu), elle se
+    // redéploie. Elle est déployée en arrivant sur un onglet, et quand la page ne défile pas.
     val densite = LocalDensity.current
+    // La hauteur réelle de la barre des onglets (elle change quand elle se compacte), et celle de la barre déployée.
     var hauteurBarre by remember { mutableStateOf(64.dp) }
+    var hauteurBarreDeployee by remember { mutableStateOf(64.dp) }
+    var compacte by remember { mutableStateOf(false) }
+    val compaction = remember { Animatable(0f) }
+    LaunchedEffect(compacte) {
+        compaction.animateTo(if (compacte) 1f else 0f, spring(dampingRatio = 0.82f, stiffness = 380f))
+        if (!compacte) hauteurBarreDeployee = hauteurBarre
+    }
+    LaunchedEffect(nav.onglet, contexte.sourateOuverte) { compacte = false }
+    val defilement = remember(densite) {
+        val seuilBas = with(densite) { SEUIL_COMPACTER.toPx() }
+        val seuilHaut = with(densite) { SEUIL_DEPLOYER.toPx() }
+        object : NestedScrollConnection {
+            var versLeBas = 0f
+            var versLeHaut = 0f
+
+            // Le doigt descend (on remonte la page) : on se redéploie, même si la page est déjà tout en haut.
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y > 0f) {
+                    versLeBas = 0f
+                    versLeHaut += available.y
+                    if (versLeHaut > seuilHaut) compacte = false
+                }
+                return Offset.Zero
+            }
+
+            // La page a vraiment défilé vers le bas (une page qui ne défile pas ne compacte rien).
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y < 0f) {
+                    versLeHaut = 0f
+                    versLeBas -= consumed.y
+                    if (versLeBas > seuilBas) compacte = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
+    val c = compaction.value
+
+    // ------------------------------------------------------------------ place des barres du bas
     var hauteurLecture by remember { mutableStateOf(56.dp) }
     val lecture by contexte.lecteur.etat.collectAsStateWithLifecycle()
     val navBas = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -419,14 +465,17 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     val sourateALEcran = nav.onglet == Onglet.CORAN && contexte.sourateOuverte
     val piluleVisible = sourateALEcran && lecture == null && dessus == null && nav.sortants.isEmpty()
     var hauteurPilule by remember { mutableStateOf(48.dp) }
-    val basBarre = navBas + 12.dp
-    // La barre de lecture (ou la pilule) garde toujours la même place, juste au-dessus de la barre des onglets.
+    // Compacte, la barre descend un peu.
+    val basBarre = navBas + lerpDp(12.dp, 6.dp, c)
+    // La barre de lecture (ou la pilule) garde toujours la même place, juste au-dessus de la barre des onglets
+    // (elle suit sa hauteur réelle quand elle se compacte).
     val basLecture = basBarre + hauteurBarre + 8.dp
-    val hautDesBarres = when {
+    fun hautDesBarresAu(basLecture: androidx.compose.ui.unit.Dp) = when {
         lecture != null -> basLecture + hauteurLecture + 8.dp
         sourateALEcran -> basLecture + hauteurPilule + 8.dp
         else -> basLecture
     }
+    val hautDesBarres = hautDesBarresAu(basLecture)
     // Zone protégée autour de la barre des onglets : sous la barre jusqu'au bas de l'écran, et une marge d'une
     // demi-barre au-dessus, sur toute la largeur. Un toucher là ne va jamais au contenu de derrière.
     val hautZoneOnglets = basBarre + hauteurBarre * 1.5f
@@ -434,7 +483,12 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
     val hautZoneProtegee = if (piluleVisible) maxOf(hautZoneOnglets, basLecture + hauteurPilule + 8.dp) else hautZoneOnglets
     // Les listes laissent cette place en bas pour ne pas finir sous les barres (ni dans la zone protégée).
     // (Calculée sans la pilule : sa place est déjà dans hautDesBarres, et la marge ne bouge pas quand elle se cache.)
-    val margeBas = maxOf(hautDesBarres + 16.dp, hautZoneOnglets + 8.dp)
+    // Toujours avec la barre déployée : rien ne saute dans les listes quand elle se compacte.
+    val basBarreDeployee = navBas + 12.dp
+    val margeBas = maxOf(
+        hautDesBarresAu(basBarreDeployee + hauteurBarreDeployee + 8.dp) + 16.dp,
+        basBarreDeployee + hauteurBarreDeployee * 1.5f + 8.dp,
+    )
     // Les messages se posent juste au-dessus des barres visibles, jamais dessus.
     val basMessage = when {
         dessus == null -> hautDesBarres
@@ -456,7 +510,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
 
     CompositionLocalProvider(LocalContexte provides contexte, LocalMargeBas provides margeBas) {
         Box(Modifier.fillMaxSize().onGloballyPositioned { origine = it.positionInWindow() }) {
-            Box(Modifier.fillMaxSize().hazeSource(haze)) {
+            Box(Modifier.fillMaxSize().hazeSource(haze).nestedScroll(defilement)) {
                 AnimatedContent(
                     targetState = nav.onglet,
                     transitionSpec = { transitionOnglets(initialState, targetState) },
@@ -491,6 +545,7 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                     // L'onglet où l'on est déjà : on remonte en haut de la page (dans le Coran, à la liste des sourates).
                     if (it == nav.onglet && nav.pile.isEmpty()) {
                         if (it == Onglet.CORAN && contexte.sourateOuverte) contexte.fermerSourate() else contexte.retourEnHaut++
+                        compacte = false
                     } else {
                         nav.fermerTout(); nav.onglet = it
                     }
@@ -500,9 +555,14 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
                 avecNoms = reglages.nomsOnglets,
                 rebondMots = contexte.rebondMots,
                 surPositionMots = { contexte.rectOngletMots = it },
+                compaction = c,
                 modifier = Modifier.align(Alignment.BottomCenter)
                     .padding(bottom = basBarre, start = 16.dp, end = 16.dp)
-                    .onSizeChanged { hauteurBarre = with(densite) { it.height.toDp() } },
+                    .onSizeChanged {
+                        val h = with(densite) { it.height.toDp() }
+                        hauteurBarre = h
+                        if (compaction.value == 0f && !compaction.isRunning) hauteurBarreDeployee = h
+                    },
             )
 
             EcransOuverts(nav, haze)
@@ -542,7 +602,8 @@ private fun Principal(app: FahimtuApp, base: BaseMots) {
             }
 
             // « Garder » : le mot s'envole vers l'onglet Mots (par-dessus tout, sans bloquer les touchers).
-            contexte.envols.forEach { e -> key(e.id) { AnimationEnvol(contexte, e, origine, reglages.nomsOnglets) } }
+            // La mini-pilule a la forme de l'onglet Mots du moment : sans nom quand la barre est compacte.
+            contexte.envols.forEach { e -> key(e.id) { AnimationEnvol(contexte, e, origine, reglages.nomsOnglets && !compacte) } }
         }
     }
 }
@@ -817,6 +878,10 @@ private class PartageTouchersNode(var partager: Boolean) : Modifier.Node(), Poin
     override fun onCancelPointerInput() = Unit
     override fun sharePointerInputWithSiblings() = partager
 }
+
+/** Ce qu'il faut faire défiler vers le bas pour compacter la barre, et vers le haut pour la redéployer. */
+private val SEUIL_COMPACTER = 24.dp
+private val SEUIL_DEPLOYER = 6.dp
 
 private const val DUREE_SORTIE = 220
 /** Le fond d'un écran plein écran est opaque dès ce point de l'apparition (de 0 à 1)… */
