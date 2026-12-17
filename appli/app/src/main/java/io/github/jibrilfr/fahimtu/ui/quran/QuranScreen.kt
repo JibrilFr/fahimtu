@@ -30,7 +30,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -51,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.data.Reference
@@ -61,13 +61,11 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 const val BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
 
@@ -144,7 +142,10 @@ private suspend fun LazyListState.keepVisible(target: Rect, top: Float, bottom: 
 /** Quran tab (specification, §9): reading verse by verse, words to tap, recitation. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun QuranScreen(modifier: Modifier = Modifier) {
+fun QuranScreen(
+    modifier: Modifier = Modifier,
+    viewModel: QuranViewModel = viewModel(factory = QuranViewModel.factory(LocalAppContext.current.app))
+) {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
     val readingPosition = remember { ReadingPosition.get(context) }
@@ -155,13 +156,12 @@ fun QuranScreen(modifier: Modifier = Modifier) {
     val surah = position.surah
     val surahInfo = ctx.database.surahs.getOrNull(surah - 1) ?: return
 
-    val verses by produceState<List<List<QuranWord>>?>(null, surah) {
-        value = null
-        value = withContext(Dispatchers.IO) { ctx.database.surahWords(surah) }
-    }
-    val translations by produceState<Map<Int, String>>(emptyMap(), surah, settings.translation) {
-        value = withContext(Dispatchers.IO) { ctx.database.surahTranslation(surah, settings.translation.source) }
-    }
+    // The verses and their translation are read in the background by the ViewModel.
+    val reading by viewModel.state.collectAsStateWithLifecycle()
+    val translationSource = settings.translation.source
+    LaunchedEffect(surah, translationSource) { viewModel.show(surah, translationSource) }
+    val verses = reading.versesOf(surah)
+    val translations = reading.translationsOf(surah, translationSource)
     val understood = remember(surah, cards) { understoodPercent(ctx.database.lemmasBySurah[surah], cards) }
 
     val v = verses
