@@ -3,6 +3,7 @@ package io.github.jibrilfr.fahimtu.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.audio.Reciter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -110,22 +111,19 @@ class SettingsRepository(context: Context) {
 
     fun toJson(): JSONObject = JSONObject().apply { prefs.all.forEach { (k, v) -> put(k, v) } }
 
+    /**
+     * Replaces the settings with those of a backup. Only the known settings, with the right type, are kept
+     * (see [StoredSettings.fromBackup]): a damaged value falls back to its default instead of breaking the app.
+     */
     fun loadJson(o: JSONObject) {
+        val values = StoredSettings.fromBackup(o)
         prefs.edit {
             clear()
-            o.keys().forEach { k ->
-                when (val v = o.get(k)) {
-                    // JSON writes 1.0 as 1: the Arabic size must stay a float.
-                    is Number if k == "taille_arabe" -> putFloat(k, v.toFloat())
-
+            values.forEach { (k, v) ->
+                when (v) {
                     is Boolean -> putBoolean(k, v)
-
                     is Int -> putInt(k, v)
-
-                    is Long -> putInt(k, v.toInt())
-
-                    is Double -> putFloat(k, v.toFloat())
-
+                    is Float -> putFloat(k, v)
                     is String -> putString(k, v)
                 }
             }
@@ -133,35 +131,7 @@ class SettingsRepository(context: Context) {
         mutableSettings.value = read()
     }
 
-    private fun read() = AppSettings(
-        onboardingDone = prefs.getBoolean("onboarding_fait", false),
-        alphabetKnown = prefs.getBoolean("alphabet_connu", false),
-        alphabetTab = prefs.getBoolean("onglet_alphabet", true),
-        phonetics = prefs.getBoolean("phonetique", true),
-        phoneticStyle = readEnum("style_phonetique", PhoneticStyle.FRENCH),
-        goal = prefs.getInt("objectif", 80),
-        pace = prefs.getInt("rythme", 10),
-        pluralsModule = prefs.getBoolean("module_pluriels", false),
-        formsModule = prefs.getBoolean("module_formes", false),
-        translation = readEnum("traduction", Translation.HAMIDULLAH),
-        arabicSize = (prefs.all["taille_arabe"] as? Number)?.toFloat() ?: 1f,
-        palette = readEnum("palette", Palette.GOLD),
-        themeMode = readEnum("mode", ThemeMode.AUTO),
-        blur = prefs.getBoolean("flou", true),
-        tabLabels = prefs.getBoolean("noms_onglets", true),
-        reminderEnabled = prefs.getBoolean("rappel_actif", false),
-        reminderOffered = prefs.getBoolean("rappel_propose", false),
-        reminderFixedTime = prefs.getInt("rappel_heure_fixe", -1).takeIf { it >= 0 },
-        reciter = readEnum("recitateur", Reciter.ALAFASY),
-        highlightKnown = prefs.getBoolean("surligner_connus", true),
-        translationsVisible = prefs.getBoolean("traductions_visibles", true),
-        wifiOnly = prefs.getBoolean("wifi_seulement", true),
-        checkForUpdates = prefs.getBoolean("verifier_mises_a_jour", true),
-        autoPlaySounds = prefs.getBoolean("lecture_auto_sons", false),
-        attachedWordsTipPostponements = prefs.getInt("astuce_petits_mots_reports", 0),
-        // An Int, not a Long: a backup restored by loadJson writes whole numbers as Int.
-        attachedWordsTipPostponedOn = prefs.getInt("astuce_petits_mots_reportee_le", -1).takeIf { it >= 0 }?.toLong()
-    )
+    private fun read() = StoredSettings.read(prefs.all)
 
     private fun write(s: AppSettings) = prefs.edit {
         putBoolean("onboarding_fait", s.onboardingDone)
@@ -191,7 +161,117 @@ class SettingsRepository(context: Context) {
         putInt("astuce_petits_mots_reports", s.attachedWordsTipPostponements)
         putInt("astuce_petits_mots_reportee_le", s.attachedWordsTipPostponedOn?.toInt() ?: -1)
     }
+}
 
-    private inline fun <reified E> readEnum(key: String, default: E): E where E : Enum<E>, E : StoredEnum =
-        prefs.getString(key, null)?.let { n -> enumValues<E>().firstOrNull { it.storedName == n } } ?: default
+/**
+ * Reading the stored settings, tolerant: a value of the wrong type (a backup edited by hand, an old bug…) gives the
+ * default value, logged, instead of a ClassCastException at each launch. Pure functions: tested without a phone.
+ */
+internal object StoredSettings {
+    private enum class Kind { BOOLEAN, INT, FLOAT, STRING }
+
+    /** The type of each preference key written by [SettingsRepository] (keys of the first version: never change). */
+    private val KINDS: Map<String, Kind> = mapOf(
+        "onboarding_fait" to Kind.BOOLEAN,
+        "alphabet_connu" to Kind.BOOLEAN,
+        "onglet_alphabet" to Kind.BOOLEAN,
+        "phonetique" to Kind.BOOLEAN,
+        "style_phonetique" to Kind.STRING,
+        "objectif" to Kind.INT,
+        "rythme" to Kind.INT,
+        "module_pluriels" to Kind.BOOLEAN,
+        "module_formes" to Kind.BOOLEAN,
+        "traduction" to Kind.STRING,
+        "taille_arabe" to Kind.FLOAT,
+        "palette" to Kind.STRING,
+        "mode" to Kind.STRING,
+        "flou" to Kind.BOOLEAN,
+        "noms_onglets" to Kind.BOOLEAN,
+        "rappel_actif" to Kind.BOOLEAN,
+        "rappel_propose" to Kind.BOOLEAN,
+        "rappel_heure_fixe" to Kind.INT,
+        "recitateur" to Kind.STRING,
+        "surligner_connus" to Kind.BOOLEAN,
+        "traductions_visibles" to Kind.BOOLEAN,
+        "wifi_seulement" to Kind.BOOLEAN,
+        "verifier_mises_a_jour" to Kind.BOOLEAN,
+        "lecture_auto_sons" to Kind.BOOLEAN,
+        "astuce_petits_mots_reports" to Kind.INT,
+        "astuce_petits_mots_reportee_le" to Kind.INT
+    )
+
+    /** The settings from the stored values ([SharedPreferences.getAll]). */
+    fun read(values: Map<String, *>): AppSettings {
+        fun bool(key: String, default: Boolean) = typed<Boolean>(values, key) ?: default
+
+        fun int(key: String, default: Int) = typed<Int>(values, key) ?: default
+        return AppSettings(
+            onboardingDone = bool("onboarding_fait", false),
+            alphabetKnown = bool("alphabet_connu", false),
+            alphabetTab = bool("onglet_alphabet", true),
+            phonetics = bool("phonetique", true),
+            phoneticStyle = enum(values, "style_phonetique", PhoneticStyle.FRENCH),
+            goal = int("objectif", 80),
+            pace = int("rythme", 10),
+            pluralsModule = bool("module_pluriels", false),
+            formsModule = bool("module_formes", false),
+            translation = enum(values, "traduction", Translation.HAMIDULLAH),
+            arabicSize = (typed<Number>(values, "taille_arabe"))?.toFloat() ?: 1f,
+            palette = enum(values, "palette", Palette.GOLD),
+            themeMode = enum(values, "mode", ThemeMode.AUTO),
+            blur = bool("flou", true),
+            tabLabels = bool("noms_onglets", true),
+            reminderEnabled = bool("rappel_actif", false),
+            reminderOffered = bool("rappel_propose", false),
+            reminderFixedTime = int("rappel_heure_fixe", -1).takeIf { it >= 0 },
+            reciter = enum(values, "recitateur", Reciter.ALAFASY),
+            highlightKnown = bool("surligner_connus", true),
+            translationsVisible = bool("traductions_visibles", true),
+            wifiOnly = bool("wifi_seulement", true),
+            checkForUpdates = bool("verifier_mises_a_jour", true),
+            autoPlaySounds = bool("lecture_auto_sons", false),
+            attachedWordsTipPostponements = int("astuce_petits_mots_reports", 0),
+            // An Int, not a Long: a backup restored by loadJson writes whole numbers as Int.
+            attachedWordsTipPostponedOn = int("astuce_petits_mots_reportee_le", -1).takeIf { it >= 0 }?.toLong()
+        )
+    }
+
+    /**
+     * The values of a backup's settings, ready to store: known keys only, converted to their stored type
+     * (JSON writes 1.0 as 1, and whole numbers may come back as Long). Unknown keys and values of the wrong type are
+     * dropped and logged: the setting then takes its default value.
+     */
+    fun fromBackup(o: JSONObject): Map<String, Any> = buildMap {
+        o.keys().forEach { key ->
+            val kind = KINDS[key]
+            val raw = o.opt(key)
+            val value: Any? = when (kind) {
+                null -> null
+
+                Kind.BOOLEAN -> raw as? Boolean
+
+                Kind.INT -> (raw as? Number)?.takeIf { it.toDouble() % 1.0 == 0.0 }?.toLong()
+                    ?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
+
+                Kind.FLOAT -> (raw as? Number)?.toFloat()?.takeIf { it.isFinite() }
+
+                Kind.STRING -> raw as? String
+            }
+            if (value == null) {
+                AppLog.warn("Backup setting $key ignored: ${if (kind == null) "unknown" else "not a ${kind.name.lowercase()}"}")
+            } else {
+                put(key, value)
+            }
+        }
+    }
+
+    private inline fun <reified T> typed(values: Map<String, *>, key: String): T? {
+        val v = values[key] ?: return null
+        if (v is T) return v
+        AppLog.warn("Setting $key has the wrong type (${v::class.java.simpleName}): default value used")
+        return null
+    }
+
+    private inline fun <reified E> enum(values: Map<String, *>, key: String, default: E): E where E : Enum<E>, E : StoredEnum =
+        typed<String>(values, key)?.let { n -> enumValues<E>().firstOrNull { it.storedName == n } } ?: default
 }
