@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -70,6 +69,7 @@ import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.EtatSon
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
+import io.github.jibrilfr.fahimtu.ui.composants.RondSon
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.composants.etatSon
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
@@ -216,7 +216,7 @@ fun CadreJeu(titre: String, avancement: Float?, quitter: () -> Unit, droite: Str
 fun PartieVide(titre: String, quitter: () -> Unit) {
     CadreJeu(titre, null, quitter) {
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text("Pas assez de mots pour ce jeu avec ce choix. Choisis d'autres mots dans l'onglet Jeux.",
+            Text("Pas assez de mots pour ce jeu avec ce choix. Choisis d’autres mots dans l’onglet Jeux.",
                 textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
             Button(onClick = quitter) { Text("Retour aux jeux") }
         }
@@ -349,10 +349,6 @@ private fun LigneRate(m: Mot, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (son) {
-            IconButton(onClick = { ctx.jouerMot(m.id) }) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Écouter ${m.sens}", tint = MaterialTheme.colorScheme.primary)
-            }
-        }
+        if (son) RondSon({ ctx.jouerMot(m.id) }, "Écouter ${m.sens}")
     }
 }

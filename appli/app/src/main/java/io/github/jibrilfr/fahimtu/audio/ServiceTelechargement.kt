@@ -93,7 +93,7 @@ class ServiceTelechargement : Service() {
                 val n = actifs.keys.count { it.startsWith("rec:") }
                 nombre(n, "sourate") + " en cours" to actifs.filterKeys { it.startsWith("rec:") }.values.minOf { it.avancement }
             }
-            actifs.isNotEmpty() -> "Sons de l'appli · ${(actifs.values.minOf { it.avancement } * 100).roundToInt()} %" to actifs.values.minOf { it.avancement }
+            actifs.isNotEmpty() -> "Sons de l’appli · ${(actifs.values.minOf { it.avancement } * 100).roundToInt()} %" to actifs.values.minOf { it.avancement }
             else -> "Préparation…" to 0f
         }
         val ouvrir = PendingIntent.getActivity(
@@ -149,7 +149,7 @@ class ServiceTelechargement : Service() {
 
         private fun creerCanal(context: Context) {
             val canal = NotificationChannel(CANAL, "Téléchargements", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "L'avancement des sons en cours de téléchargement"
+                description = "L’avancement des sons en cours de téléchargement"
                 setShowBadge(false)
             }
             context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(canal)

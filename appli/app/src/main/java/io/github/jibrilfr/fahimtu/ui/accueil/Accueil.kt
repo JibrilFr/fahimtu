@@ -196,7 +196,7 @@ fun EcranAccueil() {
         val revusAujourdhui = cartes.values.count { it.dernierJour == aujourdhui && it.vuLe != aujourdhui }
         if (revusAujourdhui + apprisAujourdhui > 0) {
             Text(
-                "Aujourd'hui : " + listOfNotNull(
+                "Aujourd’hui : " + listOfNotNull(
                     revusAujourdhui.takeIf { it > 0 }?.let { nombre(it, "mot revu", "mots revus") },
                     apprisAujourdhui.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") },
                 ).joinToString(" · "),
@@ -221,7 +221,7 @@ fun EcranAccueil() {
                 itemVerticalAlignment = Alignment.Bottom,
             ) {
                 Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
-                Text("$apprisAujourdhui / ${reglages.rythme} aujourd'hui", style = MaterialTheme.typography.bodyMedium,
+                Text("$apprisAujourdhui / ${reglages.rythme} aujourd’hui", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(
@@ -301,7 +301,7 @@ private fun CarteAlphabet() {
     Row(
         Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
-            .clickable(onClickLabel = "Ajouter et ouvrir l'onglet Alphabet", role = Role.Button) {
+            .clickable(onClickLabel = "Ajouter et ouvrir l’onglet Alphabet", role = Role.Button) {
                 ctx.reglages.modifier { it.copy(ongletAlphabet = true) }
                 ctx.nav.fermerTout()
                 ctx.nav.onglet = Onglet.ALPHABET
@@ -312,8 +312,8 @@ private fun CarteAlphabet() {
         TexteArabe("أ ب ت", taille = 22f, couleur = MaterialTheme.colorScheme.onSecondaryContainer)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text("Apprends à lire l'arabe", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Text("Des leçons courtes, lettre par lettre. L'onglet Alphabet s'ajoute en bas.",
+            Text("Apprends à lire l’arabe", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text("Des leçons courtes, lettre par lettre. L’onglet Alphabet s’ajoute en bas.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         IconButton(onClick = { prefs.edit().putBoolean(CLE_ALPHABET_MASQUE, true).apply(); masquee = true }) {

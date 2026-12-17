@@ -19,6 +19,10 @@ import phonetique
 import racines as rac
 import typographie
 
+# Les textes français de la base (sens, notes, explications…) : apostrophe typographique ’ partout, comme dans les
+# traductions (voir typographie.py). Jamais les phonétiques ni les noms translittérés des sourates.
+fr = typographie.apostrophes
+
 SCHEMA = """
 CREATE TABLE meta (cle TEXT PRIMARY KEY, valeur TEXT);
 CREATE TABLE licence (source TEXT PRIMARY KEY, texte TEXT);
@@ -215,7 +219,7 @@ def main():
     db.executemany("INSERT INTO meta VALUES (?, ?)", [
         ("nom_appli", "Fahimtu"), ("contact", "fahimtu.rule960@passmail.com"),
         ("version_donnees", "0.1.0"), ("date", maintenant),
-        ("comptage", "mots entiers : un mot est compris si l'on connaît son mot de base"),
+        ("comptage", fr("mots entiers : un mot est compris si l'on connaît son mot de base")),
     ])
     lic = dict(LICENCES, Tanzil=bloc_tanzil())
     db.executemany("INSERT INTO licence VALUES (?, ?)", lic.items())
@@ -227,7 +231,7 @@ def main():
     db.executemany("INSERT INTO verset VALUES (?, ?, ?)", [(s, a, t) for (s, a), t in sorted(tanzil.items())])
     for n in range(1, 115):
         so = sourates.get(n, {})
-        db.execute("INSERT INTO sourate VALUES (?, ?, ?, ?, ?)", (n, so.get("nom"), so.get("sens"), nb_versets[n], so.get("nom_arabe")))
+        db.execute("INSERT INTO sourate VALUES (?, ?, ?, ?, ?)", (n, so.get("nom"), fr(so.get("sens")), nb_versets[n], so.get("nom_arabe")))
     erreurs = charger_erreurs()
     for cle, nom in QURANENC.items():
         tr = charger_quranenc(cle)
@@ -236,12 +240,12 @@ def main():
             err = erreurs.get((cle, s, a))
             if err and err.get("action") == "remplacer":
                 # erreur de la source réparée avec le vrai texte du traducteur (provenance dans le CSV)
-                lignes_tr.append((nom, s, a, typographie.nettoyer(err["texte_corrige"]), v.get("footnotes") or None))
+                lignes_tr.append((nom, s, a, typographie.nettoyer(err["texte_corrige"]), fr(v.get("footnotes")) or None))
             elif err:
-                lignes_tr.append((nom, s, a, None, "Traduction indisponible : " + err["probleme"]))
+                lignes_tr.append((nom, s, a, None, fr("Traduction indisponible : " + err["probleme"])))
             else:
                 # Typographie harmonisée (espaces, guillemets), sans toucher aux mots : voir typographie.py.
-                lignes_tr.append((nom, s, a, typographie.nettoyer(v["translation"]), v.get("footnotes") or None))
+                lignes_tr.append((nom, s, a, typographie.nettoyer(v["translation"]), fr(v.get("footnotes")) or None))
         db.executemany("INSERT INTO traduction VALUES (?, ?, ?, ?, ?)", lignes_tr)
 
     print("Racines…")
@@ -263,7 +267,7 @@ def main():
         tome, page = kaz.reference(r)
         cur = db.execute("INSERT INTO racine (racine, lettres, sens, confiance, verifie, sources, kazimirski, lien_kazimirski)"
                          " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                         (r, lettres, sens, conf, verif, src, f"tome {tome}, page {page}", kaz.lien(r)))
+                         (r, lettres, fr(sens), conf, verif, src, f"tome {tome}, page {page}", kaz.lien(r)))
         racine_id[r] = cur.lastrowid
 
     print("Mots de base (lemmes)…")
@@ -294,23 +298,23 @@ def main():
             lid, arabe, sans_voyelles(arabe).lstrip("ـ"), racine_id.get(d["racine"]), cat,
             d["occurrences"], round(d["couverture_cumulee"], 6), d["palier"],
             phonetique.transcrire(arabe, "fr", verbe), phonetique.transcrire(arabe, "acad", verbe),
-            (v or {}).get("sens"), (v or {}).get("confiance"), (v or {}).get("methode"), 1 if v else 0,
+            fr((v or {}).get("sens")), (v or {}).get("confiance"), (v or {}).get("methode"), 1 if v else 0,
             json.dumps((v or {}).get("sources", []), ensure_ascii=False) if v else None,
-            (v or {}).get("theme"), (v or {}).get("deja_connu_fr"), note,
+            (v or {}).get("theme"), fr((v or {}).get("deja_connu_fr")), fr(note),
             1 if d["lemme"].startswith("ـ") else 0,
         ))
         for i, sc in enumerate((v or {}).get("sens_contexte") or []):
             db.execute("INSERT INTO sens_contexte VALUES (?, ?, ?, ?, ?)",
-                       (lid, i + 1, sc.get("sens"), sc.get("part"), sc.get("exemple")))
+                       (lid, i + 1, fr(sc.get("sens")), sc.get("part"), sc.get("exemple")))
         for (forme, desc), n in d["formes"].most_common(12):
             if n >= 2 or len(d["formes"]) <= 4:
-                db.execute("INSERT INTO forme VALUES (?, ?, ?, ?)", (lid, forme, desc, n))
+                db.execute("INSERT INTO forme VALUES (?, ?, ?, ?)", (lid, forme, fr(desc), n))
 
     print("Mots du Coran (occurrences)…")
     lignes = []
     for (s, a, w), m in mots.items():
         lignes.append((s, a, w, m.forme, id_de[lexique.cle(m)], json.dumps(morceaux_du_mot(m, morceaux, id_de), ensure_ascii=False),
-                       qfr.get((s, a, w)), qen.get((s, a, w))))
+                       fr(qfr.get((s, a, w))), qen.get((s, a, w))))
     db.executemany("INSERT INTO mot VALUES (?, ?, ?, ?, ?, ?, ?, ?)", lignes)
 
     # Occurrences de chaque mot de base, y compris les pronoms collés (rangés dans les morceaux) :
@@ -356,7 +360,7 @@ def main():
         if notes.interne(sens_r):
             jargon.append(f"sens de la racine {lettres} : « {sens_r} » (laissé tel quel, à corriger dans donnees/)")
     db.executemany("INSERT INTO morceau VALUES (?, ?, ?, ?, ?)",
-                   [(k, e["type"], e.get("arabe"), e["nom"], e["explication"]) for k, e in morceaux.items()])
+                   [(k, e["type"], e.get("arabe"), fr(e["nom"]), fr(e["explication"])) for k, e in morceaux.items()])
     db.commit()
 
     # ------------------------------------------------------------ contrôles

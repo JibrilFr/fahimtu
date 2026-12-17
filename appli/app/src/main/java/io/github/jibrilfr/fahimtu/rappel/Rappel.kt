@@ -113,7 +113,7 @@ object Rappel {
         if (!notificationsPermises(context)) return
         val aReviser = app.progression.cartes.value.values.count { it.aReviser(aujourdhui) }
         val texte = if (aReviser > 0) "${nombre(aReviser, "mot")} à revoir, et de nouveaux mots à découvrir."
-        else "De nouveaux mots t'attendent."
+        else "De nouveaux mots t’attendent."
         creerCanal(context)
         // Comme un toucher sur l'icône de l'appli : ramène l'appli déjà ouverte, sans en ouvrir une deuxième copie.
         val ouvrir = PendingIntent.getActivity(
@@ -124,7 +124,7 @@ object Rappel {
         )
         val notif = NotificationCompat.Builder(context, CANAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("C'est l'heure de ta séance")
+            .setContentTitle("C’est l’heure de ta séance")
             .setContentText(texte)
             .setContentIntent(ouvrir)
             .setAutoCancel(true)

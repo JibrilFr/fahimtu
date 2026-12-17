@@ -253,8 +253,8 @@ fun EcranAlphabet() {
                 item(span = { GridItemSpan(4) }) {
                     val v = if (acad) "a · i · u" else "a · i · ou"
                     Text(
-                        "Touche une lettre pour l'entendre. Les boutons $v la font entendre avec chaque voyelle. " +
-                            "L'arabe se lit de droite à gauche : le tableau commence en haut à droite.",
+                        "Touche une lettre pour l’entendre. Les boutons $v la font entendre avec chaque voyelle. " +
+                            "L’arabe se lit de droite à gauche : le tableau commence en haut à droite.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                     )
@@ -495,6 +495,6 @@ private fun FinAlphabet() {
         Button(onClick = {
             ctx.reglages.modifier { it.copy(ongletAlphabet = false) }
             ctx.nav.onglet = io.github.jibrilfr.fahimtu.ui.Onglet.ACCUEIL
-        }) { Text("Masquer l'onglet") }
+        }) { Text("Masquer l’onglet") }
     }
 }
