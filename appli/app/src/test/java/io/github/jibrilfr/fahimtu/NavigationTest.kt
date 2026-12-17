@@ -5,7 +5,7 @@ import io.github.jibrilfr.fahimtu.ui.Navigator
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.Tab
-import io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu
+import io.github.jibrilfr.fahimtu.ui.games.GameType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -20,7 +20,7 @@ class NavigationTest {
             Screen.WordSheet(34, Reference(2, 255)),
             Screen.WordSheet(56, Reference(1, 3, 2)),
             Screen.Verses(78),
-            Screen.Game(TypeJeu.QUIZ, "tous|p90", 10),
+            Screen.Game(GameType.QUIZ, "tous|p90", 10),
             Screen.Settings,
             Screen.Downloads,
             Screen.AlphabetLesson("lettres_1"),

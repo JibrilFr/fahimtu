@@ -95,11 +95,9 @@ android {
     }
 }
 
-// ktlint: rules in .editorconfig (root of the repository). The code not reformatted yet is set aside in
-// ktlint-baseline.xml (to delete once all the code is reformatted, see docs/qualite.md).
+// ktlint: rules in .editorconfig (root of the repository). All the code follows them: no baseline.
 ktlint {
     version.set("2.0.0")
-    baseline.set(file("ktlint-baseline.xml"))
 }
 
 androidComponents {

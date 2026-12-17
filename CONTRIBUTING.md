@@ -82,7 +82,7 @@ Gradle lance les tests puis produit l'APK de test dans `appli/app/build/outputs/
 
 ## Règles du code
 
-- **Le code est en anglais** : noms des dossiers, fichiers, classes, fonctions, variables et commentaires, dans l'appli comme dans le pipeline. Une partie du code porte encore des noms français : elle passe en anglais petit à petit.
+- **Le code est en anglais** : noms des dossiers, fichiers, classes, fonctions, variables et commentaires, dans l'appli comme dans le pipeline.
   - Exception : les noms déjà enregistrés sur les téléphones ou dans la base (colonnes SQL, clés des réglages, champs de la sauvegarde, identifiants des packs, valeurs stockées) **ne changent jamais**, sinon les utilisateurs perdent leur progression.
 - **Ce que lit l'utilisateur est en français** : les textes de l'appli, la documentation de `docs/`, le README, les notes de version. L'appli **tutoie** l'utilisateur, avec des phrases simples, sans jargon.
 - **Des tests.** Chaque nouvelle fonction a ses tests : tests unitaires pour la logique (`appli/app/src/test/`), tests d'interface pour les parcours importants. Côté pipeline, les tests sont dans `pipeline/tests/` (pytest) : `python -m pytest`.

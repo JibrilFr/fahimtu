@@ -98,7 +98,7 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                     val yourGoal = p == settings.goal
                     TileRow(
                         "Comprendre $p % du Coran" + if (yourGoal) " · ton objectif" else "",
-                        "${countLabel(seenInGoal, "mot vu", "mots vus")} sur $total",
+                        subtitle = "${countLabel(seenInGoal, "mot vu", "mots vus")} sur $total",
                         highlighted = yourGoal,
                         below = {
                             LinearProgressIndicator(
@@ -114,9 +114,9 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                 // « Sus » and « En cours » open the Words tab filtered on this status.
                 TileRow(
                     "Sus",
-                    "Retenus au moins trois semaines, ou déjà connus : ils comptent en entier",
-                    Icons.Rounded.CheckCircle,
-                    LocalAppColors.current.success,
+                    subtitle = "Retenus au moins trois semaines, ou déjà connus : ils comptent en entier",
+                    icon = Icons.Rounded.CheckCircle,
+                    iconColor = LocalAppColors.current.success,
                     onClick = {
                         WordsTabRequest.myWords(Status.LEARNED)
                         ctx.nav.closeAll()
@@ -128,8 +128,8 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                 }
                 TileRow(
                     "En cours",
-                    "Ils comptent un peu plus à chaque révision réussie",
-                    Icons.Rounded.Schedule,
+                    subtitle = "Ils comptent un peu plus à chaque révision réussie",
+                    icon = Icons.Rounded.Schedule,
                     onClick = {
                         WordsTabRequest.myWords(Status.LEARNING)
                         ctx.nav.closeAll()
@@ -139,15 +139,25 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                     Text("${path.count(Status.LEARNING)}", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TileRow("À venir", "Pas encore vus", Icons.Rounded.Upcoming, MaterialTheme.colorScheme.tertiary) {
+                TileRow(
+                    "À venir",
+                    subtitle = "Pas encore vus",
+                    icon = Icons.Rounded.Upcoming,
+                    iconColor = MaterialTheme.colorScheme.tertiary
+                ) {
                     Text("${path.count(Status.NEW)}", style = MaterialTheme.typography.titleMedium)
                 }
-                TileRow("Mots gardés", "Les mots que tu as gardés avec le marque-page", Icons.Rounded.Bookmark, onClick = {
-                    // The Words tab opens directly on « Mots gardés ».
-                    WordsTabRequest.keptWords()
-                    ctx.nav.closeAll()
-                    ctx.nav.tab = Tab.WORDS
-                }) {
+                TileRow(
+                    "Mots gardés",
+                    subtitle = "Les mots que tu as gardés avec le marque-page",
+                    icon = Icons.Rounded.Bookmark,
+                    onClick = {
+                        // The Words tab opens directly on « Mots gardés ».
+                        WordsTabRequest.keptWords()
+                        ctx.nav.closeAll()
+                        ctx.nav.tab = Tab.WORDS
+                    }
+                ) {
                     Text("${cards.values.count(ReviewCard::kept)}", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -235,7 +245,7 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                         val w = ctx.database.word(id) ?: return@forEach
                         TileRow(
                             w.meaning,
-                            "Pas su ${countLabel(n, "fois", "fois")} en révision",
+                            subtitle = "Pas su ${countLabel(n, "fois", "fois")} en révision",
                             onClick = { ctx.nav.open(Screen.WordSheet(w.id)) }
                         ) {
                             ArabicText(w.arabic, size = 22f)

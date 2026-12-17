@@ -1,0 +1,394 @@
+package io.github.jibrilfr.fahimtu.ui.settings
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.data.AppSettings
+import io.github.jibrilfr.fahimtu.data.ThemeMode
+import io.github.jibrilfr.fahimtu.data.Versions
+import io.github.jibrilfr.fahimtu.reminder.Reminder
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.TileGroup
+import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import java.io.IOException
+import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** The Settings pages, each one opened from the list (like the settings of Pixel phones). */
+enum class SettingsSection(val title: String) {
+    LEARNING("Mon apprentissage"),
+    DISPLAY("Affichage et thème"),
+    QURAN("Coran et sons"),
+    DATA("Mes données"),
+    ABOUT("À propos")
+}
+
+/** The settings another screen can show: the right page opens and the row blinks (see [openSetting]). */
+enum class SettingItem(val section: SettingsSection) {
+    GOAL(SettingsSection.LEARNING),
+    PACE(SettingsSection.LEARNING),
+    PLURALS(SettingsSection.LEARNING),
+    VERB_FORMS(SettingsSection.LEARNING),
+    ALPHABET_TAB(SettingsSection.LEARNING),
+    REMINDER(SettingsSection.LEARNING),
+    PALETTE(SettingsSection.DISPLAY),
+    THEME_MODE(SettingsSection.DISPLAY),
+    ARABIC_SIZE(SettingsSection.DISPLAY),
+    PHONETICS(SettingsSection.DISPLAY),
+    TAB_LABELS(SettingsSection.DISPLAY),
+    BLUR(SettingsSection.DISPLAY),
+    TRANSLATION(SettingsSection.QURAN),
+    RECITER(SettingsSection.QURAN)
+}
+
+/** The setting to show the next time the Settings open. Read only once, then forgotten. */
+private var requestedSetting: SettingItem? = null
+
+/** Opens the Settings directly on the page of [setting], whose row blinks a few times. */
+fun AppContext.openSetting(setting: SettingItem) {
+    requestedSetting = setting
+    nav.open(Screen.Settings)
+}
+
+/**
+ * Settings (specification, §11): a list of sections, each one with the summary of its settings;
+ * touching a section opens its page, going back returns to the list.
+ */
+@Composable
+fun SettingsScreen(modifier: Modifier = Modifier) {
+    val ctx = LocalAppContext.current
+    val settings by ctx.settings.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    fun update(f: (AppSettings) -> AppSettings) = ctx.settings.update(f)
+
+    // Opened by another screen on a specific setting: its page opens, then its row blinks.
+    val requested = remember { requestedSetting.also { requestedSetting = null } }
+    var section by rememberSaveable { mutableStateOf(requested?.section) }
+    var blinking by remember { mutableStateOf<SettingItem?>(null) }
+    LaunchedEffect(requested) {
+        if (requested == null) return@LaunchedEffect
+        delay(350) // the time for the page to show
+        repeat(3) {
+            blinking = requested
+            delay(450)
+            blinking = null
+            delay(300)
+        }
+    }
+    // Opened directly on a page (shortcut from another screen): going back returns to that screen,
+    // not to the list of sections.
+    val openedOnPage = rememberSaveable { requested != null }
+    // The phone's back first returns from a page to the list. During the gesture, the page follows
+    // (it slides a little and fades), like the other screens; releasing closes it, cancelling puts it back.
+    val backProgress = remember { Animatable(0f) }
+    var fromRightEdge by remember { mutableStateOf(false) }
+    LaunchedEffect(section) { if (section != null) backProgress.snapTo(0f) }
+    PredictiveBackHandler(enabled = section != null && !openedOnPage) { backEvents ->
+        try {
+            backEvents.collect { event ->
+                fromRightEdge = event.swipeEdge == BackEventCompat.EDGE_RIGHT
+                backProgress.snapTo(event.progress)
+            }
+            // The page leaves from where the gesture left it (no jump back).
+            section = null
+        } catch (cancelled: CancellationException) {
+            scope.launch { backProgress.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) }
+            throw cancelled
+        }
+    }
+
+    var dialog by remember { mutableStateOf<SettingsDialog?>(null) }
+    var backupToImport by remember { mutableStateOf<ParsedBackup?>(null) }
+
+    // ---------------------------------------------------------------- export / import (file chosen by the user)
+    // Reading and writing the whole progress takes time after a few months: off the main thread.
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val json = ctx.progress.exportJson(ctx.settings.toJson())
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } ?: throw IOException()
+                    }
+                    ctx.showMessage("Progression exportée")
+                } catch (_: Exception) {
+                    ctx.showMessage("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
+                }
+            }
+        }
+    }
+    // The file is read and checked before any question: a bad file is reported right away.
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val backup = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val json =
+                            context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: throw IOException()
+                        parseBackup(json)
+                    }.getOrNull()
+                }
+                if (backup == null) {
+                    ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                } else {
+                    backupToImport = backup
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- reminder and notifications
+    // Without notifications, the switch must not look on: it is checked each time the screen comes back.
+    var notificationsAllowed by remember { mutableStateOf(Reminder.notificationsAllowed(context)) }
+    // The user wanted the reminder, but notifications are off: it is turned on as soon as they come back.
+    var reminderPending by remember { mutableStateOf(false) }
+
+    fun enableReminder() {
+        reminderPending = false
+        update { it.copy(reminderEnabled = true, reminderOffered = true) }
+        Reminder.schedule(context)
+    }
+    LifecycleResumeEffect(Unit) {
+        notificationsAllowed = Reminder.notificationsAllowed(context)
+        if (reminderPending && notificationsAllowed) enableReminder()
+        onPauseOrDispose {}
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationsAllowed = Reminder.notificationsAllowed(context)
+        if (granted && notificationsAllowed) enableReminder() else reminderPending = true
+    }
+
+    fun toggleReminder(on: Boolean) {
+        if (!on) {
+            reminderPending = false
+            update { it.copy(reminderEnabled = false, reminderOffered = true) }
+            Reminder.schedule(context)
+            return
+        }
+        notificationsAllowed = Reminder.notificationsAllowed(context)
+        when {
+            notificationsAllowed -> enableReminder()
+
+            // Android 13 and later: the permission is requested; a permanent refusal answers "no" right away.
+            Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ->
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+
+            // Notifications turned off in the phone's settings: only the user can turn them back on.
+            else -> reminderPending = true
+        }
+    }
+    val reminderShown = settings.reminderEnabled && notificationsAllowed
+    // A database query: only when the time may have changed, not on every frame.
+    val reminderTime = remember(settings.reminderFixedTime, reminderShown) { Reminder.timeOfDay(context) }
+    val reminderTimeText = "%d h %02d".format(reminderTime / 60, reminderTime % 60)
+    val arabicPercent = (settings.arabicSize * 100).roundToInt()
+
+    Column(modifier.fillMaxSize()) {
+        TitleBar(section?.title ?: "Réglages", onBack = { if (section != null && !openedOnPage) section = null else ctx.nav.close() })
+        AnimatedContent(
+            targetState = section,
+            transitionSpec = {
+                // Towards a page: it comes from the right; back to the list: from the left.
+                // After a back gesture started from the right edge, the page keeps going left, on the finger's side.
+                val towardsPage = targetState != null
+                val s = if (!towardsPage && fromRightEdge && backProgress.value > 0f) -1 else 1
+                (slideInHorizontally(tween(260)) { if (towardsPage) it / 5 else -s * it / 5 } + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(tween(200)) { if (towardsPage) -it / 5 else s * it / 5 } + fadeOut(tween(120)))
+            },
+            label = "section"
+        ) { page ->
+            Column(
+                Modifier.fillMaxSize()
+                    .graphicsLayer {
+                        // Only a section page follows the back gesture (the list stays in place).
+                        val p = if (page != null) backProgress.value else 0f
+                        if (p > 0f) {
+                            translationX = (if (fromRightEdge) -1f else 1f) * p * size.width / 8f
+                            alpha = 1f - 0.4f * p
+                        }
+                    }
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = LocalBottomPadding.current + 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                when (page) {
+                    null -> SettingsSectionList(
+                        settings = settings,
+                        reminderShown = reminderShown,
+                        reminderTimeText = reminderTimeText,
+                        arabicPercent = arabicPercent,
+                        onOpenSection = { section = it }
+                    )
+
+                    SettingsSection.LEARNING -> LearningSettingsPage(
+                        settings = settings,
+                        blinking = blinking,
+                        reminderShown = reminderShown,
+                        reminderTimeText = reminderTimeText,
+                        notificationsOff = (settings.reminderEnabled || reminderPending) && !notificationsAllowed,
+                        onUpdate = ::update,
+                        onToggleReminder = ::toggleReminder,
+                        onOpenDialog = { dialog = it }
+                    )
+
+                    SettingsSection.DISPLAY -> DisplaySettingsPage(
+                        settings = settings,
+                        blinking = blinking,
+                        arabicPercent = arabicPercent,
+                        onUpdate = ::update,
+                        onOpenDialog = { dialog = it }
+                    )
+
+                    SettingsSection.QURAN -> QuranSettingsPage(settings = settings, blinking = blinking, onOpenDialog = { dialog = it })
+
+                    SettingsSection.DATA -> DataSettingsPage(
+                        onExport = { exportLauncher.launch("fahimtu-progression-${LocalDate.now()}.json") },
+                        onImport = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }
+                    )
+
+                    SettingsSection.ABOUT -> AboutSettingsPage()
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- dialogs
+    SettingsDialogs(dialog = dialog, settings = settings, onUpdate = ::update, onDismiss = { dialog = null })
+
+    backupToImport?.let { backup ->
+        ImportBackupDialog(
+            backup = backup,
+            onDismiss = { backupToImport = null },
+            onConfirm = {
+                backupToImport = null
+                scope.launch {
+                    try {
+                        val settingsFromFile = withContext(Dispatchers.IO) { ctx.progress.importJson(backup.json) }
+                        settingsFromFile?.let { ctx.settings.loadJson(it) }
+                        withContext(Dispatchers.IO) { Reminder.schedule(context) }
+                        ctx.showMessage("Progression importée")
+                    } catch (_: Exception) {
+                        // The import happens in one block: if it fails, nothing has been replaced.
+                        ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                    }
+                }
+            }
+        )
+    }
+}
+
+/** The list of sections, each one with the summary of its settings. */
+@Composable
+private fun SettingsSectionList(
+    settings: AppSettings,
+    reminderShown: Boolean,
+    reminderTimeText: String,
+    arabicPercent: Int,
+    onOpenSection: (SettingsSection) -> Unit
+) {
+    val ctx = LocalAppContext.current
+    TileGroup {
+        val reminder = when {
+            !reminderShown -> "sans rappel"
+            settings.reminderFixedTime == null -> "rappel vers $reminderTimeText"
+            else -> "rappel à $reminderTimeText"
+        }
+        TileRow(
+            "Mon apprentissage",
+            subtitle = "Objectif ${settings.goal} % · ${countLabel(settings.pace, "mot")} par jour · $reminder",
+            icon = Icons.Rounded.School,
+            onClick = { onOpenSection(SettingsSection.LEARNING) }
+        )
+        val theme = when (settings.themeMode) {
+            ThemeMode.AUTO -> "thème auto"
+            ThemeMode.LIGHT -> "thème clair"
+            ThemeMode.DARK -> "thème sombre"
+        }
+        TileRow(
+            "Affichage et thème",
+            subtitle = "${settings.palette.label} · $theme · arabe à $arabicPercent %",
+            icon = Icons.Rounded.Palette,
+            onClick = { onOpenSection(SettingsSection.DISPLAY) }
+        )
+        TileRow(
+            "Coran et sons",
+            subtitle = "${settings.translation.label} · ${settings.reciter.label}",
+            icon = Icons.Rounded.AutoStories,
+            onClick = { onOpenSection(SettingsSection.QURAN) }
+        )
+        TileRow(
+            "Sons hors ligne",
+            subtitle = "Alphabet, mots récités, récitation du Coran",
+            icon = Icons.Rounded.CloudDownload,
+            onClick = { ctx.nav.open(Screen.Downloads) }
+        )
+    }
+    TileGroup {
+        TileRow(
+            "Mes données",
+            subtitle = "Exporter ou importer ta progression",
+            icon = Icons.Rounded.SettingsBackupRestore,
+            onClick = { onOpenSection(SettingsSection.DATA) }
+        )
+        TileRow(
+            "À propos",
+            subtitle = "Version ${Versions.clean(ctx.app.updater.installedVersion)}, crédits et licences, signaler une erreur",
+            icon = Icons.Rounded.Info,
+            onClick = { onOpenSection(SettingsSection.ABOUT) }
+        )
+    }
+}

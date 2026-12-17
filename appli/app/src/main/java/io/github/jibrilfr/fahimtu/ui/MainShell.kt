@@ -68,14 +68,14 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.FahimtuApp
 import io.github.jibrilfr.fahimtu.data.WordDatabase
-import io.github.jibrilfr.fahimtu.ui.alphabet.EcranAlphabet
+import io.github.jibrilfr.fahimtu.ui.alphabet.AlphabetScreen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
-import io.github.jibrilfr.fahimtu.ui.coran.BarreLecture
-import io.github.jibrilfr.fahimtu.ui.coran.EcranCoran
-import io.github.jibrilfr.fahimtu.ui.coran.EcranSourates
-import io.github.jibrilfr.fahimtu.ui.coran.PiluleEcoute
+import io.github.jibrilfr.fahimtu.ui.games.GamesScreen
 import io.github.jibrilfr.fahimtu.ui.home.HomeScreen
-import io.github.jibrilfr.fahimtu.ui.jeux.EcranJeux
+import io.github.jibrilfr.fahimtu.ui.quran.ListeningPill
+import io.github.jibrilfr.fahimtu.ui.quran.PlaybackBar
+import io.github.jibrilfr.fahimtu.ui.quran.QuranScreen
+import io.github.jibrilfr.fahimtu.ui.quran.SurahListScreen
 import io.github.jibrilfr.fahimtu.ui.words.WordsScreen
 import kotlin.math.roundToInt
 
@@ -227,9 +227,9 @@ internal fun MainShell(app: FahimtuApp, database: WordDatabase) {
                         when (tab) {
                             Tab.HOME -> HomeScreen()
                             Tab.WORDS -> WordsScreen()
-                            Tab.GAMES -> EcranJeux()
-                            Tab.QURAN -> if (ctx.surahOpen) EcranCoran() else EcranSourates()
-                            Tab.ALPHABET -> EcranAlphabet()
+                            Tab.GAMES -> GamesScreen()
+                            Tab.QURAN -> if (ctx.surahOpen) QuranScreen() else SurahListScreen()
+                            Tab.ALPHABET -> AlphabetScreen()
                         }
                     }
                 }
@@ -294,12 +294,12 @@ internal fun MainShell(app: FahimtuApp, database: WordDatabase) {
                 label = "bottomSlot"
             ) { slot ->
                 when (slot) {
-                    BottomSlot.PLAYBACK_BAR -> BarreLecture(
+                    BottomSlot.PLAYBACK_BAR -> PlaybackBar(
                         if (top == null) haze else null,
                         Modifier.onSizeChanged { playbackBarHeight = with(density) { it.height.toDp() } }
                     )
 
-                    BottomSlot.LISTEN_PILL -> PiluleEcoute(
+                    BottomSlot.LISTEN_PILL -> ListeningPill(
                         haze,
                         Modifier.onSizeChanged { pillHeight = with(density) { it.height.toDp() } }
                     )
