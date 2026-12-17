@@ -40,8 +40,8 @@ android {
         applicationId = "io.github.jibrilfr.fahimtu"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 6
+        versionName = "0.5.0"
         manifestPlaceholders["nomAppli"] = "Fahimtu"
         // Interface tests (src/androidTest): a runner that starts each test from a blank progress (docs/qualite.md).
         testInstrumentationRunner = "io.github.jibrilfr.fahimtu.FahimtuTestRunner"
