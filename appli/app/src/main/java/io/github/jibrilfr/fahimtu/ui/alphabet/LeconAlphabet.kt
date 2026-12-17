@@ -2,6 +2,7 @@ package io.github.jibrilfr.fahimtu.ui.alphabet
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -233,12 +235,31 @@ fun EcranLeconAlphabet(cle: String) {
 @Composable
 private fun CarteLettre(l: Lettre, acad: Boolean) {
     val ctx = LocalContexte.current
+    // Se met à jour quand le pack des noms est téléchargé ou supprimé.
+    val revision by ctx.telechargements.revision.collectAsStateWithLifecycle()
+    val nomDispo = remember(l.numero, revision) { ctx.sonNom(l) != null }
+    // Sans le pack, le rond montre un nuage et mène aux Sons hors ligne (comme le bouton son des mots).
+    val ecouterNom = { if (nomDispo) ctx.jouerNom(l) else ctx.ouvrirSons("noms") }
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         TexteArabe(l.arabe, taille = 72f, couleur = MaterialTheme.colorScheme.primary, interligne = 1.3f)
-        Text(l.nom(acad), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        // Le nom de la lettre, avec son rond son : toucher le nom ou le rond le fait entendre.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // Autant de place à gauche que le rond à droite : le nom reste au centre de la carte, sous la lettre.
+            Spacer(Modifier.width(48.dp))
+            Text(
+                l.nom(acad), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Écouter le nom", onClick = ecouterNom)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+            RondSon(
+                ecouterNom,
+                if (nomDispo) "Écouter le nom « ${l.nom(acad)} »" else "Télécharger les noms des lettres",
+                icone = if (nomDispo) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.CloudDownload,
+            )
+        }
         Text(
             if (l.numero == 1) "Ne se prononce pas seul"
             else "Se prononce « ${l.son(acad)} »" + (l.precision(acad)?.let { " : $it" } ?: ""),

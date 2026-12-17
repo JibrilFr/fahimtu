@@ -135,6 +135,16 @@ fun Contexte.jouerSyllabe(l: Lettre, v: Voyelle) {
     if (f != null) lecteur.jouerFichier(f) else packManquant("alphabet", "Alphabet")
 }
 
+/** Le nom de la lettre (« alif », « bâ' »…), du pack Noms des lettres, ou null s'il n'est pas téléchargé. */
+fun Contexte.sonNom(l: Lettre): File? =
+    File(app.filesDir, "packs/noms/%02d_nom.mp3".format(l.numero)).takeIf { it.exists() }
+
+/** Fait entendre le nom de la lettre ; sans pack, propose de le télécharger. */
+fun Contexte.jouerNom(l: Lettre) {
+    val f = sonNom(l)
+    if (f != null) lecteur.jouerFichier(f) else packManquant("noms", "Noms des lettres")
+}
+
 /** Une des 15 leçons de l'onglet, numérotées de 1 à 15 dans l'ordre où on les fait. */
 private data class Lecon(
     val cle: String,
@@ -195,6 +205,7 @@ fun EcranAlphabet() {
     val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
     val revision by ctx.telechargements.revision.collectAsStateWithLifecycle()
     val sons = remember(revision) { ctx.telechargements.installe("alphabet") }
+    val noms = remember(revision) { ctx.telechargements.installe("noms") }
     val haptique = LocalHapticFeedback.current
     val flou = rememberHazeState()
     var menu by remember { mutableStateOf<MenuLecon?>(null) }
@@ -236,20 +247,14 @@ fun EcranAlphabet() {
                             }
                         }
                     }
+                    // Le pack Alphabet amène aussi les noms des lettres ; s'il est déjà là sans eux, on propose les noms seuls.
                     if (!sons) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
-                                .background(MaterialTheme.colorScheme.secondaryContainer)
-                                .clickable(onClickLabel = "Ouvrir Sons hors ligne") { ctx.ouvrirSons("alphabet") }.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Rounded.CloudDownload, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                            Spacer(Modifier.width(12.dp))
-                            Text("Télécharge le pack son « Alphabet » (moins de 1 Mo) pour entendre les lettres.",
-                                color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f))
-                            Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                        }
+                        BandeauSons("Télécharge le pack son « Alphabet » (moins de 1 Mo) pour entendre les lettres.") { ctx.ouvrirSons("alphabet") }
+                    } else if (!noms) {
+                        BandeauSons(
+                            "Télécharge les noms des lettres (moins de 300 Ko) pour entendre « ${lettre(1).nom(acad)} », " +
+                                "« ${lettre(2).nom(acad)} »…",
+                        ) { ctx.ouvrirSons("noms") }
                     }
                 }
             }
@@ -279,7 +284,7 @@ fun EcranAlphabet() {
                 item(span = { GridItemSpan(4) }) {
                     val v = if (acad) "a · i · u" else "a · i · ou"
                     Text(
-                        "Touche une lettre pour l’entendre. Les boutons $v la font entendre avec chaque voyelle. " +
+                        "Touche une lettre pour entendre son nom. Avec $v, tu l’entends avec chaque voyelle. " +
                             "L’arabe se lit de droite à gauche : le tableau commence en haut à droite.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -301,14 +306,34 @@ fun EcranAlphabet() {
     }
 }
 
-/** La voyelle choisie au-dessus de la grille (a · i · ou). */
-private var voyelleGrille by mutableStateOf(Voyelle.A)
+/** Le bandeau qui mène à Sons hors ligne quand des sons de l'onglet manquent. */
+@Composable
+private fun BandeauSons(texte: String, ouvrir: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .clickable(onClickLabel = "Ouvrir Sons hors ligne", onClick = ouvrir).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.CloudDownload, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+        Spacer(Modifier.width(12.dp))
+        Text(texte, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f))
+        Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
+/** Ce que joue la grille, choisi au-dessus : null = le nom de la lettre (par défaut), sinon la syllabe avec a, i ou ou. */
+private var voyelleGrille by mutableStateOf<Voyelle?>(null)
 
 @Composable
 private fun ChoixVoyelle(acad: Boolean) {
+    val choix = listOf<Voyelle?>(null) + Voyelle.entries
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        Voyelle.entries.forEachIndexed { i, v ->
-            SegmentedButton(voyelleGrille == v, { voyelleGrille = v }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(v.son(acad)) }
+        choix.forEachIndexed { i, v ->
+            SegmentedButton(voyelleGrille == v, { voyelleGrille = v }, SegmentedButtonDefaults.itemShape(i, choix.size)) {
+                Text(v?.son(acad) ?: "Nom")
+            }
         }
     }
 }
@@ -321,7 +346,8 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
     val fond by animateColorAsState(
         if (allumee) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, label = "case",
     )
-    val jouer = { allumee = true; ctx.jouerSyllabe(l, voyelleGrille) }
+    val v = voyelleGrille
+    val jouer = { allumee = true; if (v == null) ctx.jouerNom(l) else ctx.jouerSyllabe(l, v) }
     Column(
         // Hauteur naturelle (plus de proportion fixe) : en grands caractères, la case grandit au lieu de couper
         // les noms du bas ou de faire chevaucher la lettre et son nom. Toutes les cases ont le même contenu en
@@ -329,7 +355,8 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(fond)
             .clickable(onClick = jouer)
             .clearAndSetSemantics {
-                contentDescription = "${l.nomPrecis(acad)}. Écouter « ${l.transcription(voyelleGrille, acad)} »"
+                contentDescription = "${l.nomPrecis(acad)}. " +
+                    if (v == null) "Écouter son nom" else "Écouter « ${l.transcription(v, acad)} »"
                 role = Role.Button
                 onClick { jouer(); true }
             }
@@ -338,7 +365,8 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
     ) {
         // La ligne de la lettre laisse déjà beaucoup de place au-dessus ; dessous, un petit écart pour que la
         // voyelle « i » (sous ج, ح, خ) ne touche pas le nom.
-        TexteArabe(if (voyelleGrille == Voyelle.A && !allumee) l.arabe else l.syllabe(voyelleGrille), taille = 30f, interligne = 1.45f)
+        // En mode Nom (et avec a, au repos), la lettre seule ; sinon la syllabe avec sa voyelle.
+        TexteArabe(if (v == null || (v == Voyelle.A && !allumee)) l.arabe else l.syllabe(v), taille = 30f, interligne = 1.45f)
         Spacer(Modifier.height(8.dp))
         Text(l.nom(acad), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         // Les lettres fortes qui s'écrivent comme une autre (ح et ه : « hâ' ») : un mot de précision. Sa ligne est

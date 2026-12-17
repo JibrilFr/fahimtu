@@ -386,7 +386,7 @@ private fun TuileProchainMot(m: io.github.jibrilfr.fahimtu.donnees.Mot, garde: B
 private fun BandeauTelechargement() {
     val ctx = LocalContexte.current
     val telechargements by ctx.telechargements.etats.collectAsStateWithLifecycle()
-    val enCours = telechargements.filterKeys { it == "mots" || it == "alphabet" }.values.filter { it.enCours }
+    val enCours = telechargements.filterKeys { it == "mots" || it == "alphabet" || it == "noms" }.values.filter { it.enCours }
     if (enCours.isEmpty()) return
     val avancement = enCours.minOf { it.avancement }
     Row(
