@@ -27,7 +27,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      # Le SDK Android est déjà installé sur les machines de GitHub (ANDROID_HOME) ; Gradle télécharge
+      # tout seul la plateforme qui manque. (setup-android@v3 échouait en cherchant l'ancien paquet « tools ».)
+      - name: SDK Android
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       # La base de mots n'est pas dans Git (elle contient des données tierces) : on la récupère, déjà construite.
       - name: Base de mots
