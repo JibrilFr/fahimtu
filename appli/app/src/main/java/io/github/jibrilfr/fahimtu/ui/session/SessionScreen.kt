@@ -56,9 +56,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.reminder.Reminder
-import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.SessionType
@@ -75,49 +75,32 @@ import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipOffer
 
 /** A session (specification, §6): the reviews as cards, then the new words with their quiz. */
 @Composable
-fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
+fun SessionScreen(
+    type: SessionType,
+    modifier: Modifier = Modifier,
+    viewModel: SessionViewModel = viewModel(factory = SessionViewModel.factory(LocalAppContext.current.app, type))
+) {
     val ctx = LocalAppContext.current
-
-    // What the session will contain, computed once when it opens.
-    val plan = remember {
-        val today = ctx.today()
-        val path = LearningPath(ctx.database.words, ctx.database.totalOccurrences, ctx.progress.cards.value, today)
-        val pace = ctx.settings.current.pace
-        val remaining = (pace - path.learnedToday()).coerceAtLeast(0)
-        val reviews = if (type == SessionType.LEARN) emptyList() else path.dueWords().map { it.id }
-        val newWords = when (type) {
-            SessionType.REVIEW -> emptyList()
-
-            // « Seulement apprendre » when the goal of the day is reached: « Encore 5 mots ».
-            SessionType.LEARN -> path.newWordQueue().take(if (remaining > 0) remaining else 5).map { it.id }
-
-            SessionType.ALL -> path.newWordQueue().take(remaining).map { it.id }
-        }
-        reviews to newWords
-    }
-
-    val state = remember { SessionState(ctx, plan.first, plan.second) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val markedKnown = stringResource(R.string.common_marked_known)
 
     // The tip « Les petits mots collés », offered before the first session (decision of 17/12/2026 in the evening):
     // « La faire maintenant » opens it on top of the session, which starts once it is closed.
-    var tipIntro by remember {
-        mutableStateOf(AttachedWordsTipOffer.shouldOffer(ctx.progress.lessons.value, ctx.settings.current, ctx.today()))
-    }
-    if (tipIntro) {
+    if (state.tipIntro) {
         val laterMessage = stringResource(R.string.session_tip_later)
         val neverMessage = stringResource(R.string.session_tip_never)
         AttachedWordsTipIntro(
             onNow = {
-                tipIntro = false
+                viewModel.closeTipIntro()
                 ctx.nav.open(Screen.AttachedWordsLesson)
             },
             onLater = {
-                tipIntro = false
+                viewModel.closeTipIntro()
                 ctx.settings.update { AttachedWordsTipOffer.postponed(it, ctx.today()) }
                 ctx.showMessage(laterMessage)
             },
             onNever = {
-                tipIntro = false
+                viewModel.closeTipIntro()
                 ctx.progress.markLessonDone(ATTACHED_WORDS_TIP_DECLINED)
                 ctx.showMessage(neverMessage)
             },
@@ -200,10 +183,31 @@ fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
             label = "step"
         ) { s ->
             when (s) {
-                is Step.Card -> key(s) { ReviewCardStep(s, state) }
-                is Step.NewWord -> NewWordStep(s, state)
-                is Step.Quiz -> QuizStep(s, state)
-                Step.End -> SessionEnd(state)
+                is Step.Card -> key(s) {
+                    ReviewCardStep(
+                        s,
+                        example = viewModel.exampleFor(s.wordId),
+                        canFlip = { viewModel.canFlip(s) },
+                        onKnowAlready = { viewModel.markKnownOnCard(s)?.let { undo -> ctx.showMessage(markedKnown, undo) } },
+                        onAnswer = { known -> viewModel.answerCard(s, known) }
+                    )
+                }
+
+                is Step.NewWord -> NewWordStep(
+                    s,
+                    example = viewModel.exampleFor(s.wordId),
+                    onKnowAlready = { viewModel.markKnownOnNewWord(s)?.let { undo -> ctx.showMessage(markedKnown, undo) } },
+                    onNext = { viewModel.nextAfterNewWord(s) }
+                )
+
+                is Step.Quiz -> QuizStep(s, onAnswer = { id -> viewModel.answerQuiz(s, id) }, onNext = { viewModel.nextQuestion(s) })
+
+                Step.End -> SessionEnd(
+                    state,
+                    hasWordsLeft = { viewModel.hasWordsLeft() },
+                    remainingToday = { pace -> viewModel.remainingToday(pace) },
+                    onLearnMore = { n -> viewModel.learnMore(n) }
+                )
             }
         }
     }
@@ -212,15 +216,21 @@ fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
 // ====================================================================== review card
 
 @Composable
-private fun ReviewCardStep(s: Step.Card, state: SessionState) {
+private fun ReviewCardStep(
+    s: Step.Card,
+    example: String?,
+    canFlip: () -> Boolean,
+    onKnowAlready: () -> Unit,
+    onAnswer: (known: Boolean) -> Unit
+) {
     val ctx = LocalAppContext.current
     val wordId = s.wordId
     // The example verse of the session (not the same verse twice for two words).
-    val word = ctx.database.word(wordId)?.let { it.copy(example = state.exampleFor(wordId)) } ?: return
+    val word = ctx.database.word(wordId)?.copy(example = example) ?: return
     var flipped by remember(wordId) { mutableStateOf(false) }
     // A touch too fast after the card changed (double tap on « Su ») does not flip the card.
     val flip: () -> Unit = {
-        if (state.canFlip(s)) {
+        if (canFlip()) {
             flipped = true
         }
     }
@@ -259,7 +269,7 @@ private fun ReviewCardStep(s: Step.Card, state: SessionState) {
                     WordCardContent(
                         word,
                         badge,
-                        onKnowAlready = { state.markKnownOnCard(s) },
+                        onKnowAlready = onKnowAlready,
                         arabicColor = neutral
                     )
                 }
@@ -278,8 +288,8 @@ private fun ReviewCardStep(s: Step.Card, state: SessionState) {
                 } else {
                     pluralText(R.plurals.session_recall_in_days, days, days)
                 },
-                onDontKnow = { state.answerCard(s, false) },
-                onKnow = { state.answerCard(s, true) },
+                onDontKnow = { onAnswer(false) },
+                onKnow = { onAnswer(true) },
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -289,9 +299,9 @@ private fun ReviewCardStep(s: Step.Card, state: SessionState) {
 // ====================================================================== new words: introduction
 
 @Composable
-private fun NewWordStep(s: Step.NewWord, state: SessionState) {
+private fun NewWordStep(s: Step.NewWord, example: String?, onKnowAlready: () -> Unit, onNext: () -> Unit) {
     val ctx = LocalAppContext.current
-    val word = ctx.database.word(s.wordId)?.let { it.copy(example = state.exampleFor(s.wordId)) } ?: return
+    val word = ctx.database.word(s.wordId)?.copy(example = example) ?: return
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (s.announcedCount != null) {
             Text(
@@ -309,11 +319,11 @@ private fun NewWordStep(s: Step.NewWord, state: SessionState) {
             WordCardContent(
                 word,
                 stringResource(R.string.session_new_word_badge),
-                onKnowAlready = { state.markKnownOnNewWord(s) },
+                onKnowAlready = onKnowAlready,
                 arabicColor = MaterialTheme.colorScheme.onSurface
             )
         }
-        Button(onClick = { state.nextAfterNewWord(s) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+        Button(onClick = onNext, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
             Text(
                 stringResource(if (s.lastInGroup) R.string.session_to_quiz else R.string.common_next),
                 style = MaterialTheme.typography.titleMedium
@@ -325,7 +335,7 @@ private fun NewWordStep(s: Step.NewWord, state: SessionState) {
 // ====================================================================== new words: quiz
 
 @Composable
-private fun QuizStep(s: Step.Quiz, state: SessionState) {
+private fun QuizStep(s: Step.Quiz, onAnswer: (chosenWordId: Int) -> Boolean, onNext: () -> Unit) {
     val ctx = LocalAppContext.current
     val word = ctx.database.word(s.question.wordId) ?: return
     val display = LocalDisplayOptions.current
@@ -363,13 +373,13 @@ private fun QuizStep(s: Step.Quiz, state: SessionState) {
                     c.id == chosen -> AnswerState.WRONG
                     else -> AnswerState.DIMMED
                 }
-                AnswerChoice(c.meaning, choiceState, onClick = { if (state.answerQuiz(s, c.id)) chosen = c.id })
+                AnswerChoice(c.meaning, choiceState, onClick = { if (onAnswer(c.id)) chosen = c.id })
             }
             chosen?.let { AnswerVerdict(it == word.id, word.meaning) }
             Spacer(Modifier.height(12.dp))
         }
         if (chosen != null) {
-            Button(onClick = { state.nextQuestion(s) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+            Button(onClick = onNext, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
                 Text(stringResource(R.string.common_next), style = MaterialTheme.typography.titleMedium)
             }
         }
@@ -379,7 +389,12 @@ private fun QuizStep(s: Step.Quiz, state: SessionState) {
 // ====================================================================== end
 
 @Composable
-private fun SessionEnd(state: SessionState) {
+private fun SessionEnd(
+    state: SessionUiState,
+    hasWordsLeft: () -> Boolean,
+    remainingToday: (pace: Int) -> Int,
+    onLearnMore: (n: Int) -> Unit
+) {
     val ctx = LocalAppContext.current
     val settings by ctx.settings.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -485,14 +500,11 @@ private fun SessionEnd(state: SessionState) {
             Spacer(Modifier.height(24.dp))
         }
         // Goal of the day not reached yet: we offer to finish it; otherwise « Encore 5 mots ? ».
-        val remaining = remember(state.learnedCount) {
-            val today = ctx.today()
-            (settings.pace - ctx.progress.cards.value.values.count { !it.alreadyKnown && it.seenOn == today }).coerceAtLeast(0)
-        }
-        val wordsLeft = remember(state.learnedCount) { state.hasWordsLeft() }
+        val remaining = remember(state.learnedCount) { remainingToday(settings.pace) }
+        val wordsLeft = remember(state.learnedCount) { hasWordsLeft() }
         if (wordsLeft) {
             Button(
-                onClick = { state.learnMore(if (remaining > 0) remaining else 5) },
+                onClick = { onLearnMore(if (remaining > 0) remaining else 5) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             ) {
                 Text(

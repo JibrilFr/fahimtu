@@ -138,6 +138,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // The real org.json in unit tests (android.jar only has empty stubs): reading backups, damaged or not.
     testImplementation("org.json:json:20250517")
+    // ViewModel tests: a test Main dispatcher and virtual time (same version as the coroutines of the app).
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 
     // Interface tests (./gradlew connectedDebugAndroidTest, docs/qualite.md).
     androidTestImplementation(composeBom)
