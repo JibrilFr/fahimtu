@@ -1,7 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.settings
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,13 +20,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import io.github.jibrilfr.fahimtu.BuildConfigLite
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.components.openLink
 
 private const val REPOSITORY_URL = "https://github.com/JibrilFr/fahimtu"
 private const val AUDIO_REPOSITORY_URL = "https://github.com/JibrilFr/fahimtu-audio"
@@ -44,11 +43,8 @@ private val LICENSE_SUMMARIES = mapOf(
     "QUL" to (R.string.settings_credits_qul to "https://qul.tarteel.ai")
 )
 
-private fun openUrl(context: Context, url: String) {
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    } catch (_: Exception) {}
-}
+// The same as everywhere else in the app: a missing browser is logged, not hidden.
+private fun openUrl(context: Context, url: String) = openLink(context, url)
 
 /** Credits and licenses: each source of texts and sounds is credited, as its licenses require. */
 @Composable

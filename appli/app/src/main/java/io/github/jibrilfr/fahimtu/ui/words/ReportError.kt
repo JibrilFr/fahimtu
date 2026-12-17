@@ -1,8 +1,10 @@
 package io.github.jibrilfr.fahimtu.ui.words
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.BuildConfigLite
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
@@ -30,7 +32,8 @@ fun reportError(context: Context, contact: String, word: Word?, reference: Refer
     }
     try {
         context.startActivity(Intent.createChooser(intent, context.getString(R.string.words_report_chooser)))
-    } catch (_: Exception) {
-        // No e-mail app: nothing to do.
+    } catch (e: ActivityNotFoundException) {
+        // The chooser itself says when no app can send it: this only happens on very stripped-down phones.
+        AppLog.warn("No app to send the error report", e)
     }
 }

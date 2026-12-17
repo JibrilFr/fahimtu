@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.core.content.edit
 import java.io.File
+import java.io.IOException
 import kotlin.concurrent.thread
 
 /**
@@ -274,7 +275,11 @@ class WordDatabase(context: Context) {
                 file.parentFile?.mkdirs()
                 val temporary = File(file.path + ".tmp")
                 context.assets.open(FILE_NAME).use { input -> temporary.outputStream().use { input.copyTo(it) } }
-                temporary.renameTo(file)
+                // Never mark the copy as done if the file did not take its place: the next launch would keep an old database.
+                if (!temporary.renameTo(file)) {
+                    temporary.delete()
+                    throw IOException("Word database copy could not be renamed")
+                }
                 prefs.edit { putLong(COPIED_VERSION_KEY, appVersion) }
             }
             return SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)

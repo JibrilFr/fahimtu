@@ -3,10 +3,10 @@ package io.github.jibrilfr.fahimtu.data
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.DownloadService
@@ -53,7 +53,7 @@ class UpdateNotification(private val context: Context) {
             manager.notify(NOTIFICATION_ID, builder.build())
         } catch (e: SecurityException) {
             // Notifications refused: the Home button and card show the progress.
-            Log.i("Fahimtu", "Notification de mise à jour non affichée", e)
+            AppLog.debug("Update notification not shown", e)
         }
     }
 
