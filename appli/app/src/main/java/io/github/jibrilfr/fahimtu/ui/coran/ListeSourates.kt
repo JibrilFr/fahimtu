@@ -1,6 +1,23 @@
 package io.github.jibrilfr.fahimtu.ui.coran
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,11 +27,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -40,8 +54,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +66,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -120,12 +131,13 @@ fun EcranSourates() {
     }
     // Tant qu'aucun mot n'est appris, tout serait à 0 % : on ne montre pas le chiffre.
     val montrerPourcentages = pourcentages?.values?.any { it > 0 } == true
-    val etat = rememberLazyListState(((actuelle ?: 1) - 3).coerceAtLeast(0))
-    // Chaque recherche remonte la liste en haut ; une recherche vidée ramène à la sourate en cours.
+    // La liste s'ouvre tout en haut : le titre, puis « Reprendre » (qui rouvre la sourate en cours).
+    val etat = rememberLazyListState()
+    // Chaque recherche (ou recherche vidée) remonte la liste en haut.
     var premiereRecherche by remember { mutableStateOf(true) }
     LaunchedEffect(requete) {
         if (premiereRecherche) { premiereRecherche = false; return@LaunchedEffect }
-        etat.scrollToItem(if (requete.isBlank()) ((actuelle ?: 1) - 3).coerceAtLeast(0) else 0)
+        etat.scrollToItem(0)
     }
     // Toucher l'onglet Coran quand on y est déjà : retour en haut de la liste.
     io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etat.animateScrollToItem(0) }
@@ -146,82 +158,79 @@ fun EcranSourates() {
         SouratesTelechargees.noter(recitateur, revision, lues)
         value = lues
     }
-    Column(Modifier.fillMaxSize()) {
-        // L'onglet Coran s'ouvre ici : le titre, puis « Reprendre » là où on s'était arrêté (caché pendant la recherche).
-        Column(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-            io.github.jibrilfr.fahimtu.ui.composants.TitreEcran("Coran", Modifier.padding(start = 4.dp))
-            AnimatedVisibility(!rechercheActive) {
-                val s = ctx.base.sourates.getOrNull((lue?.sourate ?: 1) - 1)
-                if (s != null) {
-                    val verset = lue?.verset ?: 0
-                    val c = MaterialTheme.colorScheme
-                    // Deux façons de reprendre au même endroit : lire, ou écouter la récitation à partir de ce verset.
-                    Column(
-                        Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(24.dp))
-                            .background(c.primary)
-                            .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
-                    ) {
-                        Text(if (lue != null) "Reprendre" else "Commencer par", style = MaterialTheme.typography.labelLarge,
-                            color = c.onPrimary)
-                        Text(
-                            s.nom + if (verset > 0) " · verset $verset" else "",
-                            style = MaterialTheme.typography.titleMedium, color = c.onPrimary,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = { ctx.ouvrirSourate(s.numero, verset) },
-                                colors = ButtonDefaults.buttonColors(containerColor = c.onPrimary, contentColor = c.primary),
-                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                            ) {
-                                Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(ButtonDefaults.IconSize))
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text("Lire")
-                            }
-                            OutlinedButton(
-                                onClick = { ctx.reprendreEnEcoutant(s.numero, verset, s.nbVersets) },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onPrimary),
-                                border = BorderStroke(1.dp, c.onPrimary.copy(alpha = 0.6f)),
-                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                            ) {
-                                Icon(Icons.Rounded.PlayArrow, null, Modifier.size(ButtonDefaults.IconSize))
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text("Écouter")
-                            }
-                        }
-                    }
-                }
+    // Le champ de recherche se fait plus fin quand on descend dans la liste, et reprend sa taille dès qu'on remonte un peu.
+    val densite = LocalDensity.current
+    val compacteVoulue = remember { mutableStateOf(false) }
+    val sensDuDefilement = remember(densite) {
+        val seuil = with(densite) { 12.dp.toPx() }
+        object : NestedScrollConnection {
+            private var cumul = 0f
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val dy = available.y
+                if (dy == 0f) return Offset.Zero
+                // On compte le chemin parcouru dans le même sens : un petit tremblement du doigt ne change rien.
+                if ((dy < 0f) != (cumul < 0f)) cumul = 0f
+                cumul += dy
+                if (cumul < -seuil) compacteVoulue.value = true else if (cumul > seuil) compacteVoulue.value = false
+                return Offset.Zero
             }
-            Spacer(Modifier.size(10.dp))
         }
-        TextField(
-            requete, { requete = it },
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp).onFocusChanged { rechercheActive = it.isFocused },
-            placeholder = { Text("Nom, sens ou numéro") }, leadingIcon = { Icon(Icons.Rounded.Search, null) },
-            trailingIcon = if (requete.isNotEmpty()) ({
-                IconButton(onClick = { requete = "" }) { Icon(Icons.Rounded.Close, "Effacer la recherche") }
-            }) else null,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-            shape = CircleShape,
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-        )
+    }
+    // Où se trouve, dans la liste, la place réservée au champ de recherche (0 = collé en haut).
+    fun positionRecherche(): Int {
+        val infos = etat.layoutInfo
+        val place = infos.visibleItemsInfo.firstOrNull { it.key == CLE_RECHERCHE } ?: return 0
+        return (place.offset - infos.viewportStartOffset).coerceAtLeast(0)
+    }
+    val colle by remember { derivedStateOf { etat.canScrollBackward && positionRecherche() == 0 } }
+    val compacite by animateFloatAsState(
+        if (colle && compacteVoulue.value && !rechercheActive) 1f else 0f, tween(220), label = "compacite",
+    )
+    val ombre by animateFloatAsState(if (colle) 1f else 0f, tween(150), label = "ombre")
+    val fond = MaterialTheme.colorScheme.background
+    Box(Modifier.fillMaxSize().statusBarsPadding().nestedScroll(sensDuDefilement)) {
+        // Le champ de recherche, posé au-dessus de la liste : il suit sa place réservée dans la liste, puis reste collé
+        // en haut quand elle passe au-dessus. Son fond masque les tuiles qui défilent dessous.
+        Column(Modifier.zIndex(1f).fillMaxWidth().offset { IntOffset(0, positionRecherche()) }) {
+            Box(Modifier.fillMaxWidth().background(fond).padding(horizontal = 16.dp, vertical = MARGE_CHAMP)) {
+                ChampRecherche(
+                    requete, { requete = it }, compacite,
+                    Modifier.onFocusChanged { rechercheActive = it.isFocused },
+                )
+            }
+            // Un léger dégradé sous le champ collé, pour que les tuiles ne soient pas coupées net.
+            Box(
+                Modifier.fillMaxWidth().height(12.dp).graphicsLayer { alpha = ombre }
+                    .background(Brush.verticalGradient(listOf(fond, fond.copy(alpha = 0f)))),
+            )
+        }
         LazyColumn(
             state = etat,
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp, top = 12.dp,
+                start = 16.dp, end = 16.dp,
                 // Le bas de la liste reste visible au-dessus de la barre de lecture et des onglets.
                 bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current,
             ),
         ) {
+            // L'onglet Coran s'ouvre ici : le titre, puis « Reprendre » là où on s'était arrêté (caché pendant la
+            // recherche). Les deux défilent avec la liste : on ne les voit en grand que tout en haut de la page.
+            item(key = "titre") {
+                io.github.jibrilfr.fahimtu.ui.composants.TitreEcran("Coran", Modifier.padding(start = 4.dp, top = 12.dp))
+            }
+            item(key = "reprendre") {
+                AnimatedVisibility(!rechercheActive && requete.isBlank()) {
+                    ctx.base.sourates.getOrNull((lue?.sourate ?: 1) - 1)?.let { s ->
+                        CarteReprendre(s.nom, lue?.verset ?: 0, dejaLue = lue != null,
+                            lire = { v -> ctx.ouvrirSourate(s.numero, v) },
+                            ecouter = { v -> ctx.reprendreEnEcoutant(s.numero, v, s.nbVersets) })
+                    }
+                }
+            }
+            // La place du champ de recherche (dessiné par-dessus, voir plus haut).
+            item(key = CLE_RECHERCHE) { Spacer(Modifier.fillMaxWidth().height(HAUTEUR_CHAMP + MARGE_CHAMP * 2)) }
             // Ce que veulent dire le % et la petite icône des sourates téléchargées. La ligne est toujours là, vide
-            // au besoin : si elle n'apparaissait qu'une fois les % calculés (ou la liste des téléchargements lue),
-            // la liste garderait la sourate 1 en haut et la légende resterait cachée au-dessus.
+            // au besoin, pour que la liste ne saute pas quand les % (ou la liste des téléchargements) arrivent.
             val legendeTelechargees = telechargees.isNotEmpty()
             item(key = "explication") {
                 if ((montrerPourcentages || legendeTelechargees) && requete.isBlank()) {
@@ -320,4 +329,104 @@ fun EcranSourates() {
             }
         }
     }
+}
+
+/** La clé, dans la liste, de la place réservée au champ de recherche. */
+private const val CLE_RECHERCHE = "recherche"
+
+/** La hauteur normale du champ de recherche, et sa hauteur quand il se fait fin (liste défilée vers le bas). */
+private val HAUTEUR_CHAMP = 56.dp
+private val HAUTEUR_CHAMP_COMPACT = 44.dp
+
+/** L'espace au-dessus et au-dessous du champ de recherche. */
+private val MARGE_CHAMP = 8.dp
+
+/** La carte en haut de la liste : reprendre la lecture là où on s'était arrêté, en lisant ou en écoutant. */
+@Composable
+private fun CarteReprendre(nom: String, verset: Int, dejaLue: Boolean, lire: (Int) -> Unit, ecouter: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    // Deux façons de reprendre au même endroit : lire, ou écouter la récitation à partir de ce verset.
+    Column(
+        Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(24.dp))
+            .background(c.primary)
+            .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
+    ) {
+        Text(if (dejaLue) "Reprendre" else "Commencer par", style = MaterialTheme.typography.labelLarge,
+            color = c.onPrimary)
+        Text(
+            nom + if (verset > 0) " · verset $verset" else "",
+            style = MaterialTheme.typography.titleMedium, color = c.onPrimary,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { lire(verset) },
+                colors = ButtonDefaults.buttonColors(containerColor = c.onPrimary, contentColor = c.primary),
+                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text("Lire")
+            }
+            OutlinedButton(
+                onClick = { ecouter(verset) },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onPrimary),
+                border = BorderStroke(1.dp, c.onPrimary.copy(alpha = 0.6f)),
+                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+            ) {
+                Icon(Icons.Rounded.PlayArrow, null, Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text("Écouter")
+            }
+        }
+    }
+}
+
+/**
+ * Le champ de recherche des sourates, en pilule. [compacite] va de 0 (taille normale) à 1 (plus fin : moins haut,
+ * texte et icônes un peu plus petits), pour laisser plus de place à la liste quand on la fait défiler.
+ */
+@Composable
+private fun ChampRecherche(requete: String, changer: (String) -> Unit, compacite: Float, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val focus = LocalFocusManager.current
+    val normal = MaterialTheme.typography.bodyLarge
+    val petit = MaterialTheme.typography.bodyMedium
+    val style = normal.copy(
+        fontSize = lerp(normal.fontSize, petit.fontSize, compacite),
+        lineHeight = lerp(normal.lineHeight, petit.lineHeight, compacite),
+        color = c.onSurface,
+    )
+    val icone = lerp(24.dp, 20.dp, compacite)
+    BasicTextField(
+        requete, changer,
+        modifier.fillMaxWidth().height(lerp(HAUTEUR_CHAMP, HAUTEUR_CHAMP_COMPACT, compacite)),
+        textStyle = style,
+        singleLine = true,
+        cursorBrush = SolidColor(c.primary),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+        decorationBox = { champ ->
+            Row(
+                Modifier.fillMaxSize().clip(CircleShape).background(c.surfaceContainerHigh)
+                    .padding(start = lerp(16.dp, 14.dp, compacite), end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Search, null, Modifier.size(icone), tint = c.onSurfaceVariant)
+                Spacer(Modifier.width(lerp(12.dp, 10.dp, compacite)))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (requete.isEmpty()) {
+                        Text("Nom, sens ou numéro", style = style, color = c.onSurfaceVariant,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    champ()
+                }
+                if (requete.isNotEmpty()) {
+                    IconButton(onClick = { changer("") }) {
+                        Icon(Icons.Rounded.Close, "Effacer la recherche", Modifier.size(icone), tint = c.onSurfaceVariant)
+                    }
+                }
+            }
+        },
+    )
 }
