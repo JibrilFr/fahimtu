@@ -6,6 +6,8 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
@@ -88,6 +90,7 @@ import io.github.jibrilfr.fahimtu.revision.Carte
 import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.accord
+import io.github.jibrilfr.fahimtu.ui.composants.InfoBulle
 import io.github.jibrilfr.fahimtu.ui.composants.JaugeMaitrise
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
@@ -109,7 +112,12 @@ private enum class Tri(val libelle: String) {
     AJOUT("gardés récemment"),
 }
 
-internal enum class Selection(val libelle: String) { MES_MOTS("Mes mots"), MOTS_GARDES("Mots gardés"), TOUS("Tous les mots") }
+/** [explication] : l'infobulle qui s'affiche sous le sélecteur quand on touche le choix. */
+internal enum class Selection(val libelle: String, val explication: String) {
+    MES_MOTS("Mes mots", "Les mots que tu as déjà vus en séance ou appris, et tes mots gardés."),
+    MOTS_GARDES("Mots gardés", "Les mots que tu as gardés avec le marque-page, même s’ils ne sont pas encore appris."),
+    TOUS("Tous", "Tous les mots du Coran, y compris ceux que tu n’as pas encore vus."),
+}
 
 /**
  * Demande venue d'un autre écran : ouvrir l'onglet Mots sur une sélection précise.
@@ -192,6 +200,8 @@ fun EcranMots() {
     var tri by rememberSaveable { mutableStateOf(Tri.FREQUENCE) }
     val etatListe = rememberLazyListState()
     val focus = LocalFocusManager.current
+    // Le choix du sélecteur dont l'infobulle est affichée (null : aucune).
+    var infobulle by remember { mutableStateOf<Selection?>(null) }
 
     fun choisirSelection(s: Selection) {
         selection = s
@@ -244,6 +254,10 @@ fun EcranMots() {
         ) etatListe.scrollToItem(0)
         criteresAffiches = signature
     }
+    // L'infobulle se ferme dès que la liste bouge, ou quand le sélecteur disparaît (recherche).
+    LaunchedEffect(etatListe.isScrollInProgress, requete.isBlank()) {
+        if (etatListe.isScrollInProgress || requete.isNotBlank()) infobulle = null
+    }
     // Faire défiler la liste range le clavier.
     LaunchedEffect(etatListe) {
         etatListe.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
@@ -276,19 +290,34 @@ fun EcranMots() {
                     }
                 }
                 item(key = "selection") {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        Selection.entries.forEachIndexed { i, s ->
-                            // « Mots gardés (2) » : le nombre de mots gardés. L'espace insécable garde « (2) »
-                            // collé à « gardés » quand le libellé passe à la ligne.
-                            val libelle = if (s == Selection.MOTS_GARDES && nbGardes > 0) "${s.libelle}\u00A0($nbGardes)" else s.libelle
-                            SegmentedButton(
-                                selected = selection == s,
-                                onClick = { choisirSelection(s) },
-                                shape = SegmentedButtonDefaults.itemShape(i, Selection.entries.size),
-                                // Coche sur le choix actif, comme les autres sélecteurs de l'appli ; avec une grande
-                                // police, le libellé passe à la ligne.
-                            ) { Text(libelle, textAlign = TextAlign.Center, maxLines = 3) }
+                    Box {
+                        // Hauteur commune : si un libellé passe à la ligne (petit écran, grande police), toute la
+                        // rangée grandit et les trois choix gardent la même hauteur, texte centré.
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                            Selection.entries.forEachIndexed { i, s ->
+                                // « Mots gardés (2) » : le nombre de mots gardés. L'espace insécable garde « (2) »
+                                // collé à « gardés » quand le libellé passe à la ligne.
+                                val libelle = if (s == Selection.MOTS_GARDES && nbGardes > 0) "${s.libelle}\u00A0($nbGardes)" else s.libelle
+                                SegmentedButton(
+                                    selected = selection == s,
+                                    onClick = {
+                                        focus.clearFocus()
+                                        choisirSelection(s)
+                                        infobulle = s
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(i, Selection.entries.size),
+                                    modifier = Modifier.fillMaxHeight(),
+                                    // Coche sur le choix actif, comme les autres sélecteurs de l'appli.
+                                ) { Text(libelle, textAlign = TextAlign.Center, maxLines = 3) }
+                            }
                         }
+                        // L'explication du choix touché, juste dessous, la flèche au milieu de ce choix.
+                        val n = Selection.entries.size
+                        InfoBulle(
+                            texte = infobulle?.explication,
+                            pointe = ((infobulle?.ordinal ?: 0) * 2 + 1) / (2f * n),
+                            surFermer = { infobulle = null },
+                        )
                     }
                     Spacer(Modifier.height(12.dp))
                 }
