@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
-import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +94,7 @@ class DownloadService : Service() {
 
             active.keys.any { it.startsWith("rec:") } -> {
                 val n = active.keys.count { it.startsWith("rec:") }
-                nombre(n, "sourate") + " en cours" to active.filterKeys { it.startsWith("rec:") }.values.minOf { it.progress }
+                countLabel(n, "sourate") + " en cours" to active.filterKeys { it.startsWith("rec:") }.values.minOf { it.progress }
             }
 
             active.isNotEmpty() -> {

@@ -105,18 +105,18 @@ import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import io.github.jibrilfr.fahimtu.ui.Contexte
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES
-import io.github.jibrilfr.fahimtu.ui.composants.FormeTuile
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
-import io.github.jibrilfr.fahimtu.ui.composants.flouActif
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
+import io.github.jibrilfr.fahimtu.ui.components.TileShape
+import io.github.jibrilfr.fahimtu.ui.components.isBlurEnabled
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -127,29 +127,29 @@ const val LECON_MOTS = "alphabet:mots"
 fun cleFamille(f: Famille) = "alphabet:${f.cle}"
 
 /** Le son d'une syllabe (pack Alphabet), ou null s'il n'est pas téléchargé. */
-fun Contexte.sonSyllabe(l: Lettre, v: Voyelle): File? =
+fun AppContext.sonSyllabe(l: Lettre, v: Voyelle): File? =
     File(app.filesDir, "packs/alphabet/%02d_%s.mp3".format(l.numero, v.code)).takeIf { it.exists() }
 
 /** Joue la syllabe ; sans pack, propose de le télécharger. */
-fun Contexte.jouerSyllabe(l: Lettre, v: Voyelle) {
+fun AppContext.jouerSyllabe(l: Lettre, v: Voyelle) {
     val f = sonSyllabe(l, v)
-    if (f != null) lecteur.playFile(f) else packManquant("alphabet", "Alphabet")
+    if (f != null) player.playFile(f) else showMissingPack("alphabet", "Alphabet")
 }
 
 /** Le nom de la lettre (« alif », « bâ' »…), du pack Noms des lettres, ou null s'il n'est pas téléchargé. */
-fun Contexte.sonNom(l: Lettre): File? = File(app.filesDir, "packs/noms/%02d_nom.mp3".format(l.numero)).takeIf { it.exists() }
+fun AppContext.sonNom(l: Lettre): File? = File(app.filesDir, "packs/noms/%02d_nom.mp3".format(l.numero)).takeIf { it.exists() }
 
 /** Fait entendre le nom de la lettre ; sans pack, propose de le télécharger. */
-fun Contexte.jouerNom(l: Lettre) {
+fun AppContext.jouerNom(l: Lettre) {
     val f = sonNom(l)
-    if (f != null) lecteur.playFile(f) else packManquant("noms", "Noms des lettres")
+    if (f != null) player.playFile(f) else showMissingPack("noms", "Noms des lettres")
 }
 
 /** Une des 15 leçons de l'onglet, numérotées de 1 à 15 dans l'ordre où on les fait. */
 private data class Lecon(
     val cle: String,
     val numero: Int,
-    val ecran: Ecran,
+    val ecran: Screen,
     val titre: String,
     /** Le titre est en arabe (les familles de lettres). */
     val titreArabe: Boolean,
@@ -177,7 +177,7 @@ private fun etapes(acad: Boolean): List<Etape> {
             FAMILLES.map { f ->
                 val noms = f.noms(acad)
                 Lecon(
-                    cleFamille(f), f.rang, Ecran.LeconAlphabet(f.cle), f.titre, titreArabe = true, sousTitre = noms, apercu = null,
+                    cleFamille(f), f.rang, Screen.AlphabetLesson(f.cle), f.titre, titreArabe = true, sousTitre = noms, apercu = null,
                     nomCourt = noms, description = "lettres $noms"
                 )
             }
@@ -187,7 +187,7 @@ private fun etapes(acad: Boolean): List<Etape> {
             "Voyelles et signes",
             listOf(
                 Lecon(
-                    LECON_VOYELLES, n + 1, Ecran.LeconAlphabet("voyelles"), "Voyelles courtes et longues, soukoun, shadda, tanwin",
+                    LECON_VOYELLES, n + 1, Screen.AlphabetLesson("voyelles"), "Voyelles courtes et longues, soukoun, shadda, tanwin",
                     titreArabe = false, sousTitre = null, apercu = "بَ بِ بُ · بَا · بْ · بّ · بٌ",
                     nomCourt = "Voyelles et signes", description = "voyelles courtes et longues, soukoun, shadda, tanwin"
                 )
@@ -198,7 +198,7 @@ private fun etapes(acad: Boolean): List<Etape> {
             "Lire des mots",
             listOf(
                 Lecon(
-                    LECON_MOTS, n + 2, Ecran.LeconAlphabet("mots"), TITRE_LECON_MOTS, titreArabe = false, sousTitre = null,
+                    LECON_MOTS, n + 2, Screen.AlphabetLesson("mots"), TITRE_LECON_MOTS, titreArabe = false, sousTitre = null,
                     apercu = "رَبّ · يَوْم · كِتَاب", nomCourt = "Lire des mots", description = TITRE_LECON_MOTS.lowercase()
                 )
             )
@@ -217,13 +217,13 @@ private class Cadre {
 /** Onglet Alphabet (cahier des charges, §10) : « Leçons » · « Toutes les lettres ». */
 @Composable
 fun EcranAlphabet() {
-    val ctx = LocalContexte.current
-    val acad = LocalAffichage.current.phonetiqueAcademique
+    val ctx = LocalAppContext.current
+    val acad = LocalDisplayOptions.current.academicPhonetics
     var vue by rememberSaveable { mutableStateOf(0) }
-    val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
-    val revision by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
-    val sons = remember(revision) { ctx.telechargements.isInstalled("alphabet") }
-    val noms = remember(revision) { ctx.telechargements.isInstalled("noms") }
+    val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
+    val revision by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
+    val sons = remember(revision) { ctx.downloads.isInstalled("alphabet") }
+    val noms = remember(revision) { ctx.downloads.isInstalled("noms") }
     val haptique = LocalHapticFeedback.current
     val flou = rememberHazeState()
     var menu by remember { mutableStateOf<MenuLecon?>(null) }
@@ -233,7 +233,7 @@ fun EcranAlphabet() {
     BackHandler(enabled = menu != null) { menu = null }
 
     val basculer: (Lecon) -> Unit = { l ->
-        if (l.cle in lecons) ctx.progression.unmarkLesson(l.cle) else ctx.progression.markLessonDone(l.cle)
+        if (l.cle in lecons) ctx.progress.unmarkLesson(l.cle) else ctx.progress.markLessonDone(l.cle)
     }
     val ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit = { l, e, r ->
         haptique.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -241,7 +241,7 @@ fun EcranAlphabet() {
     }
 
     val grille = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { grille.animateScrollToItem(0) }
+    io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect { grille.animateScrollToItem(0) }
     Box(Modifier.fillMaxSize().onGloballyPositioned { origine = it.positionInWindow() }) {
         LazyVerticalGrid(
             state = grille,
@@ -251,14 +251,14 @@ fun EcranAlphabet() {
                 start = 16.dp,
                 end = 16.dp,
                 top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
-                bottom = LocalMargeBas.current
+                bottom = LocalBottomPadding.current
             ),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(span = { GridItemSpan(4) }) {
                 Column {
-                    TitreEcran("Alphabet", Modifier.padding(start = 4.dp, bottom = 12.dp))
+                    ScreenTitle("Alphabet", Modifier.padding(start = 4.dp, bottom = 12.dp))
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         listOf("Leçons", "Toutes les lettres").forEachIndexed { i, t ->
                             SegmentedButton(vue == i, {
@@ -273,13 +273,13 @@ fun EcranAlphabet() {
                     // Le pack Alphabet amène aussi les noms des lettres ; s'il est déjà là sans eux, on propose les noms seuls.
                     if (!sons) {
                         BandeauSons("Télécharge le pack son « Alphabet » (moins de 1 Mo) pour entendre les lettres.") {
-                            ctx.ouvrirSons("alphabet")
+                            ctx.openSoundDownloads("alphabet")
                         }
                     } else if (!noms) {
                         BandeauSons(
                             "Télécharge les noms des lettres (moins de 300 Ko) pour entendre « ${lettre(1).nom(acad)} », " +
                                 "« ${lettre(2).nom(acad)} »…"
-                        ) { ctx.ouvrirSons("noms") }
+                        ) { ctx.openSoundDownloads("noms") }
                     }
                 }
             }
@@ -384,7 +384,7 @@ private fun ChoixVoyelle(acad: Boolean) {
 
 @Composable
 private fun CaseLettre(l: Lettre, acad: Boolean) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     var allumee by remember { mutableStateOf(false) }
     LaunchedEffect(allumee) {
         if (allumee) {
@@ -422,7 +422,7 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
         // La ligne de la lettre laisse déjà beaucoup de place au-dessus ; dessous, un petit écart pour que la
         // voyelle « i » (sous ج, ح, خ) ne touche pas le nom.
         // En mode Nom (et avec a, au repos), la lettre seule ; sinon la syllabe avec sa voyelle.
-        TexteArabe(if (v == null || (v == Voyelle.A && !allumee)) l.arabe else l.syllabe(v), taille = 30f, interligne = 1.45f)
+        ArabicText(if (v == null || (v == Voyelle.A && !allumee)) l.arabe else l.syllabe(v), size = 30f, lineHeightFactor = 1.45f)
         Spacer(Modifier.height(8.dp))
         Text(l.nom(acad), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         // Les lettres fortes qui s'écrivent comme une autre (ح et ه : « hâ' ») : un mot de précision. Sa ligne est
@@ -442,7 +442,7 @@ private fun CaseLettre(l: Lettre, acad: Boolean) {
  */
 @Composable
 private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val c = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(c.surfaceContainerLow)
@@ -450,7 +450,7 @@ private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (prochaine == null) {
-            Icon(Icons.Rounded.CheckCircle, null, tint = LocalCouleurs.current.succes)
+            Icon(Icons.Rounded.CheckCircle, null, tint = LocalAppColors.current.success)
             Spacer(Modifier.width(12.dp))
             Text("Toutes les leçons sont faites", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text("$total / $total", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
@@ -458,7 +458,7 @@ private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
             Column(
                 Modifier.weight(1f).clearAndSetSemantics {
                     contentDescription = "Leçon ${prochaine.numero} sur $total : ${prochaine.nomCourt}. " +
-                        "${nombre(faites, "leçon faite", "leçons faites")} sur $total."
+                        "${countLabel(faites, "leçon faite", "leçons faites")} sur $total."
                 }
             ) {
                 Text(
@@ -480,7 +480,7 @@ private fun CarteProgression(prochaine: Lecon?, faites: Int, total: Int) {
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Button(onClick = { ctx.nav.ouvrir(prochaine.ecran) }, contentPadding = PaddingValues(start = 16.dp, end = 10.dp)) {
+            Button(onClick = { ctx.nav.open(prochaine.ecran) }, contentPadding = PaddingValues(start = 16.dp, end = 10.dp)) {
                 Text("Continuer")
                 Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp))
             }
@@ -504,7 +504,7 @@ private fun BlocEtape(
     basculer: (Lecon) -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val succes = LocalCouleurs.current.succes
+    val succes = LocalAppColors.current.success
     val faites = etape.lecons.count { it.cle in lecons }
     val total = etape.lecons.size
     val finie = faites == total
@@ -516,7 +516,7 @@ private fun BlocEtape(
                 .clearAndSetSemantics {
                     heading()
                     contentDescription =
-                        "Étape ${etape.numero}, ${etape.titre}, ${nombre(faites, "leçon faite", "leçons faites")} sur $total"
+                        "Étape ${etape.numero}, ${etape.titre}, ${countLabel(faites, "leçon faite", "leçons faites")} sur $total"
                     stateDescription = if (ouverte) "ouverte" else "repliée"
                     role = Role.Button
                     onClick(label = if (ouverte) "Replier" else "Ouvrir") {
@@ -540,7 +540,7 @@ private fun BlocEtape(
         AnimatedVisibility(ouverte, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Column(
                 Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(24.dp)),
-                verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES)
+                verticalArrangement = Arrangement.spacedBy(TILE_SPACING)
             ) {
                 etape.lecons.forEach { l ->
                     val etat = when {
@@ -568,9 +568,9 @@ private fun LigneLecon(
     ouvrirMenu: (Lecon, EtatLecon, Rect) -> Unit,
     basculer: (Lecon) -> Unit
 ) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val cadre = remember { Cadre() }
-    val ouvrir = { ctx.nav.ouvrir(lecon.ecran) }
+    val ouvrir = { ctx.nav.open(lecon.ecran) }
     val appuiLong = {
         cadre.rect?.let { ouvrirMenu(lecon, etat, it) }
         Unit
@@ -580,7 +580,7 @@ private fun LigneLecon(
         Modifier.fillMaxWidth()
             .onGloballyPositioned { cadre.rect = it.boundsInWindow() }
             .graphicsLayer { alpha = if (cachee) 0f else 1f }
-            .clip(FormeTuile)
+            .clip(TileShape)
             .combinedClickable(onClick = ouvrir, onLongClick = appuiLong, onLongClickLabel = action)
             .clearAndSetSemantics {
                 contentDescription = "Leçon ${lecon.numero}, ${lecon.description}. ${etat.libelle}."
@@ -601,7 +601,7 @@ private fun LigneLecon(
                 )
             }
     ) {
-        ContenuLigne(lecon, etat, FormeTuile)
+        ContenuLigne(lecon, etat, TileShape)
     }
 }
 
@@ -611,7 +611,7 @@ private fun libelleMenu(faite: Boolean) = if (faite) "Marquer à refaire" else "
 @Composable
 private fun ContenuLigne(lecon: Lecon, etat: EtatLecon, forme: Shape) {
     val c = MaterialTheme.colorScheme
-    val succes = LocalCouleurs.current.succes
+    val succes = LocalAppColors.current.success
     val enAvant = etat == EtatLecon.MAINTENANT
     val texte = if (enAvant) c.onPrimaryContainer else c.onSurface
     val texteSecondaire = if (enAvant) c.onPrimaryContainer else c.onSurfaceVariant
@@ -635,12 +635,12 @@ private fun ContenuLigne(lecon: Lecon, etat: EtatLecon, forme: Shape) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             if (lecon.titreArabe) {
-                TexteArabe(lecon.titre, taille = 26f, couleur = texte, alignement = TextAlign.Left, interligne = 1.6f)
+                ArabicText(lecon.titre, size = 26f, color = texte, textAlign = TextAlign.Left, lineHeightFactor = 1.6f)
             } else {
                 Text(lecon.titre, style = MaterialTheme.typography.titleSmall, color = texte)
             }
             lecon.sousTitre?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = texteSecondaire) }
-            lecon.apercu?.let { TexteArabe(it, taille = 22f, couleur = texte, alignement = TextAlign.Left, interligne = 1.7f) }
+            lecon.apercu?.let { ArabicText(it, size = 22f, color = texte, textAlign = TextAlign.Left, lineHeightFactor = 1.7f) }
         }
         Spacer(Modifier.width(12.dp))
         when (etat) {
@@ -679,7 +679,7 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
     val c = MaterialTheme.colorScheme
     val apparition = remember { Animatable(0f) }
     LaunchedEffect(Unit) { apparition.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) }
-    val avecFlou = flouActif()
+    val avecFlou = isBlurEnabled()
     val fond = c.background
     val style = remember(fond) {
         HazeBlurStyle {
@@ -711,7 +711,7 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
             }
     )
     val cadre = m.cadre.translate(-origine)
-    val margeBas = LocalMargeBas.current
+    val margeBas = LocalBottomPadding.current
     val haut = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val faite = m.etat == EtatLecon.FAITE
     var dessous by remember { mutableStateOf(true) }
@@ -781,7 +781,7 @@ private fun MenuAppuiLong(m: MenuLecon, origine: Offset, flou: HazeState, fermer
 /** « Bravo, tu sais lire ! » avec le bouton « Masquer l'onglet » : l'onglet ne disparaît pas tout seul. */
 @Composable
 private fun FinAlphabet() {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     Column(
         Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(
             20.dp
@@ -804,8 +804,8 @@ private fun FinAlphabet() {
         )
         Spacer(Modifier.height(12.dp))
         Button(onClick = {
-            ctx.reglages.update { it.copy(alphabetTab = false) }
-            ctx.nav.onglet = io.github.jibrilfr.fahimtu.ui.Onglet.ACCUEIL
+            ctx.settings.update { it.copy(alphabetTab = false) }
+            ctx.nav.tab = io.github.jibrilfr.fahimtu.ui.Tab.HOME
         }) { Text("Masquer l’onglet") }
     }
 }

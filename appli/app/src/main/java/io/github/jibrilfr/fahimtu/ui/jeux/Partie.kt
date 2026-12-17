@@ -8,8 +8,8 @@ import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.review.ReviewCard
-import io.github.jibrilfr.fahimtu.ui.Contexte
-import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.sqrt
@@ -116,14 +116,14 @@ enum class Record { PREMIER, NOUVEAU }
 
 object Jeux {
     /** Effet d'une réponse sur la révision : seuls les ratés comptent (cahier des charges, §8). */
-    fun appliquer(ctx: Contexte, resultats: List<Resultat>) {
-        val aujourdhui = ctx.aujourdhui()
+    fun appliquer(ctx: AppContext, resultats: List<Resultat>) {
+        val aujourdhui = ctx.today()
         resultats.groupBy { it.motId }.forEach { (id, r) ->
             val reussi = r.all { it.reussi }
-            val carte = ctx.progression.card(id)
+            val carte = ctx.progress.card(id)
             when {
                 // Un mot gardé joué avant d'avoir été appris : le jeu compte comme sa première rencontre.
-                !carte.seen && carte.kept -> ctx.progression.save(carte.introduced(reussi, aujourdhui))
+                !carte.seen && carte.kept -> ctx.progress.save(carte.introduced(reussi, aujourdhui))
 
                 // Un mot jamais vu joué depuis un palier : rien ne change, il reste dans la file des nouveaux mots.
                 !carte.seen -> Unit
@@ -131,10 +131,10 @@ object Jeux {
                 // Un mot raté revient plus tôt : demain au plus tard.
                 !reussi && !carte.alreadyKnown -> {
                     val demain = aujourdhui + 1
-                    if ((carte.due ?: Long.MAX_VALUE) > demain) ctx.progression.save(carte.copy(due = demain))
+                    if ((carte.due ?: Long.MAX_VALUE) > demain) ctx.progress.save(carte.copy(due = demain))
                 }
             }
-            r.forEach { ctx.progression.recordAnswer(id, if (it.reussi) 3 else 1, "jeu", aujourdhui) }
+            r.forEach { ctx.progress.recordAnswer(id, if (it.reussi) 3 else 1, "jeu", aujourdhui) }
         }
     }
 
@@ -213,5 +213,5 @@ object Jeux {
     }
 
     fun formaterRecord(jeu: TypeJeu, valeur: Int): String =
-        if (jeu == TypeJeu.PAIRES) "%d,%d s".format(valeur / 10, valeur % 10) else nombre(valeur, "point")
+        if (jeu == TypeJeu.PAIRES) "%d,%d s".format(valeur / 10, valeur % 10) else countLabel(valeur, "point")
 }

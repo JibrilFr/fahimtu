@@ -22,9 +22,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.jibrilfr.fahimtu.BuildConfigLite
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.Groupe
-import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 
 private const val DEPOT = "https://github.com/JibrilFr/fahimtu"
@@ -52,18 +52,18 @@ private fun ouvrir(context: Context, url: String) {
 /** Crédits et licences : chaque source de textes et de sons est citée, comme ses licences le demandent. */
 @Composable
 fun EcranAPropos() {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val context = LocalContext.current
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Crédits et licences") { ctx.nav.fermer() }
+        BarreTitre("Crédits et licences") { ctx.nav.close() }
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = LocalMargeBas.current + 16.dp),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = LocalBottomPadding.current + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Groupe(titre = "Fahimtu") {
-                Tuile {
+            TileGroup(title = "Fahimtu") {
+                Tile {
                     Credit(
-                        "Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.base.dataVersion}",
+                        "Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.database.dataVersion}",
                         "Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité."
                     )
                     TextButton(onClick = { ouvrir(context, DEPOT) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
@@ -72,10 +72,10 @@ fun EcranAPropos() {
                 }
             }
 
-            Groupe(titre = "Textes et traductions") {
-                ctx.base.licenses.forEach { (source, texte) ->
+            TileGroup(title = "Textes et traductions") {
+                ctx.database.licenses.forEach { (source, texte) ->
                     val resume = RESUMES[source]
-                    Tuile {
+                    Tile {
                         if (resume == null) {
                             Credit(source, texte)
                         } else {
@@ -104,34 +104,34 @@ fun EcranAPropos() {
             }
 
             // Les sons (cahier des charges, §14).
-            Groupe(titre = "Sons") {
-                Tuile {
+            TileGroup(title = "Sons") {
+                Tile {
                     Credit(
                         "Récitation du Coran : EveryAyah",
                         "Un fichier par verset, téléchargé depuis everyayah.com. Récitateurs : Mishary Alafasy, " +
                             "Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi et Abdul Basit Abdul Samad."
                     )
                 }
-                Tuile {
+                Tile {
                     Credit(
                         "Minutage mot par mot : quran.com",
                         "Le moment où chaque mot est prononcé, pour l’allumer pendant la récitation (API publique de quran.com)."
                     )
                 }
-                Tuile {
+                Tile {
                     Credit(
                         "Prononciation des mots",
                         "Un extrait par mot, découpé dans la récitation de Mishary Alafasy (EveryAyah) grâce au minutage de quran.com."
                     )
                 }
-                Tuile {
+                Tile {
                     Credit(
                         "Sons de l’alphabet",
                         "Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l’école " +
                             "Pondok Tahfidz Yanbu’ul Qur’an (Indonésie), licence AFL-3.0."
                     )
                 }
-                Tuile {
+                Tile {
                     Credit(
                         "Noms des lettres",
                         "Voix d’Ibraheem alex (Wikipédia en arabe), enregistrement « Arabic alphabet » de Wikimedia Commons, " +
@@ -145,22 +145,22 @@ fun EcranAPropos() {
                 }
             }
 
-            Groupe(titre = "Police et bibliothèques") {
-                Tuile {
+            TileGroup(title = "Police et bibliothèques") {
+                Tile {
                     Credit(
                         "Kitab",
                         "Police du texte arabe, par Quran Academy et Khaled Hosny, d'après Scheherazade (SIL), licence SIL Open Font License 1.1."
                     )
                 }
-                Tuile { Credit("Amiri", "Police de Khaled Hosny pour l'icône, licence SIL Open Font License 1.1.") }
-                Tuile { Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.") }
-                Tuile { Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.") }
-                Tuile { Credit("FSRS", "Algorithme de révision espacée de l’Open Spaced Repetition, licence MIT.") }
+                Tile { Credit("Amiri", "Police de Khaled Hosny pour l'icône, licence SIL Open Font License 1.1.") }
+                Tile { Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.") }
+                Tile { Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.") }
+                Tile { Credit("FSRS", "Algorithme de révision espacée de l’Open Spaced Repetition, licence MIT.") }
             }
 
             Text(
                 "Les sens français ont été vérifiés en croisant plusieurs traductions et dictionnaires. " +
-                    "Une erreur ? Écris à ${ctx.base.contact}.",
+                    "Une erreur ? Écris à ${ctx.database.contact}.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp)

@@ -69,13 +69,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Category
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.TypeSeance
-import io.github.jibrilfr.fahimtu.ui.composants.ListeChoix
-import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
-import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
-import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.SessionType
+import io.github.jibrilfr.fahimtu.ui.components.ChoiceList
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.reglages.ouvrirReglage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -109,30 +109,30 @@ private sealed interface Blocage {
  */
 @Composable
 fun EcranJeux() {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val context = LocalContext.current
-    val cartes by ctx.progression.cards.collectAsStateWithLifecycle()
-    val reglages by ctx.reglages.settings.collectAsStateWithLifecycle()
+    val cartes by ctx.progress.cards.collectAsStateWithLifecycle()
+    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
     // Suit les téléchargements : la tuile Écoute se débloque dès que le pack son est installé.
-    val revisionSons by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
+    val revisionSons by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
     var source by rememberSaveable { mutableStateOf("mes") }
     var nombre by rememberSaveable { mutableStateOf(10) }
     var panneau by rememberSaveable { mutableStateOf(false) }
-    val mots = remember(source, cartes) { SourceMots.mots(source, ctx.base, cartes) }
-    val themes = remember(ctx.base) { ctx.base.words.mapNotNull { it.theme }.distinct().sorted() }
-    val audio = remember(revisionSons) { ctx.audioMotsDisponible() }
+    val mots = remember(source, cartes) { SourceMots.mots(source, ctx.database, cartes) }
+    val themes = remember(ctx.database) { ctx.database.words.mapNotNull { it.theme }.distinct().sorted() }
+    val audio = remember(revisionSons) { ctx.isWordAudioAvailable() }
     // Les jeux qui manquent de mots jouables (racine, pluriel, son…), calculés hors du fil principal.
     val manques by produceState<Map<TypeJeu, String>>(emptyMap(), mots, audio) {
         value = withContext(Dispatchers.IO) {
             TypeJeu.entries.mapNotNull { jeu ->
-                Jeux.manque(jeu, mots, ctx.base) { id -> audio && ctx.lecteur.wordFile(id).exists() }?.let { jeu to it }
+                Jeux.manque(jeu, mots, ctx.database) { id -> audio && ctx.player.wordFile(id).exists() }?.let { jeu to it }
             }.toMap()
         }
     }
     val tousSansFiltre = SourceMots.base(source) == "tous" && SourceMots.filtre(source) == null
 
     fun blocage(jeu: TypeJeu): Blocage? = when {
-        jeu == TypeJeu.ECOUTE && !audio -> Blocage.AFaire("Télécharge le pack son « Mots » : touche ici") { ctx.ouvrirSons("mots") }
+        jeu == TypeJeu.ECOUTE && !audio -> Blocage.AFaire("Télécharge le pack son « Mots » : touche ici") { ctx.openSoundDownloads("mots") }
 
         jeu == TypeJeu.PLURIELS && !reglages.pluralsModule ->
             Blocage.AFaire("Active le module Pluriels dans les Réglages : touche ici") {
@@ -152,7 +152,7 @@ fun EcranJeux() {
     // Les jeux disponibles d'abord, puis ceux qui ne le sont pas.
     val jeux = TypeJeu.entries.map { it to blocage(it) }.sortedBy { it.second != null }
     val etatListe = androidx.compose.foundation.lazy.rememberLazyListState()
-    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etatListe.animateScrollToItem(0) }
+    io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect { etatListe.animateScrollToItem(0) }
 
     LazyColumn(
         state = etatListe,
@@ -161,11 +161,11 @@ fun EcranJeux() {
             start = 16.dp,
             end = 16.dp,
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
-            bottom = LocalMargeBas.current
+            bottom = LocalBottomPadding.current
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TitreEcran("Choisis un jeu", Modifier.padding(start = 4.dp)) }
+        item { ScreenTitle("Choisis un jeu", Modifier.padding(start = 4.dp)) }
         item { PuceSource(source, nombre, mots.size) { panneau = true } }
         if (mots.size < MOTS_MINIMUM) item { PasAssezDeMots(source, mots.size) { source = it } }
         // Deux tuiles par rangée, de même hauteur.
@@ -176,15 +176,15 @@ fun EcranJeux() {
                     val record = if (jeu == TypeJeu.SPRINT || jeu == TypeJeu.PAIRES) Jeux.record(context, jeu, taille) else null
                     Tuile(jeu, nombre, b, record, Modifier.weight(1f)) {
                         when (b) {
-                            null -> ctx.nav.ouvrir(Ecran.Jeu(jeu, source, nombre))
+                            null -> ctx.nav.open(Screen.Game(jeu, source, nombre))
 
                             is Blocage.AFaire -> b.action()
 
                             is Blocage.Mots ->
                                 if (tousSansFiltre) {
-                                    ctx.message(b.raison)
+                                    ctx.showMessage(b.raison)
                                 } else {
-                                    ctx.message("${b.raison} parmi ces mots", "Tous les mots") { source = "tous" }
+                                    ctx.showMessage("${b.raison} parmi ces mots", "Tous les mots") { source = "tous" }
                                 }
                         }
                     }
@@ -230,7 +230,7 @@ private fun PuceSource(source: String, nombreQuestions: Int, nombreMots: Int, ou
         Column(Modifier.weight(1f, fill = false)) {
             Text("Avec : " + SourceMots.libelle(source), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
             Text(
-                "${nombre(nombreMots, "mot")} · ${nombre(nombreQuestions, "question")}",
+                "${countLabel(nombreMots, "mot")} · ${countLabel(nombreQuestions, "question")}",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.onSecondaryContainer
             )
@@ -264,9 +264,9 @@ private fun PanneauSource(
                 )
                 val bases = SourceMots.BASES
                 val choisi = bases.indexOfFirst { it.first == SourceMots.base(source) }.coerceAtLeast(0)
-                ListeChoix(bases.map { it.second to it.third }, choisi) { i ->
+                ChoiceList(bases.map { it.second to it.third }, choisi, onSelect = { i ->
                     choisirSource(bases[i].first + (filtre?.let { "|$it" } ?: ""))
-                }
+                })
             }
             item {
                 TitrePanneau("Nombre de questions")
@@ -342,7 +342,7 @@ private fun TitrePanneau(texte: String, petit: Boolean = false) {
 /** Pas assez de mots : on dit pourquoi, et on propose quoi faire (boutons l'un sous l'autre, en pleine largeur). */
 @Composable
 private fun PasAssezDeMots(source: String, n: Int, changer: (String) -> Unit) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val base = SourceMots.base(source)
     val filtre = SourceMots.filtre(source)
     Column(
@@ -352,13 +352,13 @@ private fun PasAssezDeMots(source: String, n: Int, changer: (String) -> Unit) {
         Text(
             when {
                 base == "mes" && filtre == null -> "Tu n’as pas encore vu assez de mots pour jouer (il en faut $MOTS_MINIMUM)."
-                base == "garde" && filtre == null -> "Tu as gardé ${nombre(n, "mot")} : il en faut au moins $MOTS_MINIMUM pour jouer."
-                else -> "Seulement ${nombre(n, "mot")} avec ce choix : il en faut au moins $MOTS_MINIMUM."
+                base == "garde" && filtre == null -> "Tu as gardé ${countLabel(n, "mot")} : il en faut au moins $MOTS_MINIMUM pour jouer."
+                else -> "Seulement ${countLabel(n, "mot")} avec ce choix : il en faut au moins $MOTS_MINIMUM."
             },
             color = MaterialTheme.colorScheme.onSecondaryContainer
         )
         if (base == "mes" && filtre == null) {
-            Button(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.TOUT)) }, Modifier.fillMaxWidth()) { Text("Faire une séance") }
+            Button(onClick = { ctx.nav.open(Screen.Session(SessionType.ALL)) }, Modifier.fillMaxWidth()) { Text("Faire une séance") }
         }
         if (base != "tous") {
             OutlinedButton(onClick = { changer("tous" + (filtre?.let { "|$it" } ?: "")) }, Modifier.fillMaxWidth()) {

@@ -19,7 +19,7 @@ import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
 import io.github.jibrilfr.fahimtu.review.StudyDay
-import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -121,7 +121,7 @@ object Reminder {
         if (!notificationsAllowed(context)) return
         val due = app.progress.cards.value.values.count { it.isDue(today) }
         val text = if (due > 0) {
-            "${nombre(due, "mot")} à revoir, et de nouveaux mots à découvrir."
+            "${countLabel(due, "mot")} à revoir, et de nouveaux mots à découvrir."
         } else {
             "De nouveaux mots t’attendent."
         }

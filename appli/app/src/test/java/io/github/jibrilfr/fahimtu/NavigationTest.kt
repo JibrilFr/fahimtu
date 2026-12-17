@@ -1,40 +1,58 @@
 package io.github.jibrilfr.fahimtu
 
 import io.github.jibrilfr.fahimtu.data.Reference
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.Navigateur
-import io.github.jibrilfr.fahimtu.ui.TypeSeance
+import io.github.jibrilfr.fahimtu.ui.Navigator
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.SessionType
+import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Les écrans ouverts sont retenus en texte quand Android ferme l'appli : on doit retrouver exactement les mêmes. */
+/** The open screens are saved as text when Android closes the app: exactly the same ones must come back. */
 class NavigationTest {
     @Test
-    fun chaqueEcranSeRetrouveTelQuel() {
-        val ecrans = listOf(
-            Ecran.Seance(TypeSeance.REVISER),
-            Ecran.Fiche(12),
-            Ecran.Fiche(34, Reference(2, 255)),
-            Ecran.Fiche(56, Reference(1, 3, 2)),
-            Ecran.Versets(78),
-            Ecran.Jeu(TypeJeu.QUIZ, "tous|p90", 10),
-            Ecran.Reglages,
-            Ecran.Telechargements,
-            Ecran.LeconAlphabet("lettres_1"),
-            Ecran.MaProgression,
-            Ecran.LeconPetitsMots,
-            Ecran.APropos
+    fun everyScreenComesBackUnchanged() {
+        val screens = listOf(
+            Screen.Session(SessionType.REVIEW),
+            Screen.WordSheet(12),
+            Screen.WordSheet(34, Reference(2, 255)),
+            Screen.WordSheet(56, Reference(1, 3, 2)),
+            Screen.Verses(78),
+            Screen.Game(TypeJeu.QUIZ, "tous|p90", 10),
+            Screen.Settings,
+            Screen.Downloads,
+            Screen.AlphabetLesson("lettres_1"),
+            Screen.MyProgress,
+            Screen.AttachedWordsLesson,
+            Screen.About
         )
-        ecrans.forEach { assertEquals(it, Navigateur.decoder(Navigateur.encoder(it))) }
+        screens.forEach { assertEquals(it, Navigator.decode(Navigator.encode(it))) }
+    }
+
+    /** The saved lines keep their old French values: a state saved by the previous version is still understood. */
+    @Test
+    fun savedValuesKeepTheirOldNames() {
+        val sep = "\u001F"
+        assertEquals("seance${sep}REVISER", Navigator.encode(Screen.Session(SessionType.REVIEW)))
+        assertEquals("fiche${sep}34${sep}2${sep}255$sep", Navigator.encode(Screen.WordSheet(34, Reference(2, 255))))
+        assertEquals("ma_progression", Navigator.encode(Screen.MyProgress))
+        assertEquals(Screen.Session(SessionType.ALL), Navigator.decode("seance${sep}TOUT"))
+        assertEquals(Screen.Session(SessionType.LEARN), Navigator.decode("seance${sep}APPRENDRE"))
+        assertEquals(Screen.AttachedWordsLesson, Navigator.decode("lecon_petits_mots"))
+        assertEquals(
+            listOf("ACCUEIL", "JEUX", "MOTS", "CORAN", "ALPHABET"),
+            Tab.entries.map { it.storedName }
+        )
+        assertEquals(Tab.QURAN, Tab.fromStoredName("CORAN"))
     }
 
     @Test
-    fun uneLigneIncompriseEstIgnoree() {
-        assertNull(Navigateur.decoder(""))
-        assertNull(Navigateur.decoder("ecran_inconnu"))
-        assertNull(Navigateur.decoder("seance\u001FTYPE_INCONNU"))
-        assertNull(Navigateur.decoder("fiche"))
+    fun aLineThatIsNotUnderstoodIsIgnored() {
+        assertNull(Navigator.decode(""))
+        assertNull(Navigator.decode("ecran_inconnu"))
+        assertNull(Navigator.decode("seance\u001FTYPE_INCONNU"))
+        assertNull(Navigator.decode("fiche"))
     }
 }

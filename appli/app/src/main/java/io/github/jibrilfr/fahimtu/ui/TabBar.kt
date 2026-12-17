@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -43,8 +44,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -64,266 +65,320 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.lerp as lerpDp
+import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
-import io.github.jibrilfr.fahimtu.ui.composants.verre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.components.frostedGlass
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
 
 /**
- * Barre du bas flottante, en pilule de verre dépoli, avec une capsule derrière l'onglet actif (cahier des charges, §12).
+ * The floating bottom bar, a frosted glass pill, with a capsule behind the active tab (specification, §12).
  *
- * - Chaque onglet a une place fixe, de même largeur : rien ne bouge quand on change d'onglet, seule la capsule
- *   glisse derrière l'onglet choisi (icône et nom).
- * - Le nom est écrit sous chaque icône, tout le temps (réglage « Noms sous les icônes », activé par défaut) ;
- *   sans les noms, la barre n'a que les icônes.
- * - Comme la barre « Liquid Glass » d'iOS, on peut poser le doigt n'importe où sur la barre et glisser :
- *   la capsule se soulève, suit le doigt, et se pose sur l'onglet lâché, qui s'ouvre.
- * - L'onglet Mots porte une pastille : le nombre de mots gardés pas encore regardés.
- * - Quand on fait défiler la page vers le bas, la barre se compacte : une pilule plus petite, plus étroite et
- *   moins haute, avec les icônes seules ([compaction], de 0 = déployée à 1 = compacte, animée par la coque).
- *   Les noms des onglets restent lus par TalkBack.
+ * - Each tab has a fixed place, of the same width: nothing moves when the tab changes, only the capsule slides
+ *   behind the selected tab (icon and name).
+ * - The name is written under each icon, all the time (setting « Noms sous les icônes », on by default);
+ *   without the names, the bar only has the icons.
+ * - Like iOS's « Liquid Glass » bar, the finger can rest anywhere on the bar and slide: the capsule lifts, follows
+ *   the finger, and lands on the tab where the finger is lifted, which opens.
+ * - The Words tab carries a badge: the number of kept words not looked at yet.
+ * - When the page scrolls down, the bar becomes compact: a smaller, narrower and shorter pill, with the icons only
+ *   ([compaction], from 0 = expanded to 1 = compact, animated by the shell). The tab names are still read by TalkBack.
  */
 @Composable
-fun BarreFlottante(
-    onglets: List<Onglet>,
-    choisi: Onglet,
-    surChoix: (Onglet) -> Unit,
-    etatFlou: HazeState,
-    badgeMots: Int,
+fun FloatingTabBar(
+    tabs: List<Tab>,
+    selected: Tab,
+    onSelect: (Tab) -> Unit,
+    hazeState: HazeState,
+    wordsBadge: Int,
     modifier: Modifier = Modifier,
-    avecNoms: Boolean = true,
-    /** Incrémenté quand un mot gardé arrive sur l'onglet Mots : l'icône fait un petit bond. */
-    rebondMots: Int = 0,
-    /** La place de l'onglet Mots dans la fenêtre : c'est là que les mots gardés s'envolent. */
-    surPositionMots: (Rect) -> Unit = {},
-    /** 0 = barre déployée, 1 = barre compacte (pendant qu'on fait défiler vers le bas). */
-    compaction: Float = 0f,
+    showLabels: Boolean = true,
+    /** Incremented when a kept word lands on the Words tab: the icon makes a small bounce. */
+    wordsBounce: Int = 0,
+    /** The place of the Words tab in the window: that is where the kept words fly to. */
+    onWordsTabLayout: (Rect) -> Unit = {},
+    /** 0 = expanded bar, 1 = compact bar (while scrolling down). */
+    compaction: Float = 0f
 ) {
-    val densite = LocalDensity.current
-    val retour = LocalHapticFeedback.current
-    val n = onglets.size.coerceAtLeast(1)
-    var taille by remember { mutableStateOf(IntSize.Zero) }
-    val largeurOnglet: Dp = with(densite) { (taille.width / n).toDp() }
-    // Le glisser lit la largeur du moment : elle change pendant que la barre se compacte, sans couper le geste.
-    val largeurActuelle by rememberUpdatedState(largeurOnglet)
-    val indexChoisi = onglets.indexOf(choisi).coerceAtLeast(0)
+    val density = LocalDensity.current
+    val haptics = LocalHapticFeedback.current
+    val n = tabs.size.coerceAtLeast(1)
+    var barSize by remember { mutableStateOf(IntSize.Zero) }
+    val tabWidth: Dp = with(density) { (barSize.width / n).toDp() }
+    // The drag reads the current width: it changes while the bar becomes compact, without cutting the gesture.
+    val currentTabWidth by rememberUpdatedState(tabWidth)
+    val selectedIndex = tabs.indexOf(selected).coerceAtLeast(0)
     val c = compaction
-    // Les noms se replient et s'effacent avec la compaction : jamais de noms dans la barre compacte.
-    val repliNoms = c.coerceIn(0f, 1f)
-    val avecNomsVisibles = avecNoms && repliNoms < 0.999f
+    // The names fold and fade out with the compaction: never any names in the compact bar.
+    val labelFold = c.coerceIn(0f, 1f)
+    val labelsVisible = showLabels && labelFold < 0.999f
 
-    // Doigt posé sur la barre : position horizontale du doigt (null quand on ne glisse pas).
-    var doigt by remember { mutableStateOf<Dp?>(null) }
-    var survole by remember { mutableStateOf<Onglet?>(null) }
-    fun ongletSous(x: Dp): Onglet =
-        if (largeurActuelle <= 0.dp) choisi else onglets[(x / largeurActuelle).toInt().coerceIn(0, onglets.lastIndex)]
+    // Finger on the bar: horizontal position of the finger (null when not dragging).
+    var finger by remember { mutableStateOf<Dp?>(null) }
+    var hovered by remember { mutableStateOf<Tab?>(null) }
 
-    // Position de la capsule, en nombre d'onglets depuis la gauche (0 = premier onglet).
-    val d = doigt
-    val cible = if (d != null && largeurOnglet > 0.dp) (d / largeurOnglet - 0.5f).coerceIn(0f, (n - 1).toFloat())
-    else indexChoisi.toFloat()
-    // Pendant le glissement, la capsule colle au doigt.
-    val colle = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessHigh, visibilityThreshold = 0.001f)
-    // La capsule « pressée » : le bord qui part devant va plus vite que celui de derrière, elle s'étire un peu
-    // pendant le trajet puis reprend sa forme en arrivant.
-    var precedent by remember { mutableStateOf(cible) }
-    val versDroite = cible >= precedent
-    SideEffect { precedent = cible }
-    val rapide = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f, visibilityThreshold = 0.001f)
-    val lent = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 260f, visibilityThreshold = 0.001f)
-    val gauche by animateFloatAsState(cible, if (d != null) colle else if (versDroite) lent else rapide, label = "gauche")
-    val droite by animateFloatAsState(cible + 1f, if (d != null) colle else if (versDroite) rapide else lent, label = "droite")
-    val soulevee by animateFloatAsState(if (d != null) 1f else 0f, spring(stiffness = Spring.StiffnessMedium), label = "soulevee")
-    val forme = CircleShape
-    val (fondCapsule, couleurChoisi) = couleursCapsule()
+    fun tabUnder(x: Dp): Tab = if (currentTabWidth <= 0.dp) selected else tabs[(x / currentTabWidth).toInt().coerceIn(0, tabs.lastIndex)]
+
+    // Position of the capsule, in number of tabs from the left (0 = first tab).
+    val f = finger
+    val target = if (f != null && tabWidth > 0.dp) {
+        (f / tabWidth - 0.5f).coerceIn(0f, (n - 1).toFloat())
+    } else {
+        selectedIndex.toFloat()
+    }
+    // While dragging, the capsule sticks to the finger.
+    val stick = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessHigh, visibilityThreshold = 0.001f)
+    // The "squeezed" capsule: the leading edge goes faster than the trailing one, it stretches a little during the
+    // trip and gets its shape back when it arrives.
+    var previous by remember { mutableFloatStateOf(target) }
+    val toRight = target >= previous
+    SideEffect { previous = target }
+    val fast = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f, visibilityThreshold = 0.001f)
+    val slow = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 260f, visibilityThreshold = 0.001f)
+    val left by animateFloatAsState(
+        target,
+        if (f != null) {
+            stick
+        } else if (toRight) {
+            slow
+        } else {
+            fast
+        },
+        label = "left"
+    )
+    val right by animateFloatAsState(
+        target + 1f,
+        if (f != null) {
+            stick
+        } else if (toRight) {
+            fast
+        } else {
+            slow
+        },
+        label = "right"
+    )
+    val lifted by animateFloatAsState(if (f != null) 1f else 0f, spring(stiffness = Spring.StiffnessMedium), label = "lifted")
+    val shape = CircleShape
+    val (capsuleColor, selectedColor) = capsuleColors()
 
     Box(
         modifier
-            .widthIn(max = LARGEUR_MAX_ONGLET * n + 12.dp)
-            // Déployée : toute la largeur permise ; compacte : juste la place des icônes (la coque la centre).
-            .layout { mesurable, contraintes ->
-                val compacte = (LARGEUR_COMPACTE * n + MARGE_COMPACTE * 2).roundToPx().coerceAtMost(contraintes.maxWidth)
-                val largeur = (contraintes.maxWidth + (compacte - contraintes.maxWidth) * c).roundToInt()
-                    .coerceIn(contraintes.minWidth, contraintes.maxWidth)
-                val p = mesurable.measure(contraintes.copy(minWidth = largeur, maxWidth = largeur))
+            .widthIn(max = MAX_TAB_WIDTH * n + 12.dp)
+            // Expanded: the whole allowed width; compact: just the room of the icons (the shell centers it).
+            .layout { measurable, constraints ->
+                val compact = (COMPACT_TAB_WIDTH * n + COMPACT_PADDING * 2).roundToPx().coerceAtMost(constraints.maxWidth)
+                val width = (constraints.maxWidth + (compact - constraints.maxWidth) * c).roundToInt()
+                    .coerceIn(constraints.minWidth, constraints.maxWidth)
+                val p = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
                 layout(p.width, p.height) { p.place(0, 0) }
             }
-            // Une teinte plus couvrante que le verre ordinaire : une zone colorée qui passe dessous (bouton, carte)
-            // ne rend plus les icônes non choisies illisibles.
-            .verre(etatFlou, forme, opacite = OPACITE_BARRE)
-            .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), forme)
-            .padding(lerpDp(6.dp, MARGE_COMPACTE, c))
-            .pointerInput(onglets, choisi) {
+            // A more opaque tint than the ordinary glass: a colored area passing below (button, card) no longer makes
+            // the unselected icons unreadable.
+            .frostedGlass(hazeState, shape, opacity = BAR_OPACITY)
+            .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
+            .padding(lerpDp(6.dp, COMPACT_PADDING, c))
+            .pointerInput(tabs, selected) {
                 detectHorizontalDragGestures(
-                    onDragStart = { o -> doigt = o.x.toDp(); survole = ongletSous(o.x.toDp()) },
+                    onDragStart = { o ->
+                        finger = o.x.toDp()
+                        hovered = tabUnder(o.x.toDp())
+                    },
                     onHorizontalDrag = { change, delta ->
                         change.consume()
-                        val nx = (doigt ?: 0.dp) + delta.toDp()
-                        doigt = nx
-                        val sous = ongletSous(nx)
-                        if (sous != survole) {
-                            survole = sous
-                            retour.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                        val nx = (finger ?: 0.dp) + delta.toDp()
+                        finger = nx
+                        val under = tabUnder(nx)
+                        if (under != hovered) {
+                            hovered = under
+                            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                         }
                     },
                     onDragEnd = {
-                        val fin = doigt?.let { ongletSous(it) }
-                        doigt = null; survole = null
-                        if (fin != null && fin != choisi) surChoix(fin)
+                        val end = finger?.let { tabUnder(it) }
+                        finger = null
+                        hovered = null
+                        if (end != null && end != selected) onSelect(end)
                     },
-                    onDragCancel = { doigt = null; survole = null },
+                    onDragCancel = {
+                        finger = null
+                        hovered = null
+                    }
                 )
             }
     ) {
         Row(
-            Modifier.fillMaxWidth().onSizeChanged { taille = it }
-                // La capsule, dessinée à la largeur réelle des onglets : elle suit la barre qui se compacte.
+            Modifier.fillMaxWidth().onSizeChanged { barSize = it }
+                // The capsule, drawn at the real width of the tabs: it follows the bar as it becomes compact.
                 .drawBehind {
                     val l = size.width / n
-                    val x = l * gauche
-                    val w = l * (droite - gauche).coerceAtLeast(0f)
-                    // La capsule se « soulève » un peu sous le doigt, comme une goutte de verre.
-                    val e = 1f + 0.08f * soulevee
+                    val x = l * left
+                    val w = l * (right - left).coerceAtLeast(0f)
+                    // The capsule "lifts" a little under the finger, like a drop of glass.
+                    val e = 1f + 0.08f * lifted
                     scale(e, pivot = Offset(x + w / 2f, size.height / 2f)) {
                         drawRoundRect(
-                            fondCapsule.copy(alpha = 1f - 0.35f * soulevee),
+                            capsuleColor.copy(alpha = 1f - 0.35f * lifted),
                             topLeft = Offset(x, 0f),
                             size = Size(w, size.height),
-                            cornerRadius = CornerRadius(minOf(w, size.height) / 2f),
+                            cornerRadius = CornerRadius(minOf(w, size.height) / 2f)
                         )
                     }
                 }
                 .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            onglets.forEach { onglet ->
-                val actif = onglet == choisi
-                val enAvant = if (d != null) onglet == survole else actif
-                val couleur = if (enAvant) couleurChoisi else MaterialTheme.colorScheme.onSurfaceVariant
-                // Retour visuel à l'appui : l'onglet s'enfonce un peu (pas d'onde rectangulaire dans la pilule).
+            tabs.forEach { tab ->
+                val active = tab == selected
+                val emphasized = if (f != null) tab == hovered else active
+                val color = if (emphasized) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant
+                // Visual feedback on press: the tab sinks a little (no rectangular ripple in the pill).
                 val interactions = remember { MutableInteractionSource() }
-                val appuye by interactions.collectIsPressedAsState()
-                val enfonce by animateFloatAsState(if (appuye) 0.9f else 1f, spring(stiffness = Spring.StiffnessMedium), label = "appui")
+                val pressed by interactions.collectIsPressedAsState()
+                val pressScale by animateFloatAsState(
+                    if (pressed) 0.9f else 1f,
+                    spring(stiffness = Spring.StiffnessMedium),
+                    label = "press"
+                )
                 Column(
                     Modifier
                         .weight(1f)
-                        .heightIn(min = lerpDp(if (avecNoms) HAUTEUR_AVEC_NOMS else HAUTEUR_SANS_NOMS, HAUTEUR_COMPACTE, c))
+                        .heightIn(min = lerpDp(if (showLabels) HEIGHT_WITH_LABELS else HEIGHT_WITHOUT_LABELS, COMPACT_HEIGHT, c))
                         .then(
-                            if (onglet == Onglet.MOTS) Modifier.onGloballyPositioned { surPositionMots(it.boundsInWindow()) }
-                            else Modifier
+                            if (tab == Tab.WORDS) {
+                                Modifier.onGloballyPositioned { onWordsTabLayout(it.boundsInWindow()) }
+                            } else {
+                                Modifier
+                            }
                         )
-                        // Rôle d'onglet et état « sélectionné » pour TalkBack ; le nom n'est lu qu'une fois.
-                        .selectable(selected = actif, interactionSource = interactions, indication = null, role = Role.Tab) {
-                            surChoix(onglet)
+                        // Tab role and "selected" state for TalkBack; the name is read only once.
+                        .selectable(selected = active, interactionSource = interactions, indication = null, role = Role.Tab) {
+                            onSelect(tab)
                         }
-                        // Le nom est toujours lu, même quand il n'est pas écrit (barre compacte ou sans noms).
-                        .semantics { contentDescription = onglet.libelle }
-                        .graphicsLayer { scaleX = enfonce; scaleY = enfonce }
+                        // The name is always read, even when it is not written (compact bar or without names).
+                        .semantics { contentDescription = tab.label }
+                        .graphicsLayer {
+                            scaleX = pressScale
+                            scaleY = pressScale
+                        }
                         .padding(horizontal = 2.dp, vertical = lerpDp(6.dp, 4.dp, c)),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Box {
-                        val rebond = remember { Animatable(1f) }
-                        if (onglet == Onglet.MOTS) LaunchedEffect(rebondMots) {
-                            if (rebondMots > 0) {
-                                rebond.snapTo(1.3f)
-                                rebond.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 500f))
+                        val bounce = remember { Animatable(1f) }
+                        if (tab == Tab.WORDS) {
+                            LaunchedEffect(wordsBounce) {
+                                if (wordsBounce > 0) {
+                                    bounce.snapTo(1.3f)
+                                    bounce.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 500f))
+                                }
                             }
                         }
-                        IconeOnglet(onglet, couleur, lerpDp(ICONE, ICONE_COMPACTE, c), Modifier.graphicsLayer { scaleX = rebond.value; scaleY = rebond.value })
-                        if (onglet == Onglet.MOTS && badgeMots > 0) {
-                            PastilleChiffre(badgeMots, Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp))
+                        TabIcon(
+                            tab,
+                            color,
+                            Modifier.graphicsLayer {
+                                scaleX = bounce.value
+                                scaleY = bounce.value
+                            },
+                            size = lerpDp(ICON_SIZE, COMPACT_ICON_SIZE, c)
+                        )
+                        if (tab == Tab.WORDS && wordsBadge > 0) {
+                            CountBadge(wordsBadge, Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp))
                         }
                     }
-                    if (avecNomsVisibles) NomOnglet(onglet, couleur, enAvant, Modifier.repli(repliNoms))
+                    if (labelsVisible) TabLabel(tab, color, emphasized, Modifier.collapseVertically(labelFold))
                 }
             }
         }
     }
 }
 
-/** Le nom sous l'icône d'un onglet (TalkBack lit le nom de l'onglet lui-même, pas ce texte). */
+/** The name under the icon of a tab (TalkBack reads the name of the tab itself, not this text). */
 @Composable
-private fun NomOnglet(onglet: Onglet, couleur: Color, enAvant: Boolean, modifier: Modifier = Modifier) {
+private fun TabLabel(tab: Tab, color: Color, emphasized: Boolean, modifier: Modifier = Modifier) {
     Column(modifier.clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(2.dp))
         val style = MaterialTheme.typography.labelMedium
         BasicText(
-            onglet.libelle,
+            tab.label,
             style = style.copy(
-                color = couleur,
-                fontWeight = if (enAvant) FontWeight.SemiBold else FontWeight.Medium,
-                textAlign = TextAlign.Center,
+                color = color,
+                fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Medium,
+                textAlign = TextAlign.Center
             ),
             maxLines = 1,
             softWrap = false,
-            // Avec une grande police, le nom rapetisse un peu plutôt que de déborder (5 onglets sur 360 dp).
-            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+            // With a large font, the name shrinks a little rather than overflowing (5 tabs on 360 dp).
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp)
         )
     }
 }
 
-/** Replie verticalement (de 0 = entier à 1 = plus de hauteur) en effaçant : les noms quand la barre se compacte. */
-private fun Modifier.repli(f: Float): Modifier = this
+/** Folds vertically (from 0 = whole to 1 = no height left) while fading: the names when the bar becomes compact. */
+private fun Modifier.collapseVertically(f: Float): Modifier = this
     .clipToBounds()
-    .layout { mesurable, contraintes ->
-        val p = mesurable.measure(contraintes.copy(minHeight = 0))
+    .layout { measurable, constraints ->
+        val p = measurable.measure(constraints.copy(minHeight = 0))
         layout(p.width, (p.height * (1f - f)).roundToInt()) { p.place(0, 0) }
     }
     .graphicsLayer { alpha = (1f - 2f * f).coerceIn(0f, 1f) }
 
 /**
- * Le contenu de la mini-pilule de « Garder » (barre du bas cachée) : l'icône Mots, et son nom dessous si les noms
- * sont affichés, à la même taille et à la même place que dans l'onglet (la pilule a la taille exacte de l'onglet).
+ * The content of the "Keep" mini pill (bottom bar hidden): the Words icon, and its name below if the names are shown,
+ * at the same size and the same place as in the tab (the pill has the exact size of the tab).
  */
 @Composable
-internal fun ContenuPiluleMots(avecNoms: Boolean, couleur: Color) {
+internal fun WordsPillContent(showLabels: Boolean, color: Color, modifier: Modifier = Modifier) {
     Column(
-        Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+        modifier.padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Center
     ) {
-        IconeOnglet(Onglet.MOTS, couleur, ICONE)
-        if (avecNoms) NomOnglet(Onglet.MOTS, couleur, enAvant = true)
+        TabIcon(Tab.WORDS, color, size = ICON_SIZE)
+        if (showLabels) TabLabel(Tab.WORDS, color, emphasized = true)
     }
 }
 
 /**
- * La capsule de l'onglet choisi et la couleur de son icône. En sombre, le conteneur de l'accent. En clair, le
- * conteneur seul était trop pâle sur le verre (surtout en Or) : la capsule prend un peu de la couleur principale,
- * et l'icône est dans la couleur principale, à peine assombrie pour rester lisible sur la capsule (contraste ≥ 4,5:1).
+ * The capsule of the selected tab and the color of its icon. In dark mode, the accent container. In light mode, the
+ * container alone was too pale on the glass (especially in Gold): the capsule takes a bit of the primary color, and the
+ * icon is in the primary color, barely darkened to stay readable on the capsule (contrast ≥ 4.5:1).
  */
 @Composable
-internal fun couleursCapsule(): Pair<Color, Color> {
+internal fun capsuleColors(): Pair<Color, Color> {
     val c = MaterialTheme.colorScheme
-    return if (LocalCouleurs.current.sombre) c.primaryContainer to c.onPrimaryContainer
-    else lerp(c.primaryContainer, c.primary, 0.16f) to lerp(c.primary, c.onPrimaryContainer, 0.35f)
+    return if (LocalAppColors.current.isDark) {
+        c.primaryContainer to c.onPrimaryContainer
+    } else {
+        lerp(c.primaryContainer, c.primary, 0.16f) to lerp(c.primary, c.onPrimaryContainer, 0.35f)
+    }
 }
 
-/** Opacité de la teinte du verre de la barre (0,48 pour le verre ordinaire). */
-private const val OPACITE_BARRE = 0.72f
+/** Opacity of the bar's glass tint (0.48 for the ordinary glass). */
+private const val BAR_OPACITY = 0.72f
 
-private val ICONE = 24.dp
-private val HAUTEUR_AVEC_NOMS = 56.dp
-private val HAUTEUR_SANS_NOMS = 48.dp
-/** La barre compacte : des onglets plus petits, plus serrés, avec des icônes un peu plus petites. */
-private val HAUTEUR_COMPACTE = 40.dp
-private val LARGEUR_COMPACTE = 50.dp
-private val MARGE_COMPACTE = 4.dp
-private val ICONE_COMPACTE = 22.dp
-/** Largeur maximale d'un onglet : sur un grand écran, la barre ne s'étire pas d'un bord à l'autre. */
-private val LARGEUR_MAX_ONGLET = 80.dp
+private val ICON_SIZE = 24.dp
+private val HEIGHT_WITH_LABELS = 56.dp
+private val HEIGHT_WITHOUT_LABELS = 48.dp
 
-/** La pastille à chiffre de l'onglet Mots : les mots gardés pas encore regardés. */
+/** The compact bar: smaller, tighter tabs, with slightly smaller icons. */
+private val COMPACT_HEIGHT = 40.dp
+private val COMPACT_TAB_WIDTH = 50.dp
+private val COMPACT_PADDING = 4.dp
+private val COMPACT_ICON_SIZE = 22.dp
+
+/** Maximum width of a tab: on a large screen, the bar does not stretch from one edge to the other. */
+private val MAX_TAB_WIDTH = 80.dp
+
+/** The number badge of the Words tab: the kept words not looked at yet. */
 @Composable
-private fun PastilleChiffre(n: Int, modifier: Modifier) {
-    val texte = if (n > 99) "99+" else "$n"
+private fun CountBadge(n: Int, modifier: Modifier = Modifier) {
+    val text = if (n > 99) "99+" else "$n"
     Badge(
-        modifier.clearAndSetSemantics { contentDescription = nombre(n, "nouveau mot gardé", "nouveaux mots gardés") },
+        modifier.clearAndSetSemantics { contentDescription = countLabel(n, "nouveau mot gardé", "nouveaux mots gardés") },
         containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-    ) { Text(texte) }
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    ) { Text(text) }
 }

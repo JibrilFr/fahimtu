@@ -48,18 +48,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
-import io.github.jibrilfr.fahimtu.ui.Contexte
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.BoutonSon
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.RondSon
-import io.github.jibrilfr.fahimtu.ui.composants.TAILLE_SON_GRANDE
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LARGE_SOUND_BUTTON_SIZE
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.SoundButton
+import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.jeux.BoutonChoix
 import io.github.jibrilfr.fahimtu.ui.jeux.CadreJeu
 import io.github.jibrilfr.fahimtu.ui.jeux.EtatChoix
-import io.github.jibrilfr.fahimtu.ui.nombre
 import java.io.File
 import kotlin.random.Random
 
@@ -104,11 +104,11 @@ private fun partieEnCours(cle: String): Partie? {
 /** Une leçon de l'onglet Alphabet : une famille de lettres, les voyelles et signes, ou la lecture de mots. */
 @Composable
 fun EcranLeconAlphabet(cle: String) {
-    val ctx = LocalContexte.current
-    val acad = LocalAffichage.current.phonetiqueAcademique
+    val ctx = LocalAppContext.current
+    val acad = LocalDisplayOptions.current.academicPhonetics
     val famille = FAMILLES.firstOrNull { it.cle == cle }
     val cleLecon = famille?.let { cleFamille(it) } ?: if (cle == "voyelles") LECON_VOYELLES else LECON_MOTS
-    val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
+    val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
     val faite = cleLecon in lecons
     val titre = when {
         famille != null -> "Leçon ${famille.rang} · ${famille.noms(acad)}"
@@ -116,7 +116,7 @@ fun EcranLeconAlphabet(cle: String) {
         else -> TITRE_LECON_MOTS
     }
     // Le retour du téléphone n'agit ici que si la leçon est au premier plan (pas sous Sons hors ligne).
-    val auPremierPlan = ctx.nav.pile.lastOrNull() == Ecran.LeconAlphabet(cle)
+    val auPremierPlan = ctx.nav.stack.lastOrNull() == Screen.AlphabetLesson(cle)
     var partie by remember { mutableStateOf(partieEnCours(cleLecon)) }
     var enExercices by remember { mutableStateOf(false) }
 
@@ -140,10 +140,10 @@ fun EcranLeconAlphabet(cle: String) {
         val fini = p.index >= questions.size
         var confirmer by remember { mutableStateOf(false) }
         // La croix ferme la leçon ; le retour ramène à l'explication. Avec des réponses en jeu, on demande d'abord.
-        val quitter: () -> Unit = { if (!fini && p.reponses > 0) confirmer = true else ctx.nav.fermer() }
+        val quitter: () -> Unit = { if (!fini && p.reponses > 0) confirmer = true else ctx.nav.close() }
         BackHandler(enabled = auPremierPlan) {
             when {
-                fini -> ctx.nav.fermer()
+                fini -> ctx.nav.close()
                 p.reponses > 0 -> confirmer = true
                 else -> enExercices = false
             }
@@ -154,14 +154,14 @@ fun EcranLeconAlphabet(cle: String) {
                 title = { Text("Arrêter la leçon ?") },
                 text = {
                     Text(
-                        "Tu as répondu à ${nombre(p.reponses, "question")} sur ${questions.size}. " +
+                        "Tu as répondu à ${countLabel(p.reponses, "question")} sur ${questions.size}. " +
                             "Si tu reviens dans l’heure, tu reprendras là où tu en es ; plus tard, les exercices recommenceront au début."
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = {
                         confirmer = false
-                        ctx.nav.fermer()
+                        ctx.nav.close()
                     }) { Text("Arrêter") }
                 },
                 dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Continuer la leçon") } }
@@ -188,7 +188,7 @@ fun EcranLeconAlphabet(cle: String) {
     }
 
     // ------------------------------------------------------------------ premier écran : l'explication
-    CadreJeu(titre, null, { ctx.nav.fermer() }) {
+    CadreJeu(titre, null, { ctx.nav.close() }) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             when {
                 famille != null -> {
@@ -209,13 +209,13 @@ fun EcranLeconAlphabet(cle: String) {
         TextButton(
             onClick = {
                 if (faite) {
-                    ctx.progression.unmarkLesson(cleLecon)
-                    ctx.message("Leçon à refaire")
+                    ctx.progress.unmarkLesson(cleLecon)
+                    ctx.showMessage("Leçon à refaire")
                 } else {
-                    ctx.progression.markLessonDone(cleLecon)
+                    ctx.progress.markLessonDone(cleLecon)
                     parties.remove(cleLecon)
-                    ctx.message("Leçon marquée comme faite")
-                    ctx.nav.fermer()
+                    ctx.showMessage("Leçon marquée comme faite")
+                    ctx.nav.close()
                 }
             },
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -250,19 +250,19 @@ fun EcranLeconAlphabet(cle: String) {
 
 @Composable
 private fun CarteLettre(l: Lettre, acad: Boolean) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     // Se met à jour quand le pack des noms est téléchargé ou supprimé.
-    val revision by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
+    val revision by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
     val nomDispo = remember(l.numero, revision) { ctx.sonNom(l) != null }
     // Sans le pack, le rond montre un nuage et mène aux Sons hors ligne (comme le bouton son des mots).
-    val ecouterNom = { if (nomDispo) ctx.jouerNom(l) else ctx.ouvrirSons("noms") }
+    val ecouterNom = { if (nomDispo) ctx.jouerNom(l) else ctx.openSoundDownloads("noms") }
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(28.dp)).background(
             MaterialTheme.colorScheme.surfaceContainerLow
         ).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TexteArabe(l.arabe, taille = 72f, couleur = MaterialTheme.colorScheme.primary, interligne = 1.3f)
+        ArabicText(l.arabe, size = 72f, color = MaterialTheme.colorScheme.primary, lineHeightFactor = 1.3f)
         // Le nom de la lettre, avec son rond son : toucher le nom ou le rond le fait entendre.
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Autant de place à gauche que le rond à droite : le nom reste au centre de la carte, sous la lettre.
@@ -274,10 +274,10 @@ private fun CarteLettre(l: Lettre, acad: Boolean) {
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Écouter le nom", onClick = ecouterNom)
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
-            RondSon(
+            SoundCircle(
                 ecouterNom,
                 if (nomDispo) "Écouter le nom « ${l.nom(acad)} »" else "Télécharger les noms des lettres",
-                icone = if (nomDispo) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.CloudDownload
+                icon = if (nomDispo) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.CloudDownload
             )
         }
         Text(
@@ -305,7 +305,7 @@ private fun CarteLettre(l: Lettre, acad: Boolean) {
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
-                    TexteArabe(l.syllabe(v), taille = 20f)
+                    ArabicText(l.syllabe(v), size = 20f)
                     Spacer(Modifier.size(4.dp))
                     Text(l.transcription(v, acad), maxLines = 1, softWrap = false)
                 }
@@ -316,7 +316,7 @@ private fun CarteLettre(l: Lettre, acad: Boolean) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf("seule" to l.isolee, "début" to l.debut, "milieu" to l.milieu, "fin" to l.fin).forEach { (nom, forme) ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    TexteArabe(forme, taille = 32f)
+                    ArabicText(forme, size = 32f)
                     Text(nom, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -338,7 +338,7 @@ private data class Exemple(val arabe: String, val fr: String, val acad: String, 
 
 @Composable
 private fun Section(titre: String, texte: String, exemples: List<Exemple>, acad: Boolean) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val b = lettre(2)
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(24.dp)).background(
@@ -351,7 +351,7 @@ private fun Section(titre: String, texte: String, exemples: List<Exemple>, acad:
             exemples.forEach { e ->
                 val lu = if (acad) e.acad else e.fr
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    TexteArabe(e.arabe, taille = 34f)
+                    ArabicText(e.arabe, size = 34f)
                     val v = e.son
                     if (v != null) {
                         // Le haut-parleur porte le son qu'il joue : on sait lequel joue quoi.
@@ -500,7 +500,7 @@ private fun SignesEnPlus(acad: Boolean) {
         )
         signes.forEach { s ->
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                TexteArabe(s.arabe, Modifier.width(56.dp), taille = 30f, interligne = 1.6f)
+                ArabicText(s.arabe, Modifier.width(56.dp), size = 30f, lineHeightFactor = 1.6f)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
                     Text(if (acad) s.nomAcad else s.nomFr, style = MaterialTheme.typography.titleSmall)
@@ -528,7 +528,7 @@ private fun PageMots(acad: Boolean) {
 
 // ====================================================================== exercices
 
-private fun exercicesFamille(ctx: Contexte, f: Famille, h: Random, acad: Boolean): List<QAlphabet> {
+private fun exercicesFamille(ctx: AppContext, f: Famille, h: Random, acad: Boolean): List<QAlphabet> {
     val ici = f.lettres.map(::lettre)
     if (ici.size == 1) return exercicesLettreSeule(ctx, ici.first(), h, acad)
     // Les leurres : la famille d'abord, puis les lettres déjà vues, au besoin les suivantes.
@@ -581,7 +581,7 @@ private fun Voyelle.indice() = when (this) {
  * La leçon du alif n'a qu'une lettre : les questions portent sur la voyelle qu'il porte (أَ, إِ, أُ),
  * chacune une seule fois, sans leurres pris dans des lettres pas encore vues.
  */
-private fun exercicesLettreSeule(ctx: Contexte, l: Lettre, h: Random, acad: Boolean): List<QAlphabet> = Voyelle.entries.flatMap { v ->
+private fun exercicesLettreSeule(ctx: AppContext, l: Lettre, h: Random, acad: Boolean): List<QAlphabet> = Voyelle.entries.flatMap { v ->
     val ordre = Voyelle.entries.shuffled(h)
     val bon = ordre.indexOf(v)
     val lu = l.transcription(v, acad)
@@ -656,9 +656,9 @@ private fun lisible(arabe: String): Boolean {
 }
 
 /** Lire de vrais mots : des noms fréquents de la liste de vocabulaire, à lire puis à écouter. */
-private fun exercicesMots(ctx: Contexte, h: Random, acad: Boolean): List<QAlphabet> {
+private fun exercicesMots(ctx: AppContext, h: Random, acad: Boolean): List<QAlphabet> {
     val lu = { m: Word -> if (acad) m.academicPhonetic else m.frenchPhonetic }
-    val mots = ctx.base.words
+    val mots = ctx.database.words
         .filter { it.category == Category.NOUN && (it.tier ?: 999) <= 80 && lu(it).isNotBlank() && lisible(it.arabic) }
         .distinctBy(lu)
     // Les mots sans signe en plus d'abord : on commence par le plus simple.
@@ -681,16 +681,16 @@ private fun exercicesMots(ctx: Contexte, h: Random, acad: Boolean): List<QAlphab
 
 @Composable
 private fun Question(titre: String, q: QAlphabet, p: Partie, total: Int, quitter: () -> Unit) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val retour = LocalHapticFeedback.current
-    LaunchedEffect(p.index) { if (p.choisi == null) q.son?.let { ctx.lecteur.playFile(it) } }
+    LaunchedEffect(p.index) { if (p.choisi == null) q.son?.let { ctx.player.playFile(it) } }
     CadreJeu(titre, p.index / total.toFloat(), quitter, droite = "${p.index + 1} / $total") {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(16.dp))
             if (q.son != null) {
-                RondSon({ ctx.lecteur.playFile(q.son) }, "Réécouter", taille = TAILLE_SON_GRANDE)
+                SoundCircle({ ctx.player.playFile(q.son) }, "Réécouter", size = LARGE_SOUND_BUTTON_SIZE)
             }
-            q.arabe?.let { TexteArabe(it, taille = 60f) }
+            q.arabe?.let { ArabicText(it, size = 60f) }
             Spacer(Modifier.height(8.dp))
             Text(q.consigne, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
@@ -719,7 +719,7 @@ private fun Question(titre: String, q: QAlphabet, p: Partie, total: Int, quitter
                     )
                 }
                 // Le mot lu, récité : on l'entend après avoir répondu (s'il existe dans le pack son « Mots »).
-                q.motId?.let { BoutonSon(it, Modifier.padding(top = 12.dp), auto = true) }
+                q.motId?.let { SoundButton(it, Modifier.padding(top = 12.dp), autoPlay = true) }
             }
         }
         if (p.choisi != null) {
@@ -752,13 +752,13 @@ private fun FinLecon(
     recommencer: () -> Unit,
     revoir: () -> Unit
 ) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val toutJuste = bons == total
     LaunchedEffect(graine) {
         parties.remove(cleLecon)
-        if (toutJuste) ctx.progression.markLessonDone(cleLecon)
+        if (toutJuste) ctx.progress.markLessonDone(cleLecon)
     }
-    CadreJeu(titre, 1f, { ctx.nav.fermer() }) {
+    CadreJeu(titre, 1f, { ctx.nav.close() }) {
         Column(
             Modifier.weight(1f).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -784,7 +784,7 @@ private fun FinLecon(
             )
         }
         if (toutJuste) {
-            Button(onClick = { ctx.nav.fermer() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+            Button(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
                 Text("Continuer")
             }
         } else {
@@ -793,13 +793,13 @@ private fun FinLecon(
                 Text("Revoir la leçon")
             }
             if (dejaFaite) {
-                TextButton(onClick = { ctx.nav.fermer() }, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) { Text("Fermer") }
+                TextButton(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) { Text("Fermer") }
             } else {
                 TextButton(
                     onClick = {
-                        ctx.progression.markLessonDone(cleLecon)
-                        ctx.message("Leçon marquée comme faite")
-                        ctx.nav.fermer()
+                        ctx.progress.markLessonDone(cleLecon)
+                        ctx.showMessage("Leçon marquée comme faite")
+                        ctx.nav.close()
                     },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                 ) { Text("Valider quand même") }
