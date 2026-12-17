@@ -2,6 +2,16 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Code en anglais et outils de qualité
+
+L'utilisateur a demandé de passer le code en anglais et d'appliquer les règles de base d'un bon code (consignes mises à jour dans CLAUDE.md, règles 3 et 8).
+- **Outils** (PR #61) : vérification GitHub à chaque PR et à chaque fusion (compilation, tests, Android Lint, ktlint, ruff, tests Python) ; Dependabot une fois par mois ; `docs/qualite.md`.
+- **Guide des contributeurs** (PR #60) : `CONTRIBUTING.md`, formulaires d'issues et modèle de PR.
+- **Pipeline Python en anglais** (PR #63) : `data/` remplace `donnees/`, scripts renommés (`build_database.py`…), 96 tests pytest ; base reconstruite identique à l'ancienne.
+- **Appli en anglais**, en 4 lots (PR #64, #65, #66, #68) : paquets `data`, `review`, `reminder`, `ui/home`, `ui/session`, `ui/words`, `ui/games`, `ui/quran`, `ui/settings`… ; gros fichiers découpés (coque, fiche d'un mot, réglages, téléchargements…) ; plus aucune exception de mise en forme (baseline ktlint supprimée). Les valeurs enregistrées (base de progression, réglages, records, sauvegarde, état de navigation) sont conservées grâce à `storedName` : chaque lot a été testé en installant la nouvelle version par-dessus une vraie progression.
+- Le rappel est reprogrammé dès la mise à jour de l'appli (`MY_PACKAGE_REPLACED`).
+- Première mise à jour de Dependabot fusionnée (PR #62).
+
 ## 17/12/2026 — Versions 0.4.0 et 0.4.1
 
 - **0.4.0** publiée avec les noms des lettres.
