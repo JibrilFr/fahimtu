@@ -95,7 +95,7 @@ Chaque problème porte un statut :
 - 📄 vu dans le code seulement (pas pu être provoqué à l'écran) ;
 - ➖ non reproduit (signalé par la lecture du code, mais pas vu à l'écran). Ceux-là ne sont pas dans les listes prioritaires.
 
-Les captures d'écran sont dans le dossier temporaire `C:/Users/Jibril/AppData/Local/Temp/claude/s/234106303518/scratchpad/audit/captures/`. Ce dossier peut être vidé au prochain redémarrage. Les rapports bruts (JSON) sont dans `.../scratchpad/audit/rapports.json`.
+Les captures d'écran et les rapports bruts (JSON) ont été gardés dans un dossier temporaire, hors du dépôt.
 
 Dans la suite, les chemins de fichiers partent de `appli/app/src/main/java/io/github/jibrilfr/fahimtu/` (par exemple `ui/Barre.kt:84`, ou `donnees/Recherche.kt:22` pour la recherche). Seule exception : « `donnees/` (dossier de données) » désigne le dossier `donnees/` à la racine du dépôt.
 
