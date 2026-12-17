@@ -2,7 +2,6 @@ package io.github.jibrilfr.fahimtu.ui.words
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -46,6 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.IndexedWord
 import io.github.jibrilfr.fahimtu.data.Status
@@ -55,9 +56,12 @@ import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect
+import io.github.jibrilfr.fahimtu.ui.components.FloatingSearch
 import io.github.jibrilfr.fahimtu.ui.components.InfoBubble
+import io.github.jibrilfr.fahimtu.ui.components.InlineSearchField
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.components.rememberFloatingSearchState
 import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.pluralForm
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
@@ -166,6 +170,9 @@ fun WordsScreen(modifier: Modifier = Modifier) {
     var sort by rememberSaveable { mutableStateOf(SortOrder.FREQUENCY) }
     val listState = rememberLazyListState()
     val focus = LocalFocusManager.current
+    val search = rememberFloatingSearchState()
+    val hazeState = rememberHazeState()
+    val lessons by ctx.progress.lessons.collectAsStateWithLifecycle()
     // The selector choice whose info bubble is shown (null: none).
     var bubble by remember { mutableStateOf<WordSelection?>(null) }
 
@@ -219,22 +226,20 @@ fun WordsScreen(modifier: Modifier = Modifier) {
         val answerTimes = ctx.progress.lastAnswerTimes
         val newList = withContext(Dispatchers.Default) { computeList(ctx.database.searchIndex, cards, answerTimes, criteria) }
         list = newList
-        // New search or new filters: back to the top. A kept or reviewed word does not move the list.
+        // New search or new filters: back to the top (just under the field when the floating search is unfolded).
+        // A kept or reviewed word does not move the list.
         val signature = criteria.toString()
+        val target = search.scrollTarget(SEARCH_INDEX)
         if (shownCriteria != null && shownCriteria != signature &&
-            (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
+            (listState.firstVisibleItemIndex != target || listState.firstVisibleItemScrollOffset > 0)
         ) {
-            listState.scrollToItem(0)
+            listState.scrollToItem(target)
         }
         shownCriteria = signature
     }
     // The info bubble closes as soon as the list moves, or when the selector disappears (search).
     LaunchedEffect(listState.isScrollInProgress, query.isBlank()) {
         if (listState.isScrollInProgress || query.isNotBlank()) bubble = null
-    }
-    // Scrolling the list hides the keyboard.
-    LaunchedEffect(listState) {
-        listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
     }
 
     val themes = remember(ctx.database, category, theme) {
@@ -245,17 +250,18 @@ fun WordsScreen(modifier: Modifier = Modifier) {
     val sorts = SortOrder.entries.filter { it != SortOrder.KEPT_RECENTLY || selection == WordSelection.KEPT_WORDS }
     val colors = LocalAppColors.current
 
-    Column(modifier.fillMaxSize()) {
-        // Fixed header: the title and the search stay visible when the list scrolls.
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
-            ScreenTitle("Mots", Modifier.padding(start = 4.dp, bottom = 12.dp))
-            SearchField(query, { query = it }, onSearch = { focus.clearFocus() })
-        }
+    Box(modifier.fillMaxSize().statusBarsPadding()) {
         LazyColumn(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxSize().hazeSource(hazeState),
             state = listState,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalBottomPadding.current)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalBottomPadding.current)
         ) {
+            item(key = "titre") { ScreenTitle("Mots", Modifier.padding(start = 4.dp, top = 16.dp, bottom = 12.dp)) }
+            // The search field scrolls with the list, at its normal size (decision of 17/12/2026): once it is out of the
+            // screen, the round glass button takes over (see FloatingSearch below).
+            item(key = SEARCH_KEY) {
+                InlineSearchField(search, query, { query = it }, SEARCH_PLACEHOLDER, Modifier.padding(bottom = 16.dp))
+            }
             if (query.isBlank()) {
                 // Explains the number badge of the Words tab: kept words not looked at yet.
                 if (unseenKept > 0 && selection != WordSelection.KEPT_WORDS) {
@@ -343,6 +349,12 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                         )
                     }
                 }
+                // The tip « Les petits mots collés », as long as it is neither done nor declined.
+                if (isTipTileShown(lessons)) {
+                    item(key = "astuce") {
+                        AttachedWordsTipTile(onOpen = { ctx.nav.open(Screen.AttachedWordsLesson) }, Modifier.padding(bottom = 12.dp))
+                    }
+                }
             } else {
                 list?.takeIf { it.isNotEmpty() }?.let { l ->
                     item(key = "nombre") {
@@ -385,8 +397,25 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+        FloatingSearch(
+            search,
+            listState,
+            SEARCH_KEY,
+            SEARCH_INDEX,
+            query,
+            { query = it },
+            SEARCH_PLACEHOLDER,
+            hazeState,
+            Modifier.align(Alignment.TopEnd)
+        )
     }
 }
+
+/** The key and the place, in the list, of the search field (after the title). */
+private const val SEARCH_KEY = "recherche"
+private const val SEARCH_INDEX = 1
+
+private const val SEARCH_PLACEHOLDER = "Français, phonétique ou arabe"
 
 /**
  * « 2 mots gardés depuis ta dernière visite · Voir »: explains the number badge of the Words tab.
