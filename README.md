@@ -58,6 +58,10 @@ Les sons sont dans un dépôt à part, [fahimtu-audio](https://github.com/Jibril
 
 Dans l'appli, chaque fiche a un lien « Signaler une erreur ». Sinon : fahimtu.rule960@passmail.com.
 
+## Contribuer
+
+Signaler une erreur, proposer une idée, construire l'appli, règles du code et des données : tout est dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Sources et licences
 
 Le code est sous licence **GPL-3.0** (voir `LICENSE`). Chaque source de données garde sa propre licence : voir [`CREDITS.md`](CREDITS.md).
