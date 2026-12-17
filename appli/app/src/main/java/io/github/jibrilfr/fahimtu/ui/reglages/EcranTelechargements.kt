@@ -81,6 +81,7 @@ import kotlin.math.roundToInt
 /** Le nom affiché d'un pack : plus parlant que son identifiant. */
 private fun nomPack(p: Pack) = when (p.id) {
     "alphabet" -> "Sons de l’alphabet"
+    "noms" -> "Noms des lettres"
     "mots" -> "Prononciation des mots"
     else -> p.titre
 }
@@ -217,7 +218,7 @@ fun EcranTelechargements() {
                         Ligne(
                             nomPack(p),
                             p.description,
-                            if (p.id == "alphabet") Icons.Rounded.TextFields else Icons.Rounded.Headphones,
+                            if (p.id == "alphabet" || p.id == "noms") Icons.Rounded.TextFields else Icons.Rounded.Headphones,
                             enAvant = clignote,
                             dessous = {
                                 LigneEtat(

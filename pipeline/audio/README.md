@@ -8,6 +8,7 @@ Méthode et décisions : cahier des charges, §14. Rapport de la dernière prép
 python pipeline/audio/minutage.py [--controle]   # 1. minutage mot par mot d'Alafasy -> build/audio/minutage_alafasy.json
 python pipeline/audio/pack_mots.py               # 2. pack Mots  -> build/audio/packs/mots/ + pack-mots-v1.zip
 python pipeline/audio/pack_alphabet.py           # 3. pack Alphabet -> build/audio/packs/alphabet/ + pack-alphabet-v1.zip
+python pipeline/audio/pack_noms.py               # 4. pack Noms des lettres -> build/audio/packs/noms/ + pack-noms-v1.zip
 ```
 
 Prérequis : Python 3 (bibliothèque standard seulement), `curl` et `ffmpeg` / `ffprobe` dans le PATH,
@@ -25,6 +26,7 @@ avec une courte pause, sous un User-Agent générique.
 | idem : `qdc/audio/reciters/7/audio_files?chapter={sourate}&segments=true` | Minutage relatif aux fichiers d'une sourate entière (en réserve) | idem |
 | [EveryAyah](https://everyayah.com/data/Alafasy_128kbps/) : `Alafasy_128kbps/{SSS}{VVV}.mp3` | Audio des versets, découpé pour le pack Mots | Pas de licence formelle ; usage courant : citer le récitateur (Mishary Rashid Alafasy) et EveryAyah |
 | [Hugging Face Reinjin/Pelafalan_Huruf_Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah) : `dataset.zip` | Les 84 sons du pack Alphabet | AFL-3.0 (Academic Free License) : redistribution permise avec la mention de l'auteur et de la licence |
+| [Wikimedia Commons : « حروف الأبجدية العربية Arabic alphabet.ogg »](https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg) (Ibraheem alex, Wikipédia en arabe) | Les 28 noms des lettres, découpés pour le pack Noms des lettres | GFDL 1.2 ou ultérieure : pack à part, avec `CREDITS.txt` et le texte de la GFDL 1.3 dans le zip |
 | [Mu'alim al-Qur'an](https://mualim-alquran.com) | Compléments possibles (voyelles longues, soukoun, shadda, tanwin) : seulement listés, pas téléchargés | Leurs conditions d'utilisation disent « Copyright © Mu'alim Al-Qur'an 2023, All rights reserved » : **demander leur accord avant de les utiliser** |
 
 Les fichiers de `verses.quran.com/Alafasy/mp3/` et ceux d'EveryAyah `Alafasy_128kbps` sont identiques
@@ -38,6 +40,7 @@ octet pour octet (vérifié par SHA-256) : le minutage par verset vaut pour les 
 | `minutage.py` | Télécharge les segments (114 + 114 réponses JSON dans `sources/audio/qurancom/`), contrôle la couverture et écrit les deux fichiers de minutage |
 | `minutage_autres.py` | (ajouté par l'agent de l'appli) même minutage pour Husary, Minshawi et Abdul Basit -> `build/audio/minutage_{nom}.json` |
 | `pack_mots.py` | Choisit une occurrence par mot, télécharge les versets nécessaires dans `sources/audio/alafasy/versets/`, découpe, normalise, encode ; listes `mots_selection.csv`, `mots_douteux.csv`, `mots_ignores.csv` |
+| `pack_noms.py` | Télécharge l'enregistrement de Commons (SHA-1 vérifié), le découpe aux silences en 28 noms (ordre hijâ'î vérifié), normalise, encode, ajoute crédits et licence au zip |
 | `pack_alphabet.py` | Télécharge et décompresse le dataset, mesure les ~8 900 prises, présélectionne une prise par son, encode ; liste `alphabet_selection.csv` pour la validation à l'oreille |
 
 ## Format du minutage (`build/audio/minutage_alafasy.json`)
