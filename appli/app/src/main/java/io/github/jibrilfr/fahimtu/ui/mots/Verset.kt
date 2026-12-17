@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -174,16 +178,24 @@ fun BlocVerset(
                     // même pendant le chargement (un indicateur dedans) : il ne disparaît pas sous le doigt quand le
                     // son se charge par à-coups, et la pause marche dès le premier instant.
                     ici && e != null && e.erreur == null -> {
-                        IconButton(onClick = { if (e.enLecture) ctx.lecteur.pause() else ctx.lecteur.reprendre() }) {
+                        // Dans un rond, comme tous les boutons son de l'appli.
+                        val c = MaterialTheme.colorScheme
+                        Box(
+                            Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
+                                .background(c.primaryContainer.copy(alpha = 0.7f))
+                                .clickable(role = Role.Button) { if (e.enLecture) ctx.lecteur.pause() else ctx.lecteur.reprendre() },
+                            contentAlignment = Alignment.Center,
+                        ) {
                             when {
-                                e.chargement -> Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                                    Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                                e.chargement -> {
+                                    CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 2.5.dp, color = c.onPrimaryContainer)
+                                    Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(16.dp), tint = c.onPrimaryContainer)
                                 }
-                                e.enLecture -> Icon(Icons.Rounded.Pause, "Mettre en pause", tint = MaterialTheme.colorScheme.primary)
-                                else -> Icon(Icons.Rounded.PlayArrow, "Reprendre", tint = MaterialTheme.colorScheme.primary)
+                                e.enLecture -> Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(22.dp), tint = c.onPrimaryContainer)
+                                else -> Icon(Icons.Rounded.PlayArrow, "Reprendre", Modifier.size(22.dp), tint = c.onPrimaryContainer)
                             }
                         }
+                        Spacer(Modifier.width(4.dp))
                         Text(
                             when {
                                 e.chargement -> "Chargement…"
@@ -193,10 +205,20 @@ fun BlocVerset(
                             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    else -> TextButton(onClick = { ctx.reciter(ref.sourate, ref.verset, ref.verset) }) {
-                        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(20.dp))
+                    // Le même rond qu'en lecture : le bouton ne change pas de forme quand la récitation démarre.
+                    else -> Row(
+                        Modifier.clip(CircleShape).clickable(role = Role.Button) { ctx.reciter(ref.sourate, ref.verset, ref.verset) }
+                            .padding(end = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val c = MaterialTheme.colorScheme
+                        Box(
+                            Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
+                                .background(c.primaryContainer.copy(alpha = 0.7f)),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp), tint = c.onPrimaryContainer) }
                         Spacer(Modifier.width(4.dp))
-                        Text("Écouter")
+                        Text("Écouter", style = MaterialTheme.typography.labelLarge, color = c.primary)
                     }
                 }
                 if (ici) IconButton(onClick = { ctx.lecteur.arreter() }) {
