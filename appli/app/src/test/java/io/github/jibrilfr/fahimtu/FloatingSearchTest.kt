@@ -2,8 +2,8 @@ package io.github.jibrilfr.fahimtu
 
 import io.github.jibrilfr.fahimtu.ui.components.FieldPlace
 import io.github.jibrilfr.fahimtu.ui.components.FloatingSearchRules
-import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_DECLINED
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
+import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
 import io.github.jibrilfr.fahimtu.ui.words.isTipTileShown
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +63,6 @@ class FloatingSearchTest {
         assertTrue(isTipTileShown(emptySet()))
         assertTrue(isTipTileShown(setOf("alphabet_1")))
         assertFalse(isTipTileShown(setOf(ATTACHED_WORDS_LESSON)))
-        assertFalse(isTipTileShown(setOf(ATTACHED_WORDS_DECLINED)))
+        assertFalse(isTipTileShown(setOf(ATTACHED_WORDS_TIP_DECLINED)))
     }
 }
