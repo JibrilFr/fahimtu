@@ -66,7 +66,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -83,6 +82,8 @@ import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.components.ChoiceList
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.pluralText
+import io.github.jibrilfr.fahimtu.ui.quantityText
 import io.github.jibrilfr.fahimtu.ui.settings.SettingItem
 import io.github.jibrilfr.fahimtu.ui.settings.openSetting
 import kotlinx.coroutines.Dispatchers
@@ -140,7 +141,7 @@ fun GamesScreen(modifier: Modifier = Modifier) {
     }
     val allWithoutFilter = WordSource.wordSet(source) == "tous" && WordSource.filter(source) == null
 
-    fun missingWords(reason: Int) = Blocker.MissingWords(resources.getQuantityString(reason, MIN_WORDS, MIN_WORDS))
+    fun missingWords(reason: Int) = Blocker.MissingWords(resources.quantityText(reason, MIN_WORDS, MIN_WORDS))
 
     fun blocker(game: GameType): Blocker? = when {
         game == GameType.LISTENING && !audio ->
@@ -252,8 +253,8 @@ private fun SourceChip(source: String, questionCount: Int, wordCount: Int, onOpe
             Text(
                 stringResource(
                     R.string.games_two_parts,
-                    pluralStringResource(R.plurals.games_word_count, wordCount, wordCount),
-                    pluralStringResource(R.plurals.games_question_count, questionCount, questionCount)
+                    pluralText(R.plurals.games_word_count, wordCount, wordCount),
+                    pluralText(R.plurals.games_question_count, questionCount, questionCount)
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.onSecondaryContainer
@@ -297,7 +298,7 @@ private fun SourceSheet(
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(10, 20).forEachIndexed { i, n ->
                         SegmentedButton(count == n, { onCountChange(n) }, SegmentedButtonDefaults.itemShape(i, 2), Modifier.weight(1f)) {
-                            Text(pluralStringResource(R.plurals.games_question_count, n, n))
+                            Text(pluralText(R.plurals.games_question_count, n, n))
                         }
                     }
                 }
@@ -376,8 +377,8 @@ private fun NotEnoughWordsCard(source: String, n: Int, onSourceChange: (String) 
         Text(
             when {
                 set == "mes" && filter == null -> stringResource(R.string.games_not_enough_mine, MIN_WORDS)
-                set == "garde" && filter == null -> pluralStringResource(R.plurals.games_not_enough_kept, n, n, MIN_WORDS)
-                else -> pluralStringResource(R.plurals.games_not_enough_choice, n, n, MIN_WORDS)
+                set == "garde" && filter == null -> pluralText(R.plurals.games_not_enough_kept, n, n, MIN_WORDS)
+                else -> pluralText(R.plurals.games_not_enough_choice, n, n, MIN_WORDS)
             },
             color = MaterialTheme.colorScheme.onSecondaryContainer
         )

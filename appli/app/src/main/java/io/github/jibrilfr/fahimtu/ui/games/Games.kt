@@ -17,6 +17,7 @@ import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.quantityText
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.sqrt
@@ -259,6 +260,6 @@ object Games {
     fun formatRecord(resources: Resources, game: GameType, value: Int): String = if (game == GameType.PAIRS) {
         resources.getString(R.string.games_time_seconds, value / 10, value % 10)
     } else {
-        resources.getQuantityString(R.plurals.games_points, value, value)
+        resources.quantityText(R.plurals.games_points, value, value)
     }
 }

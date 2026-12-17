@@ -34,4 +34,14 @@ class HardcodedTextTest {
         }.toList()
         assertTrue("Texts to move into res/values/strings.xml:\n" + found.joinToString("\n"), found.isEmpty())
     }
+
+    /** Plurals go through ui/Plurals.kt (rules of the texts' language): Android's would show « 0 mots » on an English phone. */
+    @Test
+    fun `plurals use the rules of the texts' language`() {
+        val direct = Regex("""\bpluralStringResource\(|\bgetQuantityString\(""")
+        val found = File("src/main/java").walk().filter { it.extension == "kt" && it.name != "Plurals.kt" }.flatMap { file ->
+            file.readLines().withIndex().filter { direct.containsMatchIn(it.value) }.map { "${file.path}:${it.index + 1}" }
+        }.toList()
+        assertTrue("Use pluralText / quantityText (ui/Plurals.kt):\n" + found.joinToString("\n"), found.isEmpty())
+    }
 }

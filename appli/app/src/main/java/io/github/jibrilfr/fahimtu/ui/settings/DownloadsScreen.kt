@@ -50,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -70,6 +69,7 @@ import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -187,7 +187,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                     when {
                         n == 0 -> stringResource(R.string.downloads_delete_started_recitation_title, reciter.label)
                         n >= 114 -> stringResource(R.string.downloads_delete_all_surahs_title, reciter.label)
-                        else -> pluralStringResource(R.plurals.downloads_delete_surahs_title, n, n, reciter.label)
+                        else -> pluralText(R.plurals.downloads_delete_surahs_title, n, n, reciter.label)
                     }
                 )
             },
@@ -442,12 +442,12 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                 disk == null -> "…"
 
                                 started.isEmpty() ->
-                                    pluralStringResource(R.plurals.downloads_surahs_downloaded, onDevice.size, onDevice.size)
+                                    pluralText(R.plurals.downloads_surahs_downloaded, onDevice.size, onDevice.size)
 
                                 else -> stringResource(
                                     R.string.downloads_surahs_downloaded_and_started,
-                                    pluralStringResource(R.plurals.downloads_surahs_downloaded, onDevice.size, onDevice.size),
-                                    pluralStringResource(R.plurals.downloads_surahs_started, started.size, started.size)
+                                    pluralText(R.plurals.downloads_surahs_downloaded, onDevice.size, onDevice.size),
+                                    pluralText(R.plurals.downloads_surahs_started, started.size, started.size)
                                 )
                             },
                             style = MaterialTheme.typography.bodyMedium,

@@ -5,6 +5,9 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
 
+    <!-- Langue des textes (code de langue : règles du pluriel, voir ui/Plurals.kt) -->
+    <string name="app_text_language">fr</string>
+
     <!-- Coque de l’appli : onglets, préparation, messages -->
     <string name="app_tab_home">Accueil</string>
     <string name="app_tab_games">Jeux</string>

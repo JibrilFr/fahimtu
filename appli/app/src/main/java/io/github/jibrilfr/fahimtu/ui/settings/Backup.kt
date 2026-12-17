@@ -5,11 +5,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
@@ -94,12 +94,12 @@ private fun importSummary(backup: ParsedBackup, currentSeenWords: Int): String {
     val content = if (backup.seenWords == 0) {
         stringResource(R.string.settings_import_backup_no_words)
     } else {
-        pluralStringResource(R.plurals.settings_import_backup_words, backup.seenWords, backup.seenWords)
+        pluralText(R.plurals.settings_import_backup_words, backup.seenWords, backup.seenWords)
     }
     val current = if (currentSeenWords == 0) {
         stringResource(R.string.settings_import_current_no_words)
     } else {
-        pluralStringResource(R.plurals.settings_import_current_words, currentSeenWords, currentSeenWords)
+        pluralText(R.plurals.settings_import_current_words, currentSeenWords, currentSeenWords)
     }
     return if (date != null) {
         stringResource(R.string.settings_import_backup_dated, date, content, current)

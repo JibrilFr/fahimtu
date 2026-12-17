@@ -56,7 +56,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -380,7 +379,7 @@ private val MAX_TAB_WIDTH = 80.dp
 @Composable
 private fun CountBadge(n: Int, modifier: Modifier = Modifier) {
     val text = if (n > 99) stringResource(R.string.app_badge_max) else "$n"
-    val description = pluralStringResource(R.plurals.cd_app_new_kept_words, n, n)
+    val description = pluralText(R.plurals.cd_app_new_kept_words, n, n)
     Badge(
         modifier.clearAndSetSemantics { contentDescription = description },
         containerColor = MaterialTheme.colorScheme.primary,

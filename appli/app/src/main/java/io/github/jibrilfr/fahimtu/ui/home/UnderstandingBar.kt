@@ -20,12 +20,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.max
@@ -35,7 +35,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun goalSentence(goal: Int, understood: Double, remaining: Int): String = when {
     understood * 100 >= goal -> stringResource(R.string.home_goal_reached, goal)
-    remaining > 0 -> pluralStringResource(R.plurals.home_goal_remaining, remaining, remaining, goal)
+    remaining > 0 -> pluralText(R.plurals.home_goal_remaining, remaining, remaining, goal)
     else -> stringResource(R.string.home_goal_all_seen, goal)
 }
 

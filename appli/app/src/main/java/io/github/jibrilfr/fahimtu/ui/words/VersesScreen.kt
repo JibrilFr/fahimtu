@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +39,7 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -126,7 +126,7 @@ private fun VersesHeader(word: Word, total: Int?) {
         )
         Text(
             if (total != null) {
-                pluralStringResource(R.plurals.words_verses_count, total, total)
+                pluralText(R.plurals.words_verses_count, total, total)
             } else {
                 stringResource(R.string.words_verses_searching)
             },

@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -59,6 +58,7 @@ import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /** One of the next new words: the Arabic, the pronunciation, the meaning, and how many times it comes back in the Quran. */
@@ -92,7 +92,7 @@ internal fun NextWordTile(word: Word, kept: Boolean) {
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                pluralStringResource(R.plurals.home_occurrences, word.occurrences, word.occurrences),
+                pluralText(R.plurals.home_occurrences, word.occurrences, word.occurrences),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

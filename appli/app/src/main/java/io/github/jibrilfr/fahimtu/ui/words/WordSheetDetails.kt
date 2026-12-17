@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -57,6 +56,7 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import java.util.Locale
 
@@ -209,7 +209,7 @@ internal fun ColumnScope.FamilyGrid(word: Word, family: List<Word>, cardBackgrou
                     if (thisWord) {
                         stringResource(R.string.words_sheet_this_word)
                     } else {
-                        pluralStringResource(R.plurals.words_sheet_family_occurrences, w.occurrences, w.occurrences)
+                        pluralText(R.plurals.words_sheet_family_occurrences, w.occurrences, w.occurrences)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -221,7 +221,7 @@ internal fun ColumnScope.FamilyGrid(word: Word, family: List<Word>, cardBackgrou
     }
     if (family.size > max - 1) {
         Text(
-            pluralStringResource(R.plurals.words_sheet_family_more, family.size - (max - 1), family.size - (max - 1)),
+            pluralText(R.plurals.words_sheet_family_more, family.size - (max - 1), family.size - (max - 1)),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 6.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant

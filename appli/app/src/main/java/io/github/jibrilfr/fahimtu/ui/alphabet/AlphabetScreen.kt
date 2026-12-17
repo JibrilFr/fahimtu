@@ -56,7 +56,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -78,6 +77,7 @@ import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /** Key of the vowels and signs lesson, saved in the progress: it must never change. */
@@ -356,7 +356,7 @@ private fun ProgressCard(nextLesson: Lesson?, doneCount: Int, total: Int) {
             Text("$total / $total", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
         } else {
             val description =
-                pluralStringResource(R.plurals.cd_alphabet_progress, doneCount, nextLesson.number, total, nextLesson.shortName, doneCount)
+                pluralText(R.plurals.cd_alphabet_progress, doneCount, nextLesson.number, total, nextLesson.shortName, doneCount)
             val position = stringResource(R.string.alphabet_progress_lesson, nextLesson.number, total)
             Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = description }) {
                 Text(

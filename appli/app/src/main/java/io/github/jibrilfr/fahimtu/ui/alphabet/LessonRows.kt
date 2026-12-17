@@ -60,7 +60,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -88,6 +87,7 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
 import io.github.jibrilfr.fahimtu.ui.components.isBlurEnabled
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
 
@@ -117,7 +117,7 @@ internal fun StageBlock(
     val total = stage.lessons.size
     val finished = doneCount == total
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "fleche")
-    val description = pluralStringResource(R.plurals.cd_alphabet_stage, doneCount, stage.number, stage.title, doneCount, total)
+    val description = pluralText(R.plurals.cd_alphabet_stage, doneCount, stage.number, stage.title, doneCount, total)
     val expansionState = stringResource(if (expanded) R.string.cd_alphabet_stage_expanded else R.string.cd_alphabet_stage_collapsed)
     val expansionAction = stringResource(if (expanded) R.string.cd_alphabet_stage_collapse else R.string.cd_alphabet_stage_expand)
     Column {

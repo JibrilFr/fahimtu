@@ -55,7 +55,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -84,6 +83,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.UpdateCard
 import io.github.jibrilfr.fahimtu.ui.components.WindowBounds
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
 import io.github.jibrilfr.fahimtu.ui.words.TipBadge
 import io.github.jibrilfr.fahimtu.ui.words.TipIcon
@@ -128,7 +128,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 ScreenTitle(stringResource(R.string.home_title))
                 if (streak >= 2) {
                     Text(
-                        pluralStringResource(R.plurals.home_streak, streak, streak),
+                        pluralText(R.plurals.home_streak, streak, streak),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -232,8 +232,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                         nothingToDo -> stringResource(R.string.common_five_more)
 
                         else -> listOfNotNull(
-                            toReview.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_session_to_review, it, it) },
-                            newToday.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_new_words, it, it) },
+                            toReview.takeIf { it > 0 }?.let { pluralText(R.plurals.home_session_to_review, it, it) },
+                            newToday.takeIf { it > 0 }?.let { pluralText(R.plurals.home_new_words, it, it) },
                             // Non-breaking spaces (in the resource): « environ 7 min » is not cut before « min ».
                             stringResource(R.string.home_session_duration, LearningPath.durationMinutes(toReview, newToday))
                         ).joinToString(" · ")
@@ -270,8 +270,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 stringResource(
                     R.string.home_today_summary,
                     listOfNotNull(
-                        reviewedToday.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_today_reviewed, it, it) },
-                        learnedToday.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_new_words, it, it) }
+                        reviewedToday.takeIf { it > 0 }?.let { pluralText(R.plurals.home_today_reviewed, it, it) },
+                        learnedToday.takeIf { it > 0 }?.let { pluralText(R.plurals.home_new_words, it, it) }
                     ).joinToString(" · ")
                 ),
                 style = MaterialTheme.typography.bodyMedium,

@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -60,6 +59,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.games.formLabel
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.quran.PartTiles
 import io.github.jibrilfr.fahimtu.ui.quran.UnderstandWord
 import io.github.jibrilfr.fahimtu.ui.quran.VerseSoundButton
@@ -190,8 +190,8 @@ fun WordSheetContent(
                 BaseFormCard(word, card, root)
             } else {
                 TopLine(
-                    pluralStringResource(R.plurals.words_sheet_standalone_line, word.occurrences, word.occurrences, word.rank),
-                    description = pluralStringResource(
+                    pluralText(R.plurals.words_sheet_standalone_line, word.occurrences, word.occurrences, word.rank),
+                    description = pluralText(
                         R.plurals.cd_words_sheet_standalone_line,
                         word.occurrences,
                         word.occurrences,

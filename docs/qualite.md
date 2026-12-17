@@ -25,6 +25,9 @@ réécrire un dans le code :
   l'appli en affiche un (`Text("…")`, `contentDescription = "…"`, `title = "…"`, `showMessage("…")`, notifications…).
   Un texte fait seulement de nombres, de symboles ou de valeurs (`"$fait / $total"`, `" · "`) est accepté, ainsi que le
   nom « Fahimtu ».
+- Le même test vérifie que les pluriels passent par `pluralText` / `quantityText` (`ui/Plurals.kt`) : ils
+  suivent les règles de la langue des textes (`app_text_language`, « fr » : « 0 mot »), et non celles du téléphone
+  (un téléphone réglé en anglais afficherait « 0 mots »).
 
 Restent volontairement dans le code : les valeurs enregistrées (clés des réglages, SQL, `storedName`, identifiants
 des packs), les URL, les messages de journalisation, les tableaux des lettres de l'alphabet (`ui/alphabet/Letters.kt` :

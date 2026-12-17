@@ -51,7 +51,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,6 +68,7 @@ import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipIntro
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipOffer
@@ -276,7 +276,7 @@ private fun ReviewCardStep(s: Step.Card, state: SessionState) {
                 if (days <= 1) {
                     stringResource(R.string.session_recall_tomorrow)
                 } else {
-                    pluralStringResource(R.plurals.session_recall_in_days, days, days)
+                    pluralText(R.plurals.session_recall_in_days, days, days)
                 },
                 onDontKnow = { state.answerCard(s, false) },
                 onKnow = { state.answerCard(s, true) },
@@ -295,7 +295,7 @@ private fun NewWordStep(s: Step.NewWord, state: SessionState) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (s.announcedCount != null) {
             Text(
-                pluralStringResource(R.plurals.session_announcement, s.announcedCount, s.announcedCount),
+                pluralText(R.plurals.session_announcement, s.announcedCount, s.announcedCount),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
@@ -405,8 +405,8 @@ private fun SessionEnd(state: SessionState) {
         )
         Spacer(Modifier.height(12.dp))
         val lines = buildList {
-            if (state.learnedCount > 0) add(pluralStringResource(R.plurals.session_end_learned, state.learnedCount, state.learnedCount))
-            if (state.reviewedCount > 0) add(pluralStringResource(R.plurals.session_end_reviewed, state.reviewedCount, state.reviewedCount))
+            if (state.learnedCount > 0) add(pluralText(R.plurals.session_end_learned, state.learnedCount, state.learnedCount))
+            if (state.reviewedCount > 0) add(pluralText(R.plurals.session_end_reviewed, state.reviewedCount, state.reviewedCount))
             if (state.missed.isNotEmpty()) add(stringResource(R.string.session_end_to_rework, state.missed.size))
         }
         Text(
@@ -497,7 +497,7 @@ private fun SessionEnd(state: SessionState) {
             ) {
                 Text(
                     if (remaining > 0) {
-                        pluralStringResource(R.plurals.session_end_continue, remaining, remaining)
+                        pluralText(R.plurals.session_end_continue, remaining, remaining)
                     } else {
                         stringResource(R.string.common_five_more)
                     },
