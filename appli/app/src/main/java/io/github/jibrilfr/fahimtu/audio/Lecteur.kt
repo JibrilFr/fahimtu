@@ -97,6 +97,27 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
     /** Pause touchée avant que le lecteur ait reçu ses versets. */
     private var pauseAuDemarrage = false
 
+    /**
+     * Appelé à chaque verset qu'on entend vraiment (lecture en cours, pas en chargement ni en erreur), où que l'on
+     * soit dans l'appli : « Reprendre » (onglet Coran) suit ainsi l'écoute, même depuis un autre onglet ou appli quittée.
+     *
+     * Propre à une récitation : [jouer] le remet à null (un verset écouté depuis la fiche d'un mot ne déplace pas
+     * « Reprendre »). L'onglet Coran le pose juste après avoir lancé la sienne ; « Réessayer » le garde.
+     */
+    var surVersetEcoute: ((sourate: Int, verset: Int) -> Unit)? = null
+
+    /** Le dernier verset signalé à [surVersetEcoute] ; remis à zéro à chaque pause (la reprise compte à nouveau). */
+    private var versetSignale: Pair<Int, Int>? = null
+
+    private fun signalerVerset() {
+        val j = _joueur ?: return
+        if (!j.isPlaying || j.mediaItemCount == 0 || _etat.value?.erreur != null) return
+        val v = sourate to versetCourant()
+        if (v == versetSignale) return
+        versetSignale = v
+        surVersetEcoute?.invoke(v.first, v.second)
+    }
+
     /** Le lecteur Media3, créé au premier usage sur le fil principal (le seul qui ait le droit d'y toucher). */
     private var _joueur: ExoPlayer? = null
     val joueur: ExoPlayer
@@ -131,9 +152,10 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
                 return
             }
             if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
-                if (player.isPlaying) suivre() else suivi?.cancel()
+                if (player.isPlaying) suivre() else { suivi?.cancel(); versetSignale = null }
             }
             majEtat()
+            signalerVerset()
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -171,6 +193,8 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
         this.premier = depuis
         this.dernier = jusqua
         pauseAuDemarrage = false
+        versetSignale = null
+        surVersetEcoute = null
         val locaux = (depuis..jusqua).all { local(it) != null }
         // Sans réseau et sans téléchargement : on le dit tout de suite.
         if (!locaux && !enLigne()) {
@@ -236,7 +260,9 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
     /** Après une erreur : reprend au verset qui a échoué (pas au début), jusqu'au même dernier verset. */
     fun reessayer() {
         val e = _etat.value ?: return
+        val suivi = surVersetEcoute
         jouer(e.sourate, e.verset, maxOf(dernier, e.verset), e.recitateur)
+        surVersetEcoute = suivi
     }
 
     /** Arrête la récitation ; [service] : ferme aussi le service et sa notification. */
@@ -270,6 +296,7 @@ class Lecteur(private val context: Context, private val base: BaseMots) {
                     val mot = minutage[v]?.mots?.firstOrNull { pos in it.second..it.third }?.first
                     val e = _etat.value
                     if (e != null && e.erreur == null && (e.mot != mot || e.verset != v)) _etat.value = e.copy(verset = v, mot = mot, chargement = false)
+                    signalerVerset()
                 }
                 delay(50)
             }
