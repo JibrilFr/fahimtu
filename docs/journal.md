@@ -2,6 +2,17 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Leçons plus claires, onglet Mots, pluriels et formes, lecteur du Coran
+
+Retours de l'utilisateur, tous faits (PR #46 à #50) :
+- **Alphabet** : carte de progression fine (« Leçon 4 sur 15 » + « Continuer »), 3 étapes repliables avec leur compte, leçons numérotées en liste avec un état clair (faite, à faire maintenant, à venir) ; plus de rond vide qui ressemblait à une case à cocher.
+- **Astuce des petits mots collés** (ex-leçon des petits mots) : présentée comme une astuce **à voir une fois** (« Avant de commencer : les petits mots collés », ampoule, « À voir une fois · 3 min ») ; une seule carte sur l'Accueil jusqu'à ce qu'elle soit faite (appui long pour la valider, bouton « Je les connais déjà ») ; elle n'interrompt plus la première séance et ne revient plus le lendemain ; on la revoit depuis la fiche d'un mot et Ma progression.
+- **Onglet Mots** : bandeau « N mots gardés depuis ta dernière visite · Voir » qui explique la pastille de l'onglet ; « Mots gardés (N) » dans le sélecteur ; une seule rangée de filtres qui défile (Statut, Nature, Thème, Tri) ; plus de carte de leçon.
+- **Pluriels et formes des verbes** : présentés comme « Aller plus loin (facultatif) », au premier lancement et dans les Réglages, en disant ce que ça change (séances, jeux, fiche des mots) ; icônes plus parlantes.
+- **Onglet Coran** : « Reprendre » avec « Lire » et « ▶ Écouter » ; une pilule « Écouter depuis le verset N » toujours visible quand on lit une sourate, qui devient la barre de lecture ; une seule position retenue, en lecture (verset visible 3 s) comme en écoute, la plus récente l'emporte ; le cadre du mot touché reste une demi-seconde après la fermeture de la fiche ; bouton lecture des en-têtes retiré (doublon).
+- **Traductions** : plus d'espace à l'intérieur des parenthèses (38 versets), base reconstruite. À publier en `base-v2` avec la prochaine version (la Release `base-v1` date d'avant les apostrophes et les parenthèses).
+- Vérification rapide à l'écran de l'Accueil, de l'onglet Mots, de l'Alphabet et du lecteur du Coran. APK de dev envoyé à l'utilisateur dans la conversation (son téléphone n'était pas joignable par adb).
+
 ## 17/12/2026 — Publication de la version 0.1.0
 
 - Dépôt vérifié avant d'être rendu public (pas d'adresse personnelle ni de secret dans l'historique, pas de données tierces brutes ; un chemin local retiré du rapport d'audit), puis **rendu public**.
