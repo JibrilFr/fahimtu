@@ -43,7 +43,7 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.KeepIcon
 import io.github.jibrilfr.fahimtu.ui.components.rememberPositionMarker
-import io.github.jibrilfr.fahimtu.ui.coran.MotDuVersetCharge
+import io.github.jibrilfr.fahimtu.ui.quran.LoadedVerseWord
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /**
@@ -55,7 +55,7 @@ internal fun WordSheetBottomBar(
     wordId: Int,
     card: ReviewCard,
     fromVerse: Reference?,
-    inVerse: MotDuVersetCharge?,
+    inVerse: LoadedVerseWord?,
     bottomMargin: Dp,
     modifier: Modifier = Modifier
 ) {
@@ -83,8 +83,8 @@ internal fun WordSheetBottomBar(
                 Text(if (card.kept) "Gardé" else "Garder", textAlign = TextAlign.Center)
             }
             if (fromVerse != null) {
-                val previous = inVerse?.precedent
-                val next = inVerse?.suivant
+                val previous = inVerse?.previous
+                val next = inVerse?.next
                 OutlinedIconButton(
                     onClick = { previous?.let { ctx.nav.replaceTop(Screen.WordSheet(it.wordId, it.reference)) } },
                     enabled = previous != null

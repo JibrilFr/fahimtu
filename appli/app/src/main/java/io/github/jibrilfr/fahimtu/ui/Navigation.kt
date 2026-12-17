@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import io.github.jibrilfr.fahimtu.data.Reference
-import io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu
+import io.github.jibrilfr.fahimtu.ui.games.GameType
 
 /**
  * The bottom bar tabs, in display order (the tab change animation relies on this order).
@@ -47,7 +47,7 @@ sealed interface Screen {
 
     data class Verses(val wordId: Int) : Screen
 
-    data class Game(val game: TypeJeu, val source: String, val count: Int) : Screen
+    data class Game(val game: GameType, val source: String, val count: Int) : Screen
 
     data object Settings : Screen
 
@@ -174,7 +174,7 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
 
             is Screen.Verses -> listOf("versets", screen.wordId)
 
-            is Screen.Game -> listOf("jeu", screen.game.name, screen.source, screen.count)
+            is Screen.Game -> listOf("jeu", screen.game.storedName, screen.source, screen.count)
 
             Screen.Settings -> listOf("reglages")
 
@@ -202,7 +202,7 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
 
                 "versets" -> Screen.Verses(p[1].toInt())
 
-                "jeu" -> Screen.Game(TypeJeu.valueOf(p[1]), p[2], p[3].toInt())
+                "jeu" -> Screen.Game(GameType.fromStoredName(p[1]), p[2], p[3].toInt())
 
                 "reglages" -> Screen.Settings
 

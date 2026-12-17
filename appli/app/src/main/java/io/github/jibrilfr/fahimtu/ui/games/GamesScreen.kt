@@ -1,0 +1,433 @@
+package io.github.jibrilfr.fahimtu.ui.games
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.data.Category
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect
+import io.github.jibrilfr.fahimtu.ui.SessionType
+import io.github.jibrilfr.fahimtu.ui.components.ChoiceList
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.settings.SettingItem
+import io.github.jibrilfr.fahimtu.ui.settings.openSetting
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+fun GameType.icon(): ImageVector = when (this) {
+    GameType.CARDS -> Icons.Rounded.Style
+    GameType.QUIZ -> Icons.Rounded.Quiz
+    GameType.PAIRS -> Icons.Rounded.SwapHoriz
+    GameType.SPRINT -> Icons.Rounded.Bolt
+    GameType.CONTEXT -> Icons.Rounded.AutoStories
+    GameType.ROOTS -> Icons.Rounded.AccountTree
+    GameType.LISTENING -> Icons.Rounded.Headphones
+    GameType.PLURALS -> Icons.Rounded.Layers
+    GameType.VERB_FORMS -> Icons.Rounded.Extension
+}
+
+/** Why a game does not start, and what its tile does when touched. */
+private sealed interface Blocker {
+    val reason: String
+
+    /** Something must be downloaded or turned on: the tile leads there. */
+    data class ActionNeeded(override val reason: String, val action: () -> Unit) : Blocker
+
+    /** Words are missing: the tile says so again and offers « Tous les mots ». */
+    data class MissingWords(override val reason: String) : Blocker
+}
+
+/**
+ * Games tab (specification, §8 and §16): the title « Choisis un jeu », the chip « Avec : Mes mots ▾ » which opens
+ * the sheet of choices (words, filter, number of questions), then one tile per game.
+ */
+@Composable
+fun GamesScreen(modifier: Modifier = Modifier) {
+    val ctx = LocalAppContext.current
+    val context = LocalContext.current
+    val cards by ctx.progress.cards.collectAsStateWithLifecycle()
+    val settings by ctx.settings.settings.collectAsStateWithLifecycle()
+    // Follows the downloads: the Listening tile unlocks as soon as the sound pack is installed.
+    val soundsVersion by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
+    var source by rememberSaveable { mutableStateOf("mes") }
+    var count by rememberSaveable { mutableIntStateOf(10) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    val words = remember(source, cards) { WordSource.words(source, ctx.database, cards) }
+    val themes = remember(ctx.database) { ctx.database.words.mapNotNull { it.theme }.distinct().sorted() }
+    val audio = remember(soundsVersion) { ctx.isWordAudioAvailable() }
+    // The games lacking playable words (root, plural, sound…), computed off the main thread.
+    val missing by produceState<Map<GameType, String>>(emptyMap(), words, audio) {
+        value = withContext(Dispatchers.IO) {
+            GameType.entries.mapNotNull { game ->
+                Games.missingReason(game, words, ctx.database) { id -> audio && ctx.player.wordFile(id).exists() }?.let { game to it }
+            }.toMap()
+        }
+    }
+    val allWithoutFilter = WordSource.wordSet(source) == "tous" && WordSource.filter(source) == null
+
+    fun blocker(game: GameType): Blocker? = when {
+        game == GameType.LISTENING && !audio ->
+            Blocker.ActionNeeded("Télécharge le pack son « Mots » : touche ici") { ctx.openSoundDownloads("mots") }
+
+        game == GameType.PLURALS && !settings.pluralsModule ->
+            Blocker.ActionNeeded("Active le module Pluriels dans les Réglages : touche ici") {
+                ctx.openSetting(SettingItem.PLURALS)
+            }
+
+        game == GameType.VERB_FORMS && !settings.formsModule ->
+            Blocker.ActionNeeded("Active le module Formes des verbes dans les Réglages : touche ici") {
+                ctx.openSetting(SettingItem.VERB_FORMS)
+            }
+
+        words.size < MIN_WORDS -> Blocker.MissingWords("Il te faut au moins $MIN_WORDS mots")
+
+        else -> missing[game]?.let { Blocker.MissingWords(it) }
+    }
+
+    // The available games first, then those that are not.
+    val games = GameType.entries.map { it to blocker(it) }.sortedBy { it.second != null }
+    val listState = rememberLazyListState()
+    ScrollToTopEffect { listState.animateScrollToItem(0) }
+
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
+            bottom = LocalBottomPadding.current
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item { ScreenTitle("Choisis un jeu", Modifier.padding(start = 4.dp)) }
+        item { SourceChip(source, count, words.size) { sheetOpen = true } }
+        if (words.size < MIN_WORDS) item { NotEnoughWordsCard(source, words.size) { source = it } }
+        // Two tiles per row, of the same height.
+        items(games.chunked(2)) { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { (game, b) ->
+                    val size = if (game == GameType.PAIRS) count else 0
+                    val record = if (game == GameType.SPRINT || game == GameType.PAIRS) Games.record(context, game, size) else null
+                    GameTile(game, count, b, record, modifier = Modifier.weight(1f), onClick = {
+                        when (b) {
+                            null -> ctx.nav.open(Screen.Game(game, source, count))
+
+                            is Blocker.ActionNeeded -> b.action()
+
+                            is Blocker.MissingWords ->
+                                if (allWithoutFilter) {
+                                    ctx.showMessage(b.reason)
+                                } else {
+                                    ctx.showMessage("${b.reason} parmi ces mots", "Tous les mots") { source = "tous" }
+                                }
+                        }
+                    })
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+
+    if (sheetOpen) {
+        SourceSheet(
+            source,
+            count,
+            themes,
+            onSourceChange = { source = it },
+            onCountChange = { count = it },
+            onDismiss = { sheetOpen = false }
+        )
+    }
+}
+
+/** Approximate duration of a game. */
+private fun GameType.duration(count: Int): String {
+    val factor = if (count >= 20) 2 else 1
+    return when (this) {
+        GameType.SPRINT -> "1 min"
+        GameType.PAIRS -> "~$factor min"
+        GameType.CARDS, GameType.CONTEXT -> "~${3 * factor} min"
+        else -> "~${2 * factor} min"
+    }
+}
+
+/** The chip « Avec : Mes mots ▾ »: what was chosen, in plain words, on lines that can wrap. */
+@Composable
+private fun SourceChip(source: String, questionCount: Int, wordCount: Int, onOpen: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.clip(RoundedCornerShape(20.dp)).background(c.secondaryContainer)
+            .clickable(onClickLabel = "Changer les mots du jeu", onClick = onOpen)
+            .padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f, fill = false)) {
+            Text("Avec : " + WordSource.label(source), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
+            Text(
+                "${countLabel(wordCount, "mot")} · ${countLabel(questionCount, "question")}",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.onSecondaryContainer
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        Icon(Icons.Rounded.ArrowDropDown, null, tint = c.onSecondaryContainer)
+    }
+}
+
+/** The chip's sheet: which words (explained), the number of questions, then an optional filter. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun SourceSheet(
+    source: String,
+    count: Int,
+    themes: List<String>,
+    onSourceChange: (String) -> Unit,
+    onCountChange: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val filter = WordSource.filter(source)
+
+    fun withFilter(f: String?) = WordSource.wordSet(source) + (f?.let { "|$it" } ?: "")
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+            item {
+                Text(
+                    "Avec quels mots ?",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 16.dp)
+                )
+                val sets = WordSource.SETS
+                val selected = sets.indexOfFirst { it.first == WordSource.wordSet(source) }.coerceAtLeast(0)
+                ChoiceList(sets.map { it.second to it.third }, selected, onSelect = { i ->
+                    onSourceChange(sets[i].first + (filter?.let { "|$it" } ?: ""))
+                })
+            }
+            item {
+                SheetTitle("Nombre de questions")
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(10, 20).forEachIndexed { i, n ->
+                        SegmentedButton(count == n, { onCountChange(n) }, SegmentedButtonDefaults.itemShape(i, 2), Modifier.weight(1f)) {
+                            Text("$n questions")
+                        }
+                    }
+                }
+                Text(
+                    "Le Sprint dure toujours 1 minute.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                )
+            }
+            item {
+                SheetTitle("Filtrer (si tu veux)")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = filter == null, onClick = { onSourceChange(withFilter(null)) }, label = { Text("Aucun filtre") })
+                }
+            }
+
+            fun section(title: String, explanation: String?, keys: List<String>) {
+                item {
+                    SheetTitle(title, small = true)
+                    if (explanation != null) {
+                        Text(
+                            explanation,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+                        )
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        keys.forEach { k ->
+                            FilterChip(
+                                selected = k == filter,
+                                onClick = { onSourceChange(withFilter(k)) },
+                                label = { Text(WordSource.shortFilterLabel(k)) }
+                            )
+                        }
+                    }
+                }
+            }
+            section(
+                "Les mots les plus fréquents",
+                "Les mots qui, à eux seuls, font 80 %, 90 % ou 95 % du texte du Coran",
+                listOf("p80", "p90", "p95")
+            )
+            section("Par nature", null, Category.entries.map { "c:${it.storedName}" })
+            section("Par thème", null, themes.map { "t:$it" })
+            item {
+                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp)) {
+                    Text("C’est bon")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetTitle(text: String, small: Boolean = false) {
+    Text(
+        text,
+        style = if (small) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = if (small) 12.dp else 20.dp, bottom = 6.dp, start = 4.dp)
+    )
+}
+
+/** Not enough words: we say why, and suggest what to do (buttons one below the other, full width). */
+@Composable
+private fun NotEnoughWordsCard(source: String, n: Int, onSourceChange: (String) -> Unit) {
+    val ctx = LocalAppContext.current
+    val set = WordSource.wordSet(source)
+    val filter = WordSource.filter(source)
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            when {
+                set == "mes" && filter == null -> "Tu n’as pas encore vu assez de mots pour jouer (il en faut $MIN_WORDS)."
+                set == "garde" && filter == null -> "Tu as gardé ${countLabel(n, "mot")} : il en faut au moins $MIN_WORDS pour jouer."
+                else -> "Seulement ${countLabel(n, "mot")} avec ce choix : il en faut au moins $MIN_WORDS."
+            },
+            color = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+        if (set == "mes" && filter == null) {
+            Button(onClick = { ctx.nav.open(Screen.Session(SessionType.ALL)) }, Modifier.fillMaxWidth()) { Text("Faire une séance") }
+        }
+        if (set != "tous") {
+            OutlinedButton(onClick = { onSourceChange("tous" + (filter?.let { "|$it" } ?: "")) }, Modifier.fillMaxWidth()) {
+                Text("Jouer avec tous les mots")
+            }
+        } else if (filter != null) {
+            OutlinedButton(onClick = { onSourceChange("tous") }, Modifier.fillMaxWidth()) { Text("Jouer avec tous les mots, sans filtre") }
+        }
+    }
+}
+
+/**
+ * The tile of a game. Available: filled, in color. Unavailable: clearly greyed out (no background, outline, padlock),
+ * with its reason easy to read (« onSurfaceVariant » color, no transparency: contrast ≥ 4.5:1).
+ */
+@Composable
+private fun GameTile(game: GameType, count: Int, blocker: Blocker?, record: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val available = blocker == null
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        modifier.fillMaxHeight().heightIn(min = 150.dp).clip(shape)
+            .then(if (available) Modifier.background(c.surfaceContainerHigh) else Modifier.border(1.dp, c.outline, shape))
+            .clickable(role = Role.Button, onClickLabel = if (available) "Jouer" else null, onClick = onClick)
+            .semantics { if (!available) stateDescription = "Indisponible" }
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(
+                    if (available) c.primaryContainer else c.surfaceContainerHighest
+                ),
+                contentAlignment = Alignment.Center
+            ) { Icon(game.icon(), null, tint = if (available) c.onPrimaryContainer else c.onSurfaceVariant) }
+            if (!available) {
+                Spacer(Modifier.weight(1f))
+                Icon(Icons.Rounded.Lock, null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(game.title, style = MaterialTheme.typography.titleMedium, color = if (available) c.onSurface else c.onSurfaceVariant)
+        if (blocker == null) {
+            Text(game.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            Text(
+                game.duration(count),
+                style = MaterialTheme.typography.labelSmall,
+                color = c.primary,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        } else {
+            Text(blocker.reason, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        }
+        if (record != null) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.EmojiEvents, null, Modifier.size(16.dp), tint = c.primary)
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    "Record : " + Games.formatRecord(game, record),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.primary,
+                    textAlign = TextAlign.Start
+                )
+            }
+        }
+    }
+}

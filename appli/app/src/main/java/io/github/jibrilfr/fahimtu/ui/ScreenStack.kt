@@ -40,14 +40,14 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
-import io.github.jibrilfr.fahimtu.ui.alphabet.EcranLeconAlphabet
+import io.github.jibrilfr.fahimtu.ui.alphabet.AlphabetLessonScreen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.games.GameScreen
 import io.github.jibrilfr.fahimtu.ui.home.MyProgressScreen
-import io.github.jibrilfr.fahimtu.ui.jeux.EcranPartie
-import io.github.jibrilfr.fahimtu.ui.reglages.EcranAPropos
-import io.github.jibrilfr.fahimtu.ui.reglages.EcranReglages
-import io.github.jibrilfr.fahimtu.ui.reglages.EcranTelechargements
 import io.github.jibrilfr.fahimtu.ui.session.SessionScreen
+import io.github.jibrilfr.fahimtu.ui.settings.AboutScreen
+import io.github.jibrilfr.fahimtu.ui.settings.DownloadsScreen
+import io.github.jibrilfr.fahimtu.ui.settings.SettingsScreen
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsLessonScreen
 import io.github.jibrilfr.fahimtu.ui.words.VersesScreen
 import io.github.jibrilfr.fahimtu.ui.words.WordSheetPanel
@@ -100,13 +100,13 @@ internal fun OpenScreens(nav: Navigator, hazeState: HazeState) {
                         when (screen) {
                             is Screen.Session -> SessionScreen(screen.type)
                             is Screen.Verses -> VersesScreen(screen.wordId)
-                            is Screen.Game -> EcranPartie(screen.game, screen.source, screen.count)
-                            Screen.Settings -> EcranReglages()
-                            Screen.Downloads -> EcranTelechargements()
-                            is Screen.AlphabetLesson -> EcranLeconAlphabet(screen.key)
+                            is Screen.Game -> GameScreen(screen.game, screen.source, screen.count)
+                            Screen.Settings -> SettingsScreen()
+                            Screen.Downloads -> DownloadsScreen()
+                            is Screen.AlphabetLesson -> AlphabetLessonScreen(screen.key)
                             Screen.MyProgress -> MyProgressScreen()
                             Screen.AttachedWordsLesson -> AttachedWordsLessonScreen()
-                            Screen.About -> EcranAPropos()
+                            Screen.About -> AboutScreen()
                             is Screen.WordSheet -> Unit
                         }
                     }

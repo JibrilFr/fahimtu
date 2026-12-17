@@ -55,13 +55,13 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
-import io.github.jibrilfr.fahimtu.ui.coran.BoutonSonDuVerset
-import io.github.jibrilfr.fahimtu.ui.coran.ComprendreLeMot
-import io.github.jibrilfr.fahimtu.ui.coran.ContenuMotDuVerset
-import io.github.jibrilfr.fahimtu.ui.coran.TuilesMorceaux
-import io.github.jibrilfr.fahimtu.ui.coran.chargerMotDuVerset
+import io.github.jibrilfr.fahimtu.ui.games.formLabel
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
-import io.github.jibrilfr.fahimtu.ui.jeux.etiquetteForme
+import io.github.jibrilfr.fahimtu.ui.quran.PartTiles
+import io.github.jibrilfr.fahimtu.ui.quran.UnderstandWord
+import io.github.jibrilfr.fahimtu.ui.quran.VerseSoundButton
+import io.github.jibrilfr.fahimtu.ui.quran.VerseWordContent
+import io.github.jibrilfr.fahimtu.ui.quran.loadVerseWord
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -100,7 +100,7 @@ fun WordSheetContent(
     val settings by ctx.settings.settings.collectAsStateWithLifecycle()
     val card = cards[wordId] ?: ReviewCard(wordId)
     val translation = settings.translation.source
-    val inVerse = chargerMotDuVerset(fromVerse)
+    val inVerse = loadVerseWord(fromVerse)
     // The root (a single row of the database) arrives at once: it is used right away in the « Nom · racine … » line at the top.
     val root by produceState<Root?>(null, word.rootId) {
         value = word.rootId?.let { withContext(Dispatchers.IO) { ctx.database.root(it) } }
@@ -162,16 +162,16 @@ fun WordSheetContent(
                     "$surahName · ${fromVerse.surah}:${fromVerse.verse} · mot ${fromVerse.position}",
                     description = "$surahName, verset ${fromVerse.verse}, mot ${fromVerse.position}",
                     onReport = { reportError(context, ctx.database.contact, word, fromVerse) }
-                ) { BoutonSonDuVerset(fromVerse, wordId) }
+                ) { VerseSoundButton(fromVerse, wordId) }
                 GreyCard {
                     if (inVerse != null) {
-                        ContenuMotDuVerset(inVerse, word)
+                        VerseWordContent(inVerse, word)
                     } else {
                         // Room kept while the surah is read (already in memory: an instant), nothing jumps.
                         Spacer(Modifier.fillMaxWidth().height(170.dp))
                     }
                 }
-                inVerse?.let { TuilesMorceaux(it.mot, Modifier.padding(top = 12.dp)) }
+                inVerse?.let { PartTiles(it.word, Modifier.padding(top = 12.dp)) }
                 BaseFormCard(word, card, root)
             } else {
                 TopLine(
@@ -196,7 +196,7 @@ fun WordSheetContent(
 
             // ------------------------------------------------------------ understanding the word (its attached small words)
             inVerse?.let { v ->
-                ComprendreLeMot(v.mot) {
+                UnderstandWord(v.word) {
                     DetailsSectionTitle(
                         "Comprendre le mot",
                         "Les petits mots collés à ce mot (et, le, son…) : ce que chacun ajoute au sens."
@@ -236,7 +236,7 @@ fun WordSheetContent(
             // ------------------------------------------------------------ its forms
             if ((settings.pluralsModule || settings.formsModule) && d.forms.size > 1) {
                 DetailsSectionTitle("Ses formes", "Les façons dont ce mot est écrit dans le Coran, et combien de fois.")
-                val here = remember(d.forms, inVerse) { inVerse?.let { formInVerse(d.forms, it.mot) } }
+                val here = remember(d.forms, inVerse) { inVerse?.let { formInVerse(d.forms, it.word) } }
                 FormTiles(d.forms, here, tileBackground)
             }
 
@@ -316,7 +316,7 @@ private fun FormTiles(forms: List<WordForm>, here: WordForm?, tileBackground: Co
             ) {
                 ArabicText(f.form, size = 22f)
                 Text(
-                    "${etiquetteForme(f.description)} · ${f.occurrences}",
+                    "${formLabel(f.description)} · ${f.occurrences}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

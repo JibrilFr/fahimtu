@@ -35,39 +35,6 @@
     </issue>
 
     <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
-        errorLine1="    var vue by rememberSaveable { mutableStateOf(0) }"
-        errorLine2="                                  ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/alphabet/EcranAlphabet.kt"
-            line="222"
-            column="35"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
-        errorLine1="    var nombre by rememberSaveable { mutableStateOf(10) }"
-        errorLine2="                                     ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/jeux/EcranJeux.kt"
-            line="119"
-            column="38"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
-        errorLine1="            var valeur by remember { mutableStateOf(r.pace.toFloat()) }"
-        errorLine2="                                     ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/reglages/Reglages.kt"
-            line="684"
-            column="38"/>
-    </issue>
-
-    <issue
         id="UseKtx"
         message="Use the KTX extension function `Int.toDrawable` instead?"
         errorLine1="        window.setBackgroundDrawable(ColorDrawable(if (dark) 0xFF0F1117.toInt() else 0xFFEDE4D2.toInt()))"
@@ -76,39 +43,6 @@
             file="src/main/java/io/github/jibrilfr/fahimtu/MainActivity.kt"
             line="27"
             column="38"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefs(context).edit().putInt(cle(jeu, taille), valeur).apply()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/jeux/Partie.kt"
-            line="210"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefs.edit().putInt(&quot;sourate&quot;, sourate).putInt(&quot;verset&quot;, verset).apply()"
-        errorLine2="        ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/coran/PositionLecture.kt"
-            line="40"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefs.edit().putBoolean(&quot;astuce_vue&quot;, true).apply()"
-        errorLine2="        ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/coran/PositionLecture.kt"
-            line="46"
-            column="9"/>
     </issue>
 
 </issues>
