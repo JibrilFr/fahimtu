@@ -535,8 +535,7 @@ Palette par défaut : **Or** (recommandée, à confirmer).
 
 **Polices :**
 - **Interface** : la police du système, pour un rendu natif partout et aucune licence à gérer.
-- **Texte du Coran** : **Amiri Quran** (licence libre OFL), ou la police du Complexe du Roi Fahd (KFGQPC, licence à vérifier).
-- **Mots arabes des fiches** : Amiri ou Noto Naskh Arabic (OFL).
+- **Texte arabe (Coran et mots)** : **Kitab** (licence libre OFL), depuis le 17/12/2026 ; avant, Amiri Quran. Les polices du Complexe du Roi Fahd (KFGQPC, et les polices QPC de quran.com) sont exclues : leur licence interdit de les reproduire sans accord écrit.
 
 **Version minimale d'Android :** Android 8 (API 26) comme Essentials, pour les téléphones plus anciens de la famille. Le flou ne s'active qu'à partir d'Android 12.
 
@@ -879,7 +878,7 @@ Finitions demandées par l'utilisateur :
 | ~~Récitateur du pack Mots~~ | Al-Luhaidan (minutage CC0) / récitateur couvert par QUL | **Alafasy**, découpé avec le minutage de quran.com (16/12/2026) |
 | ~~Algorithme de révision~~ | FSRS / SM-2 simplifié | **FSRS**, décidé le 16/12/2026 |
 | Palette par défaut | Or / Émeraude / Couleurs du téléphone (les trois restent au choix dans les réglages) | Or |
-| Police du texte coranique | Amiri Quran (OFL) / KFGQPC (licence à vérifier) | Amiri Quran |
+| Police du texte coranique | Amiri Quran (OFL) / Kitab (OFL) / KFGQPC (non libre) | **Kitab**, depuis le 17/12/2026 (avant : Amiri Quran) |
 | Format des données embarquées | SQLite / JSON | SQLite |
 | Licence du code | GPL-3.0 / autre compatible | GPL-3.0 |
 | Rythme : valeurs fixes ou libres ? | 5/10/15 / valeur libre | 5/10/15 dans l'onboarding, valeur libre dans les réglages |
@@ -1224,7 +1223,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 #### 11. Organisation technique
 - **Dossier :** le projet Android est dans `appli/`, pas à la racine. À la racine, Gradle aurait utilisé le dossier `build/`, déjà pris par le pipeline (et `gradle clean` l'aurait vidé).
 - **Base de données :** SQLite directement, sans la bibliothèque Room prévue au §15. La base de mots est en lecture seule et la progression n'a que 5 petites tables : Room ajoutait un générateur de code sans rien apporter. La progression est dans une base à part (`progression.db`), les réglages dans les préférences Android.
-- **Police :** Amiri Quran (licence OFL) pour tout l'arabe, mots et versets. Le fichier de police est dans le dépôt (`appli/app/src/main/res/font/`), avec sa licence dans `appli/licences/` : c'est une exception à la règle « données tierces dans `sources/` », parce que l'APK en a besoin pour se construire.
+- **Police :** Kitab (licence OFL) pour tout l'arabe, mots et versets (Amiri Quran jusqu'au 17/12/2026). Le fichier est agrandi de 10 % (`unitsPerEm` 2048 → 1862) pour garder la taille de lettre d'Amiri Quran. Le fichier de police est dans le dépôt (`appli/app/src/main/res/font/`), avec sa licence dans `appli/licences/` : c'est une exception à la règle « données tierces dans `sources/` », parce que l'APK en a besoin pour se construire.
 - **Base de mots dans l'APK :** la base du pipeline (23 Mo) est copiée dans l'APK à la construction, puis sur le téléphone au premier lancement (quelques secondes, avec « Préparation des mots… »). L'APK de test pèse 30 Mo. On pourra l'alléger plus tard (sens anglais, notes de traduction inutiles dans l'appli).
 - **Icône provisoire :** un livre ouvert doré sur fond sombre, en attendant l'icône définitive.
 - **Notifications :** l'autorisation n'est demandée que si l'utilisateur accepte le rappel.
