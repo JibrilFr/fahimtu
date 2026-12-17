@@ -45,8 +45,8 @@ import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
 import io.github.jibrilfr.fahimtu.ui.components.soundState
-import io.github.jibrilfr.fahimtu.ui.mots.BlocVerset
-import io.github.jibrilfr.fahimtu.ui.mots.chargerVerset
+import io.github.jibrilfr.fahimtu.ui.words.VerseCard
+import io.github.jibrilfr.fahimtu.ui.words.rememberVerse
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
@@ -127,7 +127,7 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                 )
 
                 // La traduction du verset ne vient qu'avec la correction, sous les choix (sinon tout descendrait).
-                is Enonce.Verset -> BlocVerset(e.reference, tailleArabe = 24f, avecTraduction = false)
+                is Enonce.Verset -> VerseCard(e.reference, arabicSize = 24f, withTranslation = false)
 
                 is Enonce.Son -> {
                     LaunchedEffect(index) { ctx.playWord(e.motId) }
@@ -250,7 +250,7 @@ private fun Correction(q: Qcm, mot: Word, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(top = 4.dp)
         )
         if (e is Enonce.Verset) {
-            chargerVerset(e.reference)?.translation?.let { t ->
+            rememberVerse(e.reference)?.translation?.let { t ->
                 Text(t, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
             }
         }
