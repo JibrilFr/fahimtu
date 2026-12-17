@@ -1,6 +1,33 @@
 package io.github.jibrilfr.fahimtu.ui.accueil
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import io.github.jibrilfr.fahimtu.ui.composants.CadreFenetre
+import io.github.jibrilfr.fahimtu.ui.composants.MenuAppuiLong
+import io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce
+import io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS
+import io.github.jibrilfr.fahimtu.ui.mots.PastilleAstuce
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -26,6 +53,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
@@ -92,145 +120,232 @@ fun EcranAccueil() {
 
     val defilement = rememberScrollState()
     io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { defilement.animateScrollTo(0) }
-    // La marge du haut reste hors de la zone qui défile : le contenu ne passe plus sous l'heure.
-    Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(defilement)
-            .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current)
-    ) {
-        // ---------------------------------------------------------------- en-tête
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                TitreEcran("Accueil")
-                if (serie >= 2) {
-                    Text("$serie jours de suite", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            IconButton(onClick = { ctx.nav.ouvrir(Ecran.Reglages) }) { Icon(Icons.Rounded.Settings, "Réglages") }
-        }
-        Spacer(Modifier.height(16.dp))
 
-        // ---------------------------------------------------------------- progression : ce que tu comprends, ce que tu as vu
+    // L'astuce « Les petits mots collés » : une carte sous la séance du jour, jusqu'à ce qu'elle soit faite.
+    // L'appui long la soulève (le reste de l'écran flouté) avec « Marquer comme faite », comme dans l'Alphabet.
+    val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
+    val haptique = LocalHapticFeedback.current
+    val flou = rememberHazeState()
+    var menuAstuce by remember { mutableStateOf<Rect?>(null) }
+    var origine by remember { mutableStateOf(Offset.Zero) }
+    BackHandler(enabled = menuAstuce != null) { menuAstuce = null }
+    val marquerAstuce: () -> Unit = { menuAstuce = null; ctx.progression.marquerLecon(LECON_PETITS_MOTS) }
+
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origine = it.positionInWindow() }) {
+        // La marge du haut reste hors de la zone qui défile : le contenu ne passe plus sous l'heure.
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable(onClickLabel = "Voir ma progression", role = Role.Button) { ctx.nav.ouvrir(Ecran.MaProgression) }
-                .padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.fillMaxSize().hazeSource(flou).statusBarsPadding().verticalScroll(defilement)
+                .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current)
         ) {
+            // ---------------------------------------------------------------- en-tête
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Tu comprends", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f))
-                // Rend visible que la carte se touche.
-                Text("Ma progression", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp))
-            }
-            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(end = 8.dp)) {
-                Text("${pourcent(compris)} %", fontSize = 64.sp, lineHeight = 64.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = (-2).sp, maxLines = 1)
-                Spacer(Modifier.width(10.dp))
-                Text("des mots du Coran", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f).padding(bottom = 8.dp))
-            }
-            Column(Modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BarreComprehension(compris, vus, reglages.objectif)
-                LegendeComprehension(compris, vus)
-                Text(
-                    phraseObjectif(reglages.objectif, compris, restants),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-
-        // ---------------------------------------------------------------- séance du jour : la grosse pilule de la maquette
-        val rienAFaire = aReviser == 0 && nouveauxDuJour == 0
-        Row(
-            // Hauteur souple : avec une grande police, la pilule grandit au lieu d'être rognée.
-            Modifier.fillMaxWidth().heightIn(min = 80.dp).clip(RoundedCornerShape(40.dp)).background(MaterialTheme.colorScheme.primary)
-                .clickable(onClickLabel = "Lancer la séance", role = Role.Button) {
-                    ctx.nav.ouvrir(Ecran.Seance(if (rienAFaire) TypeSeance.APPRENDRE else TypeSeance.TOUT))
+                Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                    TitreEcran("Accueil")
+                    if (serie >= 2) {
+                        Text("$serie jours de suite", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-                .padding(start = 26.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    when {
-                        rienAFaire -> "Séance terminée"
-                        aReviser > 0 && nouveauxDuJour == 0 -> "Révision du jour"
-                        else -> "Séance du jour"
-                    },
-                    fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimary,
-                )
-                Text(
-                    when {
-                        rienAFaire && file.isEmpty() -> "Tu as vu tous les mots"
-                        rienAFaire -> "Encore 5 mots ?"
-                        else -> listOfNotNull(
-                            aReviser.takeIf { it > 0 }?.let { nombre(it, "mot") + " à revoir" },
-                            nouveauxDuJour.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") },
-                            // Espaces insécables : « environ 7 min » ne se coupe pas avant « min ».
-                            "environ ${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min",
-                        ).joinToString(" · ")
-                    },
-                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onPrimary,
-                )
+                IconButton(onClick = { ctx.nav.ouvrir(Ecran.Reglages) }) { Icon(Icons.Rounded.Settings, "Réglages") }
             }
-            Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.PlayArrow, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp)) }
-        }
-        if (!rienAFaire && aReviser > 0 && nouveauxDuJour > 0) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.REVISER)) }) { Text("Seulement réviser") }
-                Text("·")
-                TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.APPRENDRE)) }) { Text("Seulement apprendre") }
-            }
-        } else {
-            Spacer(Modifier.height(12.dp))
-        }
+            Spacer(Modifier.height(16.dp))
 
-        // ---------------------------------------------------------------- bilan du jour
-        val revusAujourdhui = cartes.values.count { it.dernierJour == aujourdhui && it.vuLe != aujourdhui }
-        if (revusAujourdhui + apprisAujourdhui > 0) {
-            Text(
-                "Aujourd’hui : " + listOfNotNull(
-                    revusAujourdhui.takeIf { it > 0 }?.let { nombre(it, "mot revu", "mots revus") },
-                    apprisAujourdhui.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") },
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), textAlign = TextAlign.Center,
-            )
-        }
-
-        // ---------------------------------------------------------------- apprendre à lire l'arabe
-        if (!reglages.alphabetConnu && !reglages.ongletAlphabet) CarteAlphabet()
-
-        // ---------------------------------------------------------------- sons en cours de téléchargement
-        BandeauTelechargement()
-
-        // ---------------------------------------------------------------- prochains nouveaux mots, en tuiles espacées
-        if (file.isNotEmpty()) {
-            // Avec une grande police, le compteur passe sous le titre au lieu de le couper en deux lignes.
-            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            androidx.compose.foundation.layout.FlowRow(
-                Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp, start = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                itemVerticalAlignment = Alignment.Bottom,
-            ) {
-                Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
-                Text("$apprisAujourdhui / ${reglages.rythme} aujourd’hui", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            // ---------------------------------------------------------------- progression : ce que tu comprends, ce que tu as vu
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
-                verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable(onClickLabel = "Voir ma progression", role = Role.Button) { ctx.nav.ouvrir(Ecran.MaProgression) }
+                    .padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                file.take(5).forEach { m -> TuileProchainMot(m, garde = cartes[m.id]?.garde == true) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Tu comprends", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f))
+                    // Rend visible que la carte se touche.
+                    Text("Ma progression", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp))
+                }
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(end = 8.dp)) {
+                    Text("${pourcent(compris)} %", fontSize = 64.sp, lineHeight = 64.sp, fontWeight = FontWeight.Bold,
+                        letterSpacing = (-2).sp, maxLines = 1)
+                    Spacer(Modifier.width(10.dp))
+                    Text("des mots du Coran", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f).padding(bottom = 8.dp))
+                }
+                Column(Modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BarreComprehension(compris, vus, reglages.objectif)
+                    LegendeComprehension(compris, vus)
+                    Text(
+                        phraseObjectif(reglages.objectif, compris, restants),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+
+            // ---------------------------------------------------------------- séance du jour : la grosse pilule de la maquette
+            val rienAFaire = aReviser == 0 && nouveauxDuJour == 0
+            Row(
+                // Hauteur souple : avec une grande police, la pilule grandit au lieu d'être rognée.
+                Modifier.fillMaxWidth().heightIn(min = 80.dp).clip(RoundedCornerShape(40.dp)).background(MaterialTheme.colorScheme.primary)
+                    .clickable(onClickLabel = "Lancer la séance", role = Role.Button) {
+                        ctx.nav.ouvrir(Ecran.Seance(if (rienAFaire) TypeSeance.APPRENDRE else TypeSeance.TOUT))
+                    }
+                    .padding(start = 26.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        when {
+                            rienAFaire -> "Séance terminée"
+                            aReviser > 0 && nouveauxDuJour == 0 -> "Révision du jour"
+                            else -> "Séance du jour"
+                        },
+                        fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Text(
+                        when {
+                            rienAFaire && file.isEmpty() -> "Tu as vu tous les mots"
+                            rienAFaire -> "Encore 5 mots ?"
+                            else -> listOfNotNull(
+                                aReviser.takeIf { it > 0 }?.let { nombre(it, "mot") + " à revoir" },
+                                nouveauxDuJour.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") },
+                                // Espaces insécables : « environ 7 min » ne se coupe pas avant « min ».
+                                "environ ${Parcours.dureeMinutes(aReviser, nouveauxDuJour)} min",
+                            ).joinToString(" · ")
+                        },
+                        style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.PlayArrow, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp)) }
+            }
+            if (!rienAFaire && aReviser > 0 && nouveauxDuJour > 0) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.REVISER)) }) { Text("Seulement réviser") }
+                    Text("·")
+                    TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.APPRENDRE)) }) { Text("Seulement apprendre") }
+                }
+            } else {
+                Spacer(Modifier.height(12.dp))
+            }
+
+            // ---------------------------------------------------------------- l'astuce à voir une fois
+            AnimatedVisibility(
+                visible = LECON_PETITS_MOTS !in lecons,
+                enter = fadeIn(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                CarteAstuce(
+                    cachee = menuAstuce != null,
+                    ouvrirMenu = { r -> haptique.performHapticFeedback(HapticFeedbackType.LongPress); menuAstuce = r },
+                    marquerFaite = marquerAstuce,
+                )
+            }
+
+            // ---------------------------------------------------------------- bilan du jour
+            val revusAujourdhui = cartes.values.count { it.dernierJour == aujourdhui && it.vuLe != aujourdhui }
+            if (revusAujourdhui + apprisAujourdhui > 0) {
+                Text(
+                    "Aujourd’hui : " + listOfNotNull(
+                        revusAujourdhui.takeIf { it > 0 }?.let { nombre(it, "mot revu", "mots revus") },
+                        apprisAujourdhui.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") },
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), textAlign = TextAlign.Center,
+                )
+            }
+
+            // ---------------------------------------------------------------- apprendre à lire l'arabe
+            if (!reglages.alphabetConnu && !reglages.ongletAlphabet) CarteAlphabet()
+
+            // ---------------------------------------------------------------- sons en cours de téléchargement
+            BandeauTelechargement()
+
+            // ---------------------------------------------------------------- prochains nouveaux mots, en tuiles espacées
+            if (file.isNotEmpty()) {
+                // Avec une grande police, le compteur passe sous le titre au lieu de le couper en deux lignes.
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(
+                    Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp, start = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.Bottom,
+                ) {
+                    Text("Prochains nouveaux mots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
+                    Text("$apprisAujourdhui / ${reglages.rythme} aujourd’hui", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
+                    verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES),
+                ) {
+                    file.take(5).forEach { m -> TuileProchainMot(m, garde = cartes[m.id]?.garde == true) }
+                }
             }
         }
+
+        menuAstuce?.let { r ->
+            MenuAppuiLong(
+                cadre = r, origine = origine, flou = flou, forme = FORME_ASTUCE,
+                libelle = "Marquer comme faite", icone = Icons.Rounded.CheckCircle,
+                fermer = { menuAstuce = null }, agir = marquerAstuce,
+            ) { ContenuAstuce() }
+        }
+    }
+}
+
+private val FORME_ASTUCE = RoundedCornerShape(24.dp)
+
+/**
+ * « Avant de commencer : les petits mots collés » (décision du 17/12/2026) : une astuce à voir une seule fois,
+ * pas une suite de leçons. Toucher l'ouvre ; l'appui long propose « Marquer comme faite » (aussi pour TalkBack).
+ * [cachee] : la carte est soulevée par le menu de l'appui long.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CarteAstuce(cachee: Boolean, ouvrirMenu: (Rect) -> Unit, marquerFaite: () -> Unit) {
+    val ctx = LocalContexte.current
+    val cadre = remember { CadreFenetre() }
+    val ouvrir = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }
+    val appuiLong = { cadre.rect?.let(ouvrirMenu); Unit }
+    Box(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp)
+            .onGloballyPositioned { cadre.rect = it.boundsInWindow() }
+            .graphicsLayer { alpha = if (cachee) 0f else 1f }
+            .clip(FORME_ASTUCE)
+            .combinedClickable(onClick = ouvrir, onLongClick = appuiLong, onLongClickLabel = "Marquer comme faite")
+            .clearAndSetSemantics {
+                contentDescription = "Avant de commencer : les petits mots collés. Astuce à voir une fois, 3 minutes."
+                role = Role.Button
+                onClick(label = "Ouvrir l’astuce") { ouvrir(); true }
+                onLongClick(label = "Marquer comme faite") { appuiLong(); true }
+                customActions = listOf(CustomAccessibilityAction("Marquer comme faite") { marquerFaite(); true })
+            },
+    ) { ContenuAstuce() }
+}
+
+@Composable
+private fun ContenuAstuce() {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clip(FORME_ASTUCE).background(c.secondaryContainer)
+            .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(c.tertiaryContainer), contentAlignment = Alignment.Center) {
+            Icon(IconeAstuce, null, tint = c.onTertiaryContainer, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Avant de commencer : les petits mots collés", style = MaterialTheme.typography.titleSmall,
+                color = c.onSecondaryContainer)
+            Text("« et », « par », « le »… collés au début ou à la fin des mots : apprends à les reconnaître.",
+                style = MaterialTheme.typography.bodySmall, color = c.onSecondaryContainer)
+            PastilleAstuce(Modifier.padding(top = 2.dp))
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
     }
 }
 
