@@ -8,7 +8,7 @@ Assalâmou 'alaykoum,
 
 Je développe avec un ami **Fahimtu**, une application Android **gratuite, sans publicité et open source** (licence GPL-3.0) qui aide les francophones à comprendre le vocabulaire du Coran : https://github.com/JibrilFr/fahimtu
 
-L'appli contient un petit module pour apprendre à lire l'alphabet arabe. Vos enregistrements de la Qaida Nourania (voyelles longues, soukoun, shadda, tanwin…) sont d'une grande qualité, et ils seraient parfaits pour ce module.
+L'appli contient un petit module pour apprendre à lire l'alphabet arabe. Vos enregistrements de la Qaida Nourania (les noms des lettres de la leçon 1, les voyelles longues, soukoun, shadda, tanwin…) sont d'une grande qualité, et ils seraient parfaits pour ce module.
 
 Accepteriez-vous que nous utilisions certains de vos fichiers audio dans l'appli ? Concrètement :
 - les sons seraient téléchargés par l'appli depuis notre dépôt https://github.com/JibrilFr/fahimtu-audio ;
