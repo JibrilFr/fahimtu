@@ -30,6 +30,14 @@ Les choix de la phase 0 ont été validés le 15/12/2026 (cahier des charges, an
 - **Recommandation :** garder l'harmonisation, et le mentionner dans le message à QuranEnc (on leur signale déjà l'erreur du verset 6:24).
 - **Autre option :** ne pas toucher aux traductions de QuranEnc (Hamidullah) et garder leurs espaces telles quelles.
 
+## Police arabe (17/12/2026)
+
+### 5. Kitab remplace Amiri Quran
+- **Ce qui est fait :** tout l'arabe de l'appli (mots, versets, alphabet) passe d'Amiri Quran à **Kitab**, une police naskh libre (OFL) faite par Quran Academy et Khaled Hosny (l'auteur d'Amiri) pour le texte coranique de Tanzil, celui de l'appli.
+- **Pourquoi :** avec Amiri Quran, les voyelles sont posées à une hauteur fixe, comme dans un mushaf : sur un petit mot seul (ـهُ) ou sur بِسْمِ, elles flottent loin au-dessus de la lettre (environ 1,1 fois la taille du texte, contre 0,8 avec Kitab). Kitab colle chaque voyelle à sa lettre, n'empile pas les lettres les unes sur les autres (عَلَيْهِمْ reste à plat) et se lit mieux en petit. Tous les signes du Coran (petits alifs, petit wâw, petit mîm, cercle du soukoun…) s'affichent, sur les 6 236 versets.
+- **Les autres applis :** quran.com, Tarteel et la plupart des grandes applis utilisent les polices du Complexe du Roi Fahd (KFGQPC/QPC). Leur licence interdit de les reproduire sans accord écrit : impossible dans une appli libre.
+- **Autres options :** revenir à Amiri Quran (plus calligraphique, mais voyelles hautes) ; Scheherazade New (SIL, proche de Kitab mais plus grasse et plus large).
+
 ## À faire de ton côté (pas des choix)
 
 - **Écouter les sons de l'alphabet** : `build/audio/alphabet_selection.csv` liste, pour chacun des 84 sons, la prise choisie et deux autres. Le plus simple : télécharger le pack Alphabet dans l'appli et parcourir « Toutes les lettres » en a, i, ou.

@@ -95,7 +95,7 @@ val LocalMargeBas = compositionLocalOf { 128.dp }
 
 // --------------------------------------------------------------------- arabe
 
-/** Texte arabe vocalisé, en Amiri Quran, à la taille réglée par l'utilisateur. */
+/** Texte arabe vocalisé, en Kitab, à la taille réglée par l'utilisateur. */
 @Composable
 fun TexteArabe(
     texte: String,

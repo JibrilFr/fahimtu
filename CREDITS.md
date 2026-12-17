@@ -26,7 +26,8 @@ Les sons sont publiés dans un dépôt à part, [JibrilFr/fahimtu-audio](https:/
 
 | Élément | Licence |
 |---|---|
-| Police [Amiri Quran](https://github.com/aliftype/amiri) (Khaled Hosny), et Amiri Bold pour le dessin de l'icône (فهم) | SIL Open Font License 1.1 (`appli/licences/police-Amiri-OFL.txt`) |
+| Police [Kitab](https://github.com/quranacademy/kitab-font) (Quran Academy, Khaled Hosny, d'après Scheherazade de SIL), pour tout le texte arabe. Version modifiée : agrandie de 10 % (`unitsPerEm` 2048 → 1862), rien d'autre ne change. | SIL Open Font License 1.1 (`appli/licences/police-Kitab-OFL.txt`) |
+| Police [Amiri](https://github.com/aliftype/amiri) (Khaled Hosny) : Amiri Bold pour le dessin de l'icône (فهم) | SIL Open Font License 1.1 (`appli/licences/police-Amiri-OFL.txt`) |
 | [Haze](https://github.com/chrisbanes/haze) (Chris Banes), verre dépoli | Apache 2.0 |
 | Jetpack Compose, Material 3, AndroidX dont Media3 pour la récitation (Google) | Apache 2.0 |
 | [FSRS](https://github.com/open-spaced-repetition) : formules et paramètres par défaut, réécrits en Kotlin | MIT |
