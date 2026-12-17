@@ -144,8 +144,11 @@ class DownloadService : Service() {
     }
 
     companion object {
-        /** Notification channel id: stored by Android with the user's choices, it must not change. */
-        private const val CHANNEL_ID = "telechargements"
+        /**
+         * Notification channel id: stored by Android with the user's choices, it must not change. Low importance:
+         * silent (neither sound nor vibration). Also used by the update download (see `UpdateNotification`).
+         */
+        internal const val CHANNEL_ID = "telechargements"
         private const val NOTIFICATION_ID = 2
         private const val ACTION_STOP = "io.github.jibrilfr.fahimtu.ARRETER_TELECHARGEMENTS"
 
@@ -158,10 +161,12 @@ class DownloadService : Service() {
             }
         }
 
-        private fun createChannel(context: Context) {
+        internal fun createChannel(context: Context) {
             val channel = NotificationChannel(CHANNEL_ID, "Téléchargements", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "L’avancement des sons en cours de téléchargement"
+                description = "L’avancement des sons et des mises à jour en cours de téléchargement"
                 setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
             }
             context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
         }
