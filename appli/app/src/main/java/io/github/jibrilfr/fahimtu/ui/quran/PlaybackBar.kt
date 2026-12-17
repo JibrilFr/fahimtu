@@ -38,11 +38,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.RecitationState
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.ui.AppContext
@@ -103,12 +105,17 @@ fun AppContext.togglePlayback(state: RecitationState?, surah: Int, fromVerse: In
 /** The content of the Play button: a clearly visible loading indicator, otherwise Play or Pause. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PlaybackIcon(state: RecitationState?, size: Dp, modifier: Modifier = Modifier, playLabel: String = "Écouter") {
+fun PlaybackIcon(
+    state: RecitationState?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    playLabel: String = stringResource(R.string.cd_quran_play)
+) {
     when {
         state?.loading == true -> LoadingIndicator(modifier.size(size), color = LocalContentColor.current)
-        state?.error != null -> Icon(Icons.Rounded.Refresh, "Réessayer", modifier)
-        state?.playing == true -> Icon(Icons.Rounded.Pause, "Pause", modifier)
-        else -> Icon(Icons.Rounded.PlayArrow, if (state != null) "Reprendre" else playLabel, modifier)
+        state?.error != null -> Icon(Icons.Rounded.Refresh, stringResource(R.string.cd_common_retry), modifier)
+        state?.playing == true -> Icon(Icons.Rounded.Pause, stringResource(R.string.cd_quran_pause), modifier)
+        else -> Icon(Icons.Rounded.PlayArrow, if (state != null) stringResource(R.string.cd_common_resume) else playLabel, modifier)
     }
 }
 
@@ -129,14 +136,14 @@ fun PlaybackBar(blurState: HazeState?, modifier: Modifier = Modifier) {
             .onGloballyPositioned { PlaybackZone.barTop = it.positionInWindow().y }
             .frostedGlass(blurState, CircleShape)
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), CircleShape)
-            .clickable(onClickLabel = "Aller au verset récité") { ctx.openSurah(state.surah, state.verse) }
+            .clickable(onClickLabel = stringResource(R.string.cd_quran_go_to_recited_verse)) { ctx.openSurah(state.surah, state.verse) }
             .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
             Text(surah?.name ?: "", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                state.error ?: "Verset ${state.verse} · ${state.reciter.label}",
+                state.error ?: stringResource(R.string.quran_playback_verse, state.verse, state.reciter.label),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (state.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -148,14 +155,14 @@ fun PlaybackBar(blurState: HazeState?, modifier: Modifier = Modifier) {
             TextButton(onClick = {
                 ctx.player.stop()
                 ctx.openSoundDownloads()
-            }) { Text("Télécharger") }
+            }) { Text(stringResource(R.string.common_download)) }
         } else {
             FilledIconButton(
                 onClick = { ctx.togglePlayback(state, state.surah, state.verse, surah?.verseCount ?: state.verse) },
                 modifier = Modifier.size(44.dp)
             ) { PlaybackIcon(state, 24.dp) }
         }
-        IconButton(onClick = { ctx.player.stop() }) { Icon(Icons.Rounded.Close, "Arrêter la récitation") }
+        IconButton(onClick = { ctx.player.stop() }) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_common_stop_recitation)) }
     }
 }
 
@@ -175,7 +182,7 @@ fun ListeningPill(blurState: HazeState?, modifier: Modifier = Modifier) {
         modifier
             .frostedGlass(blurState, CircleShape)
             .border(0.5.dp, c.outlineVariant.copy(alpha = 0.6f), CircleShape)
-            .clickable(onClickLabel = "Écouter la récitation") { ctx.playQuran(p.surah, fromVerse, verseCount) }
+            .clickable(onClickLabel = stringResource(R.string.cd_quran_listen_recitation)) { ctx.playQuran(p.surah, fromVerse, verseCount) }
             .animateContentSize()
             .padding(start = 6.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -185,10 +192,14 @@ fun ListeningPill(blurState: HazeState?, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.width(10.dp))
         Column {
-            Text("Écouter", style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(stringResource(R.string.quran_listen), style = MaterialTheme.typography.titleSmall, maxLines = 1)
             // Where the recitation will start from: the verse at the top of the screen (it follows the scrolling).
             Text(
-                if (p.verse <= 1) "depuis le début" else "depuis le verset $fromVerse",
+                if (p.verse <= 1) {
+                    stringResource(R.string.quran_listen_from_start)
+                } else {
+                    stringResource(R.string.quran_listen_from_verse, fromVerse)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = c.onSurfaceVariant,
                 maxLines = 1

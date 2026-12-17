@@ -46,6 +46,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.Reciter
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect
@@ -66,7 +69,6 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.rememberFloatingSearchState
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -97,6 +99,7 @@ private object DownloadedSurahs {
 fun SurahListScreen(modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
+    val searchPlaceholder = stringResource(R.string.quran_search_placeholder)
     val cards by ctx.progress.cards.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var searchActive by remember { mutableStateOf(false) }
@@ -159,7 +162,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
             // The Quran tab opens here: the title, then « Reprendre » where we had stopped (hidden during the
             // search). Both scroll with the list: they are only seen in large at the very top of the page.
             item(key = "titre") {
-                ScreenTitle("Coran", Modifier.padding(start = 4.dp, top = 12.dp))
+                ScreenTitle(stringResource(R.string.quran_list_title), Modifier.padding(start = 4.dp, top = 12.dp))
             }
             item(key = "reprendre") {
                 AnimatedVisibility(!searchActive && query.isBlank()) {
@@ -181,7 +184,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                     search,
                     query,
                     { query = it },
-                    SEARCH_PLACEHOLDER,
+                    searchPlaceholder,
                     Modifier.padding(vertical = 8.dp).onFocusChanged { searchActive = it.isFocused }
                 )
             }
@@ -193,7 +196,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                     Column(Modifier.padding(start = 4.dp, bottom = 8.dp)) {
                         if (showPercentages) {
                             Text(
-                                "Le % montre la part des mots de chaque sourate que tu comprends déjà.",
+                                stringResource(R.string.quran_list_percent_legend),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -206,7 +209,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                                 Icon(Icons.Rounded.DownloadDone, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    "Récitation téléchargée : elle s’écoute sans connexion.",
+                                    stringResource(R.string.quran_list_downloaded_legend),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -218,7 +221,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
             if (surahs.isEmpty()) {
                 item(key = "vide") {
                     Text(
-                        "Aucune sourate ne correspond à « ${query.trim()} ». Essaie son numéro (de 1 à 114) ou son sens en français.",
+                        stringResource(R.string.quran_list_no_result, query.trim()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 24.dp)
@@ -232,15 +235,18 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                 val bottom = if (i == surahs.lastIndex) 24.dp else 6.dp
                 val isCurrent = s.number == current
                 // TalkBack reads the tile in a single sentence: « Sourate 2, Al-Baqara, La Vache, 286 versets, tu comprends 12 % ».
+                val verseCount = pluralStringResource(R.plurals.quran_verse_count, s.verseCount, s.verseCount)
+                val lastReadLabel = stringResource(R.string.quran_list_last_read)
                 val description = listOfNotNull(
-                    "Sourate ${s.number}",
+                    stringResource(R.string.cd_quran_tile_surah, s.number),
                     s.name,
                     s.meaning,
-                    countLabel(s.verseCount, "verset"),
-                    "tu comprends $pct %".takeIf { showPercentages },
-                    "récitation téléchargée".takeIf { s.number in downloaded },
-                    "dernière lue".takeIf { isCurrent }
+                    verseCount,
+                    stringResource(R.string.cd_quran_tile_understood, pct).takeIf { showPercentages },
+                    stringResource(R.string.cd_quran_tile_downloaded).takeIf { s.number in downloaded },
+                    stringResource(R.string.cd_quran_tile_last_read).takeIf { isCurrent }
                 ).joinToString(", ")
+                val openLabel = stringResource(R.string.cd_quran_open_surah)
                 val openTile = { ctx.openSurah(s.number, if (isCurrent) lastRead?.verse ?: 0 else 0) }
                 Row(
                     Modifier.fillMaxWidth().padding(bottom = TILE_SPACING)
@@ -255,7 +261,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                         .clearAndSetSemantics {
                             contentDescription = description
                             role = Role.Button
-                            onClick("Ouvrir la sourate") {
+                            onClick(openLabel) {
                                 openTile()
                                 true
                             }
@@ -292,7 +298,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                                 if (s.number in downloaded) {
                                     Icon(
                                         Icons.Rounded.DownloadDone,
-                                        "Récitation téléchargée",
+                                        stringResource(R.string.cd_quran_downloaded),
                                         Modifier.padding(start = 6.dp).size(16.dp),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
@@ -308,7 +314,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                             }
                         }
                         Text(
-                            listOfNotNull(s.meaning, countLabel(s.verseCount, "verset"), "dernière lue".takeIf { isCurrent })
+                            listOfNotNull(s.meaning, verseCount, lastReadLabel.takeIf { isCurrent })
                                 .joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -318,7 +324,11 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
                     }
                     if (showPercentages) {
                         Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
-                            Text("$pct %", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                stringResource(R.string.common_percent, pct),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                             LinearProgressIndicator(
                                 progress = { pct / 100f },
                                 modifier = Modifier.width(48.dp).padding(top = 4.dp),
@@ -338,7 +348,7 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
             SEARCH_INDEX,
             query,
             { query = it },
-            SEARCH_PLACEHOLDER,
+            searchPlaceholder,
             hazeState,
             Modifier.align(Alignment.TopEnd)
         )
@@ -348,8 +358,6 @@ fun SurahListScreen(modifier: Modifier = Modifier) {
 /** The key and the place, in the list, of the search field (after the title and « Reprendre »). */
 private const val SEARCH_KEY = "recherche"
 private const val SEARCH_INDEX = 2
-
-private const val SEARCH_PLACEHOLDER = "Nom, sens ou numéro"
 
 /** The card at the top of the list: resume reading where we had stopped, by reading or by listening. */
 @Composable
@@ -362,12 +370,12 @@ private fun ResumeCard(name: String, verse: Int, alreadyRead: Boolean, onRead: (
             .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 10.dp)
     ) {
         Text(
-            if (alreadyRead) "Reprendre" else "Commencer par",
+            stringResource(if (alreadyRead) R.string.quran_resume else R.string.quran_start_with),
             style = MaterialTheme.typography.labelLarge,
             color = c.onPrimary
         )
         Text(
-            name + if (verse > 0) " · verset $verse" else "",
+            if (verse > 0) stringResource(R.string.quran_resume_verse, name, verse) else name,
             style = MaterialTheme.typography.titleMedium,
             color = c.onPrimary,
             maxLines = 1,
@@ -381,7 +389,7 @@ private fun ResumeCard(name: String, verse: Int, alreadyRead: Boolean, onRead: (
             ) {
                 Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                Text("Lire")
+                Text(stringResource(R.string.quran_read))
             }
             OutlinedButton(
                 onClick = { onListen(verse) },
@@ -391,7 +399,7 @@ private fun ResumeCard(name: String, verse: Int, alreadyRead: Boolean, onRead: (
             ) {
                 Icon(Icons.Rounded.PlayArrow, null, Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                Text("Écouter")
+                Text(stringResource(R.string.quran_listen))
             }
         }
     }

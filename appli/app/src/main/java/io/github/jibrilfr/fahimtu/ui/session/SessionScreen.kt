@@ -51,10 +51,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -66,7 +69,6 @@ import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipIntro
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipOffer
@@ -102,6 +104,8 @@ fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
         mutableStateOf(AttachedWordsTipOffer.shouldOffer(ctx.progress.lessons.value, ctx.settings.current, ctx.today()))
     }
     if (tipIntro) {
+        val laterMessage = stringResource(R.string.session_tip_later)
+        val neverMessage = stringResource(R.string.session_tip_never)
         AttachedWordsTipIntro(
             onNow = {
                 tipIntro = false
@@ -110,12 +114,12 @@ fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
             onLater = {
                 tipIntro = false
                 ctx.settings.update { AttachedWordsTipOffer.postponed(it, ctx.today()) }
-                ctx.showMessage("Tu la retrouveras dans l’onglet Mots")
+                ctx.showMessage(laterMessage)
             },
             onNever = {
                 tipIntro = false
                 ctx.progress.markLessonDone(ATTACHED_WORDS_TIP_DECLINED)
-                ctx.showMessage("D’accord. Tu pourras toujours l’ouvrir depuis la fiche d’un mot")
+                ctx.showMessage(neverMessage)
             },
             onClose = { ctx.nav.close() },
             modifier = modifier
@@ -136,42 +140,52 @@ fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
     if (confirmStop) {
         AlertDialog(
             onDismissRequest = { confirmStop = false },
-            title = { Text("Arrêter la séance ?") },
+            title = { Text(stringResource(R.string.session_stop_title)) },
             text = {
                 val n = state.unsavedWords
                 val saved = state.savedWords
-                Text(
-                    "Tu n’as pas encore fait le petit quiz sur ${if (n > 1) "les $n derniers mots" else "le dernier mot"} : " +
-                        "${if (n > 1) "ils resteront" else "il restera"} à découvrir." +
-                        when {
-                            saved == 0 -> ""
-                            saved == 1 -> " Le mot que tu as déjà fait est enregistré."
-                            else -> " Les $saved mots que tu as déjà faits sont enregistrés."
-                        }
-                )
+                // Without the number when there is only one word (« le dernier mot »): two texts rather than a plural.
+                val unsaved = if (n > 1) {
+                    stringResource(R.string.session_stop_unsaved_many, n)
+                } else {
+                    stringResource(R.string.session_stop_unsaved_one)
+                }
+                val savedText = when {
+                    saved == 0 -> null
+                    saved == 1 -> stringResource(R.string.session_stop_saved_one)
+                    else -> stringResource(R.string.session_stop_saved_many, saved)
+                }
+                Text(savedText?.let { stringResource(R.string.session_stop_text_with_saved, unsaved, it) } ?: unsaved)
             },
             // Material order: the confirming action (« Arrêter ») on the right, « Continuer » on the left.
             confirmButton = {
                 TextButton(onClick = {
                     confirmStop = false
                     ctx.nav.close()
-                }) { Text("Arrêter") }
+                }) { Text(stringResource(R.string.common_stop)) }
             },
-            dismissButton = { TextButton(onClick = { confirmStop = false }) { Text("Continuer la séance") } }
+            dismissButton = { TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.session_stop_dismiss)) } }
         )
     }
 
     Column(modifier.fillMaxSize().safeDrawingPadding()) {
         // ---------------------------------------------------------------- top bar: close + progress
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = leave) { Icon(Icons.Rounded.Close, "Arrêter la séance") }
+            IconButton(onClick = leave) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_common_stop_session)) }
             SessionProgressBar(state.progress, Modifier.weight(1f).padding(horizontal = 8.dp))
             // A single counter, the one of what is being done right now.
             Text(
                 when (val s = state.step) {
-                    is Step.Card -> "Révision ${(state.cardsDone + 1).coerceAtMost(state.totalCards)} / ${state.totalCards}"
-                    is Step.NewWord -> "Nouveau mot ${s.number} / ${s.total}"
-                    is Step.Quiz -> "Question ${s.number} / ${s.total}"
+                    is Step.Card -> stringResource(
+                        R.string.session_counter_review,
+                        (state.cardsDone + 1).coerceAtMost(state.totalCards),
+                        state.totalCards
+                    )
+
+                    is Step.NewWord -> stringResource(R.string.session_counter_new_word, s.number, s.total)
+
+                    is Step.Quiz -> stringResource(R.string.session_counter_question, s.number, s.total)
+
                     Step.End -> ""
                 },
                 style = MaterialTheme.typography.labelLarge,
@@ -229,14 +243,14 @@ private fun ReviewCardStep(s: Step.Card, state: SessionState) {
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     enabled = !flipped,
-                    onClickLabel = "Voir la réponse"
+                    onClickLabel = stringResource(R.string.cd_session_show_answer)
                 ) { flip() },
             contentAlignment = Alignment.Center
         ) {
             if (rotation <= 90f) {
                 CardFront(
                     { ArabicText(word.arabic, size = 72f, color = neutral, lineHeightFactor = 1.4f) },
-                    "Touche la carte pour voir la réponse",
+                    stringResource(R.string.session_card_prompt),
                     wordId,
                     badge
                 )
@@ -253,13 +267,17 @@ private fun ReviewCardStep(s: Step.Card, state: SessionState) {
         }
         if (!flipped) {
             Button(onClick = flip, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
-                Text("Voir la réponse", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.common_show_answer), style = MaterialTheme.typography.titleMedium)
             }
         } else {
             val days = card.daysIfKnown(today)
             RecallButtons(
-                "Revient tout à l’heure",
-                if (days <= 1) "Revient demain" else "Revient dans $days jours",
+                stringResource(R.string.session_recall_soon),
+                if (days <= 1) {
+                    stringResource(R.string.session_recall_tomorrow)
+                } else {
+                    pluralStringResource(R.plurals.session_recall_in_days, days, days)
+                },
                 onDontKnow = { state.answerCard(s, false) },
                 onKnow = { state.answerCard(s, true) },
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -275,9 +293,9 @@ private fun NewWordStep(s: Step.NewWord, state: SessionState) {
     val ctx = LocalAppContext.current
     val word = ctx.database.word(s.wordId)?.let { it.copy(example = state.exampleFor(s.wordId)) } ?: return
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        if (s.announcement != null) {
+        if (s.announcedCount != null) {
             Text(
-                s.announcement,
+                pluralStringResource(R.plurals.session_announcement, s.announcedCount, s.announcedCount),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
@@ -290,13 +308,16 @@ private fun NewWordStep(s: Step.NewWord, state: SessionState) {
         ) {
             WordCardContent(
                 word,
-                "Nouveau mot",
+                stringResource(R.string.session_new_word_badge),
                 onKnowAlready = { state.markKnownOnNewWord(s) },
                 arabicColor = MaterialTheme.colorScheme.onSurface
             )
         }
         Button(onClick = { state.nextAfterNewWord(s) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
-            Text(if (s.lastInGroup) "Passer au quiz" else "Suivant", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (s.lastInGroup) R.string.session_to_quiz else R.string.common_next),
+                style = MaterialTheme.typography.titleMedium
+            )
         }
     }
 }
@@ -316,7 +337,7 @@ private fun QuizStep(s: Step.Quiz, state: SessionState) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "Petit quiz",
+                stringResource(R.string.session_quiz_title),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 16.dp)
@@ -333,7 +354,7 @@ private fun QuizStep(s: Step.Quiz, state: SessionState) {
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Text("Que veut dire ce mot ?", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.session_quiz_question), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(20.dp))
             s.question.choices.forEach { c ->
                 val choiceState = when {
@@ -349,7 +370,7 @@ private fun QuizStep(s: Step.Quiz, state: SessionState) {
         }
         if (chosen != null) {
             Button(onClick = { state.nextQuestion(s) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
-                Text("Suivant", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.common_next), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -362,10 +383,12 @@ private fun SessionEnd(state: SessionState) {
     val ctx = LocalAppContext.current
     val settings by ctx.settings.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val reminderOn = stringResource(R.string.session_reminder_on)
+    val reminderDenied = stringResource(R.string.session_reminder_denied)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         ctx.settings.update { it.copy(reminderEnabled = ok, reminderOffered = true) }
         Reminder.schedule(context)
-        ctx.showMessage(if (ok) "Rappel activé" else "Sans autorisation, le rappel ne peut pas s’afficher")
+        ctx.showMessage(if (ok) reminderOn else reminderDenied)
     }
 
     Column(
@@ -375,19 +398,19 @@ private fun SessionEnd(state: SessionState) {
     ) {
         ArabicText("أَحْسَنْتَ", size = 48f, color = MaterialTheme.colorScheme.primary)
         Text(
-            "Bravo, séance terminée !",
+            stringResource(R.string.session_end_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(12.dp))
         val lines = buildList {
-            if (state.learnedCount > 0) add(countLabel(state.learnedCount, "nouveau mot", "nouveaux mots"))
-            if (state.reviewedCount > 0) add(countLabel(state.reviewedCount, "mot revu", "mots revus"))
-            if (state.missed.isNotEmpty()) add("${state.missed.size} à retravailler")
+            if (state.learnedCount > 0) add(pluralStringResource(R.plurals.session_end_learned, state.learnedCount, state.learnedCount))
+            if (state.reviewedCount > 0) add(pluralStringResource(R.plurals.session_end_reviewed, state.reviewedCount, state.reviewedCount))
+            if (state.missed.isNotEmpty()) add(stringResource(R.string.session_end_to_rework, state.missed.size))
         }
         Text(
-            if (lines.isEmpty()) "Rien à réviser pour l’instant." else lines.joinToString(" · "),
+            if (lines.isEmpty()) stringResource(R.string.session_end_nothing) else lines.joinToString(" · "),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
@@ -404,13 +427,13 @@ private fun SessionEnd(state: SessionState) {
                     Icon(Icons.Rounded.NotificationsActive, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        "Un rappel chaque jour ?",
+                        stringResource(R.string.session_reminder_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
                 Text(
-                    "Il sonne à l’heure où tu fais tes séances (18 h au début), et jamais si ta séance du jour est faite.",
+                    stringResource(R.string.session_reminder_text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.padding(vertical = 8.dp)
@@ -422,10 +445,12 @@ private fun SessionEnd(state: SessionState) {
                         } else {
                             ctx.settings.update { it.copy(reminderEnabled = true, reminderOffered = true) }
                             Reminder.schedule(context)
-                            ctx.showMessage("Rappel activé")
+                            ctx.showMessage(reminderOn)
                         }
-                    }) { Text("Oui") }
-                    TextButton(onClick = { ctx.settings.update { it.copy(reminderOffered = true) } }) { Text("Non merci") }
+                    }) { Text(stringResource(R.string.session_reminder_yes)) }
+                    TextButton(onClick = { ctx.settings.update { it.copy(reminderOffered = true) } }) {
+                        Text(stringResource(R.string.session_reminder_no))
+                    }
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -433,17 +458,22 @@ private fun SessionEnd(state: SessionState) {
 
         // The missed words, to review: each one opens its sheet.
         if (state.missed.isNotEmpty()) {
-            Text("À revoir", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
             Text(
-                "Les mots ratés aujourd’hui. Ils reviendront vite en révision ; touche-en un pour revoir sa fiche.",
+                stringResource(R.string.common_to_review),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                stringResource(R.string.session_end_missed_explanation),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
             )
+            val openSheet = stringResource(R.string.cd_common_open_sheet)
             state.missed.mapNotNull { ctx.database.word(it) }.forEach { w ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                        .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.open(Screen.WordSheet(w.id)) }
+                        .clickable(onClickLabel = openSheet) { ctx.nav.open(Screen.WordSheet(w.id)) }
                         .padding(vertical = 6.dp, horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -466,19 +496,25 @@ private fun SessionEnd(state: SessionState) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             ) {
                 Text(
-                    if (remaining > 0) "Continuer : ${countLabel(remaining, "nouveau mot", "nouveaux mots")}" else "Encore 5 mots ?",
+                    if (remaining > 0) {
+                        pluralStringResource(R.plurals.session_end_continue, remaining, remaining)
+                    } else {
+                        stringResource(R.string.common_five_more)
+                    },
                     style = MaterialTheme.typography.titleMedium
                 )
             }
         } else {
             Text(
-                "Tu as découvert tous les mots du parcours !",
+                stringResource(R.string.session_end_all_discovered),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l’accueil") }
+        TextButton(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.session_end_back_home))
+        }
     }
 }

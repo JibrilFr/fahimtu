@@ -56,6 +56,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -68,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.components.frostedGlass
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
@@ -230,6 +233,7 @@ fun FloatingTabBar(
         ) {
             tabs.forEach { tab ->
                 val active = tab == selected
+                val tabName = tab.label
                 val emphasized = if (f != null) tab == hovered else active
                 val color = if (emphasized) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant
                 // Visual feedback on press: the tab sinks a little (no rectangular ripple in the pill).
@@ -256,7 +260,7 @@ fun FloatingTabBar(
                             onSelect(tab)
                         }
                         // The name is always read, even when it is not written (compact bar or without names).
-                        .semantics { contentDescription = tab.label }
+                        .semantics { contentDescription = tabName }
                         .graphicsLayer {
                             scaleX = pressScale
                             scaleY = pressScale
@@ -375,9 +379,10 @@ private val MAX_TAB_WIDTH = 80.dp
 /** The number badge of the Words tab: the kept words not looked at yet. */
 @Composable
 private fun CountBadge(n: Int, modifier: Modifier = Modifier) {
-    val text = if (n > 99) "99+" else "$n"
+    val text = if (n > 99) stringResource(R.string.app_badge_max) else "$n"
+    val description = pluralStringResource(R.plurals.cd_app_new_kept_words, n, n)
     Badge(
-        modifier.clearAndSetSemantics { contentDescription = countLabel(n, "nouveau mot gardé", "nouveaux mots gardés") },
+        modifier.clearAndSetSemantics { contentDescription = description },
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary
     ) { Text(text) }

@@ -25,10 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.AppContext
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -102,7 +104,7 @@ fun SoundButton(
     val c = MaterialTheme.colorScheme
     val action = { if (state == SoundState.AVAILABLE) ctx.playWord(wordId) else ctx.openSoundDownloads("mots") }
     val icon = if (state == SoundState.AVAILABLE) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.CloudDownload
-    val description = if (state == SoundState.AVAILABLE) "Écouter" else "Télécharger les sons"
+    val description = stringResource(if (state == SoundState.AVAILABLE) R.string.cd_common_listen else R.string.cd_common_download_sounds)
     if (withLabel) {
         Row(
             modifier.clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f)).clickable(onClick = action)
@@ -112,7 +114,7 @@ fun SoundButton(
             Icon(icon, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                if (state == SoundState.AVAILABLE) "Écouter" else "Télécharger le son",
+                stringResource(if (state == SoundState.AVAILABLE) R.string.common_listen else R.string.common_download_sound),
                 color = c.onPrimaryContainer,
                 style = MaterialTheme.typography.labelLarge
             )

@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -47,6 +48,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
+import io.github.jibrilfr.fahimtu.R
 import kotlin.math.roundToInt
 
 /** Remembers where an element is in the window, without recomposing (to lift a card on long press). */
@@ -92,6 +94,7 @@ fun LongPressMenu(
     val bottomPadding = LocalBottomPadding.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     var below by remember { mutableStateOf(true) }
+    val closeLabel = stringResource(R.string.cd_common_close_menu)
     Box(modifier.fillMaxSize()) {
         // The veil: blurred (or simply darkened if the blur is off). Touching it closes the menu.
         Box(
@@ -106,7 +109,7 @@ fun LongPressMenu(
                 )
                 .pointerInput(Unit) { detectTapGestures { onDismiss() } }
                 .clearAndSetSemantics {
-                    contentDescription = "Fermer le menu"
+                    contentDescription = closeLabel
                     onClick {
                         onDismiss()
                         true

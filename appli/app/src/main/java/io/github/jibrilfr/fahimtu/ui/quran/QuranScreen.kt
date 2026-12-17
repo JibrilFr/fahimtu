@@ -47,9 +47,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.review.Comprehension
@@ -343,7 +345,7 @@ fun QuranScreen(modifier: Modifier = Modifier) {
                         FilledTonalButton(
                             onClick = { ctx.openSurah(next.number, 0) },
                             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-                        ) { Text("Sourate suivante : ${next.number}. ${next.name}") }
+                        ) { Text(stringResource(R.string.quran_next_surah, next.number, next.name)) }
                     }
                 }
             }

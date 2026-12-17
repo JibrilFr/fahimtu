@@ -50,11 +50,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.AppContext
@@ -64,7 +68,6 @@ import io.github.jibrilfr.fahimtu.ui.components.CardFront
 import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.random.Random
 import kotlinx.coroutines.delay
@@ -80,6 +83,7 @@ fun CardsGame(
     modifier: Modifier = Modifier
 ) {
     val ctx = LocalAppContext.current
+    val resources = LocalResources.current
     var index by remember { mutableIntStateOf(0) }
     val results = remember { mutableStateListOf<WordResult>() }
     if (words.isEmpty()) {
@@ -97,11 +101,23 @@ fun CardsGame(
         if (index + 1 < words.size) {
             index++
         } else {
-            onFinish(GameResult(results.toList(), "${results.count { it.correct }} / ${words.size}", detail = "mots sus"))
+            onFinish(
+                GameResult(
+                    results.toList(),
+                    resources.getString(R.string.games_counter, results.count { it.correct }, words.size),
+                    detail = resources.getString(R.string.games_cards_detail)
+                )
+            )
         }
     }
 
-    GameFrame(GameType.CARDS.title, index / words.size.toFloat(), onQuit, modifier, trailing = "${index + 1} / ${words.size}") {
+    GameFrame(
+        GameType.CARDS.title,
+        index / words.size.toFloat(),
+        onQuit,
+        modifier,
+        trailing = stringResource(R.string.games_counter, index + 1, words.size)
+    ) {
         // A new card for each word: it arrives face down, never showing its answer during the animation.
         key(index, word.id) {
             var flipped by remember { mutableStateOf(false) }
@@ -133,7 +149,7 @@ fun CardsGame(
                                 ArabicText(word.arabic, size = 72f, lineHeightFactor = 1.4f)
                             }
                         },
-                        if (toArabic) "Quel est le mot arabe ? Touche pour voir" else "Que veut dire ce mot ? Touche pour voir",
+                        stringResource(if (toArabic) R.string.games_cards_prompt_to_arabic else R.string.games_cards_prompt_meaning),
                         word.id,
                         badge
                     )
@@ -158,7 +174,7 @@ fun CardsGame(
             }
             if (!flipped) {
                 Button({ flipped = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
-                    Text("Voir la réponse", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.common_show_answer), style = MaterialTheme.typography.titleMedium)
                 }
             } else {
                 // In the games, only the misses count: no « revient dans… ».
@@ -181,7 +197,9 @@ fun CardsGame(
 private fun markKnownDuringGame(ctx: AppContext, wordId: Int) {
     val before = ctx.progress.card(wordId).alreadyKnown
     ctx.progress.save(ctx.progress.card(wordId).copy(alreadyKnown = true))
-    ctx.showMessage("Marqué comme su") { ctx.progress.save(ctx.progress.card(wordId).copy(alreadyKnown = before)) }
+    ctx.showMessage(ctx.app.getString(R.string.common_marked_known)) {
+        ctx.progress.save(ctx.progress.card(wordId).copy(alreadyKnown = before))
+    }
 }
 
 /** A big answer button (Sprint), with an icon so as not to rely on color alone. */
@@ -234,6 +252,7 @@ fun PairsGame(
         EmptyGame(GameType.PAIRS.title, onQuit, modifier)
         return
     }
+    val resources = LocalResources.current
     var round by remember { mutableIntStateOf(0) }
     val results = remember { mutableStateListOf<WordResult>() }
     val stopwatch by rememberStopwatch(paused)
@@ -264,9 +283,9 @@ fun PairsGame(
                 currentOnFinish(
                     GameResult(
                         results.toList(),
-                        Games.formatRecord(GameType.PAIRS, tenths),
+                        Games.formatRecord(resources, GameType.PAIRS, tenths),
                         tenths,
-                        detail = "pour relier ${countLabel(total, "paire")}",
+                        detail = resources.getQuantityString(R.plurals.games_pairs_detail, total, total),
                         recordSize = total
                     )
                 )
@@ -303,10 +322,10 @@ fun PairsGame(
         (round * 5 + found.size) / total.toFloat(),
         onQuit,
         modifier,
-        trailing = "%d,%d s".format(tenths / 10, tenths % 10)
+        trailing = stringResource(R.string.games_time_seconds, tenths / 10, tenths % 10)
     ) {
         Text(
-            "Relie chaque mot à son sens, en commençant par le côté que tu veux",
+            stringResource(R.string.games_pairs_instruction),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(vertical = 12.dp)
         )
@@ -381,8 +400,22 @@ private fun PairTile(
         contentAlignment = Alignment.Center
     ) {
         Box(Modifier.alpha(if (found) 0.5f else 1f)) { content() }
-        if (wrong) Icon(Icons.Rounded.Close, "Pas la bonne paire", tint = c.error, modifier = Modifier.align(Alignment.TopEnd).size(18.dp))
-        if (found) Icon(Icons.Rounded.Check, "Paire trouvée", tint = success, modifier = Modifier.align(Alignment.TopEnd).size(18.dp))
+        if (wrong) {
+            Icon(
+                Icons.Rounded.Close,
+                stringResource(R.string.cd_games_pairs_wrong),
+                tint = c.error,
+                modifier = Modifier.align(Alignment.TopEnd).size(18.dp)
+            )
+        }
+        if (found) {
+            Icon(
+                Icons.Rounded.Check,
+                stringResource(R.string.cd_games_pairs_found),
+                tint = success,
+                modifier = Modifier.align(Alignment.TopEnd).size(18.dp)
+            )
+        }
     }
 }
 
@@ -418,7 +451,11 @@ fun SprintGame(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("Vrai ou faux, le plus vite possible", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.games_sprint_intro),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
                 Text("$countdown", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
             }
         }
@@ -438,6 +475,7 @@ private fun RunningSprintGame(
     modifier: Modifier = Modifier
 ) {
     val ctx = LocalAppContext.current
+    val resources = LocalResources.current
     val haptics = LocalHapticFeedback.current
     val duration = 60_000L
     // The stopwatch stops when the app goes to the background (and during « Arrêter la partie ? »).
@@ -459,7 +497,14 @@ private fun RunningSprintGame(
     LaunchedEffect(finished) {
         if (finished) {
             val score = results.count { it.correct }
-            currentOnFinish(GameResult(results.toList(), countLabel(score, "point"), score, detail = "bonnes réponses en 60 secondes"))
+            currentOnFinish(
+                GameResult(
+                    results.toList(),
+                    resources.getQuantityString(R.plurals.games_points, score, score),
+                    score,
+                    detail = resources.getString(R.string.games_sprint_detail)
+                )
+            )
         }
     }
 
@@ -482,13 +527,22 @@ private fun RunningSprintGame(
         elapsed / duration.toFloat(),
         onQuit,
         modifier,
-        trailing = "$remaining s · ${countLabel(results.count { it.correct }, "point")}"
+        trailing = results.count { it.correct }.let { points ->
+            pluralStringResource(R.plurals.games_sprint_trailing, points, remaining, points)
+        }
     ) {
         // Reserved place: the line moves nothing when it appears.
         Box(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(vertical = 4.dp), contentAlignment = Alignment.CenterStart) {
             previous?.let { (correct, w) ->
                 key(index) {
-                    AnswerMessage(correct, if (correct) "Juste !" else "Raté : ce mot voulait dire « ${w.meaning} »")
+                    AnswerMessage(
+                        correct,
+                        if (correct) {
+                            stringResource(R.string.games_sprint_right)
+                        } else {
+                            stringResource(R.string.games_sprint_missed, w.meaning)
+                        }
+                    )
                 }
             }
         }
@@ -499,7 +553,7 @@ private fun RunningSprintGame(
         ) {
             ArabicText(question.first.arabic, size = 56f)
             Spacer(Modifier.height(20.dp))
-            Text("veut dire", color = c.onSurfaceVariant)
+            Text(stringResource(R.string.games_sprint_means), color = c.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             Text(
                 question.second,
@@ -509,9 +563,16 @@ private fun RunningSprintGame(
             )
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton("Faux", Icons.Rounded.Close, c.error.copy(alpha = 0.14f), c.error, { answer(false) }, Modifier.weight(1f))
             BigButton(
-                "Vrai",
+                stringResource(R.string.games_sprint_false),
+                Icons.Rounded.Close,
+                c.error.copy(alpha = 0.14f),
+                c.error,
+                { answer(false) },
+                Modifier.weight(1f)
+            )
+            BigButton(
+                stringResource(R.string.games_sprint_true),
                 Icons.Rounded.Check,
                 appColors.success.copy(alpha = 0.18f),
                 appColors.success,

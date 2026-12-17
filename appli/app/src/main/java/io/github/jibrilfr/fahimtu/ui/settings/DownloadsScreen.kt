@@ -49,12 +49,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.Downloads.Companion.formatSize
 import io.github.jibrilfr.fahimtu.audio.Pack
 import io.github.jibrilfr.fahimtu.audio.RecitationFiles
@@ -66,17 +70,17 @@ import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** The displayed name of a pack: clearer than its identifier (the identifiers are stored: never change them). */
+@Composable
 private fun packName(pack: Pack) = when (pack.id) {
-    "alphabet" -> "Sons de l’alphabet"
-    "noms" -> "Noms des lettres"
-    "mots" -> "Prononciation des mots"
+    "alphabet" -> stringResource(R.string.downloads_pack_alphabet)
+    "noms" -> stringResource(R.string.downloads_pack_letter_names)
+    "mots" -> stringResource(R.string.downloads_pack_words)
     else -> pack.title
 }
 
@@ -98,6 +102,7 @@ private class DiskUsage(
 @Composable
 fun DownloadsScreen(modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
+    val resources = LocalResources.current
     val downloads = ctx.downloads
     val settings by ctx.settings.settings.collectAsStateWithLifecycle()
     val catalog by downloads.catalog.collectAsStateWithLifecycle()
@@ -146,14 +151,17 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
     fun startDownload(bytes: Long, key: String, action: () -> Unit) {
         val missing = downloads.missingSpace(bytes)
         if (missing > 0) {
-            ctx.showMessage("Pas assez de place sur ton téléphone : libère encore ${formatSize(missing)}, puis réessaie.")
+            ctx.showMessage(resources.getString(R.string.downloads_no_space, formatSize(missing)))
             return
         }
         action()
         if (!downloads.isConnected()) {
-            ctx.showMessage("Pas de connexion : le téléchargement commencera dès que le réseau reviendra.")
+            ctx.showMessage(resources.getString(R.string.downloads_offline_later))
         } else if (settings.wifiOnly && !downloads.isOnWifi()) {
-            ctx.showMessage("Pas de Wi-Fi : le téléchargement commencera dès que tu seras en Wi-Fi.", "Télécharger quand même") {
+            ctx.showMessage(
+                resources.getString(R.string.downloads_no_wifi_later),
+                resources.getString(R.string.downloads_download_anyway)
+            ) {
                 downloads.allowMobileData(key)
             }
         }
@@ -162,8 +170,8 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
     if (choosingReciter) {
         val reciters = Reciter.entries
         ChoiceSheet(
-            "Récitateur",
-            reciters.map { it.label to reciterDescription(it) },
+            stringResource(R.string.downloads_reciter),
+            reciters.map { it.label to reciterDescription(it)?.let { id -> stringResource(id) } },
             reciters.indexOf(reciter),
             { choosingReciter = false }
         ) { i ->
@@ -176,39 +184,39 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
             onDismissRequest = { confirmingDeletion = false },
             title = {
                 Text(
-                    if (n == 0) {
-                        "Supprimer la récitation commencée de ${reciter.label} ?"
-                    } else {
-                        "Supprimer ${if (n >= 114) "les 114 sourates" else countLabel(n, "sourate")} de ${reciter.label} ?"
+                    when {
+                        n == 0 -> stringResource(R.string.downloads_delete_started_recitation_title, reciter.label)
+                        n >= 114 -> stringResource(R.string.downloads_delete_all_surahs_title, reciter.label)
+                        else -> pluralStringResource(R.plurals.downloads_delete_surahs_title, n, n, reciter.label)
                     }
                 )
             },
             text = {
                 // The started surahs go too: their space is counted.
                 val freed = onDevice.values.sum() + started.values.sum()
-                Text("Cela libère ${formatSize(freed)}. Sans téléchargement, la récitation passera par Internet.")
+                Text(stringResource(R.string.downloads_delete_recitation_text, formatSize(freed)))
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmingDeletion = false
                     downloads.deleteRecitation(reciter)
                 }) {
-                    Text("Supprimer", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.downloads_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmingDeletion = false }) { Text("Annuler") } }
+            dismissButton = { TextButton(onClick = { confirmingDeletion = false }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 
     Column(modifier.fillMaxSize()) {
-        TitleBar("Sons hors ligne", onBack = { ctx.nav.close() })
+        TitleBar(stringResource(R.string.downloads_title), onBack = { ctx.nav.close() })
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalBottomPadding.current + 16.dp),
             verticalArrangement = Arrangement.spacedBy(TILE_SPACING)
         ) {
             // 1. The packs first: small, useful everywhere.
             item {
-                TileGroup(Modifier.padding(top = 12.dp), title = "Sons de l’appli") {
+                TileGroup(Modifier.padding(top = 12.dp), title = stringResource(R.string.downloads_app_sounds)) {
                     catalog.forEach { pack ->
                         val state = states[pack.id]
                         // Arrived here from « pack manquant »: the row of the right pack blinks a few times.
@@ -236,7 +244,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                     state = state,
                                     installed = installedVersion != null,
                                     size = size,
-                                    suffix = if (updateAvailable) " · mise à jour disponible" else "",
+                                    updateAvailable = updateAvailable,
                                     modifier = Modifier.padding(start = 68.dp, end = 16.dp, bottom = 12.dp)
                                 )
                             }
@@ -258,9 +266,9 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
 
             // 2. The recitation: all at once, or surah by surah.
             item {
-                TileGroup(Modifier.padding(top = 12.dp), title = "Récitation du Coran") {
+                TileGroup(Modifier.padding(top = 12.dp), title = stringResource(R.string.downloads_recitation)) {
                     TileRow(
-                        "Récitateur",
+                        stringResource(R.string.downloads_reciter),
                         subtitle = reciter.label,
                         icon = Icons.Rounded.RecordVoiceOver,
                         onClick = { choosingReciter = true }
@@ -273,18 +281,18 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                     // The verses received before a stop (the cross) stay on the phone: this space is shown.
                     val startedSize = started.values.sum()
                     TileRow(
-                        "Toute la récitation",
+                        stringResource(R.string.downloads_full_recitation),
                         subtitle = when {
                             disk == null -> "…"
 
-                            n >= 114 -> "Sur ton téléphone · ${formatSize(onDevice.values.sum())}"
+                            n >= 114 -> stringResource(R.string.downloads_on_device, formatSize(onDevice.values.sum()))
 
                             n == 0 && startedSize > 0 ->
-                                "Commencé · ${formatSize(startedSize)} sur ton téléphone · encore environ ${formatSize(remainingSize)}"
+                                stringResource(R.string.downloads_full_started, formatSize(startedSize), formatSize(remainingSize))
 
-                            n == 0 -> "À télécharger · environ ${formatSize(remainingSize)}"
+                            n == 0 -> stringResource(R.string.downloads_to_download_about, formatSize(remainingSize))
 
-                            else -> "$n / 114 sourates sur ton téléphone · encore environ ${formatSize(remainingSize)}"
+                            else -> stringResource(R.string.downloads_full_partial, n, formatSize(remainingSize))
                         },
                         icon = Icons.Rounded.LibraryMusic,
                         below = {
@@ -293,21 +301,27 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                     fullState?.active == true -> {
                                         // The overall progress: surahs and percentage of the verses.
                                         val percent = (fullState.progress * 100).roundToInt()
+                                        val percentText = stringResource(R.string.common_percent, percent)
                                         LinearProgressIndicator(
                                             progress = { fullState.progress },
                                             modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
-                                                .semantics { stateDescription = "$percent %" },
+                                                .semantics { stateDescription = percentText },
                                             strokeCap = StrokeCap.Round
                                         )
                                         Text(
                                             when {
                                                 fullState.waitingForWifi && fullState.offline ->
-                                                    "En pause : pas de connexion · ${fullState.done} / ${fullState.total}"
+                                                    stringResource(R.string.downloads_full_paused_offline, fullState.done, fullState.total)
 
                                                 fullState.waitingForWifi ->
-                                                    "En pause : en attente du Wi-Fi · ${fullState.done} / ${fullState.total}"
+                                                    stringResource(R.string.downloads_full_paused_wifi, fullState.done, fullState.total)
 
-                                                else -> "${fullState.done} / ${fullState.total} sourates · $percent %"
+                                                else -> stringResource(
+                                                    R.string.downloads_full_progress,
+                                                    fullState.done,
+                                                    fullState.total,
+                                                    percent
+                                                )
                                             },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.primary
@@ -321,7 +335,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                     )
                                 }
                                 Text(
-                                    "Sans téléchargement, la récitation passe par Internet.",
+                                    stringResource(R.string.downloads_recitation_online),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -334,12 +348,12 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                     // Mobile data only if it exists: not in airplane mode.
                                     if (fullState?.waitingForWifi == true && !fullState.offline) {
                                         IconButton(onClick = { downloads.allowMobileData(fullKey) }) {
-                                            Icon(Icons.Rounded.SignalCellularAlt, "Télécharger avec les données mobiles")
+                                            Icon(Icons.Rounded.SignalCellularAlt, stringResource(R.string.cd_downloads_mobile_data))
                                         }
                                     }
                                     // The cross only stops: the surahs and verses already received stay, to resume.
                                     IconButton(onClick = { downloads.stopRecitation(reciter) }) {
-                                        Icon(Icons.Rounded.Close, "Arrêter le téléchargement")
+                                        Icon(Icons.Rounded.Close, stringResource(R.string.cd_downloads_stop))
                                     }
                                 } else if (disk != null) {
                                     if (n < 114) {
@@ -350,20 +364,24 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                         }) {
                                             Icon(
                                                 if (fullState?.error != null) Icons.Rounded.Refresh else Icons.Rounded.CloudDownload,
-                                                when {
-                                                    fullState?.error != null -> "Réessayer"
-                                                    n > 0 || startedSize > 0 -> "Reprendre le téléchargement"
-                                                    else -> "Tout télécharger"
-                                                }
+                                                stringResource(
+                                                    when {
+                                                        fullState?.error != null -> R.string.cd_common_retry
+                                                        n > 0 || startedSize > 0 -> R.string.cd_downloads_resume
+                                                        else -> R.string.cd_downloads_download_all
+                                                    }
+                                                )
                                             )
                                         }
                                     }
                                     if (n > 0 || startedSize > 0) {
                                         IconButton(onClick = { confirmingDeletion = true }) {
-                                            Icon(
-                                                Icons.Rounded.Delete,
-                                                if (n == 0) "Supprimer la récitation commencée" else "Tout supprimer"
-                                            )
+                                            val label = if (n == 0) {
+                                                R.string.cd_downloads_delete_started
+                                            } else {
+                                                R.string.cd_downloads_delete_all
+                                            }
+                                            Icon(Icons.Rounded.Delete, stringResource(label))
                                         }
                                     }
                                 }
@@ -375,9 +393,13 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                         .filter { (k, v) -> k.startsWith("rec:") && !k.startsWith("rec:${reciter.name}:") && v.active }.keys
                         .mapNotNull { k -> Reciter.entries.firstOrNull { k.startsWith("rec:${it.name}:") } }.distinct()
                     otherReciters.forEach { other ->
-                        TileRow("Téléchargement en cours", subtitle = other.label, icon = Icons.Rounded.CloudDownload) {
+                        TileRow(
+                            stringResource(R.string.downloads_other_in_progress),
+                            subtitle = other.label,
+                            icon = Icons.Rounded.CloudDownload
+                        ) {
                             IconButton(onClick = { downloads.stopRecitation(other) }) {
-                                Icon(Icons.Rounded.Close, "Arrêter le téléchargement de ${other.label}")
+                                Icon(Icons.Rounded.Close, stringResource(R.string.cd_downloads_stop_named, other.label))
                             }
                         }
                     }
@@ -387,12 +409,13 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
             // 3. Surah by surah: the list folds, and keeps the style of the rounded groups.
             item {
                 Text(
-                    "Sourate par sourate",
+                    stringResource(R.string.downloads_surah_by_surah),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 20.dp, bottom = 8.dp, top = 20.dp)
                 )
                 val corner = 24.dp
+                val toggleLabel = stringResource(if (expanded) R.string.cd_downloads_fold_list else R.string.cd_downloads_unfold_list)
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(
@@ -403,22 +426,29 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                             }
                         )
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                        .clickable(onClickLabel = if (expanded) "Replier la liste" else "Afficher la liste", role = Role.Button) {
+                        .clickable(onClickLabel = toggleLabel, role = Role.Button) {
                             expanded = !expanded
                         }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (expanded) "Replier la liste" else "Afficher les 114 sourates", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(if (expanded) R.string.downloads_fold_list else R.string.downloads_show_all_surahs),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
                         Text(
                             when {
                                 disk == null -> "…"
 
-                                started.isEmpty() -> countLabel(onDevice.size, "sourate téléchargée", "sourates téléchargées")
+                                started.isEmpty() ->
+                                    pluralStringResource(R.plurals.downloads_surahs_downloaded, onDevice.size, onDevice.size)
 
-                                else -> countLabel(onDevice.size, "sourate téléchargée", "sourates téléchargées") + " · " +
-                                    countLabel(started.size, "commencée", "commencées")
+                                else -> stringResource(
+                                    R.string.downloads_surahs_downloaded_and_started,
+                                    pluralStringResource(R.plurals.downloads_surahs_downloaded, onDevice.size, onDevice.size),
+                                    pluralStringResource(R.plurals.downloads_surahs_started, started.size, started.size)
+                                )
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -445,7 +475,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "${surah.number}. ${surah.name}",
+                                stringResource(R.string.downloads_surah_row, surah.number, surah.name),
                                 style = MaterialTheme.typography.bodyLarge,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -454,7 +484,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                 state = state,
                                 installed = installed,
                                 size = onDevice[surah.number] ?: estimatedSize(surah.number, surah.verseCount),
-                                suffix = "",
+                                updateAvailable = false,
                                 modifier = Modifier,
                                 estimated = !installed,
                                 startedSize = startedSize
@@ -485,10 +515,10 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
 
             // 4. The options, last.
             item {
-                TileGroup(Modifier.padding(top = 20.dp), title = "Options") {
+                TileGroup(Modifier.padding(top = 20.dp), title = stringResource(R.string.downloads_options)) {
                     TileRow(
-                        "Wi-Fi uniquement",
-                        subtitle = "Ne télécharge pas avec les données mobiles",
+                        stringResource(R.string.downloads_wifi_only),
+                        subtitle = stringResource(R.string.downloads_wifi_only_summary),
                         icon = Icons.Rounded.Wifi,
                         checked = settings.wifiOnly,
                         onCheckedChange = { v ->
@@ -497,9 +527,9 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                         }
                     )
                     TileRow(
-                        "Espace utilisé",
+                        stringResource(R.string.downloads_used_space),
                         subtitle = disk?.let {
-                            "${formatSize(it.usedSpace)} · ${formatSize(it.freeSpace)} libres sur ton téléphone"
+                            stringResource(R.string.downloads_used_space_summary, formatSize(it.usedSpace), formatSize(it.freeSpace))
                         } ?: "…",
                         icon = Icons.Rounded.SdStorage
                     )

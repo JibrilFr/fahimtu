@@ -34,9 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.review.ReviewCard
@@ -46,10 +49,8 @@ import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
-import io.github.jibrilfr.fahimtu.ui.words.TIP_NAME
 import io.github.jibrilfr.fahimtu.ui.words.TipIcon
 import io.github.jibrilfr.fahimtu.ui.words.WordsTabRequest
 
@@ -63,7 +64,7 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
     val path = remember(cards) { LearningPath(ctx.database.words, ctx.database.totalOccurrences, cards, ctx.today()) }
 
     Column(modifier.fillMaxSize()) {
-        TitleBar("Ma progression", onBack = { ctx.nav.close() })
+        TitleBar(stringResource(R.string.home_progress_title), onBack = { ctx.nav.close() })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
             // ---------------------------------------------------------------- what you understand
             val understood = remember(path) { path.understood() }
@@ -74,16 +75,14 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    "Tu comprends ${formatPercent(understood)} % des mots du Coran",
+                    stringResource(R.string.home_progress_understood, formatPercent(understood)),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 UnderstandingBar(understood, seen, settings.goal)
                 UnderstandingLegend(understood, seen)
                 Text(
-                    "Chaque mot compte selon sa jauge de maîtrise et le nombre de fois où il revient dans le Coran : " +
-                        "un mot tout juste appris compte un peu, un mot su ou que tu connaissais déjà compte en entier, " +
-                        "un mot oublié retombe presque à zéro. « Vus » : les mots que tu as déjà rencontrés au moins une fois.",
+                    stringResource(R.string.home_progress_explanation),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -91,14 +90,14 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
 
             // ---------------------------------------------------------------- the goals: 80, 90, 95 %
             Spacer(Modifier.height(16.dp))
-            TileGroup(title = "Tes objectifs") {
+            TileGroup(title = stringResource(R.string.home_progress_goals)) {
                 listOf(80, 90, 95).forEach { p ->
                     val total = path.wordsInGoal(p)
                     val seenInGoal = total - path.remainingForGoal(p)
                     val yourGoal = p == settings.goal
                     TileRow(
-                        "Comprendre $p % du Coran" + if (yourGoal) " · ton objectif" else "",
-                        subtitle = "${countLabel(seenInGoal, "mot vu", "mots vus")} sur $total",
+                        stringResource(if (yourGoal) R.string.home_progress_your_goal else R.string.home_progress_goal, p),
+                        subtitle = pluralStringResource(R.plurals.home_progress_goal_seen, seenInGoal, seenInGoal, total),
                         highlighted = yourGoal,
                         below = {
                             LinearProgressIndicator(
@@ -110,11 +109,11 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            TileGroup(title = "Tes mots") {
+            TileGroup(title = stringResource(R.string.home_progress_words)) {
                 // « Sus » and « En cours » open the Words tab filtered on this status.
                 TileRow(
-                    "Sus",
-                    subtitle = "Retenus au moins trois semaines, ou déjà connus : ils comptent en entier",
+                    stringResource(R.string.home_progress_learned),
+                    subtitle = stringResource(R.string.home_progress_learned_text),
                     icon = Icons.Rounded.CheckCircle,
                     iconColor = LocalAppColors.current.success,
                     onClick = {
@@ -127,8 +126,8 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TileRow(
-                    "En cours",
-                    subtitle = "Ils comptent un peu plus à chaque révision réussie",
+                    stringResource(R.string.home_progress_learning),
+                    subtitle = stringResource(R.string.home_progress_learning_text),
                     icon = Icons.Rounded.Schedule,
                     onClick = {
                         WordsTabRequest.myWords(Status.LEARNING)
@@ -140,16 +139,16 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TileRow(
-                    "À venir",
-                    subtitle = "Pas encore vus",
+                    stringResource(R.string.home_progress_upcoming),
+                    subtitle = stringResource(R.string.home_progress_upcoming_text),
                     icon = Icons.Rounded.Upcoming,
                     iconColor = MaterialTheme.colorScheme.tertiary
                 ) {
                     Text("${path.count(Status.NEW)}", style = MaterialTheme.typography.titleMedium)
                 }
                 TileRow(
-                    "Mots gardés",
-                    subtitle = "Les mots que tu as gardés avec le marque-page",
+                    stringResource(R.string.home_progress_kept),
+                    subtitle = stringResource(R.string.home_progress_kept_text),
                     icon = Icons.Rounded.Bookmark,
                     onClick = {
                         // The Words tab opens directly on « Mots gardés ».
@@ -168,22 +167,33 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
             if (ATTACHED_WORDS_LESSON in lessons) {
                 Row(
                     Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp))
-                        .clickable(onClickLabel = "Revoir l’astuce") { ctx.nav.open(Screen.AttachedWordsLesson) }
+                        .clickable(onClickLabel = stringResource(R.string.cd_home_progress_tip_review)) {
+                            ctx.nav.open(Screen.AttachedWordsLesson)
+                        }
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(TipIcon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Astuce de départ : ${TIP_NAME.lowercase()}",
+                        stringResource(R.string.home_progress_tip),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Rounded.Check, "faite", tint = LocalAppColors.current.success, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Rounded.Check,
+                        stringResource(R.string.cd_home_progress_tip_done),
+                        tint = LocalAppColors.current.success,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(Modifier.width(12.dp))
-                    Text("Revoir", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(R.string.home_progress_tip_review),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
             // ---------------------------------------------------------------- week by week
@@ -191,7 +201,7 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
             val today = ctx.today()
             val streak = LearningPath.streak(activeDays, today)
             Spacer(Modifier.height(16.dp))
-            TileGroup(title = "Ces 8 dernières semaines") {
+            TileGroup(title = stringResource(R.string.home_progress_weeks)) {
                 val weeks = (7 downTo 0).map { k ->
                     val start = today - 7 * k - 6
                     cards.values.count { c -> !c.alreadyKnown && c.seenOn != null && c.seenOn in start..(start + 6) }
@@ -225,8 +235,11 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                         }
                     }
                     Text(
-                        "Nouveaux mots appris chaque semaine (la dernière barre : cette semaine)." +
-                            if (streak >= 1) " Série : $streak jour${if (streak > 1) "s" else ""} de suite." else "",
+                        if (streak >= 1) {
+                            pluralStringResource(R.plurals.home_progress_weeks_text_streak, streak, streak)
+                        } else {
+                            stringResource(R.string.home_progress_weeks_text)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
@@ -240,12 +253,12 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
             val hardest = misses.entries.filter { cards[it.key]?.alreadyKnown != true }.sortedByDescending { it.value }.take(8)
             if (hardest.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
-                TileGroup(title = "Tes mots les plus difficiles") {
+                TileGroup(title = stringResource(R.string.home_progress_hardest)) {
                     hardest.forEach { (id, n) ->
                         val w = ctx.database.word(id) ?: return@forEach
                         TileRow(
                             w.meaning,
-                            subtitle = "Pas su ${countLabel(n, "fois", "fois")} en révision",
+                            subtitle = pluralStringResource(R.plurals.home_progress_missed, n, n),
                             onClick = { ctx.nav.open(Screen.WordSheet(w.id)) }
                         ) {
                             ArabicText(w.arabic, size = 22f)

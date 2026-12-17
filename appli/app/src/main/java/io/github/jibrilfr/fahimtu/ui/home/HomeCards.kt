@@ -38,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.DownloadKind
 import io.github.jibrilfr.fahimtu.audio.GlobalDownload
 import io.github.jibrilfr.fahimtu.data.Word
@@ -66,7 +69,7 @@ internal fun NextWordTile(word: Word, kept: Boolean) {
     Row(
         Modifier.fillMaxWidth().clip(TileShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.open(Screen.WordSheet(word.id)) }
+            .clickable(onClickLabel = stringResource(R.string.cd_common_open_sheet)) { ctx.nav.open(Screen.WordSheet(word.id)) }
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -89,12 +92,19 @@ internal fun NextWordTile(word: Word, kept: Boolean) {
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                "${word.occurrences} fois dans le Coran",
+                pluralStringResource(R.plurals.home_occurrences, word.occurrences, word.occurrences),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        if (kept) Icon(Icons.Rounded.Bookmark, "Dans les mots gardés", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+        if (kept) {
+            Icon(
+                Icons.Rounded.Bookmark,
+                stringResource(R.string.cd_common_kept),
+                Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
 
@@ -117,12 +127,16 @@ internal fun DownloadButton(onShowUpdate: () -> Unit, modifier: Modifier = Modif
         val d = shown ?: return@AnimatedVisibility
         val c = MaterialTheme.colorScheme
         val progress by animateFloatAsState(d.progress, label = "download")
+        val description = d.description
         Box(
             Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = if (d.kind == DownloadKind.SOUNDS) "Ouvrir Sons hors ligne" else null) {
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = if (d.kind == DownloadKind.SOUNDS) stringResource(R.string.cd_common_open_offline_sounds) else null
+                ) {
                     if (d.kind == DownloadKind.SOUNDS) ctx.openSoundDownloads() else onShowUpdate()
                 }
-                .semantics { contentDescription = d.description },
+                .semantics { contentDescription = description },
             contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator(
@@ -155,7 +169,7 @@ internal fun AlphabetCard() {
     Row(
         Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
-            .clickable(onClickLabel = "Ajouter et ouvrir l’onglet Alphabet", role = Role.Button) {
+            .clickable(onClickLabel = stringResource(R.string.cd_home_alphabet_open), role = Role.Button) {
                 ctx.settings.update { it.copy(alphabetTab = true) }
                 ctx.nav.closeAll()
                 ctx.nav.tab = Tab.ALPHABET
@@ -167,12 +181,12 @@ internal fun AlphabetCard() {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                "Apprends à lire l’arabe",
+                stringResource(R.string.home_alphabet_title),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
             Text(
-                "Des leçons courtes, lettre par lettre. L’onglet Alphabet s’ajoute en bas.",
+                stringResource(R.string.home_alphabet_text),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
@@ -181,7 +195,7 @@ internal fun AlphabetCard() {
             prefs.edit { putBoolean(KEY_ALPHABET_CARD_HIDDEN, true) }
             hidden = true
         }) {
-            Icon(Icons.Rounded.Close, "Masquer ce message", tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(Icons.Rounded.Close, stringResource(R.string.cd_home_alphabet_hide), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
     }
 }

@@ -48,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +63,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jibrilfr.fahimtu.FahimtuApp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.Downloads
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
@@ -107,7 +110,9 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
         // The top bar fades in when leaving the welcome screen.
         AnimatedVisibility(visible = step > 0, enter = fadeIn(), exit = fadeOut()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { if (step > 0) step-- }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
+                IconButton(onClick = { if (step > 0) step-- }) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_common_back))
+                }
                 Spacer(Modifier.weight(1f))
                 StepDots((step - 1).coerceAtLeast(0), lastStep)
                 Spacer(Modifier.weight(1f))
@@ -130,14 +135,14 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
                 1 -> QuestionStep(
                     s,
                     lastStep,
-                    "Tu connais déjà l’alphabet arabe ?",
-                    "Non : un onglet Alphabet apparaît pour l’apprendre. Modifiable à tout moment.",
+                    stringResource(R.string.onboarding_alphabet_title),
+                    stringResource(R.string.onboarding_alphabet_text),
                     options = listOf(
-                        ChoiceOption("Oui, je sais le lire", null, alphabetKnown == true) {
+                        ChoiceOption(stringResource(R.string.onboarding_alphabet_yes), null, alphabetKnown == true) {
                             alphabetKnown = true
                             step = 2
                         },
-                        ChoiceOption("Non, pas encore", null, alphabetKnown == false) {
+                        ChoiceOption(stringResource(R.string.onboarding_alphabet_no), null, alphabetKnown == false) {
                             alphabetKnown = false
                             step = 2
                         }
@@ -147,14 +152,23 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
                 2 -> QuestionStep(
                     s,
                     lastStep,
-                    "Afficher la phonétique ?",
-                    "La phonétique, c’est l’arabe écrit avec nos lettres : كِتَاب se lit « kitâb ». Elle s’affiche avec la réponse, jamais quand tu dois deviner.",
+                    stringResource(R.string.onboarding_phonetics_title),
+                    stringResource(R.string.onboarding_phonetics_text),
                     options = listOf(
-                        ChoiceOption("Oui", "Ex. : kitâb", phonetics == true, recommended = alphabetKnown == false) {
+                        ChoiceOption(
+                            stringResource(R.string.onboarding_phonetics_yes),
+                            stringResource(R.string.onboarding_phonetics_yes_detail),
+                            phonetics == true,
+                            recommended = alphabetKnown == false
+                        ) {
                             phonetics = true
                             step = 3
                         },
-                        ChoiceOption("Non", "L’arabe seul", phonetics == false) {
+                        ChoiceOption(
+                            stringResource(R.string.onboarding_phonetics_no),
+                            stringResource(R.string.onboarding_phonetics_no_detail),
+                            phonetics == false
+                        ) {
                             phonetics = false
                             step = 3
                         }
@@ -164,13 +178,19 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
                 3 -> QuestionStep(
                     s,
                     lastStep,
-                    "Ton objectif",
-                    "Les mots les plus fréquents d’abord : les premiers rapportent le plus.",
+                    stringResource(R.string.onboarding_goal_title),
+                    stringResource(R.string.onboarding_goal_text),
                     options = listOf(80, 90, 95).map { p ->
                         val words = tiers[p] ?: 0
+                        val referencePace = 10
                         ChoiceOption(
-                            "Comprendre $p % du texte du Coran",
-                            "${formatThousands(words)} mots à apprendre · ${durationLabel(words, 10)} à 10 mots par jour",
+                            stringResource(R.string.onboarding_goal_option, p),
+                            stringResource(
+                                R.string.onboarding_goal_detail,
+                                formatThousands(words),
+                                durationLabel(words, referencePace),
+                                referencePace
+                            ),
                             goal == p,
                             recommended = p == 80
                         ) {
@@ -183,12 +203,12 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
                 4 -> QuestionStep(
                     s,
                     lastStep,
-                    "Ton rythme",
-                    "Nouveaux mots par jour. C’est un objectif, pas une limite.",
+                    stringResource(R.string.onboarding_pace_title),
+                    stringResource(R.string.onboarding_pace_text),
                     options = listOf(5, 10, 15).map { r ->
                         ChoiceOption(
-                            "$r mots par jour",
-                            "Objectif atteint en ${durationLabel(tiers[goal ?: 80] ?: 0, r)}",
+                            pluralStringResource(R.plurals.onboarding_pace_option, r, r),
+                            stringResource(R.string.onboarding_pace_detail, durationLabel(tiers[goal ?: 80] ?: 0, r)),
                             pace == r,
                             recommended = r == 10
                         ) {
@@ -201,30 +221,29 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
                 5 -> QuestionStep(
                     s,
                     lastStep,
-                    "Aller plus loin ? (facultatif)",
-                    "Ce n’est pas de la grammaire : tu apprends juste à reconnaître ces formes quand tu les vois dans le Coran. " +
-                        "Elles s’ajoutent à tes séances, aux jeux et à la fiche des mots. Tu pourras changer d’avis dans les Réglages.",
+                    stringResource(R.string.onboarding_modules_title),
+                    stringResource(R.string.onboarding_modules_text),
                     // The reading direction is forced left to right (« singulier → pluriel », as French is read), and
                     // each Arabic word is isolated (FSI … PDI) so that it is not put back in Arabic order.
                     options = listOf(
                         ChoiceOption(
-                            "Les pluriels",
-                            "cœur → cœurs",
+                            stringResource(R.string.onboarding_plurals_title),
+                            stringResource(R.string.onboarding_plurals_detail),
                             plurals,
                             checkbox = true,
                             example = "\u2068قَلْب\u2069 → \u2068قُلُوب\u2069",
-                            note = "+ le jeu Pluriels"
+                            note = stringResource(R.string.onboarding_plurals_note)
                         ) { plurals = !plurals },
                         ChoiceOption(
-                            "Les formes des verbes",
-                            "il a dit → il dit, dis !",
+                            stringResource(R.string.onboarding_forms_title),
+                            stringResource(R.string.onboarding_forms_detail),
                             forms,
                             checkbox = true,
                             example = "\u2068قَالَ\u2069 → \u2068يَقُولُ\u2069, \u2068قُلْ\u2069",
-                            note = "+ le jeu Formes"
+                            note = stringResource(R.string.onboarding_forms_note)
                         ) { forms = !forms }
                     ),
-                    buttonLabel = "Continuer",
+                    buttonLabel = stringResource(R.string.common_continue),
                     onContinue = { step = 6 }
                 )
 
@@ -239,25 +258,29 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
                     QuestionStep(
                         s,
                         lastStep,
-                        "Télécharger les sons pour le hors ligne ?",
-                        (if (packs.any { it.id == "alphabet" }) "Les lettres de l’alphabet et les mots récités" else "Les mots récités") +
-                            ", environ $size. Sinon : Réglages → Sons hors ligne, quand tu veux.",
+                        stringResource(R.string.onboarding_sounds_title),
+                        stringResource(
+                            if (packs.any { it.id == "alphabet" }) {
+                                R.string.onboarding_sounds_text_with_alphabet
+                            } else {
+                                R.string.onboarding_sounds_text
+                            },
+                            size
+                        ),
                         options = listOf(
                             ChoiceOption(
-                                "Oui, télécharger",
+                                stringResource(R.string.onboarding_sounds_yes),
                                 // « Wi-Fi uniquement » is on by default: without Wi-Fi, we wait instead of using the data plan.
-                                if (waitForWifi) {
-                                    "Pas de Wi-Fi pour l’instant : ça commencera tout seul dès que tu seras en Wi-Fi"
-                                } else {
-                                    "En arrière-plan, pendant que tu commences"
-                                },
+                                stringResource(
+                                    if (waitForWifi) R.string.onboarding_sounds_wait_wifi else R.string.onboarding_sounds_background
+                                ),
                                 false,
                                 recommended = true
                             ) {
                                 packs.forEach { app.downloads.downloadPack(it) }
                                 finish()
                             },
-                            ChoiceOption("Plus tard", null, false) { finish() }
+                            ChoiceOption(stringResource(R.string.common_later), null, false) { finish() }
                         )
                     )
                 }
@@ -269,12 +292,13 @@ fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier
 /** 1074 → « 1 074 » (thousands separated by a space, as in French). */
 private fun formatThousands(n: Int): String = String.format(Locale.FRANCE, "%,d", n).replace('\u202F', '\u00A0')
 
+@Composable
 private fun durationLabel(words: Int, pace: Int): String {
     val days = ceil(words / pace.toDouble()).toInt()
     return when {
-        days < 14 -> "$days jours"
-        days < 60 -> "${ceil(days / 7.0).toInt()} semaines environ"
-        else -> "${ceil(days / 30.0).toInt()} mois environ"
+        days < 14 -> pluralStringResource(R.plurals.onboarding_duration_days, days, days)
+        days < 60 -> ceil(days / 7.0).toInt().let { pluralStringResource(R.plurals.onboarding_duration_weeks, it, it) }
+        else -> ceil(days / 30.0).toInt().let { pluralStringResource(R.plurals.onboarding_duration_months, it, it) }
     }
 }
 
@@ -289,16 +313,16 @@ private fun WelcomeStep(wordsFor80: Int, onContinue: () -> Unit) {
         ) {
             ArabicText("فَهِمْتُ", size = 64f, color = MaterialTheme.colorScheme.primary)
             Text("Fahimtu", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Text("« j’ai compris »", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.onboarding_app_meaning), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(40.dp))
             Text(
-                "$wordsFor80 mots suffisent pour comprendre 80 % des mots du Coran",
+                pluralStringResource(R.plurals.onboarding_welcome_words, wordsFor80, wordsFor80),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center
             )
         }
         Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 56.dp)) {
-            Text("Commencer", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.common_start), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -327,7 +351,8 @@ private fun QuestionStep(
     onContinue: () -> Unit = {}
 ) {
     // TalkBack announces the step at each screen change: « Étape 3 sur 6 : Ton objectif ».
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).semantics { paneTitle = "Étape $number sur $total : $title" }) {
+    val stepTitle = stringResource(R.string.cd_onboarding_step_title, number, total, title)
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).semantics { paneTitle = stepTitle }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(24.dp))
             Text(
@@ -381,7 +406,7 @@ private fun OptionCard(o: ChoiceOption) {
         Column(Modifier.weight(1f)) {
             if (o.recommended) {
                 Text(
-                    "Recommandé",
+                    stringResource(R.string.onboarding_recommended),
                     Modifier.padding(bottom = 4.dp).clip(CircleShape).background(c.primary).padding(horizontal = 8.dp, vertical = 2.dp),
                     color = c.onPrimary,
                     style = MaterialTheme.typography.labelSmall
@@ -428,8 +453,9 @@ private fun OptionCard(o: ChoiceOption) {
 
 @Composable
 private fun StepDots(active: Int, total: Int) {
+    val description = stringResource(R.string.cd_onboarding_step, active + 1, total)
     Row(
-        Modifier.clearAndSetSemantics { contentDescription = "Étape ${active + 1} sur $total" },
+        Modifier.clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         repeat(total) { i ->

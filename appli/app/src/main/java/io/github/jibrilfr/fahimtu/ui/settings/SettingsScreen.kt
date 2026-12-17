@@ -7,6 +7,7 @@ import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -41,10 +42,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppSettings
 import io.github.jibrilfr.fahimtu.data.ThemeMode
 import io.github.jibrilfr.fahimtu.data.Versions
@@ -55,7 +59,6 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import java.io.IOException
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
@@ -66,12 +69,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The Settings pages, each one opened from the list (like the settings of Pixel phones). */
-enum class SettingsSection(val title: String) {
-    LEARNING("Mon apprentissage"),
-    DISPLAY("Affichage et thème"),
-    QURAN("Coran et sons"),
-    DATA("Mes données"),
-    ABOUT("À propos")
+enum class SettingsSection(@StringRes val titleRes: Int) {
+    LEARNING(R.string.settings_section_learning),
+    DISPLAY(R.string.settings_section_display),
+    QURAN(R.string.settings_section_quran),
+    DATA(R.string.settings_section_data),
+    ABOUT(R.string.settings_section_about)
 }
 
 /** The settings another screen can show: the right page opens and the row blinks (see [openSetting]). */
@@ -152,6 +155,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     }
 
     var dialog by remember { mutableStateOf<SettingsDialog?>(null) }
+    // The messages are shown from the file pickers' callbacks: read here.
+    val exportDone = stringResource(R.string.settings_export_done)
+    val exportFailed = stringResource(R.string.settings_export_failed)
+    val importDone = stringResource(R.string.settings_import_done)
+    val importInvalid = stringResource(R.string.settings_import_invalid)
     var backupToImport by remember { mutableStateOf<ParsedBackup?>(null) }
 
     // ---------------------------------------------------------------- export / import (file chosen by the user)
@@ -164,9 +172,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         val json = ctx.progress.exportJson(ctx.settings.toJson())
                         context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } ?: throw IOException()
                     }
-                    ctx.showMessage("Progression exportée")
+                    ctx.showMessage(exportDone)
                 } catch (_: Exception) {
-                    ctx.showMessage("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
+                    ctx.showMessage(exportFailed)
                 }
             }
         }
@@ -183,7 +191,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     }.getOrNull()
                 }
                 if (backup == null) {
-                    ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                    ctx.showMessage(importInvalid)
                 } else {
                     backupToImport = backup
                 }
@@ -235,11 +243,14 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     val reminderShown = settings.reminderEnabled && notificationsAllowed
     // A database query: only when the time may have changed, not on every frame.
     val reminderTime = remember(settings.reminderFixedTime, reminderShown) { Reminder.timeOfDay(context) }
-    val reminderTimeText = "%d h %02d".format(reminderTime / 60, reminderTime % 60)
+    val reminderTimeText = stringResource(R.string.settings_reminder_time, reminderTime / 60, "%02d".format(reminderTime % 60))
     val arabicPercent = (settings.arabicSize * 100).roundToInt()
 
     Column(modifier.fillMaxSize()) {
-        TitleBar(section?.title ?: "Réglages", onBack = { if (section != null && !openedOnPage) section = null else ctx.nav.close() })
+        TitleBar(
+            stringResource(section?.titleRes ?: R.string.settings_title),
+            onBack = { if (section != null && !openedOnPage) section = null else ctx.nav.close() }
+        )
         AnimatedContent(
             targetState = section,
             transitionSpec = {
@@ -326,10 +337,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         val settingsFromFile = withContext(Dispatchers.IO) { ctx.progress.importJson(backup.json) }
                         settingsFromFile?.let { ctx.settings.loadJson(it) }
                         withContext(Dispatchers.IO) { Reminder.schedule(context) }
-                        ctx.showMessage("Progression importée")
+                        ctx.showMessage(importDone)
                     } catch (_: Exception) {
                         // The import happens in one block: if it fails, nothing has been replaced.
-                        ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                        ctx.showMessage(importInvalid)
                     }
                 }
             }
@@ -349,50 +360,50 @@ private fun SettingsSectionList(
     val ctx = LocalAppContext.current
     TileGroup {
         val reminder = when {
-            !reminderShown -> "sans rappel"
-            settings.reminderFixedTime == null -> "rappel vers $reminderTimeText"
-            else -> "rappel à $reminderTimeText"
+            !reminderShown -> stringResource(R.string.settings_summary_no_reminder)
+            settings.reminderFixedTime == null -> stringResource(R.string.settings_summary_reminder_around, reminderTimeText)
+            else -> stringResource(R.string.settings_summary_reminder_at, reminderTimeText)
         }
         TileRow(
-            "Mon apprentissage",
-            subtitle = "Objectif ${settings.goal} % · ${countLabel(settings.pace, "mot")} par jour · $reminder",
+            stringResource(SettingsSection.LEARNING.titleRes),
+            subtitle = pluralStringResource(R.plurals.settings_summary_learning, settings.pace, settings.goal, settings.pace, reminder),
             icon = Icons.Rounded.School,
             onClick = { onOpenSection(SettingsSection.LEARNING) }
         )
         val theme = when (settings.themeMode) {
-            ThemeMode.AUTO -> "thème auto"
-            ThemeMode.LIGHT -> "thème clair"
-            ThemeMode.DARK -> "thème sombre"
+            ThemeMode.AUTO -> stringResource(R.string.settings_summary_theme_auto)
+            ThemeMode.LIGHT -> stringResource(R.string.settings_summary_theme_light)
+            ThemeMode.DARK -> stringResource(R.string.settings_summary_theme_dark)
         }
         TileRow(
-            "Affichage et thème",
-            subtitle = "${settings.palette.label} · $theme · arabe à $arabicPercent %",
+            stringResource(SettingsSection.DISPLAY.titleRes),
+            subtitle = stringResource(R.string.settings_summary_display, settings.palette.label, theme, arabicPercent),
             icon = Icons.Rounded.Palette,
             onClick = { onOpenSection(SettingsSection.DISPLAY) }
         )
         TileRow(
-            "Coran et sons",
-            subtitle = "${settings.translation.label} · ${settings.reciter.label}",
+            stringResource(SettingsSection.QURAN.titleRes),
+            subtitle = stringResource(R.string.settings_summary_quran, settings.translation.label, settings.reciter.label),
             icon = Icons.Rounded.AutoStories,
             onClick = { onOpenSection(SettingsSection.QURAN) }
         )
         TileRow(
-            "Sons hors ligne",
-            subtitle = "Alphabet, mots récités, récitation du Coran",
+            stringResource(R.string.settings_offline_sounds),
+            subtitle = stringResource(R.string.settings_offline_sounds_summary),
             icon = Icons.Rounded.CloudDownload,
             onClick = { ctx.nav.open(Screen.Downloads) }
         )
     }
     TileGroup {
         TileRow(
-            "Mes données",
-            subtitle = "Exporter ou importer ta progression",
+            stringResource(SettingsSection.DATA.titleRes),
+            subtitle = stringResource(R.string.settings_summary_data),
             icon = Icons.Rounded.SettingsBackupRestore,
             onClick = { onOpenSection(SettingsSection.DATA) }
         )
         TileRow(
-            "À propos",
-            subtitle = "Version ${Versions.clean(ctx.app.updater.installedVersion)}, crédits et licences, signaler une erreur",
+            stringResource(SettingsSection.ABOUT.titleRes),
+            subtitle = stringResource(R.string.settings_summary_about, Versions.clean(ctx.app.updater.installedVersion)),
             icon = Icons.Rounded.Info,
             onClick = { onOpenSection(SettingsSection.ABOUT) }
         )

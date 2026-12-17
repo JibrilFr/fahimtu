@@ -14,6 +14,7 @@ import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
 
 /**
@@ -36,7 +37,7 @@ class RecitationService : MediaSessionService() {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val stopButton = CommandButton.Builder(CommandButton.ICON_STOP)
-            .setDisplayName("Arrêter")
+            .setDisplayName(getString(R.string.notif_recitation_stop))
             .setSessionCommand(SessionCommand(STOP_COMMAND, Bundle.EMPTY))
             .build()
         session = MediaSession.Builder(this, player.exoPlayer)

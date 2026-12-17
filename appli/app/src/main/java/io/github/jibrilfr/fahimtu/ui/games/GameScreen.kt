@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -107,15 +109,15 @@ fun GameScreen(game: GameType, source: String, count: Int, modifier: Modifier = 
     if (confirmQuit) {
         AlertDialog(
             onDismissRequest = { confirmQuit = false },
-            title = { Text("Arrêter la partie ?") },
-            text = { Text("Tes réponses déjà données sont gardées, mais le score de cette partie ne sera pas compté.") },
+            title = { Text(stringResource(R.string.games_quit_title)) },
+            text = { Text(stringResource(R.string.games_quit_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmQuit = false
                     ctx.nav.close()
-                }) { Text("Arrêter") }
+                }) { Text(stringResource(R.string.common_stop)) }
             },
-            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text("Continuer à jouer") } }
+            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(stringResource(R.string.games_quit_dismiss)) } }
         )
     }
 
@@ -229,7 +231,7 @@ fun GameFrame(
 ) {
     Column(modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onQuit) { Icon(Icons.Rounded.Close, "Arrêter la partie") }
+            IconButton(onClick = onQuit) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_games_quit)) }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 if (progress != null) {
@@ -260,11 +262,11 @@ fun EmptyGame(title: String, onQuit: () -> Unit, modifier: Modifier = Modifier) 
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                "Pas assez de mots pour ce jeu avec ce choix. Choisis d’autres mots dans l’onglet Jeux.",
+                stringResource(R.string.games_empty),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(24.dp)
             )
-            Button(onClick = onQuit) { Text("Retour aux jeux") }
+            Button(onClick = onQuit) { Text(stringResource(R.string.games_back_to_games)) }
         }
     }
 }
@@ -311,11 +313,19 @@ fun ChoiceButton(
             }
         }
         when (state) {
-            ChoiceState.CORRECT ->
-                Icon(Icons.Rounded.CheckCircle, "Bonne réponse", tint = success, modifier = Modifier.padding(start = 8.dp))
+            ChoiceState.CORRECT -> Icon(
+                Icons.Rounded.CheckCircle,
+                stringResource(R.string.cd_common_correct),
+                tint = success,
+                modifier = Modifier.padding(start = 8.dp)
+            )
 
-            ChoiceState.WRONG ->
-                Icon(Icons.Rounded.Cancel, "Ta réponse, fausse", tint = c.error, modifier = Modifier.padding(start = 8.dp))
+            ChoiceState.WRONG -> Icon(
+                Icons.Rounded.Cancel,
+                stringResource(R.string.cd_common_wrong),
+                tint = c.error,
+                modifier = Modifier.padding(start = 8.dp)
+            )
 
             else -> Unit
         }
@@ -371,14 +381,14 @@ private fun GameEnd(
         }
         when (newRecord) {
             NewRecord.BETTER -> Text(
-                "Nouveau record !",
+                stringResource(R.string.games_end_new_record),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.padding(top = 8.dp)
             )
 
             NewRecord.FIRST -> Text(
-                "Ton premier record : à battre la prochaine fois !",
+                stringResource(R.string.games_end_first_record),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.tertiary,
                 textAlign = TextAlign.Center,
@@ -389,7 +399,7 @@ private fun GameEnd(
         }
         if (missed.isEmpty() && result.results.isNotEmpty()) {
             Text(
-                "Aucune erreur, bravo !",
+                stringResource(R.string.games_end_no_mistake),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 16.dp)
@@ -398,27 +408,29 @@ private fun GameEnd(
         // The buttons right under the score: no need to scroll through the list of missed words.
         Spacer(Modifier.height(24.dp))
         Button(onClick = onReplay, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text("Rejouer", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.games_end_replay), style = MaterialTheme.typography.titleMedium)
         }
         OutlinedButton(onClick = onQuit, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 8.dp)) {
-            Text("Retour aux jeux")
+            Text(stringResource(R.string.games_back_to_games))
         }
         if (missed.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Text("À revoir", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+            Text(
+                stringResource(R.string.common_to_review),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth()
+            )
             // Only the words already in review (or kept) come back sooner; the others have not been learned yet.
             val inReview = missed.count { Games.comesBackSooner(cardsBefore[it.id]) }
             Text(
-                when {
-                    inReview == missed.size && missed.size == 1 ->
-                        "Ce mot reviendra plus tôt dans ta révision. Touche-le pour revoir sa fiche."
-
-                    inReview == missed.size -> "Ces mots reviendront plus tôt dans ta révision. Touche un mot pour revoir sa fiche."
-
-                    inReview == 0 -> "Touche un mot pour revoir sa fiche."
-
-                    else -> "Ceux que tu as déjà appris reviendront plus tôt dans ta révision. Touche un mot pour revoir sa fiche."
-                },
+                stringResource(
+                    when {
+                        inReview == missed.size && missed.size == 1 -> R.string.games_end_missed_one_in_review
+                        inReview == missed.size -> R.string.games_end_missed_all_in_review
+                        inReview == 0 -> R.string.games_end_missed_none_in_review
+                        else -> R.string.games_end_missed_some_in_review
+                    }
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
@@ -451,6 +463,6 @@ private fun MissedWordRow(word: Word, onClick: () -> Unit) {
                 )
             }
         }
-        if (hasSound) SoundCircle({ ctx.playWord(word.id) }, "Écouter ${word.meaning}")
+        if (hasSound) SoundCircle({ ctx.playWord(word.id) }, stringResource(R.string.cd_games_listen_word, word.meaning))
     }
 }

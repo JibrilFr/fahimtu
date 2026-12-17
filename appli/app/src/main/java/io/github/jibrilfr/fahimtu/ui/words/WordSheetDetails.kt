@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.data.Root
 import io.github.jibrilfr.fahimtu.data.Word
@@ -72,13 +75,14 @@ internal fun SmallCapsLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun DetailsDivider() {
     val line = MaterialTheme.colorScheme.outlineVariant
+    val details = stringResource(R.string.words_sheet_details)
     Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         HorizontalDivider(Modifier.weight(1f), color = line)
         Text(
-            "DÉTAILS",
+            details.uppercase(Locale.FRENCH),
             Modifier.padding(horizontal = 12.dp).semantics {
                 heading()
-                contentDescription = "Détails"
+                contentDescription = details
             },
             style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -96,18 +100,17 @@ internal fun DetailsSectionTitle(title: String, help: String? = null) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         SmallCapsLabel(title, Modifier.weight(1f, fill = false).semantics { heading() })
-        if (help != null) HelpButton(open, "C'est quoi, « $title » ?") { open = !open }
+        if (help != null) HelpButton(open, stringResource(R.string.cd_words_sheet_help, title)) { open = !open }
     }
     if (help != null) AnimatedVisibility(open) { HelpText(help, Modifier.padding(bottom = 8.dp)) }
 }
 
 @Composable
 private fun HelpButton(open: Boolean, description: String, onToggle: () -> Unit) {
+    val state = stringResource(if (open) R.string.cd_words_sheet_help_shown else R.string.cd_words_sheet_help_hidden)
     IconButton(
         onClick = onToggle,
-        modifier = Modifier.size(36.dp).semantics {
-            stateDescription = if (open) "Explication affichée" else "Explication masquée"
-        }
+        modifier = Modifier.size(36.dp).semantics { stateDescription = state }
     ) {
         Icon(
             Icons.AutoMirrored.Rounded.HelpOutline,
@@ -168,6 +171,7 @@ internal fun ColumnScope.FamilyGrid(word: Word, family: List<Word>, cardBackgrou
     val colors = LocalAppColors.current
     val max = 24
     val tiles = (family.take(max - 1) + word).sortedByDescending { it.occurrences }
+    val openLabel = stringResource(R.string.cd_words_sheet_open_sheet)
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -187,7 +191,7 @@ internal fun ColumnScope.FamilyGrid(word: Word, family: List<Word>, cardBackgrou
                         if (thisWord) {
                             Modifier.border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant, shape)
                         } else {
-                            Modifier.clickable(onClickLabel = "Voir la fiche") { ctx.nav.open(Screen.WordSheet(w.id)) }
+                            Modifier.clickable(onClickLabel = openLabel) { ctx.nav.open(Screen.WordSheet(w.id)) }
                         }
                     )
                     .padding(horizontal = 8.dp, vertical = 6.dp),
@@ -202,7 +206,11 @@ internal fun ColumnScope.FamilyGrid(word: Word, family: List<Word>, cardBackgrou
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    if (thisWord) "ce mot" else "${w.occurrences} fois",
+                    if (thisWord) {
+                        stringResource(R.string.words_sheet_this_word)
+                    } else {
+                        pluralStringResource(R.plurals.words_sheet_family_occurrences, w.occurrences, w.occurrences)
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -213,7 +221,7 @@ internal fun ColumnScope.FamilyGrid(word: Word, family: List<Word>, cardBackgrou
     }
     if (family.size > max - 1) {
         Text(
-            "… et ${family.size - (max - 1)} autres",
+            pluralStringResource(R.plurals.words_sheet_family_more, family.size - (max - 1), family.size - (max - 1)),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 6.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant

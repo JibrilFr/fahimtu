@@ -39,11 +39,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.ContextMeaning
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Root
@@ -157,10 +160,22 @@ fun WordSheetContent(
         ) {
             // ============================================================ the essentials
             if (fromVerse != null) {
-                val surahName = ctx.database.surahs.getOrNull(fromVerse.surah - 1)?.name ?: "Sourate ${fromVerse.surah}"
+                val surahName = ctx.database.surahs.getOrNull(fromVerse.surah - 1)?.name
+                    ?: stringResource(R.string.words_sheet_surah_fallback, fromVerse.surah)
                 TopLine(
-                    "$surahName · ${fromVerse.surah}:${fromVerse.verse} · mot ${fromVerse.position}",
-                    description = "$surahName, verset ${fromVerse.verse}, mot ${fromVerse.position}",
+                    stringResource(
+                        R.string.words_sheet_from_verse,
+                        surahName,
+                        fromVerse.surah,
+                        fromVerse.verse,
+                        fromVerse.position.toString()
+                    ),
+                    description = stringResource(
+                        R.string.cd_words_sheet_from_verse,
+                        surahName,
+                        fromVerse.verse,
+                        fromVerse.position.toString()
+                    ),
                     onReport = { reportError(context, ctx.database.contact, word, fromVerse) }
                 ) { VerseSoundButton(fromVerse, wordId) }
                 GreyCard {
@@ -175,15 +190,20 @@ fun WordSheetContent(
                 BaseFormCard(word, card, root)
             } else {
                 TopLine(
-                    "${word.occurrences} fois dans le Coran · n° ${word.rank}",
-                    description = "${word.occurrences} fois dans le Coran, numéro ${word.rank} des mots les plus fréquents",
+                    pluralStringResource(R.plurals.words_sheet_standalone_line, word.occurrences, word.occurrences, word.rank),
+                    description = pluralStringResource(
+                        R.plurals.cd_words_sheet_standalone_line,
+                        word.occurrences,
+                        word.occurrences,
+                        word.rank
+                    ),
                     onReport = { reportError(context, ctx.database.contact, word) }
                 ) { SoundButton(wordId, size = 40.dp) }
                 GreyCard { StandaloneWordContent(word, card, root) }
             }
             if (card.alreadyKnown) {
                 HelpText(
-                    "Tu as indiqué connaître ce mot : il est compté comme su et sort de ton parcours.",
+                    stringResource(R.string.words_sheet_known_help),
                     Modifier.padding(top = 8.dp)
                 )
             }
@@ -198,8 +218,8 @@ fun WordSheetContent(
             inVerse?.let { v ->
                 UnderstandWord(v.word) {
                     DetailsSectionTitle(
-                        "Comprendre le mot",
-                        "Les petits mots collés à ce mot (et, le, son…) : ce que chacun ajoute au sens."
+                        stringResource(R.string.words_sheet_understand_title),
+                        stringResource(R.string.words_sheet_understand_help)
                     )
                 }
             }
@@ -207,15 +227,15 @@ fun WordSheetContent(
             // ------------------------------------------------------------ meanings depending on the context
             if (d.contextMeanings.size > 1) {
                 DetailsSectionTitle(
-                    "Sens selon le contexte",
-                    "Ce mot ne veut pas toujours dire la même chose : voici ses sens, avec la part des passages du Coran où il a chacun."
+                    stringResource(R.string.words_sheet_meanings_title),
+                    stringResource(R.string.words_sheet_meanings_help)
                 )
                 d.contextMeanings.forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(m.meaning.isolateArabic(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "dans ${(m.share * 100).roundToInt()} % des cas",
+                            stringResource(R.string.words_sheet_meaning_share, (m.share * 100).roundToInt()),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -235,30 +255,23 @@ fun WordSheetContent(
 
             // ------------------------------------------------------------ its forms
             if ((settings.pluralsModule || settings.formsModule) && d.forms.size > 1) {
-                DetailsSectionTitle("Ses formes", "Les façons dont ce mot est écrit dans le Coran, et combien de fois.")
+                DetailsSectionTitle(stringResource(R.string.words_sheet_forms_title), stringResource(R.string.words_sheet_forms_help))
                 val here = remember(d.forms, inVerse) { inVerse?.let { formInVerse(d.forms, it.word) } }
                 FormTiles(d.forms, here, tileBackground)
             }
 
             // ------------------------------------------------------------ root and family
             root?.let { r ->
-                DetailsSectionTitle(
-                    "La racine",
-                    "La racine, ce sont 3 lettres (parfois 4) qui portent une idée de base. La plupart des mots arabes sont " +
-                        "formés sur une racine : la connaître aide à deviner le sens des mots de la même famille."
-                )
+                DetailsSectionTitle(stringResource(R.string.words_sheet_root_title), stringResource(R.string.words_sheet_root_help))
                 RootLetters(r)
             }
             if (d.family.isNotEmpty()) {
-                DetailsSectionTitle(
-                    "La famille de la racine",
-                    "Les autres mots du Coran formés sur la même racine : ils partagent son idée de base. Touche un mot pour voir sa fiche."
-                )
+                DetailsSectionTitle(stringResource(R.string.words_sheet_family_title), stringResource(R.string.words_sheet_family_help))
                 FamilyGrid(word, d.family, tileBackground)
             }
 
             // ------------------------------------------------------------ in the Quran
-            DetailsSectionTitle("Dans le Coran")
+            DetailsSectionTitle(stringResource(R.string.words_sheet_in_quran_title))
             val verses = d.occurrences.distinctBy { it.surah to it.verse }
             verses.take(3).forEach { ref ->
                 VerseCard(
@@ -273,7 +286,7 @@ fun WordSheetContent(
             }
             if (verses.size > 3) {
                 TextButton(onClick = { ctx.nav.open(Screen.Verses(wordId)) }) {
-                    Text("Voir les ${verses.size} versets")
+                    Text(stringResource(R.string.words_sheet_see_verses, verses.size))
                 }
             }
 
@@ -316,11 +329,11 @@ private fun FormTiles(forms: List<WordForm>, here: WordForm?, tileBackground: Co
             ) {
                 ArabicText(f.form, size = 22f)
                 Text(
-                    "${formLabel(f.description)} · ${f.occurrences}",
+                    stringResource(R.string.words_sheet_form_count, formLabel(f.description), f.occurrences),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (isHere) Text("ce mot", style = MaterialTheme.typography.labelSmall)
+                if (isHere) Text(stringResource(R.string.words_sheet_this_word), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
