@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.audio.EcouteMot
 import io.github.jibrilfr.fahimtu.audio.Lecteur
 import io.github.jibrilfr.fahimtu.donnees.Morceau
@@ -335,6 +336,13 @@ fun ComprendreLeMot(mot: MotCoran, titre: @Composable () -> Unit) {
         }
     }
     if (mot.pieces.any { it.role != "mot" }) {
-        TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) { Text("Revoir la leçon « Les petits mots collés »") }
+        // L'astuce de départ : même nom et même ampoule que sur l'Accueil et dans Ma progression.
+        val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
+        val vue = io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS in lecons
+        TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) {
+            Icon(io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("${if (vue) "Revoir" else "Voir"} l’astuce « ${io.github.jibrilfr.fahimtu.ui.mots.NOM_ASTUCE} »")
+        }
     }
 }

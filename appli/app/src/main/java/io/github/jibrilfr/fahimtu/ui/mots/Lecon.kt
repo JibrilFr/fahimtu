@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -25,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -65,6 +68,13 @@ import kotlinx.coroutines.withContext
 
 const val LECON_PETITS_MOTS = "petits_mots"
 
+/**
+ * La leçon des petits mots collés est une « astuce à voir une fois » (décision du 17/12/2026) : le même nom et
+ * la même icône d'ampoule partout (Accueil, fiche d'un mot, Ma progression), sans numéro de leçon.
+ */
+const val NOM_ASTUCE = "Les petits mots collés"
+val IconeAstuce: ImageVector get() = Icons.Rounded.Lightbulb
+
 /** Barre de titre des écrans plein écran : retour + titre. */
 @Composable
 fun BarreTitre(titre: String, surRetour: () -> Unit) {
@@ -75,14 +85,12 @@ fun BarreTitre(titre: String, surRetour: () -> Unit) {
 }
 
 /**
- * Leçon « Les petits mots collés » (cahier des charges, §6) : les préfixes et les pronoms qui se collent aux mots.
- * C'est la première leçon du parcours. Elle n'est validée qu'avec au moins [SEUIL_LECON] bonnes réponses sur 5.
- *
- * [surFin] : la leçon est réussie (dans une séance, on passe aux mots). [surPlusTard] : dans une séance,
- * « Plus tard » remet la leçon à un autre jour et lance la séance.
+ * L'astuce « Les petits mots collés » (cahier des charges, §6) : les préfixes et les pronoms qui se collent aux mots.
+ * Une explication unique, à voir une fois (proposée sur l'Accueil tant qu'elle n'est pas faite). Elle n'est validée
+ * qu'avec au moins [SEUIL_LECON] bonnes réponses sur 5, ou avec « Je les connais déjà ».
  */
 @Composable
-fun EcranLeconPetitsMots(surFin: (() -> Unit)? = null, surPlusTard: (() -> Unit)? = null) {
+fun EcranLeconPetitsMots() {
     val ctx = LocalContexte.current
     // Une sélection des morceaux les plus utiles, dans l'ordre où on les rencontre.
     val prefixes = listOf("و|CONJ", "ف|REM", "ب|P", "ل|P", "ك|P", "س|FUT", "ال|DET", "أ|INTG", "ي|VOC")
@@ -91,30 +99,31 @@ fun EcranLeconPetitsMots(surFin: (() -> Unit)? = null, surPlusTard: (() -> Unit)
     val pronoms = ctx.base.mots.filter { it.leconPetitsMots }
     val lecons by ctx.progression.lecons.collectAsStateWithLifecycle()
     var exercices by remember { mutableStateOf(false) }
-    val quitter: () -> Unit = surPlusTard ?: { ctx.nav.fermer() }
+    val faite = LECON_PETITS_MOTS in lecons
     if (exercices) {
         // Le retour ramène à la leçon, sans tout fermer.
         BackHandler { exercices = false }
         ExercicesPetitsMots(
             prefixes.mapNotNull { parCle[it] } + suffixes.mapNotNull { parCle[it] },
             revoirLecon = { exercices = false },
-            plusTard = surPlusTard,
-            terminer = { if (surFin != null) surFin() else ctx.nav.fermer() },
+            terminer = { ctx.nav.fermer() },
         )
         return
     }
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Les petits mots collés", quitter)
+        BarreTitre(NOM_ASTUCE) { ctx.nav.fermer() }
         LazyColumn(
             Modifier.weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
         ) {
+            item { PastilleAstuce(Modifier.padding(bottom = 12.dp), faite = faite) }
             item {
                 Text(
                     "En arabe, beaucoup de petits mots s’écrivent collés au mot suivant ou au mot précédent. " +
                         "Par exemple وَٱلْكِتَٰبِ, c’est وَ (et) + ٱلْ (le) + كِتَٰب (livre) : « et le Livre ». " +
-                        "Les reconnaître, c’est comprendre beaucoup de mots d’un coup.",
+                        "Les reconnaître, c’est comprendre beaucoup de mots d’un coup. Cette petite leçon te les " +
+                        "montre une fois pour toutes.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -143,12 +152,33 @@ fun EcranLeconPetitsMots(surFin: (() -> Unit)? = null, surPlusTard: (() -> Unit)
                 .padding(bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 12.dp),
         ) {
             Button(onClick = { exercices = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(if (LECON_PETITS_MOTS in lecons) "Refaire les exercices" else "J’ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
+                Text(if (faite) "Refaire les exercices" else "J’ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
             }
-            if (surPlusTard != null) {
-                TextButton(onClick = surPlusTard, modifier = Modifier.fillMaxWidth()) { Text("Plus tard : aller à la séance") }
+            if (!faite) {
+                // Pour qui les connaît déjà : l'astuce est marquée faite et ne revient plus sur l'Accueil.
+                TextButton(
+                    onClick = { ctx.progression.marquerLecon(LECON_PETITS_MOTS); ctx.nav.fermer() },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Je les connais déjà") }
             }
         }
+    }
+}
+
+/** « Astuce à voir une fois · 3 min » (ou « Astuce vue » une fois faite), avec l'ampoule. */
+@Composable
+fun PastilleAstuce(modifier: Modifier = Modifier, faite: Boolean = false) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.clip(RoundedCornerShape(50)).background(c.tertiaryContainer).padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(IconeAstuce, null, tint = c.onTertiaryContainer, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            if (faite) "Astuce vue · à revoir quand tu veux" else "Astuce à voir une fois · 3 min",
+            style = MaterialTheme.typography.labelMedium, color = c.onTertiaryContainer,
+        )
     }
 }
 
@@ -178,7 +208,6 @@ private fun LigneMorceau(m: Morceau) {
 private fun ExercicesPetitsMots(
     morceaux: List<Morceau>,
     revoirLecon: () -> Unit,
-    plusTard: (() -> Unit)?,
     terminer: () -> Unit,
 ) {
     val ctx = LocalContexte.current
@@ -228,7 +257,7 @@ private fun ExercicesPetitsMots(
                 }
                 if (reussie) {
                     Button(onClick = terminer, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text(if (plusTard != null) "Commencer la séance" else "Continuer", style = MaterialTheme.typography.titleMedium)
+                        Text("Terminer", style = MaterialTheme.typography.titleMedium)
                     }
                 } else {
                     Button(onClick = { essai++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
@@ -236,9 +265,6 @@ private fun ExercicesPetitsMots(
                     }
                     OutlinedButton(onClick = revoirLecon, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
                         Text("Revoir la leçon")
-                    }
-                    if (plusTard != null) {
-                        TextButton(onClick = plusTard, modifier = Modifier.fillMaxWidth()) { Text("Plus tard : aller à la séance") }
                     }
                 }
                 Spacer(Modifier.height(8.dp))

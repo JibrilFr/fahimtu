@@ -1,7 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.seance
 
 import android.Manifest
-import android.content.Context
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -72,22 +70,14 @@ import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.TypeSeance
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS
 import io.github.jibrilfr.fahimtu.ui.nombre
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Où en est la leçon « Les petits mots collés » au début d'une séance. */
-private enum class PhaseLecon { AUCUNE, INTRO, LECON }
-
-/** « Plus tard » sur la leçon des petits mots : elle n'est plus proposée de la journée. */
-private const val CLE_LECON_REPORTEE = "lecon_petits_mots_reportee_le"
-
 @Composable
 fun EcranSeance(type: TypeSeance) {
     val ctx = LocalContexte.current
-    val prefs = remember { ctx.app.getSharedPreferences("seance", Context.MODE_PRIVATE) }
 
     // Ce que la séance va contenir, calculé une fois en l'ouvrant.
     val plan = remember {
@@ -105,40 +95,8 @@ fun EcranSeance(type: TypeSeance) {
         revisions to nouveaux
     }
 
-    // La première séance propose d'abord la leçon « Les petits mots collés » (cahier des charges, §6) :
-    // une petite transition, et on peut la remettre à plus tard.
-    var phaseLecon by remember {
-        val aujourdhui = ctx.aujourdhui()
-        val proposer = plan.second.isNotEmpty() && LECON_PETITS_MOTS !in ctx.progression.lecons.value &&
-            prefs.getLong(CLE_LECON_REPORTEE, Long.MIN_VALUE) != aujourdhui
-        mutableStateOf(if (proposer) PhaseLecon.INTRO else PhaseLecon.AUCUNE)
-    }
-    val plusTard: () -> Unit = {
-        prefs.edit().putLong(CLE_LECON_REPORTEE, ctx.aujourdhui()).apply()
-        phaseLecon = PhaseLecon.AUCUNE
-    }
-    when (phaseLecon) {
-        PhaseLecon.INTRO -> {
-            IntroLecon(
-                commencer = { phaseLecon = PhaseLecon.LECON },
-                plusTard = plusTard,
-                dejaConnue = {
-                    ctx.progression.marquerLecon(LECON_PETITS_MOTS)
-                    phaseLecon = PhaseLecon.AUCUNE
-                },
-            )
-            return
-        }
-        PhaseLecon.LECON -> {
-            io.github.jibrilfr.fahimtu.ui.mots.EcranLeconPetitsMots(
-                surFin = { phaseLecon = PhaseLecon.AUCUNE },
-                surPlusTard = plusTard,
-            )
-            return
-        }
-        PhaseLecon.AUCUNE -> Unit
-    }
-
+    // La leçon « Les petits mots collés » n'interrompt plus la séance : c'est une astuce à voir une fois,
+    // proposée sur l'Accueil (décision du 17/12/2026).
     val etat = remember { EtatSeance(ctx, plan.first, plan.second) }
 
     // Quitter en plein groupe ferait perdre les mots présentés pas encore passés au quiz : on demande d'abord.
@@ -208,45 +166,6 @@ fun EcranSeance(type: TypeSeance) {
 internal fun Avancement(p: Float, modifier: Modifier) {
     val anime by animateFloatAsState(p, label = "avancement")
     LinearWavyProgressIndicator(progress = { anime }, modifier = modifier)
-}
-
-// ====================================================================== transition avant la leçon des petits mots
-
-@Composable
-private fun IntroLecon(commencer: () -> Unit, plusTard: () -> Unit, dejaConnue: () -> Unit) {
-    val ctx = LocalContexte.current
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-            IconButton(onClick = { ctx.nav.fermer() }) { Icon(Icons.Rounded.Close, "Fermer") }
-        }
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            TexteArabe(io.github.jibrilfr.fahimtu.donnees.BaseMots.formeCollee("وَ · بِ · ـهُ"), taille = 44f, couleur = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(16.dp))
-            Text("Avant tes premiers mots", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center)
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "En arabe, de petits mots se collent aux autres : « et », « par », « lui »… Tu les croiseras dans presque " +
-                    "chaque verset. Une courte leçon (3 minutes environ) t’apprend à les reconnaître.",
-                style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
-            Button(onClick = commencer, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text("Commencer la leçon", style = MaterialTheme.typography.titleMedium)
-            }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = plusTard, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Plus tard : aller à la séance")
-            }
-            TextButton(onClick = dejaConnue, modifier = Modifier.fillMaxWidth()) { Text("Je les connais déjà") }
-        }
-    }
 }
 
 // ====================================================================== carte de révision
