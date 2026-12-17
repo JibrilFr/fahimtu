@@ -2,12 +2,13 @@ package io.github.jibrilfr.fahimtu.audio
 
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes as AttributsAndroid
+import android.media.AudioAttributes as AndroidAudioAttributes
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -21,9 +22,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
-import io.github.jibrilfr.fahimtu.donnees.BaseMots
-import io.github.jibrilfr.fahimtu.donnees.MinutageVerset
-import io.github.jibrilfr.fahimtu.donnees.Reference
+import io.github.jibrilfr.fahimtu.data.Reference
+import io.github.jibrilfr.fahimtu.data.VerseTiming
+import io.github.jibrilfr.fahimtu.data.WordDatabase
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,376 +37,383 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
-/**
- * Les récitateurs proposés : un fichier MP3 par verset sur EveryAyah (cahier des charges, §14).
- * Chacun a son minutage mot par mot (quran.com, mêmes fichiers) : chaque mot s'allume quand il est prononcé.
- */
-enum class Recitateur(val libelle: String, val dossier: String, val minutage: String?) {
-    ALAFASY("Mishary Alafasy", "Alafasy_128kbps", "alafasy"),
-    // Al-Husary en 64 kb/s : c'est ce fichier-là qui correspond exactement au minutage.
-    HUSARY("Mahmoud Khalil Al-Husary", "Husary_64kbps", "husary"),
-    MINSHAWI("Mohamed Siddiq Al-Minshawi", "Minshawy_Murattal_128kbps", "minshawi"),
-    ABDUL_BASIT("Abdul Basit Abdul Samad", "Abdul_Basit_Murattal_192kbps", "abdul_basit");
-
-    fun url(sourate: Int, verset: Int) = "https://everyayah.com/data/$dossier/%03d%03d.mp3".format(sourate, verset)
-
-    /** Fichier téléchargé (pack de récitation), s'il existe. */
-    fun fichier(context: Context, sourate: Int, verset: Int) =
-        File(context.filesDir, "recitation/$dossier/%03d%03d.mp3".format(sourate, verset))
-}
-
-/** Où en est la récitation : verset et mot en cours. */
-data class EtatLecture(
-    val sourate: Int,
-    val verset: Int,
-    val mot: Int? = null,
-    val enLecture: Boolean = false,
-    val chargement: Boolean = false,
-    val erreur: String? = null,
-    /** L'erreur vient du réseau : on propose de télécharger la récitation. */
-    val horsConnexion: Boolean = false,
-    /** Le récitateur qu'on entend (il peut différer du réglage si on l'a changé pendant la lecture). */
-    val recitateur: Recitateur = Recitateur.ALAFASY,
+/** Where the recitation stands: current verse and word. */
+data class RecitationState(
+    val surah: Int,
+    val verse: Int,
+    val word: Int? = null,
+    val playing: Boolean = false,
+    val loading: Boolean = false,
+    val error: String? = null,
+    /** The error comes from the network: offer to download the recitation. */
+    val offline: Boolean = false,
+    /** The reciter being heard (it may differ from the setting if it was changed during playback). */
+    val reciter: Reciter = Reciter.ALAFASY
 )
 
-/** Résultat d'une demande d'écoute d'un mot dans son verset. */
-enum class EcouteMot { LANCEE, HORS_CONNEXION, SANS_MINUTAGE }
+/** Result of a request to hear a word in its verse. */
+enum class WordPlayback { STARTED, OFFLINE, NO_TIMING }
 
 /**
- * Récitation verset par verset, « comme une appli de musique » (cahier des charges, §16) : un lecteur Media3
- * qui enchaîne les versets sans blanc, garde le focus audio (pause pendant un appel ou quand une autre appli
- * joue du son), se met en pause si on débranche le casque, et continue appli quittée grâce à [ServiceLecture]
- * (notification Pause / Reprendre, verset précédent / suivant, Arrêter, aussi sur l'écran verrouillé).
+ * Verse-by-verse recitation, "like a music app" (specification, §16): a Media3 player
+ * that chains the verses without gaps, keeps the audio focus (pause during a call or when another app
+ * plays sound), pauses if the headphones are unplugged, and keeps going once the app is left thanks to
+ * [RecitationService] (notification Pause / Resume, previous / next verse, Stop, also on the lock screen).
  *
- * Fichier téléchargé s'il existe, sinon lecture en ligne. Tout se passe sur le fil principal.
+ * Downloaded file if it exists, otherwise online playback. Everything happens on the main thread.
  */
 @OptIn(UnstableApi::class)
-class Lecteur(private val context: Context, private val base: BaseMots) {
-    private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val _etat = MutableStateFlow<EtatLecture?>(null)
-    val etat: StateFlow<EtatLecture?> = _etat.asStateFlow()
+class AudioPlayer(private val context: Context, private val database: WordDatabase) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val mutableState = MutableStateFlow<RecitationState?>(null)
+    val state: StateFlow<RecitationState?> = mutableState.asStateFlow()
 
-    private var recitateur = Recitateur.ALAFASY
-    private var sourate = 0
-    /** Premier verset de la liste de lecture : l'élément i du lecteur est le verset premier + i. */
-    private var premier = 1
-    private var dernier = 1
-    private var minutage: Map<Int, MinutageVerset> = emptyMap()
-    private var suivi: Job? = null
-    private var demarrage: Job? = null
-    /** Pause touchée avant que le lecteur ait reçu ses versets. */
-    private var pauseAuDemarrage = false
+    private var reciter = Reciter.ALAFASY
+    private var surah = 0
+
+    /** First verse of the playlist: item i of the player is verse firstVerse + i. */
+    private var firstVerse = 1
+    private var lastVerse = 1
+    private var timings: Map<Int, VerseTiming> = emptyMap()
+    private var tracking: Job? = null
+    private var startJob: Job? = null
+
+    /** Pause tapped before the player received its verses. */
+    private var pausedBeforeStart = false
 
     /**
-     * Appelé à chaque verset qu'on entend vraiment (lecture en cours, pas en chargement ni en erreur), où que l'on
-     * soit dans l'appli : « Reprendre » (onglet Coran) suit ainsi l'écoute, même depuis un autre onglet ou appli quittée.
+     * Called for each verse really heard (playing, not loading nor in error), wherever one is
+     * in the app: « Reprendre » (Quran tab) thus follows the listening, even from another tab or with the app left.
      *
-     * Propre à une récitation : [jouer] le remet à null (un verset écouté depuis la fiche d'un mot ne déplace pas
-     * « Reprendre »). L'onglet Coran le pose juste après avoir lancé la sienne ; « Réessayer » le garde.
+     * Specific to one recitation: [play] resets it to null (a verse heard from a word's page does not move
+     * « Reprendre »). The Quran tab sets it right after starting its own; « Réessayer » keeps it.
      */
-    var surVersetEcoute: ((sourate: Int, verset: Int) -> Unit)? = null
+    var onVerseHeard: ((surah: Int, verse: Int) -> Unit)? = null
 
-    /** Le dernier verset signalé à [surVersetEcoute] ; remis à zéro à chaque pause (la reprise compte à nouveau). */
-    private var versetSignale: Pair<Int, Int>? = null
+    /** The last verse reported to [onVerseHeard]; reset on each pause (resuming counts again). */
+    private var reportedVerse: Pair<Int, Int>? = null
 
-    private fun signalerVerset() {
-        val j = _joueur ?: return
-        if (!j.isPlaying || j.mediaItemCount == 0 || _etat.value?.erreur != null) return
-        val v = sourate to versetCourant()
-        if (v == versetSignale) return
-        versetSignale = v
-        surVersetEcoute?.invoke(v.first, v.second)
+    private fun reportVerse() {
+        val p = exoPlayerOrNull ?: return
+        if (!p.isPlaying || p.mediaItemCount == 0 || mutableState.value?.error != null) return
+        val v = surah to currentVerse()
+        if (v == reportedVerse) return
+        reportedVerse = v
+        onVerseHeard?.invoke(v.first, v.second)
     }
 
-    /** Le lecteur Media3, créé au premier usage sur le fil principal (le seul qui ait le droit d'y toucher). */
-    private var _joueur: ExoPlayer? = null
-    val joueur: ExoPlayer
-        get() = _joueur ?: creerJoueur(focus = true).also { it.addListener(ecouteur); _joueur = it }
+    /** The Media3 player, created on first use on the main thread (the only one allowed to touch it). */
+    private var exoPlayerOrNull: ExoPlayer? = null
+    val exoPlayer: ExoPlayer
+        get() = exoPlayerOrNull ?: createExoPlayer(focus = true).also {
+            it.addListener(listener)
+            exoPlayerOrNull = it
+        }
 
-    /** Vrai si le lecteur existe déjà (le service ne le crée pas pour rien). */
-    val joueurCree: Boolean get() = _joueur != null
+    /** True if the player already exists (the service does not create it for nothing). */
+    val hasExoPlayer: Boolean get() = exoPlayerOrNull != null
 
-    private fun creerJoueur(focus: Boolean): ExoPlayer {
-        // Délais courts : sans réseau, on prévient en quelques secondes au lieu de 40 s de silence.
+    private fun createExoPlayer(focus: Boolean): ExoPlayer {
+        // Short timeouts: without network, warn within a few seconds instead of 40 s of silence.
         val http = DefaultHttpDataSource.Factory()
-            .setConnectTimeoutMs(DELAI_RESEAU_MS).setReadTimeoutMs(DELAI_RESEAU_MS)
+            .setConnectTimeoutMs(NETWORK_TIMEOUT_MS).setReadTimeoutMs(NETWORK_TIMEOUT_MS)
             .setUserAgent("Fahimtu")
-        val extracteurs = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
-        val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http), extracteurs)
+        val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
+        val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http), extractors)
             .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(1))
         return ExoPlayer.Builder(context)
             .setMediaSourceFactory(sources)
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(),
-                focus,
+                focus
             )
             .setHandleAudioBecomingNoisy(focus)
             .setWakeMode(if (focus) C.WAKE_MODE_NETWORK else C.WAKE_MODE_NONE)
             .build()
     }
 
-    private val ecouteur = object : Player.Listener {
+    private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             if (player.playbackState == Player.STATE_ENDED) {
-                arreter()
+                stop()
                 return
             }
             if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
-                if (player.isPlaying) suivre() else { suivi?.cancel(); versetSignale = null }
+                if (player.isPlaying) {
+                    track()
+                } else {
+                    tracking?.cancel()
+                    reportedVerse = null
+                }
             }
-            majEtat()
-            signalerVerset()
+            updateState()
+            reportVerse()
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            suivi?.cancel()
-            val reseau = error.errorCode in ERREURS_RESEAU
-            val e = _etat.value ?: return
-            _etat.value = e.copy(
-                verset = versetCourant(), mot = null, enLecture = false, chargement = false, horsConnexion = reseau,
-                erreur = if (reseau) PAS_DE_CONNEXION else "Récitation impossible : réessaie dans un instant",
+            tracking?.cancel()
+            val network = error.errorCode in NETWORK_ERRORS
+            val s = mutableState.value ?: return
+            mutableState.value = s.copy(
+                verse = currentVerse(),
+                word = null,
+                playing = false,
+                loading = false,
+                offline = network,
+                error = if (network) NO_CONNECTION else "Récitation impossible : réessaie dans un instant"
             )
         }
     }
 
-    private fun versetCourant(): Int = premier + (_joueur?.currentMediaItemIndex ?: 0)
+    private fun currentVerse(): Int = firstVerse + (exoPlayerOrNull?.currentMediaItemIndex ?: 0)
 
-    private fun majEtat() {
-        val j = _joueur ?: return
-        val e = _etat.value ?: return
-        if (e.erreur != null || j.mediaItemCount == 0) return
-        val v = versetCourant()
-        _etat.value = e.copy(
-            verset = v,
-            mot = if (v == e.verset) e.mot else null,
-            enLecture = j.playWhenReady,
-            chargement = j.playWhenReady && j.playbackState == Player.STATE_BUFFERING,
+    private fun updateState() {
+        val p = exoPlayerOrNull ?: return
+        val s = mutableState.value ?: return
+        if (s.error != null || p.mediaItemCount == 0) return
+        val v = currentVerse()
+        mutableState.value = s.copy(
+            verse = v,
+            word = if (v == s.verse) s.word else null,
+            playing = p.playWhenReady,
+            loading = p.playWhenReady && p.playbackState == Player.STATE_BUFFERING
         )
     }
 
-    /** Récite de [depuis] à [jusqua] (inclus). */
-    fun jouer(sourate: Int, depuis: Int, jusqua: Int, recitateur: Recitateur) {
-        // On garde le service (et sa notification) : la nouvelle lecture le reprend tout de suite.
-        arreter(service = false)
-        this.recitateur = recitateur
-        this.sourate = sourate
-        this.premier = depuis
-        this.dernier = jusqua
-        pauseAuDemarrage = false
-        versetSignale = null
-        surVersetEcoute = null
-        val locaux = (depuis..jusqua).all { local(it) != null }
-        // Sans réseau et sans téléchargement : on le dit tout de suite.
-        if (!locaux && !enLigne()) {
-            runCatching { context.stopService(Intent(context, ServiceLecture::class.java)) }
-            _etat.value = EtatLecture(sourate, depuis, erreur = PAS_DE_CONNEXION, horsConnexion = true, recitateur = recitateur)
+    /** Recites from [from] to [to] (included). */
+    fun play(surah: Int, from: Int, to: Int, reciter: Reciter) {
+        // Keep the service (and its notification): the new playback takes it over right away.
+        stop(service = false)
+        this.reciter = reciter
+        this.surah = surah
+        this.firstVerse = from
+        this.lastVerse = to
+        pausedBeforeStart = false
+        reportedVerse = null
+        onVerseHeard = null
+        val allLocal = (from..to).all { localFile(it) != null }
+        // No network and no download: say so right away.
+        if (!allLocal && !isOnline()) {
+            runCatching { context.stopService(Intent(context, RecitationService::class.java)) }
+            mutableState.value = RecitationState(surah, from, error = NO_CONNECTION, offline = true, reciter = reciter)
             return
         }
-        _etat.value = EtatLecture(sourate, depuis, enLecture = true, chargement = true, recitateur = recitateur)
-        val nom = base.sourates.getOrNull(sourate - 1)?.nom ?: "Sourate $sourate"
-        val elements = (depuis..jusqua).map { v ->
+        mutableState.value = RecitationState(surah, from, playing = true, loading = true, reciter = reciter)
+        val name = database.surahs.getOrNull(surah - 1)?.name ?: "Sourate $surah"
+        val items = (from..to).map { v ->
             MediaItem.Builder()
-                .setMediaId("$sourate:$v")
-                .setUri(local(v)?.let { Uri.fromFile(it) } ?: Uri.parse(recitateur.url(sourate, v)))
+                .setMediaId("$surah:$v")
+                .setUri(localFile(v)?.let { Uri.fromFile(it) } ?: reciter.url(surah, v).toUri())
                 .setMediaMetadata(
                     MediaMetadata.Builder()
-                        .setTitle("$nom, verset $v")
-                        .setArtist(recitateur.libelle)
+                        .setTitle("$name, verset $v")
+                        .setArtist(reciter.label)
                         .setAlbumTitle("Fahimtu")
-                        .setDisplayTitle("$nom, verset $v")
+                        .setDisplayTitle("$name, verset $v")
                         .build()
                 )
                 .build()
         }
-        demarrage = portee.launch {
-            minutage = recitateur.minutage?.let { r -> withContext(Dispatchers.IO) { base.minutage(r, sourate) } } ?: emptyMap()
-            val j = joueur
-            j.setMediaItems(elements)
-            j.prepare()
-            j.playWhenReady = !pauseAuDemarrage
-            // Le service garde la récitation en vie appli quittée et affiche la notification.
-            runCatching { context.startService(Intent(context, ServiceLecture::class.java)) }
+        startJob = scope.launch {
+            timings = reciter.timingKey?.let { r -> withContext(Dispatchers.IO) { database.timings(r, surah) } } ?: emptyMap()
+            val p = exoPlayer
+            p.setMediaItems(items)
+            p.prepare()
+            p.playWhenReady = !pausedBeforeStart
+            // The service keeps the recitation alive once the app is left and shows the notification.
+            runCatching { context.startService(Intent(context, RecitationService::class.java)) }
         }
     }
 
     fun pause() {
-        // Pause demandée pendant la préparation (minutage en cours de lecture) : le lecteur n'a pas encore ses
-        // versets, il démarrera en pause au lieu d'ignorer la demande.
-        if (demarrage?.isActive == true) {
-            pauseAuDemarrage = true
-            _etat.value = _etat.value?.copy(enLecture = false, chargement = false)
+        // Pause requested during preparation (timing being read): the player does not have its
+        // verses yet, it will start paused instead of ignoring the request.
+        if (startJob?.isActive == true) {
+            pausedBeforeStart = true
+            mutableState.value = mutableState.value?.copy(playing = false, loading = false)
             return
         }
-        _joueur?.pause()
-        majEtat()
+        exoPlayerOrNull?.pause()
+        updateState()
     }
 
-    fun reprendre() {
-        if (demarrage?.isActive == true) {
-            pauseAuDemarrage = false
-            _etat.value = _etat.value?.copy(enLecture = true, chargement = true)
+    fun resume() {
+        if (startJob?.isActive == true) {
+            pausedBeforeStart = false
+            mutableState.value = mutableState.value?.copy(playing = true, loading = true)
             return
         }
-        val j = _joueur ?: return
-        val e = _etat.value ?: return
-        if (e.erreur != null) {
-            reessayer()
+        val p = exoPlayerOrNull ?: return
+        val s = mutableState.value ?: return
+        if (s.error != null) {
+            retry()
             return
         }
-        if (j.playbackState == Player.STATE_IDLE) j.prepare()
-        j.play()
+        if (p.playbackState == Player.STATE_IDLE) p.prepare()
+        p.play()
     }
 
-    /** Après une erreur : reprend au verset qui a échoué (pas au début), jusqu'au même dernier verset. */
-    fun reessayer() {
-        val e = _etat.value ?: return
-        val suivi = surVersetEcoute
-        jouer(e.sourate, e.verset, maxOf(dernier, e.verset), e.recitateur)
-        surVersetEcoute = suivi
+    /** After an error: resumes at the verse that failed (not at the start), up to the same last verse. */
+    fun retry() {
+        val s = mutableState.value ?: return
+        val callback = onVerseHeard
+        play(s.surah, s.verse, maxOf(lastVerse, s.verse), s.reciter)
+        onVerseHeard = callback
     }
 
-    /** Arrête la récitation ; [service] : ferme aussi le service et sa notification. */
-    fun arreter(service: Boolean = true) {
-        demarrage?.cancel()
-        suivi?.cancel()
-        _joueur?.let { it.stop(); it.clearMediaItems() }
-        _etat.value = null
-        if (service) runCatching { context.stopService(Intent(context, ServiceLecture::class.java)) }
+    /** Stops the recitation; [service]: also closes the service and its notification. */
+    fun stop(service: Boolean = true) {
+        startJob?.cancel()
+        tracking?.cancel()
+        exoPlayerOrNull?.let {
+            it.stop()
+            it.clearMediaItems()
+        }
+        mutableState.value = null
+        if (service) runCatching { context.stopService(Intent(context, RecitationService::class.java)) }
     }
 
-    /** Le fichier téléchargé d'un verset, s'il existe. */
-    private fun local(v: Int): File? = recitateur.fichier(context, sourate, v).takeIf { it.exists() && it.length() > 0 }
+    /** The downloaded file of a verse, if it exists. */
+    private fun localFile(v: Int): File? = reciter.file(context, surah, v).takeIf { it.exists() && it.length() > 0 }
 
-    /** Une connexion à Internet est-elle disponible ? */
-    fun enLigne(): Boolean {
+    /** Is an Internet connection available? */
+    fun isOnline(): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
-        val reseau = cm.activeNetwork ?: return false
-        return cm.getNetworkCapabilities(reseau)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        val network = cm.activeNetwork ?: return false
+        return cm.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
 
-    /** Suit la position de lecture pour allumer le mot récité. */
-    private fun suivre() {
-        suivi?.cancel()
-        suivi = portee.launch {
+    /** Follows the playback position to light up the recited word. */
+    private fun track() {
+        tracking?.cancel()
+        tracking = scope.launch {
             while (isActive) {
-                val j = _joueur
-                if (j != null && j.isPlaying) {
-                    val v = versetCourant()
-                    val pos = j.currentPosition
-                    val mot = minutage[v]?.mots?.firstOrNull { pos in it.second..it.third }?.first
-                    val e = _etat.value
-                    if (e != null && e.erreur == null && (e.mot != mot || e.verset != v)) _etat.value = e.copy(verset = v, mot = mot, chargement = false)
-                    signalerVerset()
+                val p = exoPlayerOrNull
+                if (p != null && p.isPlaying) {
+                    val v = currentVerse()
+                    val pos = p.currentPosition
+                    val word = timings[v]?.words?.firstOrNull { pos in it.second..it.third }?.first
+                    val s = mutableState.value
+                    if (s != null && s.error == null && (s.word != word || s.verse != v)) {
+                        mutableState.value = s.copy(verse = v, word = word, loading = false)
+                    }
+                    reportVerse()
                 }
                 delay(50)
             }
         }
     }
 
-    // ------------------------------------------------------------------ un mot tel qu'il est récité dans son verset
+    // ------------------------------------------------------------------ a word as it is recited in its verse
 
     private var clip: ExoPlayer? = null
 
     /**
-     * Change à chaque arrêt des sons courts : un mot demandé juste avant qu'on quitte l'appli (minutage encore en
-     * cours de lecture) ne démarre pas une fois l'appli en arrière-plan.
+     * Changes on each stop of the short sounds: a word requested just before leaving the app (timing still
+     * being read) does not start once the app is in the background.
      */
-    private var generationSons = 0
+    private var shortSoundGeneration = 0
 
     /**
-     * Coupe tout de suite les sons courts (mot, mot découpé dans le verset, lettre de l'alphabet). Appelé quand on
-     * quitte l'appli : ce ne sont pas des médias, ils ne continuent pas en arrière-plan. La récitation, elle, continue
-     * (son service et sa notification la gardent en vie).
+     * Immediately stops the short sounds (word, word cut out of the verse, alphabet letter). Called when
+     * leaving the app: they are not media, they do not continue in the background. The recitation does continue
+     * (its service and its notification keep it alive).
      */
-    fun arreterSonsCourts() {
-        generationSons++
+    fun stopShortSounds() {
+        shortSoundGeneration++
         clip?.stop()
-        runCatching { motJoue?.release() }
-        motJoue = null
+        runCatching { wordPlayer?.release() }
+        wordPlayer = null
     }
 
     /**
-     * Joue un seul mot du verset, découpé dans la récitation grâce au minutage mot par mot :
-     * on entend le mot exactement comme dans le verset (et pas sa forme de base).
+     * Plays a single word of the verse, cut out of the recitation thanks to the word-by-word timing:
+     * the word is heard exactly as in the verse (and not its base form).
      */
-    suspend fun jouerMotDuVerset(ref: Reference, recitateur: Recitateur): EcouteMot {
-        val position = ref.position ?: return EcouteMot.SANS_MINUTAGE
-        val cle = recitateur.minutage ?: return EcouteMot.SANS_MINUTAGE
-        val generation = generationSons
-        val temps = withContext(Dispatchers.IO) { base.minutage(cle, ref.sourate)[ref.verset] }
-            ?.mots?.firstOrNull { it.first == position } ?: return EcouteMot.SANS_MINUTAGE
-        val f = recitateur.fichier(context, ref.sourate, ref.verset).takeIf { it.exists() && it.length() > 0 }
-        if (f == null && !enLigne()) return EcouteMot.HORS_CONNEXION
-        // L'appli a été quittée pendant la lecture du minutage : on ne joue plus rien.
-        if (generation != generationSons) return EcouteMot.LANCEE
-        if (_etat.value?.enLecture == true) pause()
-        runCatching { motJoue?.release() }
-        val j = clip ?: creerJoueur(focus = false).also { clip = it }
-        j.setMediaItem(
+    suspend fun playWordInVerse(ref: Reference, reciter: Reciter): WordPlayback {
+        val position = ref.position ?: return WordPlayback.NO_TIMING
+        val key = reciter.timingKey ?: return WordPlayback.NO_TIMING
+        val generation = shortSoundGeneration
+        val time = withContext(Dispatchers.IO) { database.timings(key, ref.surah)[ref.verse] }
+            ?.words?.firstOrNull { it.first == position } ?: return WordPlayback.NO_TIMING
+        val f = reciter.file(context, ref.surah, ref.verse).takeIf { it.exists() && it.length() > 0 }
+        if (f == null && !isOnline()) return WordPlayback.OFFLINE
+        // The app was left while the timing was being read: play nothing any more.
+        if (generation != shortSoundGeneration) return WordPlayback.STARTED
+        if (mutableState.value?.playing == true) pause()
+        runCatching { wordPlayer?.release() }
+        val p = clip ?: createExoPlayer(focus = false).also { clip = it }
+        p.setMediaItem(
             MediaItem.Builder()
-                .setUri(f?.let { Uri.fromFile(it) } ?: Uri.parse(recitateur.url(ref.sourate, ref.verset)))
+                .setUri(f?.let { Uri.fromFile(it) } ?: reciter.url(ref.surah, ref.verse).toUri())
                 .setClippingConfiguration(
                     MediaItem.ClippingConfiguration.Builder()
-                        .setStartPositionMs(temps.second.toLong())
-                        // Un souffle de marge : la fin du mot n'est pas coupée net.
-                        .setEndPositionMs(temps.third.toLong() + 120)
+                        .setStartPositionMs(time.second.toLong())
+                        // A breath of margin: the end of the word is not cut sharply.
+                        .setEndPositionMs(time.third.toLong() + 120)
                         .build()
                 )
                 .build()
         )
-        j.prepare()
-        j.play()
-        return EcouteMot.LANCEE
+        p.prepare()
+        p.play()
+        return WordPlayback.STARTED
     }
 
-    // ------------------------------------------------------------------ le son d'un mot (pack « Mots »)
+    // ------------------------------------------------------------------ the sound of a word (« Mots » pack)
 
-    private var motJoue: MediaPlayer? = null
+    private var wordPlayer: MediaPlayer? = null
 
-    fun fichierMot(motId: Int) = File(context.filesDir, "packs/mots/$motId.mp3")
+    /** The sound of a word in the « Mots » pack (folder `packs/mots/` on the phone: must not change). */
+    fun wordFile(wordId: Int) = File(context.filesDir, "packs/mots/$wordId.mp3")
 
-    fun jouerMot(motId: Int): Boolean {
-        val f = fichierMot(motId)
+    fun playWord(wordId: Int): Boolean {
+        val f = wordFile(wordId)
         if (!f.exists()) return false
-        if (_etat.value?.enLecture == true) pause()
+        if (mutableState.value?.playing == true) pause()
         clip?.stop()
-        runCatching { motJoue?.release() }
-        motJoue = MediaPlayer().apply {
-            setAudioAttributes(AttributsAndroid.Builder().setUsage(AttributsAndroid.USAGE_MEDIA).build())
+        runCatching { wordPlayer?.release() }
+        wordPlayer = MediaPlayer().apply {
+            setAudioAttributes(AndroidAudioAttributes.Builder().setUsage(AndroidAudioAttributes.USAGE_MEDIA).build())
             setDataSource(f.path)
-            setOnCompletionListener { it.release(); if (motJoue == it) motJoue = null }
+            setOnCompletionListener {
+                it.release()
+                if (wordPlayer == it) wordPlayer = null
+            }
             setOnPreparedListener { it.start() }
             prepareAsync()
         }
         return true
     }
 
-    /** Joue un fichier son quelconque (sons de l'alphabet). */
-    fun jouerFichier(f: File) {
+    /** Plays any sound file (alphabet sounds). */
+    fun playFile(f: File) {
         if (!f.exists()) return
-        // Les sons de l'alphabet ne se superposent pas à la récitation.
-        if (_etat.value?.enLecture == true) pause()
-        runCatching { motJoue?.release() }
-        motJoue = MediaPlayer().apply {
+        // The alphabet sounds do not overlap the recitation.
+        if (mutableState.value?.playing == true) pause()
+        runCatching { wordPlayer?.release() }
+        wordPlayer = MediaPlayer().apply {
             setDataSource(f.path)
-            setOnCompletionListener { it.release(); if (motJoue == it) motJoue = null }
+            setOnCompletionListener {
+                it.release()
+                if (wordPlayer == it) wordPlayer = null
+            }
             setOnPreparedListener { it.start() }
             prepareAsync()
         }
     }
 
     companion object {
-        const val PAS_DE_CONNEXION = "Pas de connexion : télécharge la récitation dans Sons hors ligne"
-        private const val DELAI_RESEAU_MS = 8_000
+        const val NO_CONNECTION = "Pas de connexion : télécharge la récitation dans Sons hors ligne"
+        private const val NETWORK_TIMEOUT_MS = 8_000
 
-        private val ERREURS_RESEAU = setOf(
+        private val NETWORK_ERRORS = setOf(
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
             PlaybackException.ERROR_CODE_TIMEOUT,
-            PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
+            PlaybackException.ERROR_CODE_IO_UNSPECIFIED
         )
     }
 }

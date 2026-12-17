@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.github.jibrilfr.fahimtu.donnees.Reference
+import io.github.jibrilfr.fahimtu.data.Reference
 
 /**
  * La vraie position de lecture du Coran, celle que propose « Reprendre » (liste des sourates) : une seule position,

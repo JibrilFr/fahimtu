@@ -1,85 +1,89 @@
-package io.github.jibrilfr.fahimtu.revision
+package io.github.jibrilfr.fahimtu.review
 
-import io.github.jibrilfr.fahimtu.donnees.Mot
-import io.github.jibrilfr.fahimtu.donnees.Statut
+import io.github.jibrilfr.fahimtu.data.Status
+import io.github.jibrilfr.fahimtu.data.Word
 
 /**
- * Le parcours d'apprentissage (cahier des charges, §6) : quels mots apprendre, lesquels réviser,
- * et où en est l'utilisateur. Que des calculs, sans stockage.
+ * The learning path (specification, §6): which words to learn, which ones to review,
+ * and where the user stands. Only computations, no storage.
  */
-class Parcours(
-    private val mots: List<Mot>,
+class LearningPath(
+    private val words: List<Word>,
     private val totalOccurrences: Long,
-    private val cartes: Map<Int, Carte>,
-    private val aujourdhui: Long,
+    private val cards: Map<Int, ReviewCard>,
+    private val today: Long
 ) {
-    private fun carte(id: Int) = cartes[id] ?: Carte(id)
+    private fun card(id: Int) = cards[id] ?: ReviewCard(id)
 
     /**
-     * La file des nouveaux mots : d'abord les Mots gardés (dans l'ordre où on les a gardés),
-     * puis tous les autres par fréquence. Les pronoms collés de la leçon « Les petits mots collés »
-     * sont glissés parmi eux, 2 au plus sur 5 mots (décision du 16/12/2026) : la première séance mélange
-     * des mots courants qui ont un son (min « de », Allah…) et quelques petits mots collés, jamais prononcés seuls.
+     * The queue of new words: first the kept words (in the order they were kept),
+     * then all the others by frequency. The attached pronouns of the lesson « Les petits mots collés »
+     * are slipped among them, at most 2 out of 5 words (decision of 16/12/2026): the first session mixes
+     * common words that have a sound (min « de », Allah…) and a few small attached words, never pronounced alone.
      */
-    fun fileNouveaux(): List<Mot> {
-        val nonVus = mots.filter { !carte(it.id).vu }
-        val gardes = nonVus.filter { carte(it.id).garde }.sortedBy { carte(it.id).gardeLe }
-        val idsGardes = gardes.mapTo(HashSet()) { it.id }
-        val reste = nonVus.filter { it.id !in idsGardes }
-        return gardes + melanger(reste.filter { !it.leconPetitsMots }, reste.filter { it.leconPetitsMots })
+    fun newWordQueue(): List<Word> {
+        val unseen = words.filter { !card(it.id).seen }
+        val kept = unseen.filter { card(it.id).kept }.sortedBy { card(it.id).keptAt }
+        val keptIds = kept.mapTo(HashSet()) { it.id }
+        val rest = unseen.filter { it.id !in keptIds }
+        return kept + interleave(rest.filter { !it.inSmallWordsLesson }, rest.filter { it.inSmallWordsLesson })
     }
 
-    /** Les mots à réviser aujourd'hui, les plus en retard d'abord. */
-    fun aReviser(): List<Mot> = mots
-        .filter { carte(it.id).aReviser(aujourdhui) }
-        .sortedWith(compareBy({ carte(it.id).echeance }, { it.id }))
+    /** The words to review today, the most overdue first. */
+    fun dueWords(): List<Word> = words
+        .filter { card(it.id).isDue(today) }
+        .sortedWith(compareBy({ card(it.id).due }, { it.id }))
 
-    /** Nombre de mots appris aujourd'hui (pour « 4 / 10 »). */
-    fun apprisAujourdhui(): Int = cartes.values.count { !it.connu && it.vuLe == aujourdhui }
+    /** Number of words learned today (for « 4 / 10 »). */
+    fun learnedToday(): Int = cards.values.count { !it.alreadyKnown && it.seenOn == today }
 
-    /** Part du Coran comprise, de 0 à 1 (voir [Comprehension]). */
-    fun compris(): Double = Comprehension.compris(mots, cartes, totalOccurrences)
+    /** Share of the Quran understood, from 0 to 1 (see [Comprehension]). */
+    fun understood(): Double = Comprehension.understood(words, cards, totalOccurrences)
 
-    /** Part du Coran déjà vue, de 0 à 1 : les mots vus au moins une fois, pondérés par leurs occurrences. */
-    fun vus(): Double = Comprehension.vus(mots, cartes, totalOccurrences)
+    /** Share of the Quran already seen, from 0 to 1: the words seen at least once, weighted by their occurrences. */
+    fun seen(): Double = Comprehension.seen(words, cards, totalOccurrences)
 
-    /** Mots du palier choisi pas encore vus. */
-    fun restantsPourObjectif(objectif: Int): Int = mots.count { (it.palier ?: 999) <= objectif && !carte(it.id).vu }
+    /** Words of the chosen tier not yet seen. */
+    fun remainingForGoal(goal: Int): Int = words.count { (it.tier ?: 999) <= goal && !card(it.id).seen }
 
-    fun motsDuPalier(objectif: Int): Int = mots.count { (it.palier ?: 999) <= objectif }
+    fun wordsInGoal(goal: Int): Int = words.count { (it.tier ?: 999) <= goal }
 
-    fun compte(statut: Statut): Int = mots.count { carte(it.id).statut == statut }
+    fun count(status: Status): Int = words.count { card(it.id).status == status }
 
-    fun compteMaListe(): Int = cartes.values.count { it.garde }
+    fun keptCount(): Int = cards.values.count { it.kept }
 
     companion object {
-        /** Sur 5 mots de la file, les places des petits mots collés : 2 sur 5, quel que soit le début du groupe. */
-        private val PLACES_PETITS_MOTS = setOf(2, 4)
+        /** Out of 5 words of the queue, the places of the small attached words: 2 out of 5, whatever the start of the group. */
+        private val SMALL_WORD_SLOTS = setOf(2, 4)
 
         /**
-         * Glisse les [petits] mots parmi les [autres] : places 3 et 5 de chaque suite de 5 mots
-         * (ainsi, 5 mots qui se suivent n'en contiennent jamais plus de 2). Chaque liste garde son ordre.
+         * Slips the [small] words among the [others]: places 3 and 5 of each run of 5 words
+         * (so 5 consecutive words never contain more than 2 of them). Each list keeps its order.
          */
-        fun melanger(autres: List<Mot>, petits: List<Mot>): List<Mot> {
-            val resultat = ArrayList<Mot>(autres.size + petits.size)
-            var a = 0
-            var p = 0
-            while (a < autres.size || p < petits.size) {
-                val placePetit = resultat.size % 5 in PLACES_PETITS_MOTS
-                if ((placePetit && p < petits.size) || a >= autres.size) resultat += petits[p++] else resultat += autres[a++]
+        fun interleave(others: List<Word>, small: List<Word>): List<Word> {
+            val result = ArrayList<Word>(others.size + small.size)
+            var o = 0
+            var s = 0
+            while (o < others.size || s < small.size) {
+                val smallSlot = result.size % 5 in SMALL_WORD_SLOTS
+                if ((smallSlot && s < small.size) || o >= others.size) result += small[s++] else result += others[o++]
             }
-            return resultat
+            return result
         }
 
-        /** Jours de suite où l'utilisateur a travaillé, jusqu'à aujourd'hui (ou hier, si la journée n'est pas finie). */
-        fun serie(joursActifs: Set<Long>, aujourdhui: Long): Int {
-            var jour = if (aujourdhui in joursActifs) aujourdhui else aujourdhui - 1
+        /** Consecutive days the user worked, up to today (or yesterday, if the day is not over). */
+        fun streak(activeDays: Set<Long>, today: Long): Int {
+            var day = if (today in activeDays) today else today - 1
             var n = 0
-            while (jour in joursActifs) { n++; jour-- }
+            while (day in activeDays) {
+                n++
+                day--
+            }
             return n
         }
 
-        /** Durée estimée d'une séance, en minutes : ~8 s par révision, ~40 s par nouveau mot (présentation + quiz). */
-        fun dureeMinutes(revisions: Int, nouveaux: Int): Int = ((revisions * 8 + nouveaux * 40) / 60.0).let { kotlin.math.ceil(it).toInt() }.coerceAtLeast(1)
+        /** Estimated length of a session, in minutes: ~8 s per review, ~40 s per new word (introduction + quiz). */
+        fun durationMinutes(reviews: Int, newWords: Int): Int =
+            ((reviews * 8 + newWords * 40) / 60.0).let { kotlin.math.ceil(it).toInt() }.coerceAtLeast(1)
     }
 }

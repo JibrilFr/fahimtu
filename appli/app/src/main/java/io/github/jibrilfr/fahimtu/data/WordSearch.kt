@@ -1,152 +1,153 @@
-package io.github.jibrilfr.fahimtu.donnees
+package io.github.jibrilfr.fahimtu.data
 
 import java.text.Normalizer
 
 /**
- * Un mot préparé pour la recherche et le tri : toutes les formes normalisées sont calculées une seule fois
- * (au chargement de la base), pour que chaque lettre tapée ne coûte presque rien.
+ * A word prepared for search and sorting: all the normalized forms are computed only once
+ * (when the database loads), so that each typed letter costs almost nothing.
  *
- * Les textes « entourés » commencent et finissent par une espace, et leurs mots sont séparés par une seule espace :
- * « ␣jardin␣paradis␣ ». Chercher « ␣paradis␣ » trouve ainsi un mot entier, « ␣para » un début de mot.
+ * "Padded" texts start and end with a space, and their words are separated by a single space:
+ * « ␣jardin␣paradis␣ ». Searching « ␣paradis␣ » thus finds a whole word, « ␣para » the start of a word.
  */
-class MotIndexe internal constructor(
-    val mot: Mot,
-    internal val arabe: String,
-    /** Le sens entier, parenthèses comprises. */
-    internal val sens: String,
-    /** Le sens sans ce qui est entre parenthèses (« paradis (jardin le plus élevé) » → « paradis »). */
-    internal val sensPrincipal: String,
-    /** Chacun des sens séparés par une virgule, hors parenthèses (« poitrine, cœur » → poitrine ; coeur). */
-    internal val sensExacts: Set<String>,
-    internal val phonetique: String,
-    internal val phonetiqueAcad: String,
-    /** Clé du tri « alphabet arabe ». */
-    val cleArabe: String,
-    /** Clé du tri « sens (A → Z) ». */
-    val cleSens: String,
+class IndexedWord internal constructor(
+    val word: Word,
+    internal val arabic: String,
+    /** The whole meaning, brackets included. */
+    internal val meaning: String,
+    /** The meaning without what is in brackets (« paradis (jardin le plus élevé) » → « paradis »). */
+    internal val mainMeaning: String,
+    /** Each of the comma-separated meanings, outside brackets (« poitrine, cœur » → poitrine ; coeur). */
+    internal val exactMeanings: Set<String>,
+    internal val phonetic: String,
+    internal val academicPhonetic: String,
+    /** Key of the "Arabic alphabet" sort. */
+    val arabicKey: String,
+    /** Key of the "meaning (A → Z)" sort. */
+    val meaningKey: String
 )
 
-/** Recherche d'un mot en arabe, en français ou en phonétique, sans tenir compte des accents ni des voyelles arabes. */
-object Recherche {
-    private val diacritiquesArabes = Regex("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]")
+/** Search for a word in Arabic, French or phonetics, ignoring accents and Arabic vowels. */
+object WordSearch {
+    private val arabicDiacritics = Regex("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]")
     private val alifs = Regex("[أإآٱ]")
-    private val arabe = Regex("[\\u0600-\\u06FF]")
-    private val marques = Regex("\\p{Mn}+")
+    private val arabicLetters = Regex("[\\u0600-\\u06FF]")
+    private val marks = Regex("\\p{Mn}+")
     private val apostrophes = Regex("['’‘ʿʾ`´-]")
-    private val separateurs = Regex("[^a-z0-9]+")
-    private val parentheses = Regex("\\([^)]*\\)")
+    private val separators = Regex("[^a-z0-9]+")
+    private val brackets = Regex("\\([^)]*\\)")
 
-    /** Nombre maximum de résultats affichés. */
-    const val MAX_RESULTATS = 200
+    /** Maximum number of results shown. */
+    const val MAX_RESULTS = 200
 
-    fun estArabe(texte: String) = arabe.containsMatchIn(texte)
+    fun isArabic(text: String) = arabicLetters.containsMatchIn(text)
 
-    /** Arabe sans voyelles ni tatweel (ni liant invisible des petits mots collés), alifs unifiés (أ إ آ ٱ → ا), ى → ي, ة → ه. */
-    fun normaliserArabe(texte: String): String =
-        texte.replace(diacritiquesArabes, "")
-            .replace(alifs, "ا")
-            .replace('ى', 'ي')
-            .replace('ة', 'ه')
-            .replace("ـ", "")
-            .replace("‍", "")
-            .trim()
+    /** Arabic without vowels or tatweel (nor the invisible joiner of small attached words), alifs unified (أ إ آ ٱ → ا), ى → ي, ة → ه. */
+    fun normalizeArabic(text: String): String = text.replace(arabicDiacritics, "")
+        .replace(alifs, "ا")
+        .replace('ى', 'ي')
+        .replace('ة', 'ه')
+        .replace("ـ", "")
+        .replace("‍", "")
+        .trim()
 
-    /** Minuscules, ligatures défaites (« œ » → « oe », « æ » → « ae ») et accents retirés. */
-    private fun sansAccents(texte: String): String =
-        Normalizer.normalize(texte.lowercase().replace("œ", "oe").replace("æ", "ae"), Normalizer.Form.NFD)
-            .replace(marques, "")
+    /** Lower case, ligatures split (« œ » → « oe », « æ » → « ae ») and accents removed. */
+    private fun withoutAccents(text: String): String =
+        Normalizer.normalize(text.lowercase().replace("œ", "oe").replace("æ", "ae"), Normalizer.Form.NFD)
+            .replace(marks, "")
 
-    /** Latin en minuscules, sans accents ni apostrophes : « Allâh » → « allah », « cœur » → « coeur ». */
-    fun normaliserLatin(texte: String): String = sansAccents(texte).replace(apostrophes, "").trim()
+    /** Latin in lower case, without accents or apostrophes: « Allâh » → « allah », « cœur » → « coeur ». */
+    fun normalizeLatin(text: String): String = withoutAccents(text).replace(apostrophes, "").trim()
 
-    /** Français : les apostrophes et la ponctuation séparent les mots (« coup d'œil » → « coup d oeil »). */
-    private fun motsFrancais(texte: String): String = sansAccents(texte).replace(separateurs, " ").trim()
+    /** French: apostrophes and punctuation separate words (« coup d'œil » → « coup d oeil »). */
+    private fun frenchWords(text: String): String = withoutAccents(text).replace(separators, " ").trim()
 
-    /** Phonétique : les apostrophes disparaissent (« fou'âd » → « fouad »), le reste sépare les mots. */
-    private fun motsPhonetiques(texte: String): String = normaliserLatin(texte).replace(separateurs, " ").trim()
+    /** Phonetics: apostrophes disappear (« fou'âd » → « fouad »), the rest separates words. */
+    private fun phoneticWords(text: String): String = normalizeLatin(text).replace(separators, " ").trim()
 
-    private fun entoure(texte: String) = " $texte "
+    private fun padded(text: String) = " $text "
 
-    fun indexer(mot: Mot): MotIndexe {
-        val sens = motsFrancais(mot.sens)
-        val sansParentheses = mot.sens.replace(parentheses, " ")
-        return MotIndexe(
-            mot = mot,
-            arabe = normaliserArabe(mot.arabe),
-            sens = entoure(sens),
-            sensPrincipal = entoure(motsFrancais(sansParentheses)),
-            sensExacts = sansParentheses.split(',', ';', '/').map(::motsFrancais).filter { it.isNotEmpty() }.toSet(),
-            phonetique = entoure(motsPhonetiques(mot.phonetiqueFr)),
-            phonetiqueAcad = entoure(motsPhonetiques(mot.phonetiqueAcad)),
-            cleArabe = normaliserArabe(mot.arabe),
-            cleSens = sens,
+    fun index(word: Word): IndexedWord {
+        val meaning = frenchWords(word.meaning)
+        val withoutBrackets = word.meaning.replace(brackets, " ")
+        return IndexedWord(
+            word = word,
+            arabic = normalizeArabic(word.arabic),
+            meaning = padded(meaning),
+            mainMeaning = padded(frenchWords(withoutBrackets)),
+            exactMeanings = withoutBrackets.split(',', ';', '/').map(::frenchWords).filter { it.isNotEmpty() }.toSet(),
+            phonetic = padded(phoneticWords(word.frenchPhonetic)),
+            academicPhonetic = padded(phoneticWords(word.academicPhonetic)),
+            arabicKey = normalizeArabic(word.arabic),
+            meaningKey = meaning
         )
     }
 
-    fun indexer(mots: List<Mot>): List<MotIndexe> = mots.map(::indexer)
+    fun index(words: List<Word>): List<IndexedWord> = words.map(::index)
 
-    /** La requête, préparée une fois pour tous les mots. */
-    class Requete internal constructor(
-        val arabe: Boolean,
-        /** Arabe normalisé, ou français découpé en mots. */
-        internal val texte: String,
-        internal val phonetique: String,
+    /** The query, prepared once for all the words. */
+    class Query internal constructor(
+        val arabic: Boolean,
+        /** Normalized Arabic, or French split into words. */
+        internal val text: String,
+        internal val phonetic: String
     ) {
-        val vide: Boolean get() = texte.isEmpty() && phonetique.isEmpty()
+        val isEmpty: Boolean get() = text.isEmpty() && phonetic.isEmpty()
     }
 
-    fun requete(texte: String): Requete =
-        if (estArabe(texte)) Requete(true, normaliserArabe(texte), "")
-        else Requete(false, motsFrancais(texte), motsPhonetiques(texte))
+    fun query(text: String): Query = if (isArabic(text)) {
+        Query(true, normalizeArabic(text), "")
+    } else {
+        Query(false, frenchWords(text), phoneticWords(text))
+    }
 
     /**
-     * 0 : tout le texte ; 1 : mot entier ; 2 : début d'un mot ; 3 : ailleurs dans un mot (3 lettres au moins) ;
-     * null : absent.
+     * 0: the whole text; 1: a whole word; 2: the start of a word; 3: elsewhere in a word (at least 3 letters);
+     * null: absent.
      */
-    private fun niveau(texte: String, q: String): Int? = when {
+    private fun matchLevel(text: String, q: String): Int? = when {
         q.isEmpty() -> null
-        texte.length == q.length + 2 && texte.contains(" $q ") -> 0
-        texte.contains(" $q ") -> 1
-        texte.contains(" $q") -> 2
-        q.length >= 3 && texte.contains(q) -> 3
+        text.length == q.length + 2 && text.contains(" $q ") -> 0
+        text.contains(" $q ") -> 1
+        text.contains(" $q") -> 2
+        q.length >= 3 && text.contains(q) -> 3
         else -> null
     }
 
     /**
-     * Score de correspondance (plus petit = meilleur), ou null si le mot ne correspond pas.
-     * Dans l'ordre : un des sens exactement (« cœur » pour « poitrine, cœur »), mot entier, début de mot,
-     * puis le reste ; à niveau égal, ce qui est trouvé seulement entre parenthèses passe après.
+     * Match score (smaller = better), or null if the word does not match.
+     * In order: one of the meanings exactly (« cœur » for « poitrine, cœur »), whole word, start of a word,
+     * then the rest; at equal level, what is found only in brackets comes after.
      */
-    fun score(m: MotIndexe, r: Requete): Int? {
-        if (r.vide) return null
-        if (r.arabe) {
-            val q = r.texte
+    fun score(m: IndexedWord, q: Query): Int? {
+        if (q.isEmpty) return null
+        if (q.arabic) {
+            val text = q.text
             return when {
-                m.arabe == q -> 0
-                m.arabe.startsWith(q) -> 4
-                q.length >= 2 && m.arabe.contains(q) -> 6
+                m.arabic == text -> 0
+                m.arabic.startsWith(text) -> 4
+                text.length >= 2 && m.arabic.contains(text) -> 6
                 else -> null
             }
         }
         return listOfNotNull(
-            if (r.texte.isNotEmpty() && r.texte in m.sensExacts) 0 else null,
-            niveau(m.sensPrincipal, r.texte)?.let { maxOf(it, 1) * 2 },
-            niveau(m.sens, r.texte)?.let { maxOf(it, 1) * 2 + 1 },
-            niveau(m.phonetique, r.phonetique)?.let { it * 2 },
-            niveau(m.phonetiqueAcad, r.phonetique)?.let { it * 2 },
+            if (q.text.isNotEmpty() && q.text in m.exactMeanings) 0 else null,
+            matchLevel(m.mainMeaning, q.text)?.let { maxOf(it, 1) * 2 },
+            matchLevel(m.meaning, q.text)?.let { maxOf(it, 1) * 2 + 1 },
+            matchLevel(m.phonetic, q.phonetic)?.let { it * 2 },
+            matchLevel(m.academicPhonetic, q.phonetic)?.let { it * 2 }
         ).minOrNull()
     }
 
-    /** Raccourci pour un mot seul (tests) : préférer [chercher] sur un index préparé. */
-    fun score(mot: Mot, requete: String): Int? = score(indexer(mot), requete(requete))
+    /** Shortcut for a single word (tests): prefer [search] on a prepared index. */
+    fun score(word: Word, query: String): Int? = score(index(word), query(query))
 
-    /** Les mots qui correspondent, les meilleurs d'abord, puis par fréquence. Une requête sans lettre ne trouve rien. */
-    fun chercher(index: List<MotIndexe>, texte: String, max: Int = MAX_RESULTATS): List<Mot> {
-        val r = requete(texte)
-        if (r.vide) return emptyList()
-        return index.mapNotNull { m -> score(m, r)?.let { m to it } }
-            .sortedWith(compareBy({ it.second }, { it.first.mot.id }))
+    /** The matching words, best first, then by frequency. A query without any letter finds nothing. */
+    fun search(index: List<IndexedWord>, text: String, max: Int = MAX_RESULTS): List<Word> {
+        val q = query(text)
+        if (q.isEmpty) return emptyList()
+        return index.mapNotNull { m -> score(m, q)?.let { m to it } }
+            .sortedWith(compareBy({ it.second }, { it.first.word.id }))
             .take(max)
-            .map { it.first.mot }
+            .map { it.first.word }
     }
 }

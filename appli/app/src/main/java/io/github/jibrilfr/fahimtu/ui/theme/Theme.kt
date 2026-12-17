@@ -28,9 +28,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import io.github.jibrilfr.fahimtu.R
-import io.github.jibrilfr.fahimtu.donnees.Categorie
-import io.github.jibrilfr.fahimtu.donnees.Mode
-import io.github.jibrilfr.fahimtu.donnees.Palette
+import io.github.jibrilfr.fahimtu.data.Category
+import io.github.jibrilfr.fahimtu.data.Palette
+import io.github.jibrilfr.fahimtu.data.ThemeMode
 
 /**
  * Police du texte arabe : Kitab (licence OFL), un naskh fait pour le texte coranique vocalisé de Tanzil. Ses voyelles
@@ -66,7 +66,7 @@ private val OrSombre = darkColorScheme(
     outline = Color(0xFF928D80), outlineVariant = Color(0xFF3E4049),
     error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
-    scrim = Color(0xFF000000),
+    scrim = Color(0xFF000000)
 )
 
 private val OrClair = lightColorScheme(
@@ -89,7 +89,7 @@ private val OrClair = lightColorScheme(
     outline = Color(0xFF7E7667), outlineVariant = Color(0xFFD0C6B3),
     error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
-    scrim = Color(0xFF000000),
+    scrim = Color(0xFF000000)
 )
 
 // --------------------------------------------------------------------- palette Émeraude
@@ -114,7 +114,7 @@ private val EmeraudeSombre = darkColorScheme(
     outline = Color(0xFF89938C), outlineVariant = Color(0xFF34413A),
     error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
-    scrim = Color(0xFF000000),
+    scrim = Color(0xFF000000)
 )
 
 private val EmeraudeClair = lightColorScheme(
@@ -137,7 +137,7 @@ private val EmeraudeClair = lightColorScheme(
     outline = Color(0xFF727970), outlineVariant = Color(0xFFC6C9BE),
     error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
-    scrim = Color(0xFF000000),
+    scrim = Color(0xFF000000)
 )
 
 /**
@@ -145,63 +145,72 @@ private val EmeraudeClair = lightColorScheme(
  * Accordées à chaque palette, et sans rouge (le rouge fait penser à une erreur) : bleu, sarcelle ou violet, prune, or.
  */
 @Immutable
-data class CouleursFahimtu(
-    val nom: Color,
-    val verbe: Color,
-    val outil: Color,
-    val propre: Color,
-    val succes: Color,
-    val sombre: Boolean,
-) {
-    fun nature(c: Categorie): Color = when (c) {
-        Categorie.NOM -> nom
-        Categorie.VERBE -> verbe
-        Categorie.OUTIL -> outil
-        Categorie.PROPRE -> propre
+data class CouleursFahimtu(val nom: Color, val verbe: Color, val outil: Color, val propre: Color, val succes: Color, val sombre: Boolean) {
+    fun nature(c: Category): Color = when (c) {
+        Category.NOUN -> nom
+        Category.VERB -> verbe
+        Category.PARTICLE -> outil
+        Category.PROPER_NOUN -> propre
     }
 }
 
 // Or : l'accent est chaud (or, cuivre), les natures prennent les teintes froides pour rester distinctes.
 private val NaturesOrSombre = CouleursFahimtu(
-    nom = Color(0xFF9CC3F0), verbe = Color(0xFF7FD3C6), outil = Color(0xFFD2B0EE), propre = Color(0xFFE6C17D),
-    succes = Color(0xFF8BD9A5), sombre = true,
+    nom = Color(0xFF9CC3F0),
+    verbe = Color(0xFF7FD3C6),
+    outil = Color(0xFFD2B0EE),
+    propre = Color(0xFFE6C17D),
+    succes = Color(0xFF8BD9A5),
+    sombre = true
 )
 private val NaturesOrClair = CouleursFahimtu(
-    nom = Color(0xFF2B5F9E), verbe = Color(0xFF1B6F66), outil = Color(0xFF6F4A9C), propre = Color(0xFF85600A),
-    succes = Color(0xFF24693D), sombre = false,
+    nom = Color(0xFF2B5F9E),
+    verbe = Color(0xFF1B6F66),
+    outil = Color(0xFF6F4A9C),
+    propre = Color(0xFF85600A),
+    succes = Color(0xFF24693D),
+    sombre = false
 )
 
 // Émeraude : l'accent est vert, donc pas de sarcelle pour les verbes : bleu, violet, prune, or.
 private val NaturesEmeraudeSombre = CouleursFahimtu(
-    nom = Color(0xFF9CC3F0), verbe = Color(0xFFC8B2F2), outil = Color(0xFFEAAEDC), propre = Color(0xFFE6C17D),
-    succes = Color(0xFF8BD9A5), sombre = true,
+    nom = Color(0xFF9CC3F0),
+    verbe = Color(0xFFC8B2F2),
+    outil = Color(0xFFEAAEDC),
+    propre = Color(0xFFE6C17D),
+    succes = Color(0xFF8BD9A5),
+    sombre = true
 )
 private val NaturesEmeraudeClair = CouleursFahimtu(
-    nom = Color(0xFF2B5E9E), verbe = Color(0xFF6A4AA6), outil = Color(0xFF8A3D7C), propre = Color(0xFF7A5900),
-    succes = Color(0xFF24693D), sombre = false,
+    nom = Color(0xFF2B5E9E),
+    verbe = Color(0xFF6A4AA6),
+    outil = Color(0xFF8A3D7C),
+    propre = Color(0xFF7A5900),
+    succes = Color(0xFF24693D),
+    sombre = false
 )
 
 val LocalCouleurs = staticCompositionLocalOf { NaturesOrClair }
 
 /** L'appli est-elle en sombre ? Selon le réglage, ou le téléphone en mode automatique. */
 @Composable
-fun estSombre(mode: Mode): Boolean = when (mode) {
-    Mode.AUTO -> isSystemInDarkTheme()
-    Mode.CLAIR -> false
-    Mode.SOMBRE -> true
+fun estSombre(mode: ThemeMode): Boolean = when (mode) {
+    ThemeMode.AUTO -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
 }
 
 /**
  * Applique le mode de l'appli à la fenêtre elle-même (Android 12 et plus) : l'écran de démarrage et le fond de
  * la fenêtre sont alors sombres dès le lancement suivant, sans éclair blanc, même si le téléphone est en clair.
  */
-fun appliquerModeFenetre(context: Context, mode: Mode) {
+fun appliquerModeFenetre(context: Context, mode: ThemeMode) {
     if (Build.VERSION.SDK_INT < 31) return
     val ui = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager ?: return
     val voulu = when (mode) {
-        Mode.AUTO -> UiModeManager.MODE_NIGHT_AUTO
-        Mode.CLAIR -> UiModeManager.MODE_NIGHT_NO
-        Mode.SOMBRE -> UiModeManager.MODE_NIGHT_YES
+        ThemeMode.AUTO -> UiModeManager.MODE_NIGHT_AUTO
+        ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+        ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
     }
     try {
         ui.setApplicationNightMode(voulu)
@@ -215,8 +224,11 @@ fun ComponentActivity.barresSysteme(sombre: Boolean) {
     val transparent = android.graphics.Color.TRANSPARENT
     enableEdgeToEdge(
         statusBarStyle = if (sombre) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent),
-        navigationBarStyle = if (sombre) SystemBarStyle.dark(VOILE_NAVIGATION_SOMBRE)
-        else SystemBarStyle.light(VOILE_NAVIGATION_CLAIR, VOILE_NAVIGATION_SOMBRE),
+        navigationBarStyle = if (sombre) {
+            SystemBarStyle.dark(VOILE_NAVIGATION_SOMBRE)
+        } else {
+            SystemBarStyle.light(VOILE_NAVIGATION_CLAIR, VOILE_NAVIGATION_SOMBRE)
+        }
     )
 }
 
@@ -226,17 +238,19 @@ private const val VOILE_NAVIGATION_SOMBRE = 0x801B1B1B.toInt()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun FahimtuTheme(palette: Palette, mode: Mode, contenu: @Composable () -> Unit) {
+fun FahimtuTheme(palette: Palette, mode: ThemeMode, contenu: @Composable () -> Unit) {
     val sombre = estSombre(mode)
     val ctx = LocalContext.current
     val schema: ColorScheme = when {
-        palette == Palette.TELEPHONE && Build.VERSION.SDK_INT >= 31 ->
+        palette == Palette.SYSTEM && Build.VERSION.SDK_INT >= 31 ->
             if (sombre) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        palette == Palette.EMERAUDE -> if (sombre) EmeraudeSombre else EmeraudeClair
+
+        palette == Palette.EMERALD -> if (sombre) EmeraudeSombre else EmeraudeClair
+
         else -> if (sombre) OrSombre else OrClair
     }
     val natures = when (palette) {
-        Palette.EMERAUDE -> if (sombre) NaturesEmeraudeSombre else NaturesEmeraudeClair
+        Palette.EMERALD -> if (sombre) NaturesEmeraudeSombre else NaturesEmeraudeClair
         else -> if (sombre) NaturesOrSombre else NaturesOrClair
     }
     // La barre d'état suit le thème de l'appli, pas celui du téléphone. On la réapplique aussi après le changement

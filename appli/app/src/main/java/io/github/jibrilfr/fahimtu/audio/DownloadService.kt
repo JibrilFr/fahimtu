@@ -16,8 +16,9 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
-import io.github.jibrilfr.fahimtu.appli
+import io.github.jibrilfr.fahimtu.app
 import io.github.jibrilfr.fahimtu.ui.nombre
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,134 +26,144 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
- * Service de premier plan pendant les téléchargements : un long téléchargement (la récitation complète, plus d'une
- * heure) continue si on quitte l'appli. Il affiche la notification « Fahimtu télécharge… » avec l'avancement et un
- * bouton « Arrêter », puis s'arrête tout seul quand plus rien ne se télécharge.
+ * Foreground service during downloads: a long download (the full recitation, more than an
+ * hour) continues if the app is left. It shows the « Fahimtu télécharge… » notification with the progress and a
+ * « Arrêter » button, then stops on its own when nothing is downloading any more.
  *
- * Le travail lui-même est fait par [Telechargements] : le service ne fait que garder l'appli en vie et informer.
+ * The work itself is done by [Downloads]: the service only keeps the app alive and informs.
  */
-class ServiceTelechargement : Service() {
-    private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var suivi: Job? = null
+class DownloadService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var tracking: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val t = appli.telechargements
-        if (intent?.action == ACTION_ARRETER) t.toutArreter()
-        creerCanal(this)
+        val downloads = app.downloads
+        if (intent?.action == ACTION_STOP) downloads.stopAll()
+        createChannel(this)
         try {
             val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
-            ServiceCompat.startForeground(this, ID, notification(t.etats.value), type)
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(downloads.states.value), type)
         } catch (_: Exception) {
-            // Android refuse parfois un service de premier plan : le téléchargement continue tant que l'appli est ouverte.
+            // Android sometimes refuses a foreground service: the download continues as long as the app is open.
             stopSelf()
             return START_NOT_STICKY
         }
-        if (suivi?.isActive != true) suivi = portee.launch {
-            while (true) {
-                val etats = t.etats.value
-                if (etats.values.none { it.enCours }) {
-                    ServiceCompat.stopForeground(this@ServiceTelechargement, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                    stopSelf()
-                    break
+        if (tracking?.isActive != true) {
+            tracking = scope.launch {
+                while (true) {
+                    val states = downloads.states.value
+                    if (states.values.none { it.active }) {
+                        ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                        stopSelf()
+                        break
+                    }
+                    try {
+                        NotificationManagerCompat.from(this@DownloadService).notify(NOTIFICATION_ID, notification(states))
+                    } catch (_: SecurityException) {
+                        // Notifications refused: the download continues without them.
+                    }
+                    delay(1000)
                 }
-                try {
-                    NotificationManagerCompat.from(this@ServiceTelechargement).notify(ID, notification(etats))
-                } catch (_: SecurityException) {
-                    // Notifications refusées : le téléchargement continue sans elles.
-                }
-                delay(1000)
             }
         }
         return START_NOT_STICKY
     }
 
-    /** Android 15 et plus limite la durée de ce type de service : on s'arrête proprement, rien n'est perdu. */
+    /** Android 15 and later limits the duration of this type of service: stop cleanly, nothing is lost. */
     override fun onTimeout(startId: Int, fgsType: Int) {
         stopSelf()
     }
 
     override fun onDestroy() {
-        portee.cancel()
+        scope.cancel()
         super.onDestroy()
     }
 
-    private fun notification(etats: Map<String, EtatTelechargement>): Notification {
-        val actifs = etats.filterValues { it.enCours }
-        val tout = actifs.entries.firstOrNull { it.key.endsWith(":tout") }?.value
-        val pause = actifs.values.any { it.attenteWifi }
-        // En mode avion, on ne parle pas de Wi-Fi : il n'y a aucune connexion.
-        val sansConnexion = pause && actifs.values.filter { it.attenteWifi }.all { it.sansConnexion }
-        val (texte, avancement) = when {
-            tout != null -> "Récitation : ${tout.fait} / ${tout.total} sourates · ${(tout.avancement * 100).roundToInt()} %" to tout.avancement
-            actifs.keys.any { it.startsWith("rec:") } -> {
-                val n = actifs.keys.count { it.startsWith("rec:") }
-                nombre(n, "sourate") + " en cours" to actifs.filterKeys { it.startsWith("rec:") }.values.minOf { it.avancement }
+    private fun notification(states: Map<String, DownloadState>): Notification {
+        val active = states.filterValues { it.active }
+        val full = active.entries.firstOrNull { it.key.endsWith(":tout") }?.value
+        val paused = active.values.any { it.waitingForWifi }
+        // In airplane mode, do not talk about Wi-Fi: there is no connection at all.
+        val offline = paused && active.values.filter { it.waitingForWifi }.all { it.offline }
+        val (text, progress) = when {
+            full != null -> "Récitation : ${full.done} / ${full.total} sourates · ${(full.progress * 100).roundToInt()} %" to full.progress
+
+            active.keys.any { it.startsWith("rec:") } -> {
+                val n = active.keys.count { it.startsWith("rec:") }
+                nombre(n, "sourate") + " en cours" to active.filterKeys { it.startsWith("rec:") }.values.minOf { it.progress }
             }
-            actifs.isNotEmpty() -> "Sons de l’appli · ${(actifs.values.minOf { it.avancement } * 100).roundToInt()} %" to actifs.values.minOf { it.avancement }
+
+            active.isNotEmpty() -> {
+                "Sons de l’appli · ${(active.values.minOf { it.progress } * 100).roundToInt()} %" to active.values.minOf { it.progress }
+            }
+
             else -> "Préparation…" to 0f
         }
-        val ouvrir = PendingIntent.getActivity(
-            this, 0,
+        val open = PendingIntent.getActivity(
+            this,
+            0,
             Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val arreter = PendingIntent.getService(
-            this, 1, Intent(this, ServiceTelechargement::class.java).setAction(ACTION_ARRETER),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        val stop = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, DownloadService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val pourcent = (avancement * 100).roundToInt().coerceIn(0, 100)
-        return NotificationCompat.Builder(this, CANAL)
+        val percent = (progress * 100).roundToInt().coerceIn(0, 100)
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
                 when {
-                    sansConnexion -> "Fahimtu attend une connexion"
-                    pause -> "Fahimtu attend le Wi-Fi"
+                    offline -> "Fahimtu attend une connexion"
+                    paused -> "Fahimtu attend le Wi-Fi"
                     else -> "Fahimtu télécharge…"
-                },
+                }
             )
             .setContentText(
                 when {
-                    sansConnexion -> "Pas de connexion : le téléchargement reprendra tout seul"
-                    pause -> "En pause : le téléchargement reprendra en Wi-Fi"
-                    else -> texte
-                },
+                    offline -> "Pas de connexion : le téléchargement reprendra tout seul"
+                    paused -> "En pause : le téléchargement reprendra en Wi-Fi"
+                    else -> text
+                }
             )
-            .setProgress(100, pourcent, !pause && pourcent == 0)
+            .setProgress(100, percent, !paused && percent == 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setContentIntent(ouvrir)
-            .addAction(0, "Arrêter", arreter)
+            .setContentIntent(open)
+            .addAction(0, "Arrêter", stop)
             .build()
     }
 
     companion object {
-        private const val CANAL = "telechargements"
-        private const val ID = 2
-        private const val ACTION_ARRETER = "io.github.jibrilfr.fahimtu.ARRETER_TELECHARGEMENTS"
+        /** Notification channel id: stored by Android with the user's choices, it must not change. */
+        private const val CHANNEL_ID = "telechargements"
+        private const val NOTIFICATION_ID = 2
+        private const val ACTION_STOP = "io.github.jibrilfr.fahimtu.ARRETER_TELECHARGEMENTS"
 
-        /** Démarre le service (sans effet s'il tourne déjà). À appeler quand un téléchargement commence. */
-        fun demarrer(context: Context) {
+        /** Starts the service (no effect if it is already running). To call when a download starts. */
+        fun start(context: Context) {
             try {
-                ContextCompat.startForegroundService(context, Intent(context, ServiceTelechargement::class.java))
+                ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
             } catch (_: Exception) {
-                // Appli en arrière-plan : Android refuse ; le téléchargement continue quand même, sans notification.
+                // App in the background: Android refuses; the download continues anyway, without notification.
             }
         }
 
-        private fun creerCanal(context: Context) {
-            val canal = NotificationChannel(CANAL, "Téléchargements", NotificationManager.IMPORTANCE_LOW).apply {
+        private fun createChannel(context: Context) {
+            val channel = NotificationChannel(CHANNEL_ID, "Téléchargements", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "L’avancement des sons en cours de téléchargement"
                 setShowBadge(false)
             }
-            context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(canal)
+            context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
         }
     }
 }

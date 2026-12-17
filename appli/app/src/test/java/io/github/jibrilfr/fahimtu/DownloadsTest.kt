@@ -1,44 +1,45 @@
 package io.github.jibrilfr.fahimtu
 
-import io.github.jibrilfr.fahimtu.audio.Recitateur
-import io.github.jibrilfr.fahimtu.audio.Telechargements
+import io.github.jibrilfr.fahimtu.audio.Downloads
+import io.github.jibrilfr.fahimtu.audio.RecitationFiles
+import io.github.jibrilfr.fahimtu.audio.Reciter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Tailles annoncées dans Sons hors ligne (audit du 16/12/2026, n° 18). */
-class TelechargementsTest {
+/** Sizes shown in « Sons hors ligne » (audit of 16/12/2026, no. 18). */
+class DownloadsTest {
     @Test
-    fun `les tailles s'écrivent en français`() {
-        assertEquals("1,7 Go", Telechargements.formaterTaille(1_709_000_000))
-        assertEquals("26 Mo", Telechargements.formaterTaille(25_756_852))
-        assertEquals("494 Ko", Telechargements.formaterTaille(494_145))
+    fun `sizes are written in French`() {
+        assertEquals("1,7 Go", Downloads.formatSize(1_709_000_000))
+        assertEquals("26 Mo", Downloads.formatSize(25_756_852))
+        assertEquals("494 Ko", Downloads.formatSize(494_145))
     }
 
     @Test
-    fun `la taille estimée d'une sourate suit sa longueur`() {
-        // Al-Baqara (286 versets) : environ 130 Mo chez Alafasy ; Al-Fâtiha (7 versets) : moins de 2 Mo.
-        val baqara = Telechargements.tailleSourate(Recitateur.ALAFASY, 2, 286)
-        val fatiha = Telechargements.tailleSourate(Recitateur.ALAFASY, 1, 7)
+    fun `the estimated size of a surah follows its length`() {
+        // Al-Baqara (286 verses): about 130 MB with Alafasy; Al-Fâtiha (7 verses): less than 2 MB.
+        val baqara = RecitationFiles.estimatedSize(Reciter.ALAFASY, 2, 286)
+        val fatiha = RecitationFiles.estimatedSize(Reciter.ALAFASY, 1, 7)
         assertTrue("Al-Baqara : $baqara", baqara in 100_000_000..160_000_000)
         assertTrue("Al-Fâtiha : $fatiha", fatiha in 200_000..2_000_000)
-        // Abdul Basit en 192 kb/s pèse plus lourd qu'Al-Husary en 64 kb/s.
-        assertTrue(Telechargements.tailleSourate(Recitateur.ABDUL_BASIT, 2, 286) > Telechargements.tailleSourate(Recitateur.HUSARY, 2, 286))
+        // Abdul Basit at 192 kb/s weighs more than Al-Husary at 64 kb/s.
+        assertTrue(RecitationFiles.estimatedSize(Reciter.ABDUL_BASIT, 2, 286) > RecitationFiles.estimatedSize(Reciter.HUSARY, 2, 286))
     }
 
     @Test
-    fun `une sourate arrêtée en route compte comme commencée, avec sa place`() {
-        val fichiers = mapOf(
-            // Al-Fâtiha complète.
+    fun `a surah stopped on the way counts as started, with its space`() {
+        val files = mapOf(
+            // Al-Fâtiha complete.
             "001001.mp3" to 10L, "001002.mp3" to 10L, "001003.mp3" to 10L, "001004.mp3" to 10L,
             "001005.mp3" to 10L, "001006.mp3" to 10L, "001007.mp3" to 10L,
-            // Al-Ikhlâs : deux versets sur quatre, et un morceau du troisième.
+            // Al-Ikhlâs: two verses out of four, and part of the third one.
             "112001.mp3" to 5L, "112002.mp3" to 6L, "112003.mp3.part" to 2L,
-            // Un fichier étranger ne compte pas.
-            "notes.txt" to 100L,
+            // A foreign file does not count.
+            "notes.txt" to 100L
         )
-        val bilan = Telechargements.bilanRecitation(fichiers, listOf(1 to 7, 112 to 4, 114 to 6))
-        assertEquals(mapOf(1 to 70L), bilan.completes)
-        assertEquals(mapOf(112 to 13L), bilan.commencees)
+        val summary = RecitationFiles.summary(files, listOf(1 to 7, 112 to 4, 114 to 6))
+        assertEquals(mapOf(1 to 70L), summary.complete)
+        assertEquals(mapOf(112 to 13L), summary.started)
     }
 }

@@ -1,145 +1,178 @@
-package io.github.jibrilfr.fahimtu.donnees
+package io.github.jibrilfr.fahimtu.data
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import io.github.jibrilfr.fahimtu.audio.Reciter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 
-enum class Palette(val libelle: String) { OR("Or"), EMERAUDE("Émeraude"), TELEPHONE("Couleurs du téléphone") }
+/**
+ * An enum saved in the preferences (and in the progress export) under [storedName].
+ * The stored names come from the first, French version of the code: they must never change,
+ * otherwise users lose their settings. The order of the constants must not change either (choice lists use it).
+ */
+interface StoredEnum {
+    val storedName: String
+}
 
-enum class Mode(val libelle: String) { AUTO("Automatique"), CLAIR("Clair"), SOMBRE("Sombre") }
+enum class Palette(val label: String, override val storedName: String) : StoredEnum {
+    GOLD("Or", "OR"),
+    EMERALD("Émeraude", "EMERAUDE"),
+    SYSTEM("Couleurs du téléphone", "TELEPHONE")
+}
 
-enum class StylePhonetique(val libelle: String) { FRANCAISE("Française"), ACADEMIQUE("Académique") }
+enum class ThemeMode(val label: String, override val storedName: String) : StoredEnum {
+    AUTO("Automatique", "AUTO"),
+    LIGHT("Clair", "CLAIR"),
+    DARK("Sombre", "SOMBRE")
+}
 
-/** Les traductions françaises de la base, sous le nom de leur source. */
-enum class Traduction(val source: String, val libelle: String) {
+enum class PhoneticStyle(val label: String, override val storedName: String) : StoredEnum {
+    FRENCH("Française", "FRANCAISE"),
+    ACADEMIC("Académique", "ACADEMIQUE")
+}
+
+/** The French translations of the database, under the name of their source. */
+enum class Translation(val source: String, val label: String) : StoredEnum {
     HAMIDULLAH("Hamidullah", "Muhammad Hamidullah"),
     MAACH("Rachid Maach", "Rachid Maach"),
     MONTADA("Montada (Noor International)", "Montada"),
-    MUKHTASAR("Al-Mukhtasar (explication)", "Al-Mukhtasar (explication courte)"),
+    MUKHTASAR("Al-Mukhtasar (explication)", "Al-Mukhtasar (explication courte)")
+    ;
+
+    override val storedName: String get() = name
 }
 
-/** Tous les réglages de l'appli (cahier des charges, §11). */
-data class Reglages(
-    val onboardingFait: Boolean = false,
-    val alphabetConnu: Boolean = false,
-    val ongletAlphabet: Boolean = true,
-    val phonetique: Boolean = true,
-    val stylePhonetique: StylePhonetique = StylePhonetique.FRANCAISE,
-    val objectif: Int = 80,
-    val rythme: Int = 10,
-    val modulePluriels: Boolean = false,
-    val moduleFormes: Boolean = false,
-    val traduction: Traduction = Traduction.HAMIDULLAH,
-    val tailleArabe: Float = 1f,
-    val palette: Palette = Palette.OR,
-    val mode: Mode = Mode.AUTO,
-    val flou: Boolean = true,
-    /** Le nom de chaque onglet sous son icône, dans la barre du bas (décidé le 16/12/2026). */
-    val nomsOnglets: Boolean = true,
-    val rappelActif: Boolean = false,
-    /** Le rappel a déjà été proposé (à la fin de la première séance). */
-    val rappelPropose: Boolean = false,
-    /** Heure fixe du rappel en minutes après minuit ; null = heure automatique. */
-    val rappelHeureFixe: Int? = null,
-    val recitateur: io.github.jibrilfr.fahimtu.audio.Recitateur = io.github.jibrilfr.fahimtu.audio.Recitateur.ALAFASY,
-    val surlignerConnus: Boolean = true,
-    val traductionsVisibles: Boolean = true,
-    /** Téléchargements seulement en Wi-Fi. */
-    val wifiSeulement: Boolean = true,
-    /** Une fois par jour, demander à GitHub s'il existe une nouvelle version (décision du 17/12/2026). */
-    val verifierMisesAJour: Boolean = true,
+/** All the app settings (specification, §11). */
+data class AppSettings(
+    val onboardingDone: Boolean = false,
+    val alphabetKnown: Boolean = false,
+    val alphabetTab: Boolean = true,
+    val phonetics: Boolean = true,
+    val phoneticStyle: PhoneticStyle = PhoneticStyle.FRENCH,
+    val goal: Int = 80,
+    val pace: Int = 10,
+    val pluralsModule: Boolean = false,
+    val formsModule: Boolean = false,
+    val translation: Translation = Translation.HAMIDULLAH,
+    val arabicSize: Float = 1f,
+    val palette: Palette = Palette.GOLD,
+    val themeMode: ThemeMode = ThemeMode.AUTO,
+    val blur: Boolean = true,
+    /** The name of each tab under its icon, in the bottom bar (decided on 16/12/2026). */
+    val tabLabels: Boolean = true,
+    val reminderEnabled: Boolean = false,
+    /** The reminder has already been offered (at the end of the first session). */
+    val reminderOffered: Boolean = false,
+    /** Fixed reminder time in minutes after midnight; null = automatic time. */
+    val reminderFixedTime: Int? = null,
+    val reciter: Reciter = Reciter.ALAFASY,
+    val highlightKnown: Boolean = true,
+    val translationsVisible: Boolean = true,
+    /** Downloads on Wi-Fi only. */
+    val wifiOnly: Boolean = true,
+    /** Once a day, ask GitHub whether a new version exists (decision of 17/12/2026). */
+    val checkForUpdates: Boolean = true
 )
 
-class DepotReglages(context: Context) {
+/**
+ * The settings, stored in the "reglages" preferences. The preference keys (and the enum values, see [StoredEnum])
+ * are those of the first version: they must never change.
+ */
+class SettingsRepository(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("reglages", Context.MODE_PRIVATE)
 
-    private val _reglages = MutableStateFlow(lire())
-    val reglages: StateFlow<Reglages> = _reglages.asStateFlow()
+    private val mutableSettings = MutableStateFlow(read())
+    val settings: StateFlow<AppSettings> = mutableSettings.asStateFlow()
 
-    val valeur: Reglages get() = _reglages.value
+    val current: AppSettings get() = mutableSettings.value
 
-    fun modifier(f: (Reglages) -> Reglages) {
-        val r = f(_reglages.value)
-        ecrire(r)
-        _reglages.value = r
+    fun update(f: (AppSettings) -> AppSettings) {
+        val s = f(mutableSettings.value)
+        write(s)
+        mutableSettings.value = s
     }
 
-    fun enJson(): JSONObject = JSONObject().apply { prefs.all.forEach { (k, v) -> put(k, v) } }
+    fun toJson(): JSONObject = JSONObject().apply { prefs.all.forEach { (k, v) -> put(k, v) } }
 
-    fun depuisJson(o: JSONObject) {
+    fun loadJson(o: JSONObject) {
         prefs.edit {
             clear()
             o.keys().forEach { k ->
                 when (val v = o.get(k)) {
-                    // JSON écrit 1.0 comme 1 : la taille de l'arabe doit rester un flottant.
+                    // JSON writes 1.0 as 1: the Arabic size must stay a float.
                     is Number if k == "taille_arabe" -> putFloat(k, v.toFloat())
+
                     is Boolean -> putBoolean(k, v)
+
                     is Int -> putInt(k, v)
+
                     is Long -> putInt(k, v.toInt())
+
                     is Double -> putFloat(k, v.toFloat())
+
                     is String -> putString(k, v)
                 }
             }
         }
-        _reglages.value = lire()
+        mutableSettings.value = read()
     }
 
-    private fun lire() = Reglages(
-        onboardingFait = prefs.getBoolean("onboarding_fait", false),
-        alphabetConnu = prefs.getBoolean("alphabet_connu", false),
-        ongletAlphabet = prefs.getBoolean("onglet_alphabet", true),
-        phonetique = prefs.getBoolean("phonetique", true),
-        stylePhonetique = enumOu("style_phonetique", StylePhonetique.FRANCAISE),
-        objectif = prefs.getInt("objectif", 80),
-        rythme = prefs.getInt("rythme", 10),
-        modulePluriels = prefs.getBoolean("module_pluriels", false),
-        moduleFormes = prefs.getBoolean("module_formes", false),
-        traduction = enumOu("traduction", Traduction.HAMIDULLAH),
-        tailleArabe = (prefs.all["taille_arabe"] as? Number)?.toFloat() ?: 1f,
-        palette = enumOu("palette", Palette.OR),
-        mode = enumOu("mode", Mode.AUTO),
-        flou = prefs.getBoolean("flou", true),
-        nomsOnglets = prefs.getBoolean("noms_onglets", true),
-        rappelActif = prefs.getBoolean("rappel_actif", false),
-        rappelPropose = prefs.getBoolean("rappel_propose", false),
-        rappelHeureFixe = prefs.getInt("rappel_heure_fixe", -1).takeIf { it >= 0 },
-        recitateur = enumOu("recitateur", io.github.jibrilfr.fahimtu.audio.Recitateur.ALAFASY),
-        surlignerConnus = prefs.getBoolean("surligner_connus", true),
-        traductionsVisibles = prefs.getBoolean("traductions_visibles", true),
-        wifiSeulement = prefs.getBoolean("wifi_seulement", true),
-        verifierMisesAJour = prefs.getBoolean("verifier_mises_a_jour", true),
+    private fun read() = AppSettings(
+        onboardingDone = prefs.getBoolean("onboarding_fait", false),
+        alphabetKnown = prefs.getBoolean("alphabet_connu", false),
+        alphabetTab = prefs.getBoolean("onglet_alphabet", true),
+        phonetics = prefs.getBoolean("phonetique", true),
+        phoneticStyle = readEnum("style_phonetique", PhoneticStyle.FRENCH),
+        goal = prefs.getInt("objectif", 80),
+        pace = prefs.getInt("rythme", 10),
+        pluralsModule = prefs.getBoolean("module_pluriels", false),
+        formsModule = prefs.getBoolean("module_formes", false),
+        translation = readEnum("traduction", Translation.HAMIDULLAH),
+        arabicSize = (prefs.all["taille_arabe"] as? Number)?.toFloat() ?: 1f,
+        palette = readEnum("palette", Palette.GOLD),
+        themeMode = readEnum("mode", ThemeMode.AUTO),
+        blur = prefs.getBoolean("flou", true),
+        tabLabels = prefs.getBoolean("noms_onglets", true),
+        reminderEnabled = prefs.getBoolean("rappel_actif", false),
+        reminderOffered = prefs.getBoolean("rappel_propose", false),
+        reminderFixedTime = prefs.getInt("rappel_heure_fixe", -1).takeIf { it >= 0 },
+        reciter = readEnum("recitateur", Reciter.ALAFASY),
+        highlightKnown = prefs.getBoolean("surligner_connus", true),
+        translationsVisible = prefs.getBoolean("traductions_visibles", true),
+        wifiOnly = prefs.getBoolean("wifi_seulement", true),
+        checkForUpdates = prefs.getBoolean("verifier_mises_a_jour", true)
     )
 
-    private fun ecrire(r: Reglages) = prefs.edit {
-        putBoolean("onboarding_fait", r.onboardingFait)
-        putBoolean("alphabet_connu", r.alphabetConnu)
-        putBoolean("onglet_alphabet", r.ongletAlphabet)
-        putBoolean("phonetique", r.phonetique)
-        putString("style_phonetique", r.stylePhonetique.name)
-        putInt("objectif", r.objectif)
-        putInt("rythme", r.rythme)
-        putBoolean("module_pluriels", r.modulePluriels)
-        putBoolean("module_formes", r.moduleFormes)
-        putString("traduction", r.traduction.name)
-        putFloat("taille_arabe", r.tailleArabe)
-        putString("palette", r.palette.name)
-        putString("mode", r.mode.name)
-        putBoolean("flou", r.flou)
-        putBoolean("noms_onglets", r.nomsOnglets)
-        putBoolean("rappel_actif", r.rappelActif)
-        putBoolean("rappel_propose", r.rappelPropose)
-        putInt("rappel_heure_fixe", r.rappelHeureFixe ?: -1)
-        putString("recitateur", r.recitateur.name)
-        putBoolean("surligner_connus", r.surlignerConnus)
-        putBoolean("traductions_visibles", r.traductionsVisibles)
-        putBoolean("wifi_seulement", r.wifiSeulement)
-        putBoolean("verifier_mises_a_jour", r.verifierMisesAJour)
+    private fun write(s: AppSettings) = prefs.edit {
+        putBoolean("onboarding_fait", s.onboardingDone)
+        putBoolean("alphabet_connu", s.alphabetKnown)
+        putBoolean("onglet_alphabet", s.alphabetTab)
+        putBoolean("phonetique", s.phonetics)
+        putString("style_phonetique", s.phoneticStyle.storedName)
+        putInt("objectif", s.goal)
+        putInt("rythme", s.pace)
+        putBoolean("module_pluriels", s.pluralsModule)
+        putBoolean("module_formes", s.formsModule)
+        putString("traduction", s.translation.storedName)
+        putFloat("taille_arabe", s.arabicSize)
+        putString("palette", s.palette.storedName)
+        putString("mode", s.themeMode.storedName)
+        putBoolean("flou", s.blur)
+        putBoolean("noms_onglets", s.tabLabels)
+        putBoolean("rappel_actif", s.reminderEnabled)
+        putBoolean("rappel_propose", s.reminderOffered)
+        putInt("rappel_heure_fixe", s.reminderFixedTime ?: -1)
+        putString("recitateur", s.reciter.storedName)
+        putBoolean("surligner_connus", s.highlightKnown)
+        putBoolean("traductions_visibles", s.translationsVisible)
+        putBoolean("wifi_seulement", s.wifiOnly)
+        putBoolean("verifier_mises_a_jour", s.checkForUpdates)
     }
 
-    private inline fun <reified E : Enum<E>> enumOu(cle: String, defaut: E): E =
-        prefs.getString(cle, null)?.let { n -> enumValues<E>().firstOrNull { it.name == n } } ?: defaut
+    private inline fun <reified E> readEnum(key: String, default: E): E where E : Enum<E>, E : StoredEnum =
+        prefs.getString(key, null)?.let { n -> enumValues<E>().firstOrNull { it.storedName == n } } ?: default
 }
