@@ -28,19 +28,19 @@ La révision espacée utilise **FSRS**, l'algorithme d'Anki, avec deux boutons s
 |---|---|
 | `appli/` | L'appli Android : Kotlin, Jetpack Compose, Material 3 Expressive |
 | `pipeline/` | Scripts Python qui préparent les données (`pipeline/audio/` pour les sons) |
-| `donnees/` | Notre propre travail : sens vérifiés, explications des petits mots collés, corrections, noms des sourates |
+| `data/` | Notre propre travail : sens vérifiés, explications des petits mots collés, corrections, noms des sourates |
 | `docs/` | Cahier des charges (toutes les décisions), journal des modifications, choix en attente de validation |
-| `recherche/` | Scripts d'exploration |
+| `research/` | Scripts d'exploration |
 
 Les sons sont dans un dépôt à part, [fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio), publiés en Releases.
 
 ## Construire l'appli
 
-1. **Les données.** Python 3.10 ou plus récent, bibliothèque standard seulement.
+1. **Les données.** Python 3.12 ou plus récent, bibliothèque standard seulement.
 
    ```powershell
-   python pipeline/telecharger.py   # télécharge les sources publiques dans sources/
-   python pipeline/construire.py    # construit build/fahimtu.sqlite
+   python pipeline/download.py         # télécharge les sources publiques dans sources/
+   python pipeline/build_database.py   # construit build/fahimtu.sqlite
    ```
 
    Les mots à mots de QUL demandent un compte gratuit : voir [`pipeline/README.md`](pipeline/README.md).

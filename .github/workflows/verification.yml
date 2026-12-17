@@ -91,7 +91,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
-      - name: Installer ruff
+      - name: Installer ruff et pytest
         run: python -m pip install -r requirements-dev.txt
 
       - name: Erreurs (ruff check)
@@ -100,8 +100,6 @@ jobs:
       - name: Mise en forme (ruff format)
         run: ruff format --check .
 
-      - name: Tests de la typographie
-        run: python pipeline/typographie.py
-
-      - name: Tests de la phonétique
-        run: python pipeline/phonetique.py
+      # Tests du pipeline (typographie, phonétique, notes) : pipeline/tests/, réglages dans pytest.ini.
+      - name: Tests (pytest)
+        run: python -m pytest

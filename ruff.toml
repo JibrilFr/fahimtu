@@ -1,49 +1,21 @@
-# ruff : vérification et mise en forme des scripts Python (pipeline/, recherche/). Voir docs/qualite.md.
+# ruff : vérification et mise en forme des scripts Python (pipeline/, research/). Voir docs/qualite.md.
 #   ruff check .            → cherche les erreurs
 #   ruff format --check .   → vérifie la mise en forme (ruff format . pour l'appliquer)
 target-version = "py312"
 line-length = 120
-include = ["pipeline/**/*.py", "recherche/**/*.py"]
+include = ["pipeline/**/*.py", "research/**/*.py"]
 
 [lint]
 # E/W : style de base, F : erreurs (noms inconnus, imports inutiles…), I : ordre des imports,
 # B : pièges courants, UP : syntaxe Python récente.
 select = ["E", "W", "F", "I", "B", "UP"]
 
-# TEMPORAIRE (à retirer lors du passage du code en anglais) : le code d'avant l'installation de ruff
-# n'est pas encore corrigé. Chaque fichier ne tolère que les règles qu'il enfreint aujourd'hui ;
-# les nouveaux fichiers sont vérifiés en entier.
-[lint.per-file-ignores]
-"pipeline/audio/minutage.py" = ["E501"]
-"pipeline/audio/minutage_autres.py" = ["E501"]
-"pipeline/audio/pack_mots.py" = ["E501"]
-"pipeline/audio/pack_noms.py" = ["B905"]
-"pipeline/construire.py" = ["B007", "B023", "E501", "E731", "E741", "F401", "I001", "UP017"]
-"pipeline/logo_icone.py" = ["B905", "E401", "E702", "E741", "I001", "UP031"]
-"pipeline/phonetique.py" = ["F841"]
-"pipeline/telecharger.py" = ["UP017"]
-"pipeline/verification.py" = ["E501", "F401", "I001"]
-"recherche/couverture.py" = ["B007", "E401", "I001"]
+[lint.isort]
+# Les scripts du pipeline s'importent entre eux par leur nom (python pipeline/build_database.py).
+known-first-party = [
+    "audio_common", "build_database", "common", "download", "lexicon", "notes", "pack_alphabet", "pack_names",
+    "pack_words", "phonetics", "roots", "timings", "timings_others", "typography", "verification",
+]
 
 [format]
 quote-style = "double"
-# TEMPORAIRE (à retirer lors du passage du code en anglais) : fichiers pas encore mis en forme par ruff.
-exclude = [
-    "pipeline/audio/commun_audio.py",
-    "pipeline/audio/minutage.py",
-    "pipeline/audio/minutage_autres.py",
-    "pipeline/audio/pack_alphabet.py",
-    "pipeline/audio/pack_mots.py",
-    "pipeline/audio/pack_noms.py",
-    "pipeline/commun.py",
-    "pipeline/construire.py",
-    "pipeline/lexique.py",
-    "pipeline/logo_icone.py",
-    "pipeline/notes.py",
-    "pipeline/phonetique.py",
-    "pipeline/racines.py",
-    "pipeline/telecharger.py",
-    "pipeline/typographie.py",
-    "pipeline/verification.py",
-    "recherche/couverture.py",
-]

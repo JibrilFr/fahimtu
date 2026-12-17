@@ -8,8 +8,8 @@ Ces outils vérifient le code automatiquement. Ils tournent sur GitHub à chaque
 | Tests unitaires (JUnit) | La logique de l'appli donne les bons résultats | `appli/app/src/test/` |
 | Android Lint | Erreurs propres à Android (ressources, compatibilité, Compose…) | `lint { … }` dans `appli/app/build.gradle.kts` |
 | ktlint (+ règles Compose) | Mise en forme du Kotlin, bonnes pratiques Compose | `.editorconfig` à la racine |
-| ruff | Erreurs et mise en forme du Python (`pipeline/`, `recherche/`) | `ruff.toml` à la racine |
-| Tests du pipeline | Typographie et phonétique | `python pipeline/typographie.py`, `python pipeline/phonetique.py` |
+| ruff | Erreurs et mise en forme du Python (`pipeline/`, `research/`) | `ruff.toml` à la racine |
+| Tests du pipeline (pytest) | Typographie, phonétique, tri des notes | `pipeline/tests/`, `pytest.ini` à la racine |
 | Dependabot | Propose chaque mois les mises à jour des bibliothèques | `.github/dependabot.yml` |
 
 ## Lancer les contrôles sur l'ordinateur
@@ -28,11 +28,10 @@ Rapports : `appli/app/build/reports/` (lint : `lint-results-debug.html`, ktlint 
 Python (depuis la racine) :
 
 ```powershell
-python -m pip install -r requirements-dev.txt   # une fois : installe ruff
+python -m pip install -r requirements-dev.txt   # une fois : installe ruff et pytest
 python -m ruff check .                          # erreurs (ajouter --fix pour corriger ce qui peut l'être)
 python -m ruff format .                         # remet en forme
-python pipeline/typographie.py
-python pipeline/phonetique.py
+python -m pytest                                # tests du pipeline
 ```
 
 ## Ce qui est mis de côté pour l'instant (« baseline »)
@@ -54,10 +53,6 @@ seuls les **nouveaux** problèmes font échouer la vérification. Le passage du 
   `tools:ignore`). Les avertissements : surtout `UseKtx`, `AutoboxingStateCreation`, `ModifierParameter`.
   Après correction : régénérer avec `.\gradlew.bat updateLintBaseline` (ou supprimer le fichier s'il ne
   reste rien).
-- **ruff** : dans `ruff.toml`, les sections marquées « TEMPORAIRE » : liste des règles tolérées fichier
-  par fichier (`[lint.per-file-ignores]`) et liste des fichiers pas encore mis en forme (`[format] exclude`).
-  Pour les retirer : `python -m ruff format .`, `python -m ruff check --fix .`, corriger le reste, puis
-  supprimer ces deux sections.
 
 ## Rendre la vérification obligatoire avant de fusionner (pas encore activé)
 
