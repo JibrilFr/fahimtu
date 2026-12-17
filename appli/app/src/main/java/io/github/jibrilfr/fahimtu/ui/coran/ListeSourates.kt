@@ -1,8 +1,10 @@
 package io.github.jibrilfr.fahimtu.ui.coran
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,14 +27,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -147,23 +153,42 @@ fun EcranSourates() {
             AnimatedVisibility(!rechercheActive) {
                 val s = ctx.base.sourates.getOrNull((lue?.sourate ?: 1) - 1)
                 if (s != null) {
-                    Row(
+                    val verset = lue?.verset ?: 0
+                    val c = MaterialTheme.colorScheme
+                    // Deux façons de reprendre au même endroit : lire, ou écouter la récitation à partir de ce verset.
+                    Column(
                         Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(24.dp))
-                            .background(MaterialTheme.colorScheme.primary)
-                            .clickable { ctx.ouvrirSourate(s.numero, lue?.verset ?: 0) }
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                            .background(c.primary)
+                            .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(if (lue != null) "Reprendre" else "Commencer par", style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimary)
-                            Text(
-                                s.nom + if (lue != null && lue.verset > 0) ", verset ${lue.verset}" else "",
-                                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
+                        Text(if (lue != null) "Reprendre" else "Commencer par", style = MaterialTheme.typography.labelLarge,
+                            color = c.onPrimary)
+                        Text(
+                            s.nom + if (verset > 0) " · verset $verset" else "",
+                            style = MaterialTheme.typography.titleMedium, color = c.onPrimary,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { ctx.ouvrirSourate(s.numero, verset) },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.onPrimary, contentColor = c.primary),
+                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(ButtonDefaults.IconSize))
+                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                Text("Lire")
+                            }
+                            OutlinedButton(
+                                onClick = { ctx.reprendreEnEcoutant(s.numero, verset, s.nbVersets) },
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onPrimary),
+                                border = BorderStroke(1.dp, c.onPrimary.copy(alpha = 0.6f)),
+                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                            ) {
+                                Icon(Icons.Rounded.PlayArrow, null, Modifier.size(ButtonDefaults.IconSize))
+                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                Text("Écouter")
+                            }
                         }
-                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }

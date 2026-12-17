@@ -1,11 +1,16 @@
 package io.github.jibrilfr.fahimtu.ui.coran
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -29,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,10 +61,36 @@ object ZoneLecture {
     var motSous: ((androidx.compose.ui.geometry.Offset) -> io.github.jibrilfr.fahimtu.donnees.MotCoran?)? = null
 }
 
+/**
+ * Récitation lancée depuis l'onglet Coran : comme [Contexte.reciter], et en plus « Reprendre » suit le verset
+ * qu'on entend (le plus récent, lecture ou écoute, l'emporte), même si on change d'onglet ou quitte l'appli.
+ */
+fun Contexte.ecouterCoran(sourate: Int, depuis: Int, jusqua: Int) {
+    reciter(sourate, depuis, jusqua)
+    val position = PositionLecture.de(app)
+    lecteur.surVersetEcoute = { s, v -> position.memoriser(s, v) }
+}
+
+/**
+ * « Reprendre » › « Écouter » (liste des sourates) : ouvre la sourate au verset retenu et lance la récitation à partir
+ * de lui, avec le récitateur choisi (fichiers téléchargés, sinon en ligne ; sans connexion, le message habituel).
+ */
+fun Contexte.reprendreEnEcoutant(sourate: Int, verset: Int, nbVersets: Int) {
+    val depuis = verset.coerceIn(1, nbVersets)
+    val l = lecteur.etat.value
+    ouvrirSourate(sourate, verset)
+    // Cette récitation est déjà là, sur ce verset (en pause, par exemple) : on la reprend plutôt que de la relancer.
+    if (l != null && l.sourate == sourate && l.verset == depuis && l.erreur == null) {
+        if (!l.enLecture) lecteur.reprendre()
+    } else {
+        ecouterCoran(sourate, depuis, nbVersets)
+    }
+}
+
 /** Lecture / pause / reprise après une erreur : la même action pour tous les boutons Lecture du Coran. */
 fun Contexte.basculerLecture(l: EtatLecture?, sourate: Int, depuis: Int, jusqua: Int) {
     when {
-        l == null || l.sourate != sourate -> reciter(sourate, depuis, jusqua)
+        l == null || l.sourate != sourate -> ecouterCoran(sourate, depuis, jusqua)
         l.erreur != null -> lecteur.reessayer()
         l.enLecture -> lecteur.pause()
         else -> lecteur.reprendre()
@@ -117,5 +149,41 @@ fun BarreLecture(etatFlou: HazeState?, modifier: Modifier = Modifier) {
             ) { IconeLecture(l, 24.dp) }
         }
         IconButton(onClick = { ctx.lecteur.arreter() }) { Icon(Icons.Rounded.Close, "Arrêter la récitation") }
+    }
+}
+
+/**
+ * Sourate ouverte, sans récitation : une petite pilule « Écouter » reste en bas au centre, au-dessus des onglets
+ * (même verre que la barre de lecture). Elle lance la récitation à partir du premier verset affiché, puis la barre
+ * de lecture prend sa place (voir la coque, `Appli.kt`).
+ */
+@Composable
+fun PiluleEcoute(etatFlou: HazeState?, modifier: Modifier = Modifier) {
+    val ctx = LocalContexte.current
+    val c = MaterialTheme.colorScheme
+    val p = ctx.positionCoran
+    val nbVersets = ctx.base.sourates.getOrNull(p.sourate - 1)?.nbVersets ?: return
+    val depuis = p.verset.coerceIn(1, nbVersets)
+    Row(
+        modifier
+            .verre(etatFlou, CircleShape)
+            .border(0.5.dp, c.outlineVariant.copy(alpha = 0.6f), CircleShape)
+            .clickable(onClickLabel = "Écouter la récitation") { ctx.ecouterCoran(p.sourate, depuis, nbVersets) }
+            .animateContentSize()
+            .padding(start = 6.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp), tint = c.onPrimary)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text("Écouter", style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            // D'où partira la récitation : le verset en haut de l'écran (il suit le défilement).
+            Text(
+                if (p.verset <= 1) "depuis le début" else "depuis le verset $depuis",
+                style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1,
+            )
+        }
     }
 }
