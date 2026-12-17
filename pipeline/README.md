@@ -5,13 +5,12 @@ Méthode complète : cahier des charges, §13.
 ## Étapes
 
 ```powershell
-python pipeline/telecharger.py              # 1. sources publiques -> sources/
-python pipeline/phonetique.py               # (tests du générateur de phonétique)
-python pipeline/typographie.py              # (tests de la typographie des traductions)
-python pipeline/verification.py preparer 451 9   # 2. dossiers de vérification -> build/verification/
-#   ... vérification des sens (consignes : pipeline/consignes_verification.md) -> donnees/sens/lot_XX.json
-python pipeline/verification.py fusionner   # 3. -> donnees/sens_verifies.json
-python pipeline/construire.py               # 4. -> build/fahimtu.sqlite et build/rapport.json
+python pipeline/download.py                 # 1. sources publiques -> sources/
+python -m pytest                            # (tests : typographie, phonétique, notes ; voir docs/qualite.md)
+python pipeline/verification.py prepare 451 9   # 2. dossiers de vérification -> build/verification/
+#   ... vérification des sens (consignes : pipeline/consignes_verification.md) -> data/meanings/batch_XX.json
+python pipeline/verification.py merge       # 3. -> data/verified_meanings.json
+python pipeline/build_database.py           # 4. -> build/fahimtu.sqlite et build/rapport.json
 ```
 
 ## Téléchargement manuel : QUL
@@ -21,22 +20,27 @@ Les mots à mots de la Quranic Universal Library demandent un compte gratuit sur
 2. Télécharge, au format JSON, « French wbw translation » et « English Word by Word Translation ».
 3. Range les deux fichiers dans `sources/qul/` sans les décompresser : `french-wbw-translation.json.zip` et `english-wbw-translation.json.zip`.
 
-`telecharger.py` vérifie leurs empreintes MD5.
+`download.py` vérifie leurs empreintes MD5.
 
 ## Fichiers
 
+Le code (noms de fichiers, fonctions, variables, commentaires) est en anglais ; les noms des tables et colonnes
+de la base, les clés JSON de `data/` et les textes affichés restent en français (l'appli et les données les utilisent).
+
 | Fichier | Rôle |
 |---|---|
-| `commun.py` | Chemins, lecture des sources, aides pour l'arabe |
-| `telecharger.py` | Télécharge les sources publiques, tient `sources/manifeste.json` (adresse, date, SHA-256) |
-| `lexique.py` | Mots de base : fréquences, rangs, couverture, catégories, formes, mots à mots regroupés |
-| `phonetique.py` | Phonétique française et académique (DIN 31635), avec ses tests |
-| `typographie.py` | Typographie française des traductions (espaces insécables avant : ; ! ?, guillemets « », pas d'espace avant . ou ,), appliquée par `construire.py` sans toucher aux mots, avec ses tests |
-| `racines.py` | Page de Kazimirski de chaque racine (index de l'Arabic Almanac) et sens du Wiktionnaire. `python pipeline/racines.py كتب` affiche la page. |
+| `common.py` | Chemins, lecture des sources, aides pour l'arabe |
+| `download.py` | Télécharge les sources publiques, tient `sources/manifeste.json` (adresse, date, SHA-256) |
+| `lexicon.py` | Mots de base : fréquences, rangs, couverture, catégories, formes, mots à mots regroupés |
+| `phonetics.py` | Phonétique française et académique (DIN 31635) |
+| `typography.py` | Typographie française des traductions (espaces insécables avant : ; ! ?, guillemets « », pas d'espace avant . ou ,), appliquée par `build_database.py` sans toucher aux mots |
+| `roots.py` | Page de Kazimirski de chaque racine (index de l'Arabic Almanac) et sens du Wiktionnaire. `python pipeline/roots.py كتب` affiche la page. |
 | `verification.py` | Prépare les dossiers de vérification des sens et fusionne les résultats |
-| `notes.py` | Sépare, dans les notes des mots, les remarques de travail (sources, corpus, « à vérifier »…) des astuces pour l'utilisateur : `python pipeline/notes.py separer` les range dans `note_interne`, jamais envoyé dans l'appli. `construire.py` filtre aussi et avertit s'il en reste. |
+| `notes.py` | Sépare, dans les notes des mots, les remarques de travail (sources, corpus, « à vérifier »…) des astuces pour l'utilisateur : `python pipeline/notes.py split` les range dans `note_interne`, jamais envoyé dans l'appli. `build_database.py` filtre aussi et avertit s'il en reste. |
 | `consignes_verification.md` | La méthode et le format de vérification des sens |
-| `construire.py` | Construit la base SQLite de l'appli et un rapport de contrôle |
+| `build_database.py` | Construit la base SQLite de l'appli et un rapport de contrôle |
+| `logo_icon.py` | Tracé vectoriel du logo « فهم » pour l'icône de l'appli |
+| `tests/` | Tests pytest de la typographie, de la phonétique et des notes (`python -m pytest`) |
 
 ## Base produite : `build/fahimtu.sqlite`
 
