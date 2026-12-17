@@ -1,6 +1,5 @@
 package io.github.jibrilfr.fahimtu.ui.words
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -47,13 +46,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Category
-import io.github.jibrilfr.fahimtu.data.IndexedWord
 import io.github.jibrilfr.fahimtu.data.Status
-import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordSearch
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -67,25 +65,6 @@ import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.rememberFloatingSearchState
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-
-/** [KEPT_RECENTLY] is only offered for kept words: it is the only sort by date added. */
-private enum class SortOrder(@StringRes val labelRes: Int) {
-    FREQUENCY(R.string.words_sort_frequency),
-    ARABIC(R.string.words_sort_arabic),
-    MEANING(R.string.words_sort_meaning),
-    RECENTLY_SEEN(R.string.words_sort_recently_seen),
-    KEPT_RECENTLY(R.string.words_sort_kept_recently)
-}
-
-/** [explanation]: the info bubble shown under the selector when the choice is touched. */
-internal enum class WordSelection(@StringRes val labelRes: Int, @StringRes val explanationRes: Int) {
-    MY_WORDS(R.string.words_selection_my_words, R.string.words_selection_my_words_explanation),
-    KEPT_WORDS(R.string.words_selection_kept, R.string.words_selection_kept_explanation),
-    ALL(R.string.words_selection_all, R.string.words_selection_all_explanation)
-}
 
 /**
  * Request from another screen: open the Words tab on a given selection.
@@ -108,68 +87,19 @@ object WordsTabRequest {
     }
 }
 
-/** Pause after the last letter typed before searching: typing stays smooth. */
-private const val TYPING_DELAY_MS = 180L
-
-/** Everything that decides the list shown. */
-private data class ListCriteria(
-    val query: String,
-    val selection: WordSelection,
-    val status: Status?,
-    val category: Category?,
-    val theme: String?,
-    val sort: SortOrder
-) {
-    val hasFilters: Boolean get() = status != null || category != null || theme != null
-}
-
-/** The list to show. Off the main thread: the search goes through the 4,805 words. */
-private fun computeList(index: List<IndexedWord>, cards: Map<Int, ReviewCard>, answerTimes: Map<Int, Long>, k: ListCriteria): List<Word> {
-    // The search always looks in the whole dictionary.
-    if (k.query.isNotBlank()) return WordSearch.search(index, k.query)
-    val kept = index.filter { i ->
-        val w = i.word
-        val c = cards[w.id]
-        val inSelection = when (k.selection) {
-            WordSelection.MY_WORDS -> c != null && (c.seen || c.kept)
-            WordSelection.KEPT_WORDS -> c?.kept == true
-            WordSelection.ALL -> true
-        }
-        inSelection && (k.status == null || (c?.status ?: Status.NEW) == k.status) &&
-            (k.category == null || w.category == k.category) && (k.theme == null || w.theme == k.theme)
-    }
-    val sorted = when (k.sort) {
-        SortOrder.FREQUENCY -> kept // the index already follows frequency (identifier = rank)
-
-        SortOrder.ARABIC -> kept.sortedBy { it.arabicKey }
-
-        SortOrder.MEANING -> kept.sortedBy { it.meaningKey }
-
-        // The day first, then, for words of the same day, the time of the last answer (or of « Je le connais
-        // déjà »: a word marked as known without being answered also comes up first).
-        SortOrder.RECENTLY_SEEN -> {
-            val keys = kept.associate { i -> i.word.id to (cards[i.word.id]?.recentlySeenKeys(answerTimes[i.word.id]) ?: (-1L to -1L)) }
-            kept.sortedWith(
-                compareByDescending<IndexedWord> { keys.getValue(it.word.id).first }.thenByDescending { keys.getValue(it.word.id).second }
-            )
-        }
-
-        SortOrder.KEPT_RECENTLY -> kept.sortedByDescending { cards[it.word.id]?.keptAt ?: -1 }
-    }
-    return sorted.map { it.word }
-}
-
 /** Words tab: the dictionary (specification, §7). */
 @Composable
-fun WordsScreen(modifier: Modifier = Modifier) {
+internal fun WordsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: WordsViewModel = viewModel(factory = WordsViewModel.factory(LocalAppContext.current.app))
+) {
     val ctx = LocalAppContext.current
     val cards by ctx.progress.cards.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf("") }
-    var selection by rememberSaveable { mutableStateOf(WordSelection.MY_WORDS) }
-    var status by rememberSaveable { mutableStateOf<Status?>(null) }
-    var category by rememberSaveable { mutableStateOf<Category?>(null) }
-    var theme by rememberSaveable { mutableStateOf<String?>(null) }
-    var sort by rememberSaveable { mutableStateOf(SortOrder.FREQUENCY) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val query = viewModel.query
+    val selection = state.selection
+    val status = state.status
+    val sort = state.sort
     val listState = rememberLazyListState()
     val focus = LocalFocusManager.current
     val search = rememberFloatingSearchState()
@@ -178,25 +108,11 @@ fun WordsScreen(modifier: Modifier = Modifier) {
     // The selector choice whose info bubble is shown (null: none).
     var bubble by remember { mutableStateOf<WordSelection?>(null) }
 
-    fun select(s: WordSelection) {
-        selection = s
-        if (sort == SortOrder.KEPT_RECENTLY && s != WordSelection.KEPT_WORDS) sort = SortOrder.FREQUENCY
-    }
-
-    fun clearFilters() {
-        status = null
-        category = null
-        theme = null
-    }
-
     // Opening requested by another screen (« Mots gardés » tile of My progress).
     val request = WordsTabRequest.selection
     LaunchedEffect(request) {
         if (request != null) {
-            query = ""
-            clearFilters()
-            select(request)
-            status = WordsTabRequest.status
+            viewModel.open(request, WordsTabRequest.status)
             WordsTabRequest.status = null
             WordsTabRequest.selection = null
         }
@@ -210,27 +126,15 @@ fun WordsScreen(modifier: Modifier = Modifier) {
     val keptCount = remember(cards) { cards.values.count { it.kept } }
     LaunchedEffect(selection, unseenKept) { if (selection == WordSelection.KEPT_WORDS) ctx.markKeptWordsSeen() }
 
-    // ------------------------------------------------------------ the list, computed in the background
-    val criteria = ListCriteria(query.trim(), selection, status, category, theme, sort)
-    var list by remember {
-        // First display: direct computation if the words are ready (a few milliseconds), to find the position again.
-        mutableStateOf(
-            if (ctx.database.searchIndexReady) {
-                computeList(ctx.database.searchIndex, cards, ctx.progress.lastAnswerTimes, criteria)
-            } else {
-                null
-            }
-        )
-    }
+    // ------------------------------------------------------------ the list, computed in the background (ViewModel)
+    val list = state.list
     var shownCriteria by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(criteria, cards) {
-        if (criteria.query.isNotEmpty() && list != null) delay(TYPING_DELAY_MS)
-        val answerTimes = ctx.progress.lastAnswerTimes
-        val newList = withContext(Dispatchers.Default) { computeList(ctx.database.searchIndex, cards, answerTimes, criteria) }
-        list = newList
+    val listCriteria = state.listCriteria
+    LaunchedEffect(listCriteria) {
+        if (listCriteria == null) return@LaunchedEffect
         // New search or new filters: back to the top (just under the field when the floating search is unfolded).
         // A kept or reviewed word does not move the list.
-        val signature = criteria.toString()
+        val signature = listCriteria.toString()
         val target = search.scrollTarget(SEARCH_INDEX)
         if (shownCriteria != null && shownCriteria != signature &&
             (listState.firstVisibleItemIndex != target || listState.firstVisibleItemScrollOffset > 0)
@@ -244,12 +148,10 @@ fun WordsScreen(modifier: Modifier = Modifier) {
         if (listState.isScrollInProgress || query.isNotBlank()) bubble = null
     }
 
-    val themes = remember(ctx.database, category, theme) {
-        // Only the themes that exist for the chosen category (themes are mostly set on nouns).
-        (ctx.database.words.filter { category == null || it.category == category }.mapNotNull { it.theme } + listOfNotNull(theme))
-            .distinct().sorted()
-    }
-    val sorts = SortOrder.entries.filter { it != SortOrder.KEPT_RECENTLY || selection == WordSelection.KEPT_WORDS }
+    // Only the themes that exist for the chosen category (themes are mostly set on nouns).
+    val themes = state.themes
+    val theme = state.theme
+    val sorts = state.sorts
     val colors = LocalAppColors.current
     val searchPlaceholder = stringResource(R.string.words_search_placeholder)
 
@@ -265,13 +167,13 @@ fun WordsScreen(modifier: Modifier = Modifier) {
             // The search field scrolls with the list, at its normal size (decision of 17/12/2026): once it is out of the
             // screen, the round glass button takes over (see FloatingSearch below).
             item(key = SEARCH_KEY) {
-                InlineSearchField(search, query, { query = it }, searchPlaceholder, Modifier.padding(bottom = 16.dp))
+                InlineSearchField(search, query, viewModel::onQueryChange, searchPlaceholder, Modifier.padding(bottom = 16.dp))
             }
             if (query.isBlank()) {
                 // Explains the number badge of the Words tab: kept words not looked at yet.
                 if (unseenKept > 0 && selection != WordSelection.KEPT_WORDS) {
                     item(key = "gardes_non_vus") {
-                        KeptWordsBanner(unseenKept) { select(WordSelection.KEPT_WORDS) }
+                        KeptWordsBanner(unseenKept) { viewModel.select(WordSelection.KEPT_WORDS) }
                     }
                 }
                 item(key = "selection") {
@@ -291,7 +193,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                                     selected = selection == s,
                                     onClick = {
                                         focus.clearFocus()
-                                        select(s)
+                                        viewModel.select(s)
                                         bubble = s
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(i, WordSelection.entries.size),
@@ -322,11 +224,13 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                                 else -> null
                             },
                             onSelect = { i ->
-                                status = when (i) {
-                                    0 -> Status.LEARNED
-                                    1 -> Status.LEARNING
-                                    else -> null
-                                }
+                                viewModel.setStatus(
+                                    when (i) {
+                                        0 -> Status.LEARNED
+                                        1 -> Status.LEARNING
+                                        else -> null
+                                    }
+                                )
                             },
                             allLabel = stringResource(R.string.words_filter_status_all),
                             header = stringResource(R.string.words_filter_status_help)
@@ -334,8 +238,8 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                         MenuChip(
                             title = stringResource(R.string.words_filter_category),
                             options = Category.entries.map { it.plural },
-                            selected = category?.ordinal,
-                            onSelect = { i -> category = i?.let { Category.entries[it] } },
+                            selected = state.category?.ordinal,
+                            onSelect = { i -> viewModel.setCategory(i?.let { Category.entries[it] }) },
                             allLabel = stringResource(R.string.words_filter_category_all),
                             dots = Category.entries.map { colors.categoryColor(it) },
                             header = stringResource(R.string.words_filter_category_help)
@@ -344,7 +248,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                             title = stringResource(R.string.words_filter_theme),
                             options = themes,
                             selected = theme?.let { themes.indexOf(it) }?.takeIf { it >= 0 },
-                            onSelect = { i -> theme = i?.let { themes[it] } },
+                            onSelect = { i -> viewModel.setTheme(i?.let { themes[it] }) },
                             allLabel = stringResource(R.string.words_filter_theme_all)
                         )
                         MenuChip(
@@ -357,7 +261,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                             },
                             options = sorts.map { stringResource(it.labelRes) },
                             selected = sorts.indexOf(sort),
-                            onSelect = { i -> sort = sorts[i ?: 0] },
+                            onSelect = { i -> viewModel.setSort(sorts[i ?: 0]) },
                             header = stringResource(R.string.words_sort_header)
                         )
                     }
@@ -390,10 +294,10 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                     when {
                         query.isNotBlank() -> EmptyMessage(stringResource(R.string.words_empty_search, query.trim()))
 
-                        criteria.hasFilters -> EmptyMessage(
+                        state.criteria.hasFilters -> EmptyMessage(
                             stringResource(R.string.words_empty_filters),
                             stringResource(R.string.words_empty_filters_action)
-                        ) { clearFilters() }
+                        ) { viewModel.clearFilters() }
 
                         selection == WordSelection.KEPT_WORDS -> EmptyMessage(stringResource(R.string.words_empty_kept))
 
@@ -415,7 +319,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
             SEARCH_KEY,
             SEARCH_INDEX,
             query,
-            { query = it },
+            viewModel::onQueryChange,
             searchPlaceholder,
             hazeState,
             Modifier.align(Alignment.TopEnd)

@@ -37,6 +37,8 @@ import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
@@ -78,7 +80,14 @@ internal fun OpenScreens(nav: Navigator, hazeState: HazeState) {
             val exiting = d.exiting != null
             // Each screen has its own back handlers (gesture or button), all cut at once while it fades out.
             val backDispatcher = rememberNavigationEventDispatcherOwner(enabled = !exiting)
-            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides backDispatcher) {
+            // Each screen also has its own ViewModels (session, game…): they live as long as the screen, exit animation
+            // included, survive a recreation of the activity, and are cleared when the screen is gone for good.
+            // Reopening the same screen therefore starts from scratch, as before.
+            val viewModels = rememberViewModelStoreOwner()
+            CompositionLocalProvider(
+                LocalNavigationEventDispatcherOwner provides backDispatcher,
+                LocalViewModelStoreOwner provides viewModels
+            ) {
                 when (val screen = d.entry.screen) {
                     is Screen.WordSheet -> {
                         // Only the first word sheet, laid on the tabs, blurs what is behind.
