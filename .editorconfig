@@ -24,5 +24,7 @@ ktlint_code_style = android_studio
 max_line_length = 140
 # Jetpack Compose : les fonctions @Composable s'écrivent en PascalCase (ex. EcranAccueil).
 ktlint_function_naming_ignore_when_annotated_with = Composable, Preview
+# Les CompositionLocal de l'appli (contexte, réglages d'affichage, marge du bas, couleurs) : voulus, voir ui/.
+compose_allowed_composition_locals = LocalAppContext,LocalDisplayOptions,LocalBottomPadding,LocalAppColors
 # Imports avec * (androidx.compose.foundation.layout.*, etc.) : autorisés, comme le fait Android Studio.
 ktlint_standard_no-wildcard-imports = disabled

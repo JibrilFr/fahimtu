@@ -41,16 +41,19 @@ Pour que la vérification passe dès aujourd'hui, les problèmes **déjà prése
 seuls les **nouveaux** problèmes font échouer la vérification. Le passage du code en anglais
 (renommage + reformatage complet) doit faire disparaître ces mises de côté :
 
-- **ktlint** : `appli/app/ktlint-baseline.xml` (environ 3 700 écarts, surtout de mise en forme :
-  retours à la ligne, virgules finales, indentation). Elle repère les écarts par ligne et colonne :
-  dès qu'on modifie un fichier, ses écarts décalés réapparaissent. Il faut donc lancer `ktlintFormat`
-  sur les fichiers qu'on touche. Pour la retirer : `.\gradlew.bat ktlintFormat`, corriger à la main ce
+- **ktlint** : `appli/app/ktlint-baseline.xml` (157 écarts, dans les écrans de `ui/` pas encore passés en
+  anglais : surtout des règles Compose, `modifier-missing-check` ×35, et de la mise en forme que ktlint ne
+  corrige pas seul, comme les points-virgules et les lignes trop longues ; 88 de ces écarts sont dans deux
+  fichiers pas encore reformatés, `ui/coran/PhonetiqueVerset.kt` et `ui/alphabet/Lettres.kt`). La coque
+  (`ui/*.kt`), `ui/components/` et `ui/theme/` n'en ont plus qu'un (`TileRow` sans paramètre `modifier`).
+  Elle repère les écarts par ligne et colonne : dès qu'on modifie un fichier, ses écarts décalés
+  réapparaissent. Il faut donc lancer `ktlintFormat` sur les fichiers qu'on touche. Pour la retirer : `.\gradlew.bat ktlintFormat`, corriger à la main ce
   qui reste (`ktlintCheck`), supprimer le fichier et la ligne `baseline.set(…)` dans `appli/app/build.gradle.kts`.
-- **Android Lint** : `appli/app/lint-baseline.xml` (5 erreurs, 22 avertissements, 5 suggestions).
+- **Android Lint** : `appli/app/lint-baseline.xml` (5 erreurs, 8 avertissements, 3 suggestions).
   Les erreurs : dans `ui/mots/Verset.kt`, le caractère invisible U+FEFF écrit tel quel dans les plages
   de lettres arabes (`ByteOrderMark` ×3, `BidiSpoofing`) : l'écrire `﻿` ; dans le manifeste,
   le service de lecture audio exporté (`ExportedService`, normal pour Media3 : à justifier par un
-  `tools:ignore`). Les avertissements : surtout `UseKtx`, `AutoboxingStateCreation`, `ModifierParameter`.
+  `tools:ignore`). Les avertissements : surtout `UseKtx` et `AutoboxingStateCreation`.
   Après correction : régénérer avec `.\gradlew.bat updateLintBaseline` (ou supprimer le fichier s'il ne
   reste rien).
 

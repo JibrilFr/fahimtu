@@ -12,7 +12,7 @@ import io.github.jibrilfr.fahimtu.data.Reference
  * secondes (voir `EcranCoran`) ; en écoute, elle suit le verset récité (voir `ecouterCoran`).
  * Ouvrir une sourate par erreur ne l'efface donc pas. Null tant qu'on n'a rien lu.
  *
- * Gardée à part de la position d'affichage (`Contexte.positionCoran`), qui suit la sourate ouverte.
+ * Gardée à part de la position d'affichage (`AppContext.quranPosition`), qui suit la sourate ouverte.
  */
 class PositionLecture private constructor(context: Context) {
     private val prefs = context.getSharedPreferences("coran_lecture", Context.MODE_PRIVATE)

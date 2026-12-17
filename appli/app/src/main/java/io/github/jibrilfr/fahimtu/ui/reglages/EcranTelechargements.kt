@@ -67,14 +67,14 @@ import io.github.jibrilfr.fahimtu.audio.Downloads.Companion.formatSize
 import io.github.jibrilfr.fahimtu.audio.Pack
 import io.github.jibrilfr.fahimtu.audio.RecitationFiles
 import io.github.jibrilfr.fahimtu.audio.Reciter
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES
-import io.github.jibrilfr.fahimtu.ui.composants.FormeTuile
-import io.github.jibrilfr.fahimtu.ui.composants.Groupe
-import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
-import io.github.jibrilfr.fahimtu.ui.composants.PanneauChoix
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.components.ChoiceSheet
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
+import io.github.jibrilfr.fahimtu.ui.components.TileGroup
+import io.github.jibrilfr.fahimtu.ui.components.TileShape
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
-import io.github.jibrilfr.fahimtu.ui.nombre
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -104,9 +104,9 @@ private class Disque(
  */
 @Composable
 fun EcranTelechargements() {
-    val ctx = LocalContexte.current
-    val t = ctx.telechargements
-    val reglages by ctx.reglages.settings.collectAsStateWithLifecycle()
+    val ctx = LocalAppContext.current
+    val t = ctx.downloads
+    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
     val catalogue by t.catalog.collectAsStateWithLifecycle()
     val etats by t.states.collectAsStateWithLifecycle()
     val revision by t.diskVersion.collectAsStateWithLifecycle()
@@ -115,7 +115,7 @@ fun EcranTelechargements() {
     var choixRecitateur by remember { mutableStateOf(false) }
     var confirmerSuppression by remember { mutableStateOf(false) }
     val r = reglages.reciter
-    val sourates = ctx.base.surahs
+    val sourates = ctx.database.surahs
     val listeSourates = remember(sourates) { sourates.map { it.number to it.verseCount } }
 
     // Lire ~6 000 fichiers prend du temps : hors du fil principal. Null tant que ce n'est pas lu (pas de faux « 0 / 114 »).
@@ -136,9 +136,9 @@ fun EcranTelechargements() {
 
     // Arrivé ici depuis « pack manquant » : le pack à faire clignoter est lu une fois, puis oublié tout de suite.
     // Même si on repart avant la fin du clignotement, il ne clignotera plus à la visite suivante.
-    val packAClignoter = remember { ctx.packEnAvant }
+    val packAClignoter = remember { ctx.highlightedPack }
     DisposableEffect(Unit) {
-        ctx.packEnAvant = null
+        ctx.highlightedPack = null
         onDispose { }
     }
     val tailleEstimee = { s: Int, n: Int -> RecitationFiles.estimatedSize(r, s, n) }
@@ -152,14 +152,14 @@ fun EcranTelechargements() {
     fun lancer(octets: Long, cle: String, action: () -> Unit) {
         val manque = t.missingSpace(octets)
         if (manque > 0) {
-            ctx.message("Pas assez de place sur ton téléphone : libère encore ${formatSize(manque)}, puis réessaie.")
+            ctx.showMessage("Pas assez de place sur ton téléphone : libère encore ${formatSize(manque)}, puis réessaie.")
             return
         }
         action()
         if (!t.isConnected()) {
-            ctx.message("Pas de connexion : le téléchargement commencera dès que le réseau reviendra.")
+            ctx.showMessage("Pas de connexion : le téléchargement commencera dès que le réseau reviendra.")
         } else if (reglages.wifiOnly && !t.isOnWifi()) {
-            ctx.message("Pas de Wi-Fi : le téléchargement commencera dès que tu seras en Wi-Fi.", "Télécharger quand même") {
+            ctx.showMessage("Pas de Wi-Fi : le téléchargement commencera dès que tu seras en Wi-Fi.", "Télécharger quand même") {
                 t.allowMobileData(cle)
             }
         }
@@ -167,8 +167,8 @@ fun EcranTelechargements() {
 
     if (choixRecitateur) {
         val recs = Reciter.entries
-        PanneauChoix("Récitateur", recs.map { it.label to descriptionRecitateur(it) }, recs.indexOf(r), { choixRecitateur = false }) { i ->
-            ctx.reglages.update { it.copy(reciter = recs[i]) }
+        ChoiceSheet("Récitateur", recs.map { it.label to descriptionRecitateur(it) }, recs.indexOf(r), { choixRecitateur = false }) { i ->
+            ctx.settings.update { it.copy(reciter = recs[i]) }
         }
     }
     if (confirmerSuppression) {
@@ -180,7 +180,7 @@ fun EcranTelechargements() {
                     if (n == 0) {
                         "Supprimer la récitation commencée de ${r.label} ?"
                     } else {
-                        "Supprimer ${if (n >= 114) "les 114 sourates" else nombre(n, "sourate")} de ${r.label} ?"
+                        "Supprimer ${if (n >= 114) "les 114 sourates" else countLabel(n, "sourate")} de ${r.label} ?"
                     }
                 )
             },
@@ -202,14 +202,14 @@ fun EcranTelechargements() {
     }
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Sons hors ligne") { ctx.nav.fermer() }
+        BarreTitre("Sons hors ligne") { ctx.nav.close() }
         LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalMargeBas.current + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(ESPACE_TUILES)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalBottomPadding.current + 16.dp),
+            verticalArrangement = Arrangement.spacedBy(TILE_SPACING)
         ) {
             // 1. Les packs d'abord : petits, utiles partout.
             item {
-                Groupe(Modifier.padding(top = 12.dp), titre = "Sons de l’appli") {
+                TileGroup(Modifier.padding(top = 12.dp), title = "Sons de l’appli") {
                     catalogue.forEach { p ->
                         val e = etats[p.id]
                         // Arrivé ici depuis « pack manquant » : la ligne du bon pack clignote quelques fois.
@@ -227,12 +227,12 @@ fun EcranTelechargements() {
                         val installee = if (disque?.packs?.containsKey(p.id) == true) t.installedVersion(p.id) else null
                         val miseAJour = installee != null && installee < p.version
                         val taille = disque?.packs?.get(p.id) ?: p.size
-                        Ligne(
+                        TileRow(
                             nomPack(p),
                             p.description,
                             if (p.id == "alphabet" || p.id == "noms") Icons.Rounded.TextFields else Icons.Rounded.Headphones,
-                            enAvant = clignote,
-                            dessous = {
+                            highlighted = clignote,
+                            below = {
                                 LigneEtat(
                                     e,
                                     installee != null,
@@ -259,15 +259,15 @@ fun EcranTelechargements() {
 
             // 2. La récitation : toute d'un coup, ou sourate par sourate.
             item {
-                Groupe(Modifier.padding(top = 12.dp), titre = "Récitation du Coran") {
-                    Ligne("Récitateur", r.label, Icons.Rounded.RecordVoiceOver, onClick = { choixRecitateur = true })
+                TileGroup(Modifier.padding(top = 12.dp), title = "Récitation du Coran") {
+                    TileRow("Récitateur", r.label, Icons.Rounded.RecordVoiceOver, onClick = { choixRecitateur = true })
                     val cleTout = t.fullRecitationKey(r)
                     val eTout = etats[cleTout]
                     val enRoute = etats.any { (k, v) -> k.startsWith("rec:${r.name}:") && v.active }
                     val n = surTelephone.size
                     // Les versets reçus avant un arrêt (la croix) restent sur le téléphone : on montre cette place.
                     val commence = commencees.values.sum()
-                    Ligne(
+                    TileRow(
                         "Toute la récitation",
                         when {
                             disque == null -> "…"
@@ -282,7 +282,7 @@ fun EcranTelechargements() {
                             else -> "$n / 114 sourates sur ton téléphone · encore environ ${formatSize(resteATelecharger)}"
                         },
                         Icons.Rounded.LibraryMusic,
-                        dessous = {
+                        below = {
                             Column(Modifier.padding(start = 68.dp, end = 16.dp, bottom = 12.dp)) {
                                 when {
                                     eTout?.active == true -> {
@@ -363,7 +363,7 @@ fun EcranTelechargements() {
                     val autres = etats.filter { (k, v) -> k.startsWith("rec:") && !k.startsWith("rec:${r.name}:") && v.active }.keys
                         .mapNotNull { k -> Reciter.entries.firstOrNull { k.startsWith("rec:${it.name}:") } }.distinct()
                     autres.forEach { autre ->
-                        Ligne("Téléchargement en cours", autre.label, Icons.Rounded.CloudDownload) {
+                        TileRow("Téléchargement en cours", autre.label, Icons.Rounded.CloudDownload) {
                             IconButton(onClick = { t.stopRecitation(autre) }) {
                                 Icon(Icons.Rounded.Close, "Arrêter le téléchargement de ${autre.label}")
                             }
@@ -405,10 +405,10 @@ fun EcranTelechargements() {
                             when {
                                 disque == null -> "…"
 
-                                commencees.isEmpty() -> nombre(surTelephone.size, "sourate téléchargée", "sourates téléchargées")
+                                commencees.isEmpty() -> countLabel(surTelephone.size, "sourate téléchargée", "sourates téléchargées")
 
-                                else -> nombre(surTelephone.size, "sourate téléchargée", "sourates téléchargées") + " · " +
-                                    nombre(commencees.size, "commencée", "commencées")
+                                else -> countLabel(surTelephone.size, "sourate téléchargée", "sourates téléchargées") + " · " +
+                                    countLabel(commencees.size, "commencée", "commencées")
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -428,7 +428,7 @@ fun EcranTelechargements() {
                     ) {
                         RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
                     } else {
-                        FormeTuile
+                        TileShape
                     }
                     Row(
                         Modifier.fillMaxWidth().clip(forme).background(MaterialTheme.colorScheme.surfaceContainerLow)
@@ -471,18 +471,18 @@ fun EcranTelechargements() {
 
             // 4. Les options, en dernier.
             item {
-                Groupe(Modifier.padding(top = 20.dp), titre = "Options") {
-                    Ligne(
+                TileGroup(Modifier.padding(top = 20.dp), title = "Options") {
+                    TileRow(
                         "Wi-Fi uniquement",
                         "Ne télécharge pas avec les données mobiles",
                         Icons.Rounded.Wifi,
-                        interrupteur = reglages.wifiOnly,
-                        surInterrupteur = { v ->
-                            ctx.reglages.update { it.copy(wifiOnly = v) }
+                        checked = reglages.wifiOnly,
+                        onCheckedChange = { v ->
+                            ctx.settings.update { it.copy(wifiOnly = v) }
                             t.wakeUp()
                         }
                     )
-                    Ligne(
+                    TileRow(
                         "Espace utilisé",
                         disque?.let { "${formatSize(it.espace)} · ${formatSize(it.libre)} libres sur ton téléphone" } ?: "…",
                         Icons.Rounded.SdStorage

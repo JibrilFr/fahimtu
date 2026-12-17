@@ -29,42 +29,9 @@
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/composants/CarteMot.kt"
-            line="86"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Optional Modifier parameter should have a default value of `Modifier`"
-        errorLine1="fun JaugeMaitrise(maitrise: Float, modifier: Modifier = Modifier.width(40.dp)) {"
-        errorLine2="                                   ~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/composants/Composants.kt"
-            line="236"
-            column="36"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/mots/Fiche.kt"
-            line="388"
+            line="417"
             column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="fun IconeOnglet(onglet: Onglet, teinte: Color, taille: Dp = 24.dp, modifier: Modifier = Modifier) {"
-        errorLine2="                                                                   ~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/IconesOnglets.kt"
-            line="82"
-            column="68"/>
     </issue>
 
     <issue
@@ -81,23 +48,12 @@
     <issue
         id="BidiSpoofing"
         message="String contains misleading Unicode bidirectional text"
-        errorLine1="    else ARABE.replace(this) { &quot;⁨${it.value}⁩&quot; }"
-        errorLine2="                                ~">
+        errorLine1="    ARABE.replace(this) { &quot;⁨${it.value}⁩&quot; }"
+        errorLine2="                           ~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/mots/Verset.kt"
-            line="102"
-            column="33"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
-        errorLine1="    var precedent by remember { mutableStateOf(cible) }"
-        errorLine2="                                ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/Barre.kt"
-            line="131"
-            column="33"/>
+            line="103"
+            column="28"/>
     </issue>
 
     <issue
@@ -107,7 +63,7 @@
         errorLine2="                                  ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/alphabet/EcranAlphabet.kt"
-            line="204"
+            line="222"
             column="35"/>
     </issue>
 
@@ -118,81 +74,37 @@
         errorLine2="                                     ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/jeux/EcranJeux.kt"
-            line="117"
+            line="119"
             column="38"/>
     </issue>
 
     <issue
         id="AutoboxingStateCreation"
         message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
-        errorLine1="            var valeur by remember { mutableStateOf(r.rythme.toFloat()) }"
+        errorLine1="            var valeur by remember { mutableStateOf(r.pace.toFloat()) }"
         errorLine2="                                     ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/reglages/Reglages.kt"
-            line="551"
+            line="684"
             column="38"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        IconButton(onClick = { prefs.edit().putBoolean(CLE_ALPHABET_MASQUE, true).apply(); masquee = true }) {"
-        errorLine2="                               ~~~~~~~~~~~~">
+        errorLine1="            prefs.edit().putBoolean(CLE_ALPHABET_MASQUE, true).apply()"
+        errorLine2="            ~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/accueil/Accueil.kt"
-            line="437"
-            column="32"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        else System.currentTimeMillis().also { prefsCoque.edit().putLong(&quot;gardes_vus&quot;, it).apply() }"
-        errorLine2="                                               ~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/Appli.kt"
-            line="171"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefsCoque.edit().putLong(&quot;gardes_vus&quot;, maintenant).apply()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/Appli.kt"
-            line="180"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefsCoran.edit().putInt(&quot;sourate&quot;, sourate).putInt(&quot;verset&quot;, verset).apply()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/Appli.kt"
-            line="298"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        prefsCoran.edit().putInt(&quot;sourate&quot;, sourate).putInt(&quot;verset&quot;, verset).apply()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/Appli.kt"
-            line="316"
-            column="9"/>
+            line="526"
+            column="13"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="        window.setBackgroundDrawable(ColorDrawable(if (sombre) 0xFF0F1117.toInt() else 0xFFEDE4D2.toInt()))"
-        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="        window.setBackgroundDrawable(ColorDrawable(if (dark) 0xFF0F1117.toInt() else 0xFFEDE4D2.toInt()))"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/MainActivity.kt"
             line="27"
@@ -206,7 +118,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/jeux/Partie.kt"
-            line="195"
+            line="210"
             column="9"/>
     </issue>
 
@@ -230,17 +142,6 @@
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/coran/PositionLecture.kt"
             line="46"
             column="9"/>
-    </issue>
-
-    <issue
-        id="ModifierNodeInspectableProperties"
-        message="PartageTouchersElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read PartageTouchersElement&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
-        errorLine1="private data class PartageTouchersElement(val partager: Boolean) : ModifierNodeElement&lt;PartageTouchersNode>() {"
-        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/io/github/jibrilfr/fahimtu/ui/Appli.kt"
-            line="871"
-            column="20"/>
     </issue>
 
     <issue
@@ -268,12 +169,12 @@
     <issue
         id="ByteOrderMark"
         message="Found byte-order-mark in the middle of a file"
-        errorLine1="    if (none { it in &apos;؀&apos;..&apos;ۿ&apos; || it in &apos;ݐ&apos;..&apos;ࣿ&apos; || it in &apos;ﭐ&apos;..&apos;﻿&apos; }) this"
-        errorLine2="                                                               ~">
+        errorLine1="fun String.arabeIsole(): String = if (none { it in &apos;؀&apos;..&apos;ۿ&apos; || it in &apos;ݐ&apos;..&apos;ࣿ&apos; || it in &apos;ﭐ&apos;..&apos;﻿&apos; }) {"
+        errorLine2="                                                                                             ~">
         <location
             file="src/main/java/io/github/jibrilfr/fahimtu/ui/mots/Verset.kt"
-            line="101"
-            column="64"/>
+            line="100"
+            column="94"/>
     </issue>
 
 </issues>

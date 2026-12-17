@@ -36,15 +36,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.BoutonSon
-import io.github.jibrilfr.fahimtu.ui.composants.EtatSon
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.Prononciation
-import io.github.jibrilfr.fahimtu.ui.composants.RondSon
-import io.github.jibrilfr.fahimtu.ui.composants.TAILLE_SON_GRANDE
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.composants.etatSon
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LARGE_SOUND_BUTTON_SIZE
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.Pronunciation
+import io.github.jibrilfr.fahimtu.ui.components.SoundButton
+import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
+import io.github.jibrilfr.fahimtu.ui.components.SoundState
+import io.github.jibrilfr.fahimtu.ui.components.soundState
 import io.github.jibrilfr.fahimtu.ui.mots.BlocVerset
 import io.github.jibrilfr.fahimtu.ui.mots.chargerVerset
 import kotlin.random.Random
@@ -85,32 +85,32 @@ data class Qcm(
  */
 @Composable
 fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, terminer: (FinPartie) -> Unit, quitter: () -> Unit) {
-    val ctx = LocalContexte.current
-    val affichage = LocalAffichage.current
+    val ctx = LocalAppContext.current
+    val affichage = LocalDisplayOptions.current
     val retour = LocalHapticFeedback.current
     var index by remember(questions) { mutableIntStateOf(0) }
     var choisi by remember(questions) { mutableStateOf<Int?>(null) }
     val resultats = remember(questions) { mutableStateListOf<Resultat>() }
-    val revision by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
+    val revision by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
 
     if (questions.isEmpty()) {
         PartieVide(jeu.titre, quitter)
         return
     }
     val q = questions[index]
-    val mot = ctx.base.word(q.motId)
+    val mot = ctx.database.word(q.motId)
     // Chaque question repart du haut.
     val defilement = remember(questions, index) { ScrollState(0) }
     // Les choix en arabe : leur phonétique (selon le réglage) et, si le pack est là, leur son.
-    val motsChoix = remember(q) { q.choixMots?.map { ctx.base.word(it) } }
-    val sonsChoix = remember(q, revision) { q.choixMots?.map { ctx.etatSon(it) == EtatSon.DISPONIBLE } }
+    val motsChoix = remember(q) { q.choixMots?.map { ctx.database.word(it) } }
+    val sonsChoix = remember(q, revision) { q.choixMots?.map { ctx.soundState(it) == SoundState.AVAILABLE } }
     val avancement = (index + if (choisi != null) 1 else 0) / questions.size.toFloat()
 
     CadreJeu(jeu.titre, avancement, quitter, droite = "${index + 1} / ${questions.size}") {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(defilement), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(12.dp))
             when (val e = q.enonce) {
-                is Enonce.Arabe -> TexteArabe(e.texte, taille = 56f)
+                is Enonce.Arabe -> ArabicText(e.texte, size = 56f)
 
                 is Enonce.Francais -> Text(
                     e.texte,
@@ -121,7 +121,7 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                 )
 
                 is Enonce.Phonetique -> Text(
-                    if (affichage.phonetiqueAcademique) e.mot.academicPhonetic else e.mot.frenchPhonetic,
+                    if (affichage.academicPhonetics) e.mot.academicPhonetic else e.mot.frenchPhonetic,
                     style = MaterialTheme.typography.displaySmall,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
@@ -130,8 +130,8 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                 is Enonce.Verset -> BlocVerset(e.reference, tailleArabe = 24f, avecTraduction = false)
 
                 is Enonce.Son -> {
-                    LaunchedEffect(index) { ctx.jouerMot(e.motId) }
-                    RondSon({ ctx.jouerMot(e.motId) }, "Réécouter", Modifier.padding(8.dp), taille = TAILLE_SON_GRANDE)
+                    LaunchedEffect(index) { ctx.playWord(e.motId) }
+                    SoundCircle({ ctx.playWord(e.motId) }, "Réécouter", Modifier.padding(8.dp), size = LARGE_SOUND_BUTTON_SIZE)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -145,8 +145,8 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                     else -> EtatChoix.ETEINT
                 }
                 val motChoix = motsChoix?.getOrNull(i)
-                val phonetique = motChoix?.takeIf { affichage.phonetique }
-                    ?.let { if (affichage.phonetiqueAcademique) it.academicPhonetic else it.frenchPhonetic }
+                val phonetique = motChoix?.takeIf { affichage.phonetics }
+                    ?.let { if (affichage.academicPhonetics) it.academicPhonetic else it.frenchPhonetic }
                 val son = sonsChoix?.getOrNull(i) == true && motChoix != null
                 BoutonChoix(
                     texte,
@@ -154,7 +154,7 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                     etat,
                     sousTexte = phonetique,
                     fin = if (son) {
-                        { RondSon({ ctx.jouerMot(motChoix.id) }, "Écouter ce choix") }
+                        { SoundCircle({ ctx.playWord(motChoix.id) }, "Écouter ce choix") }
                     } else {
                         null
                     }
@@ -237,11 +237,11 @@ private fun Correction(q: Qcm, mot: Word, modifier: Modifier = Modifier) {
                 textAlign = TextAlign.Center
             )
         }
-        TexteArabe(mot.arabic, taille = 34f, interligne = 1.6f)
+        ArabicText(mot.arabic, size = 34f, lineHeightFactor = 1.6f)
         if (e is Enonce.Phonetique) {
-            BoutonSon(mot.id, Modifier.padding(top = 4.dp))
+            SoundButton(mot.id, Modifier.padding(top = 4.dp))
         } else {
-            Prononciation(mot, Modifier.padding(top = 4.dp))
+            Pronunciation(mot, Modifier.padding(top = 4.dp))
         }
         Text(
             mot.meaning,

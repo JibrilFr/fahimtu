@@ -103,17 +103,17 @@ import io.github.jibrilfr.fahimtu.data.Translation
 import io.github.jibrilfr.fahimtu.data.UpdateCheckResult
 import io.github.jibrilfr.fahimtu.data.Versions
 import io.github.jibrilfr.fahimtu.reminder.Reminder
-import io.github.jibrilfr.fahimtu.ui.Contexte
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.ActionsMiseAJour
-import io.github.jibrilfr.fahimtu.ui.composants.Groupe
-import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
-import io.github.jibrilfr.fahimtu.ui.composants.PanneauChoix
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.ChoiceSheet
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.TileGroup
+import io.github.jibrilfr.fahimtu.ui.components.UpdateActions
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 import io.github.jibrilfr.fahimtu.ui.mots.signalerErreur
-import io.github.jibrilfr.fahimtu.ui.nombre
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
@@ -159,9 +159,9 @@ enum class Reglage(val section: SectionReglages) {
 private var reglageDemande: Reglage? = null
 
 /** Ouvre les Réglages directement sur la page de [reglage], dont la ligne clignote quelques fois. */
-fun Contexte.ouvrirReglage(reglage: Reglage) {
+fun AppContext.ouvrirReglage(reglage: Reglage) {
     reglageDemande = reglage
-    nav.ouvrir(Ecran.Reglages)
+    nav.open(Screen.Settings)
 }
 
 /**
@@ -171,12 +171,12 @@ fun Contexte.ouvrirReglage(reglage: Reglage) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcranReglages() {
-    val ctx = LocalContexte.current
-    val r by ctx.reglages.settings.collectAsStateWithLifecycle()
+    val ctx = LocalAppContext.current
+    val r by ctx.settings.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val portee = rememberCoroutineScope()
 
-    fun modifier(f: (io.github.jibrilfr.fahimtu.data.AppSettings) -> io.github.jibrilfr.fahimtu.data.AppSettings) = ctx.reglages.update(f)
+    fun modifier(f: (io.github.jibrilfr.fahimtu.data.AppSettings) -> io.github.jibrilfr.fahimtu.data.AppSettings) = ctx.settings.update(f)
 
     // Ouvert par un autre écran sur un réglage précis : on ouvre sa page, puis sa ligne clignote.
     val demande = remember { reglageDemande.also { reglageDemande = null } }
@@ -224,12 +224,12 @@ fun EcranReglages() {
             portee.launch {
                 try {
                     withContext(Dispatchers.IO) {
-                        val texte = ctx.progression.exportJson(ctx.reglages.toJson())
+                        val texte = ctx.progress.exportJson(ctx.settings.toJson())
                         context.contentResolver.openOutputStream(uri)?.use { it.write(texte.toByteArray()) } ?: throw IOException()
                     }
-                    ctx.message("Progression exportée")
+                    ctx.showMessage("Progression exportée")
                 } catch (_: Exception) {
-                    ctx.message("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
+                    ctx.showMessage("Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.")
                 }
             }
         }
@@ -246,7 +246,7 @@ fun EcranReglages() {
                     }.getOrNull()
                 }
                 if (lue == null) {
-                    ctx.message("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                    ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
                 } else {
                     sauvegardeAImporter = lue
                 }
@@ -303,7 +303,7 @@ fun EcranReglages() {
     val flouPossible = Build.VERSION.SDK_INT >= 31
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre(section?.titre ?: "Réglages") { if (section != null && !ouvertSurPage) section = null else ctx.nav.fermer() }
+        BarreTitre(section?.titre ?: "Réglages") { if (section != null && !ouvertSurPage) section = null else ctx.nav.close() }
         AnimatedContent(
             targetState = section,
             transitionSpec = {
@@ -327,21 +327,21 @@ fun EcranReglages() {
                         }
                     }
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = LocalMargeBas.current + 16.dp),
+                    .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = LocalBottomPadding.current + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 when (page) {
                     // ------------------------------------------------------------ la liste des sections
                     null -> {
-                        Groupe {
+                        TileGroup {
                             val rappel = when {
                                 !rappelVisible -> "sans rappel"
                                 r.reminderFixedTime == null -> "rappel vers $texteHeure"
                                 else -> "rappel à $texteHeure"
                             }
-                            Ligne(
+                            TileRow(
                                 "Mon apprentissage",
-                                "Objectif ${r.goal} % · ${nombre(r.pace, "mot")} par jour · $rappel",
+                                "Objectif ${r.goal} % · ${countLabel(r.pace, "mot")} par jour · $rappel",
                                 Icons.Rounded.School,
                                 onClick = { section = SectionReglages.APPRENTISSAGE }
                             )
@@ -350,33 +350,33 @@ fun EcranReglages() {
                                 ThemeMode.LIGHT -> "thème clair"
                                 ThemeMode.DARK -> "thème sombre"
                             }
-                            Ligne(
+                            TileRow(
                                 "Affichage et thème",
                                 "${r.palette.label} · $theme · arabe à $pctArabe %",
                                 Icons.Rounded.Palette,
                                 onClick = { section = SectionReglages.AFFICHAGE }
                             )
-                            Ligne(
+                            TileRow(
                                 "Coran et sons",
                                 "${r.translation.label} · ${r.reciter.label}",
                                 Icons.Rounded.AutoStories,
                                 onClick = { section = SectionReglages.CORAN }
                             )
-                            Ligne(
+                            TileRow(
                                 "Sons hors ligne",
                                 "Alphabet, mots récités, récitation du Coran",
                                 Icons.Rounded.CloudDownload,
-                                onClick = { ctx.nav.ouvrir(Ecran.Telechargements) }
+                                onClick = { ctx.nav.open(Screen.Downloads) }
                             )
                         }
-                        Groupe {
-                            Ligne(
+                        TileGroup {
+                            TileRow(
                                 "Mes données",
                                 "Exporter ou importer ta progression",
                                 Icons.Rounded.SettingsBackupRestore,
                                 onClick = { section = SectionReglages.DONNEES }
                             )
-                            Ligne(
+                            TileRow(
                                 "À propos",
                                 "Version ${Versions.clean(ctx.app.updater.installedVersion)}, crédits et licences, signaler une erreur",
                                 Icons.Rounded.Info,
@@ -387,9 +387,9 @@ fun EcranReglages() {
 
                     // ------------------------------------------------------------ ce qui change l'apprentissage
                     SectionReglages.APPRENTISSAGE -> {
-                        Groupe {
+                        TileGroup {
                             Montrable(Reglage.OBJECTIF, clignote) { enAvant ->
-                                Ligne("Objectif", "Comprendre ${r.goal} % des mots du Coran", Icons.Rounded.Flag, enAvant = enAvant, dessous = {
+                                TileRow("Objectif", "Comprendre ${r.goal} % des mots du Coran", Icons.Rounded.Flag, highlighted = enAvant, below = {
                                     Choix(listOf("80 %", "90 %", "95 %"), listOf(80, 90, 95).indexOf(r.goal)) { i ->
                                         modifier { it.copy(goal = listOf(80, 90, 95)[i]) }
                                     }
@@ -397,7 +397,7 @@ fun EcranReglages() {
                             }
                             val rythmes = listOf(5, 10, 15)
                             Montrable(Reglage.RYTHME, clignote) { enAvant ->
-                                Ligne("Rythme", nombre(r.pace, "nouveau mot", "nouveaux mots") + " par jour", Icons.Rounded.Speed, enAvant = enAvant, dessous = {
+                                TileRow("Rythme", countLabel(r.pace, "nouveau mot", "nouveaux mots") + " par jour", Icons.Rounded.Speed, highlighted = enAvant, below = {
                                     Choix(listOf("5", "10", "15", "Autre…"), rythmes.indexOf(r.pace).let { if (it < 0) 3 else it }) { i ->
                                         if (i < 3) modifier { it.copy(pace = rythmes[i]) } else dialogue = "rythme"
                                     }
@@ -419,50 +419,50 @@ fun EcranReglages() {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp)
                             )
-                            Groupe {
+                            TileGroup {
                                 Montrable(Reglage.PLURIELS, clignote) { enAvant ->
-                                    Ligne(
+                                    TileRow(
                                         "Les pluriels",
                                         "cœur → cœurs",
                                         Icons.Rounded.Layers,
-                                        enAvant = enAvant,
-                                        interrupteur = r.pluralsModule,
-                                        surInterrupteur = { v -> modifier { it.copy(pluralsModule = v) } }
+                                        highlighted = enAvant,
+                                        checked = r.pluralsModule,
+                                        onCheckedChange = { v -> modifier { it.copy(pluralsModule = v) } }
                                     )
                                 }
                                 Montrable(Reglage.FORMES, clignote) { enAvant ->
-                                    Ligne(
+                                    TileRow(
                                         "Les formes des verbes",
                                         "il a dit → il dit",
                                         Icons.Rounded.Transform,
-                                        enAvant = enAvant,
-                                        interrupteur = r.formsModule,
-                                        surInterrupteur = { v -> modifier { it.copy(formsModule = v) } }
+                                        highlighted = enAvant,
+                                        checked = r.formsModule,
+                                        onCheckedChange = { v -> modifier { it.copy(formsModule = v) } }
                                     )
                                 }
                             }
                         }
-                        Groupe {
+                        TileGroup {
                             // Décision du 16/12/2026 : ici plutôt que dans « Avancé », pour qu'un débutant le trouve.
                             Montrable(Reglage.ONGLET_ALPHABET, clignote) { enAvant ->
-                                Ligne(
+                                TileRow(
                                     "Onglet Alphabet",
                                     "Pour apprendre à lire l’arabe, lettre par lettre",
                                     Icons.Rounded.TextFields,
-                                    enAvant = enAvant,
-                                    interrupteur = r.alphabetTab,
-                                    surInterrupteur = { v -> modifier { it.copy(alphabetTab = v) } }
+                                    highlighted = enAvant,
+                                    checked = r.alphabetTab,
+                                    onCheckedChange = { v -> modifier { it.copy(alphabetTab = v) } }
                                 )
                             }
                             Montrable(Reglage.RAPPEL, clignote) { enAvant ->
-                                Ligne(
+                                TileRow(
                                     "Rappel quotidien",
                                     "Un par jour, jamais si ta séance est faite",
                                     Icons.Rounded.Notifications,
-                                    enAvant = enAvant,
-                                    interrupteur = rappelVisible,
-                                    surInterrupteur = { v -> basculerRappel(v) },
-                                    dessous = if (!rappelVisible) {
+                                    highlighted = enAvant,
+                                    checked = rappelVisible,
+                                    onCheckedChange = { v -> basculerRappel(v) },
+                                    below = if (!rappelVisible) {
                                         null
                                     } else {
                                         {
@@ -481,12 +481,12 @@ fun EcranReglages() {
                             }
                             if ((r.reminderEnabled || enAttente) && !permis) {
                                 // Le bouton sous le texte, pas à côté : le titre tient sur une ligne.
-                                Ligne(
+                                TileRow(
                                     "Les notifications sont coupées",
                                     "Sans elles, le rappel ne peut pas sonner. Autorise-les dans les réglages du téléphone.",
                                     Icons.Rounded.NotificationsOff,
-                                    couleurIcone = MaterialTheme.colorScheme.error,
-                                    dessous = {
+                                    iconColor = MaterialTheme.colorScheme.error,
+                                    below = {
                                         TextButton(
                                             onClick = { Reminder.openNotificationSettings(context) },
                                             modifier = Modifier.padding(start = 56.dp, bottom = 6.dp)
@@ -496,13 +496,13 @@ fun EcranReglages() {
                             }
                             if (rappelVisible) {
                                 if (r.reminderFixedTime == null) {
-                                    Ligne(
+                                    TileRow(
                                         "Vers $texteHeure",
                                         "Calculée d’après l’heure de tes séances (18 h au début)",
                                         Icons.Rounded.Schedule
                                     )
                                 } else {
-                                    Ligne(
+                                    TileRow(
                                         "À $texteHeure",
                                         "Touche pour changer l’heure",
                                         Icons.Rounded.Schedule,
@@ -514,9 +514,15 @@ fun EcranReglages() {
                     }
 
                     // ------------------------------------------------------------ ce qu'on voit
-                    SectionReglages.AFFICHAGE -> Groupe {
+                    SectionReglages.AFFICHAGE -> TileGroup {
                         Montrable(Reglage.PALETTE, clignote) { enAvant ->
-                            Ligne("Palette", r.palette.label, Icons.Rounded.Palette, enAvant = enAvant, onClick = { dialogue = "palette" })
+                            TileRow(
+                                "Palette",
+                                r.palette.label,
+                                Icons.Rounded.Palette,
+                                highlighted = enAvant,
+                                onClick = { dialogue = "palette" }
+                            )
                         }
                         val explicationMode = when (r.themeMode) {
                             ThemeMode.AUTO -> "Auto : suit le réglage du téléphone"
@@ -524,14 +530,14 @@ fun EcranReglages() {
                             ThemeMode.DARK -> "Toujours sombre"
                         }
                         Montrable(Reglage.MODE, clignote) { enAvant ->
-                            Ligne("Mode", explicationMode, Icons.Rounded.DarkMode, enAvant = enAvant, dessous = {
+                            TileRow("Mode", explicationMode, Icons.Rounded.DarkMode, highlighted = enAvant, below = {
                                 Choix(listOf("Auto", "Clair", "Sombre"), r.themeMode.ordinal) { i ->
                                     modifier { it.copy(themeMode = ThemeMode.entries[i]) }
                                 }
                             })
                         }
                         Montrable(Reglage.TAILLE_ARABE, clignote) { enAvant ->
-                            Ligne("Taille de l’arabe", "$pctArabe %", Icons.Rounded.Translate, enAvant = enAvant, dessous = {
+                            TileRow("Taille de l’arabe", "$pctArabe %", Icons.Rounded.Translate, highlighted = enAvant, below = {
                                 Row(
                                     Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -545,19 +551,19 @@ fun EcranReglages() {
                                         modifier = Modifier.weight(1f).semantics { stateDescription = "$pctArabe %" }
                                     )
                                     Spacer(Modifier.size(12.dp))
-                                    TexteArabe("كِتَاب", taille = 22f)
+                                    ArabicText("كِتَاب", size = 22f)
                                 }
                             })
                         }
                         Montrable(Reglage.PHONETIQUE, clignote) { enAvant ->
-                            Ligne(
+                            TileRow(
                                 "Phonétique",
                                 "Avec la réponse, jamais quand tu dois deviner",
                                 Icons.Rounded.Abc,
-                                enAvant = enAvant,
-                                interrupteur = r.phonetics,
-                                surInterrupteur = { v -> modifier { it.copy(phonetics = v) } },
-                                dessous = if (!r.phonetics) {
+                                highlighted = enAvant,
+                                checked = r.phonetics,
+                                onCheckedChange = { v -> modifier { it.copy(phonetics = v) } },
+                                below = if (!r.phonetics) {
                                     null
                                 } else {
                                     {
@@ -582,81 +588,81 @@ fun EcranReglages() {
                             )
                         }
                         Montrable(Reglage.NOMS_ONGLETS, clignote) { enAvant ->
-                            Ligne(
+                            TileRow(
                                 "Noms sous les icônes",
                                 "Dans la barre du bas",
                                 Icons.Rounded.Title,
-                                enAvant = enAvant,
-                                interrupteur = r.tabLabels,
-                                surInterrupteur = { v -> modifier { it.copy(tabLabels = v) } }
+                                highlighted = enAvant,
+                                checked = r.tabLabels,
+                                onCheckedChange = { v -> modifier { it.copy(tabLabels = v) } }
                             )
                         }
                         // Décision du 16/12/2026 au soir : l'effet de flou rejoint « Affichage et thème » (plus de groupe « Avancé »).
                         Montrable(Reglage.FLOU, clignote) { enAvant ->
-                            Ligne(
+                            TileRow(
                                 "Effets de flou",
                                 if (!flouPossible) "À partir d’Android 12" else "Coupés en économie d’énergie",
                                 Icons.Rounded.BlurOn,
-                                enAvant = enAvant,
+                                highlighted = enAvant,
                                 // Avant Android 12, le flou n'existe pas : l'interrupteur ne doit pas paraître allumé.
-                                interrupteur = r.blur && flouPossible,
-                                surInterrupteur = { v -> modifier { it.copy(blur = v) } },
-                                interrupteurActif = flouPossible
+                                checked = r.blur && flouPossible,
+                                onCheckedChange = { v -> modifier { it.copy(blur = v) } },
+                                switchEnabled = flouPossible
                             )
                         }
                     }
 
                     // ------------------------------------------------------------ tout ce qui touche au Coran et aux sons
-                    SectionReglages.CORAN -> Groupe {
+                    SectionReglages.CORAN -> TileGroup {
                         Montrable(Reglage.TRADUCTION, clignote) { enAvant ->
-                            Ligne(
+                            TileRow(
                                 "Traduction",
                                 r.translation.label,
                                 Icons.Rounded.AutoStories,
-                                enAvant = enAvant,
+                                highlighted = enAvant,
                                 onClick = { dialogue = "traduction" }
                             )
                         }
                         Montrable(Reglage.RECITATEUR, clignote) { enAvant ->
-                            Ligne(
+                            TileRow(
                                 "Récitateur",
                                 r.reciter.label,
                                 Icons.Rounded.RecordVoiceOver,
-                                enAvant = enAvant,
+                                highlighted = enAvant,
                                 onClick = { dialogue = "recitateur" }
                             )
                         }
-                        Ligne(
+                        TileRow(
                             "Sons hors ligne",
                             "Alphabet, mots récités, récitation du Coran",
                             Icons.Rounded.CloudDownload,
-                            onClick = { ctx.nav.ouvrir(Ecran.Telechargements) }
+                            onClick = { ctx.nav.open(Screen.Downloads) }
                         )
                     }
 
-                    SectionReglages.DONNEES -> Groupe {
-                        Ligne("Exporter ma progression", "Dans un fichier, pour la garder ou changer de téléphone", Icons.Rounded.Upload, onClick = {
+                    SectionReglages.DONNEES -> TileGroup {
+                        TileRow("Exporter ma progression", "Dans un fichier, pour la garder ou changer de téléphone", Icons.Rounded.Upload, onClick = {
                             exporter.launch("fahimtu-progression-${LocalDate.now()}.json")
                         })
-                        Ligne("Importer une progression", "Remplace la progression actuelle", Icons.Rounded.Download, onClick = {
+                        TileRow("Importer une progression", "Remplace la progression actuelle", Icons.Rounded.Download, onClick = {
                             importer.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
                         })
                     }
 
                     SectionReglages.A_PROPOS -> {
                         GroupeVersion()
-                        Groupe {
-                            Ligne(
+                        TileGroup {
+                            TileRow(
                                 "Crédits et licences",
                                 "Sources des textes et des sons, polices, code",
                                 Icons.Rounded.Info,
-                                onClick = { ctx.nav.ouvrir(Ecran.APropos) }
+                                onClick = { ctx.nav.open(Screen.About) }
                             )
-                            Ligne(
+                            TileRow(
                                 "Signaler une erreur",
-                                ctx.base.contact,
+                                ctx.database.contact,
                                 Icons.Rounded.Feedback,
-                                onClick = { signalerErreur(context, ctx.base.contact, null) }
+                                onClick = { signalerErreur(context, ctx.database.contact, null) }
                             )
                         }
                     }
@@ -667,7 +673,7 @@ fun EcranReglages() {
 
     // ---------------------------------------------------------------- dialogues
     when (dialogue) {
-        "traduction" -> PanneauChoix(
+        "traduction" -> ChoiceSheet(
             "Traduction du Coran",
             Translation.entries.map { it.label to descriptionTraduction(it) },
             r.translation.ordinal,
@@ -682,13 +688,13 @@ fun EcranReglages() {
                 title = { Text("Nouveaux mots par jour") },
                 text = {
                     Column {
-                        Text(nombre(n, "mot"), style = MaterialTheme.typography.headlineSmall)
+                        Text(countLabel(n, "mot"), style = MaterialTheme.typography.headlineSmall)
                         Slider(
                             valeur,
                             { valeur = it },
                             valueRange = 1f..40f,
                             steps = 38,
-                            modifier = Modifier.semantics { stateDescription = nombre(n, "mot") }
+                            modifier = Modifier.semantics { stateDescription = countLabel(n, "mot") }
                         )
                     }
                 },
@@ -702,7 +708,7 @@ fun EcranReglages() {
             )
         }
 
-        "recitateur" -> PanneauChoix(
+        "recitateur" -> ChoiceSheet(
             "Récitateur",
             io.github.jibrilfr.fahimtu.audio.Reciter.entries.map { it.label to descriptionRecitateur(it) },
             r.reciter.ordinal,
@@ -711,12 +717,12 @@ fun EcranReglages() {
 
         "palette" -> {
             val palettes = Palette.entries.filter { it != Palette.SYSTEM || Build.VERSION.SDK_INT >= 31 }
-            PanneauChoix(
+            ChoiceSheet(
                 "Palette",
                 palettes.map { it.label to null },
                 palettes.indexOf(r.palette),
                 { dialogue = null },
-                pastilles = palettes.map { p ->
+                dots = palettes.map { p ->
                     when (p) {
                         Palette.GOLD -> Color(0xFFD9B26A);
                         Palette.EMERALD -> Color(0xFF1F8A62);
@@ -754,7 +760,7 @@ fun EcranReglages() {
     }
 
     sauvegardeAImporter?.let { s ->
-        val motsActuels = remember { ctx.progression.cards.value.values.count { it.seen } }
+        val motsActuels = remember { ctx.progress.cards.value.values.count { it.seen } }
         AlertDialog(
             onDismissRequest = { sauvegardeAImporter = null },
             title = { Text("Remplacer ta progression ?") },
@@ -764,13 +770,13 @@ fun EcranReglages() {
                     sauvegardeAImporter = null
                     portee.launch {
                         try {
-                            val reglagesDuFichier = withContext(Dispatchers.IO) { ctx.progression.importJson(s.texte) }
-                            reglagesDuFichier?.let { ctx.reglages.loadJson(it) }
+                            val reglagesDuFichier = withContext(Dispatchers.IO) { ctx.progress.importJson(s.texte) }
+                            reglagesDuFichier?.let { ctx.settings.loadJson(it) }
                             withContext(Dispatchers.IO) { Reminder.schedule(context) }
-                            ctx.message("Progression importée")
+                            ctx.showMessage("Progression importée")
                         } catch (_: Exception) {
                             // L'import se fait d'un bloc : en cas d'échec, rien n'a été remplacé.
-                            ctx.message("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
+                            ctx.showMessage("Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.")
                         }
                     }
                 }) { Text("Remplacer") }
@@ -787,15 +793,15 @@ fun EcranReglages() {
  */
 @Composable
 private fun GroupeVersion() {
-    val ctx = LocalContexte.current
-    val r by ctx.reglages.settings.collectAsStateWithLifecycle()
+    val ctx = LocalAppContext.current
+    val r by ctx.settings.settings.collectAsStateWithLifecycle()
     val maj = ctx.app.updater
     val portee = rememberCoroutineScope()
     var resultat by remember { mutableStateOf<UpdateCheckResult?>(null) }
     var enCours by remember { mutableStateOf(false) }
     if (maj.isDevBuild) {
-        Groupe {
-            Ligne(
+        TileGroup {
+            TileRow(
                 "Version ${Versions.clean(maj.installedVersion)}",
                 "Version de test : elle se met à jour à la main.",
                 Icons.Rounded.NewReleases
@@ -803,12 +809,12 @@ private fun GroupeVersion() {
         }
         return
     }
-    Groupe {
-        Ligne(
+    TileGroup {
+        TileRow(
             "Version ${Versions.clean(maj.installedVersion)}",
             null,
             Icons.Rounded.NewReleases,
-            dessous = {
+            below = {
                 TextButton(
                     enabled = !enCours,
                     onClick = {
@@ -839,7 +845,7 @@ private fun GroupeVersion() {
                         )
                         // Télécharger, puis installer : le même bouton que la carte de l'Accueil.
                         if (reponse is UpdateCheckResult.Available) {
-                            ActionsMiseAJour(reponse.newVersion, Modifier.offset(x = (-12).dp))
+                            UpdateActions(reponse.newVersion, Modifier.offset(x = (-12).dp))
                         }
                     }
                 } else {
@@ -847,12 +853,12 @@ private fun GroupeVersion() {
                 }
             }
         )
-        Ligne(
+        TileRow(
             "Vérifier les mises à jour",
             "Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.",
             Icons.Rounded.Update,
-            interrupteur = r.checkForUpdates,
-            surInterrupteur = { v -> ctx.reglages.update { it.copy(checkForUpdates = v) } }
+            checked = r.checkForUpdates,
+            onCheckedChange = { v -> ctx.settings.update { it.copy(checkForUpdates = v) } }
         )
     }
 }
@@ -919,7 +925,7 @@ private fun texteImport(s: SauvegardeLue, motsActuels: Int): String {
     val contenu = if (s.motsVus == 0) {
         "ne contient encore aucun mot vu"
     } else {
-        "contient ${nombre(s.motsVus, "mot déjà vu", "mots déjà vus")}"
+        "contient ${countLabel(s.motsVus, "mot déjà vu", "mots déjà vus")}"
     }
     val actuels = if (motsActuels == 0) "tu n’en as encore aucun" else "tu en as $motsActuels en ce moment"
     return "La sauvegarde$date $contenu ; $actuels. Elle remplacera ta progression actuelle : " +

@@ -7,16 +7,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import io.github.jibrilfr.fahimtu.data.ThemeMode
 import io.github.jibrilfr.fahimtu.reminder.Reminder
-import io.github.jibrilfr.fahimtu.ui.Appli
-import io.github.jibrilfr.fahimtu.ui.theme.appliquerModeFenetre
-import io.github.jibrilfr.fahimtu.ui.theme.barresSysteme
+import io.github.jibrilfr.fahimtu.ui.AppRoot
+import io.github.jibrilfr.fahimtu.ui.theme.applySystemBarStyle
+import io.github.jibrilfr.fahimtu.ui.theme.applyWindowNightMode
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // The app's light or dark mode, applied before the first frame: no light flash at startup,
         // and the status bar icons (time, battery) readable from the first frame.
         val themeMode = app.settings.current.themeMode
-        appliquerModeFenetre(this, themeMode)
+        applyWindowNightMode(this, themeMode)
         super.onCreate(savedInstanceState)
         val dark = when (themeMode) {
             ThemeMode.LIGHT -> false
@@ -25,12 +25,12 @@ class MainActivity : ComponentActivity() {
         }
         // Before Android 12, the window mode follows the phone: at least fix the background right away.
         window.setBackgroundDrawable(ColorDrawable(if (dark) 0xFF0F1117.toInt() else 0xFFEDE4D2.toInt()))
-        barresSysteme(dark)
+        applySystemBarStyle(dark)
         // The automatic reminder time follows the sessions: it is recomputed at each opening.
         Reminder.schedule(this)
         // A new version on GitHub? At most once a day, in the background, showing nothing if it fails.
         if (savedInstanceState == null) app.updater.checkIfDue()
-        setContent { Appli(app) }
+        setContent { AppRoot(app) }
     }
 
     /**

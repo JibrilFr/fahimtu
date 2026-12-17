@@ -87,18 +87,18 @@ import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordSearch
 import io.github.jibrilfr.fahimtu.review.ReviewCard
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.accord
-import io.github.jibrilfr.fahimtu.ui.composants.InfoBulle
-import io.github.jibrilfr.fahimtu.ui.composants.JaugeMaitrise
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
-import io.github.jibrilfr.fahimtu.ui.composants.PastilleStatut
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.InfoBubble
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.MasteryGauge
+import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.components.StatusChip
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.pluralForm
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -194,8 +194,8 @@ private fun calculer(index: List<IndexedWord>, cartes: Map<Int, ReviewCard>, mom
 /** Onglet Mots : le dictionnaire (cahier des charges, §7). */
 @Composable
 fun EcranMots() {
-    val ctx = LocalContexte.current
-    val cartes by ctx.progression.cards.collectAsStateWithLifecycle()
+    val ctx = LocalAppContext.current
+    val cartes by ctx.progress.cards.collectAsStateWithLifecycle()
     var requete by rememberSaveable { mutableStateOf("") }
     var selection by rememberSaveable { mutableStateOf(Selection.MES_MOTS) }
     var statut by rememberSaveable { mutableStateOf<Status?>(null) }
@@ -231,27 +231,27 @@ fun EcranMots() {
         }
     }
     // Toucher l'onglet Mots quand on y est déjà : retour en haut de la liste.
-    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etatListe.animateScrollToItem(0) }
+    io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect { etatListe.animateScrollToItem(0) }
 
     // La pastille de l'onglet Mots compte les mots gardés pas encore regardés : les voir la remet à zéro
     // (aussi pour un mot gardé pendant qu'on regarde déjà « Mots gardés »).
-    val gardesNonVus = remember(cartes, ctx.gardesVusJusqua) { ctx.nbGardesNonVus(cartes) }
+    val gardesNonVus = remember(cartes, ctx.keptSeenUntil) { ctx.unseenKeptCount(cartes) }
     val nbGardes = remember(cartes) { cartes.values.count { it.kept } }
-    LaunchedEffect(selection, gardesNonVus) { if (selection == Selection.MOTS_GARDES) ctx.motsGardesVus() }
+    LaunchedEffect(selection, gardesNonVus) { if (selection == Selection.MOTS_GARDES) ctx.markKeptWordsSeen() }
 
     // ------------------------------------------------------------ la liste, calculée en arrière-plan
     val criteres = Criteres(requete.trim(), selection, statut, categorie, theme, tri)
     var liste by remember {
         // Premier affichage : calcul direct si les mots sont prêts (quelques millisecondes), pour retrouver la position.
         mutableStateOf(
-            if (ctx.base.searchIndexReady) calculer(ctx.base.searchIndex, cartes, ctx.progression.lastAnswerTimes, criteres) else null
+            if (ctx.database.searchIndexReady) calculer(ctx.database.searchIndex, cartes, ctx.progress.lastAnswerTimes, criteres) else null
         )
     }
     var criteresAffiches by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(criteres, cartes) {
         if (criteres.requete.isNotEmpty() && liste != null) delay(DELAI_FRAPPE)
-        val moments = ctx.progression.lastAnswerTimes
-        val nouvelle = withContext(Dispatchers.Default) { calculer(ctx.base.searchIndex, cartes, moments, criteres) }
+        val moments = ctx.progress.lastAnswerTimes
+        val nouvelle = withContext(Dispatchers.Default) { calculer(ctx.database.searchIndex, cartes, moments, criteres) }
         liste = nouvelle
         // Nouvelle recherche ou nouveaux filtres : on revient en haut. Un mot gardé ou révisé ne fait pas bouger la liste.
         val signature = criteres.toString()
@@ -271,24 +271,24 @@ fun EcranMots() {
         etatListe.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
     }
 
-    val themes = remember(ctx.base, categorie, theme) {
+    val themes = remember(ctx.database, categorie, theme) {
         // Seulement les thèmes qui existent pour la nature choisie (les thèmes sont surtout posés sur les noms).
-        (ctx.base.words.filter { categorie == null || it.category == categorie }.mapNotNull { it.theme } + listOfNotNull(theme))
+        (ctx.database.words.filter { categorie == null || it.category == categorie }.mapNotNull { it.theme } + listOfNotNull(theme))
             .distinct().sorted()
     }
     val tris = Tri.entries.filter { it != Tri.AJOUT || selection == Selection.MOTS_GARDES }
-    val couleurs = LocalCouleurs.current
+    val couleurs = LocalAppColors.current
 
     Column(Modifier.fillMaxSize()) {
         // En-tête fixe : le titre et la recherche restent visibles quand on fait défiler la liste.
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
-            TitreEcran("Mots", Modifier.padding(start = 4.dp, bottom = 12.dp))
+            ScreenTitle("Mots", Modifier.padding(start = 4.dp, bottom = 12.dp))
             ChampRecherche(requete, { requete = it }, surValider = { focus.clearFocus() })
         }
         LazyColumn(
             Modifier.fillMaxSize(),
             state = etatListe,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalMargeBas.current)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = LocalBottomPadding.current)
         ) {
             if (requete.isBlank()) {
                 // Explique la pastille à chiffre de l'onglet Mots : des mots gardés pas encore regardés.
@@ -321,10 +321,10 @@ fun EcranMots() {
                         }
                         // L'explication du choix touché, juste dessous, la flèche au milieu de ce choix.
                         val n = Selection.entries.size
-                        InfoBulle(
-                            texte = infobulle?.explication,
-                            pointe = ((infobulle?.ordinal ?: 0) * 2 + 1) / (2f * n),
-                            surFermer = { infobulle = null }
+                        InfoBubble(
+                            text = infobulle?.explication,
+                            pointer = ((infobulle?.ordinal ?: 0) * 2 + 1) / (2f * n),
+                            onDismiss = { infobulle = null }
                         )
                     }
                     Spacer(Modifier.height(12.dp))
@@ -354,7 +354,7 @@ fun EcranMots() {
                             options = Category.entries.map { it.plural },
                             choisi = categorie?.ordinal,
                             tous = "Toutes les natures",
-                            pastilles = Category.entries.map { couleurs.nature(it) },
+                            pastilles = Category.entries.map { couleurs.categoryColor(it) },
                             entete = "La couleur de l’arabe montre la nature du mot."
                         ) { i -> categorie = i?.let { Category.entries[it] } }
                         Menu(
@@ -380,7 +380,7 @@ fun EcranMots() {
                             if (l.size >= WordSearch.MAX_RESULTS) {
                                 "Les ${l.size} premiers mots trouvés"
                             } else {
-                                "${nombre(l.size, "mot")} ${accord(l.size, "trouvé")}"
+                                "${countLabel(l.size, "mot")} ${pluralForm(l.size, "trouvé")}"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -412,7 +412,7 @@ fun EcranMots() {
             if (l !=
                 null
             ) {
-                items(l, key = { it.id }) { m -> LigneMot(m, cartes[m.id] ?: ReviewCard(m.id)) { ctx.nav.ouvrir(Ecran.Fiche(m.id)) } }
+                items(l, key = { it.id }) { m -> LigneMot(m, cartes[m.id] ?: ReviewCard(m.id)) { ctx.nav.open(Screen.WordSheet(m.id)) } }
             }
         }
     }
@@ -461,7 +461,7 @@ private fun BandeauGardes(n: Int, voir: () -> Unit) {
         Icon(Icons.Rounded.Bookmark, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(
-            "${nombre(n, "mot gardé", "mots gardés")} depuis ta dernière visite",
+            "${countLabel(n, "mot gardé", "mots gardés")} depuis ta dernière visite",
             style = MaterialTheme.typography.bodyMedium,
             color = c.onPrimaryContainer,
             modifier = Modifier.weight(1f)
@@ -609,10 +609,10 @@ private fun MessageVide(texte: String, action: String? = null, agir: () -> Unit 
 
 @Composable
 fun LigneMot(m: Word, carte: ReviewCard, onClick: () -> Unit) {
-    val affichage = LocalAffichage.current
+    val affichage = LocalDisplayOptions.current
     val phonetique = when {
-        !affichage.phonetique -> ""
-        affichage.phonetiqueAcademique -> m.academicPhonetic
+        !affichage.phonetics -> ""
+        affichage.academicPhonetics -> m.academicPhonetic
         else -> m.frenchPhonetic
     }
     // Avec TalkBack, la ligne se lit en une seule phrase : « qalb, cœur, 132 fois dans le Coran, en cours ».
@@ -639,7 +639,7 @@ fun LigneMot(m: Word, carte: ReviewCard, onClick: () -> Unit) {
     ) {
         // Colonne de largeur fixe : l'arabe et le sens sont alignés d'une ligne à l'autre.
         Column(Modifier.width(112.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            TexteArabe(m.arabic, taille = 26f, couleur = LocalCouleurs.current.nature(m.category), interligne = 1.6f)
+            ArabicText(m.arabic, size = 26f, color = LocalAppColors.current.categoryColor(m.category), lineHeightFactor = 1.6f)
             if (phonetique.isNotBlank()) {
                 Text(
                     phonetique,
@@ -664,7 +664,7 @@ fun LigneMot(m: Word, carte: ReviewCard, onClick: () -> Unit) {
         // Le marque-page se met sous la pastille, à côté de la jauge : il n'élargit pas la colonne, et le sens
         // garde toute sa place (sans passer à la ligne à cause de lui).
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            PastilleStatut(carte.status)
+            StatusChip(carte.status)
             if (carte.kept || carte.status != Status.NEW) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (carte.kept) {
@@ -675,7 +675,7 @@ fun LigneMot(m: Word, carte: ReviewCard, onClick: () -> Unit) {
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                    if (carte.status != Status.NEW) JaugeMaitrise(carte.mastery)
+                    if (carte.status != Status.NEW) MasteryGauge(carte.mastery)
                 }
             }
         }

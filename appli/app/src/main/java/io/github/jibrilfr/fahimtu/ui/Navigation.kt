@@ -9,113 +9,132 @@ import androidx.compose.runtime.setValue
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.ui.jeux.TypeJeu
 
-enum class Onglet(val libelle: String) {
-    ACCUEIL("Accueil"),
-    JEUX("Jeux"),
-    MOTS("Mots"),
-    CORAN("Coran"),
-    ALPHABET("Alphabet")
+/**
+ * The bottom bar tabs, in display order (the tab change animation relies on this order).
+ *
+ * [storedName]: the name saved in the navigation state when Android closes the app in the background, and the key
+ * of each tab's saved state. It keeps the old French value: never change it.
+ */
+enum class Tab(val label: String, val storedName: String) {
+    HOME("Accueil", "ACCUEIL"),
+    GAMES("Jeux", "JEUX"),
+    WORDS("Mots", "MOTS"),
+    QURAN("Coran", "CORAN"),
+    ALPHABET("Alphabet", "ALPHABET");
+
+    companion object {
+        fun fromStoredName(name: String?): Tab? = entries.firstOrNull { it.storedName == name }
+    }
 }
 
-enum class TypeSeance { TOUT, REVISER, APPRENDRE }
+/** What a review session shows. [storedName]: saved in the navigation state (old French value, never change it). */
+enum class SessionType(val storedName: String) {
+    ALL("TOUT"),
+    REVIEW("REVISER"),
+    LEARN("APPRENDRE");
 
-/** Les écrans qui s'ouvrent par-dessus les onglets. */
-sealed interface Ecran {
-    data class Seance(val type: TypeSeance) : Ecran
-
-    /** [depuis] : le mot tel qu'il est écrit dans un verset (fiche ouverte depuis le Coran, en aperçu). */
-    data class Fiche(val motId: Int, val depuis: Reference? = null) : Ecran
-
-    data class Versets(val motId: Int) : Ecran
-
-    data class Jeu(val jeu: TypeJeu, val source: String, val nombre: Int) : Ecran
-
-    data object Reglages : Ecran
-
-    data object Telechargements : Ecran
-
-    data class LeconAlphabet(val cle: String) : Ecran
-
-    data object MaProgression : Ecran
-
-    data object LeconPetitsMots : Ecran
-
-    data object APropos : Ecran
+    companion object {
+        fun fromStoredName(name: String): SessionType = entries.first { it.storedName == name }
+    }
 }
 
-/** Un écran de la pile, avec un numéro unique : rouvrir le même écran donne un nouvel écran, tout neuf. */
-class Entree(val id: Long, val ecran: Ecran)
+/** The screens that open on top of the tabs. */
+sealed interface Screen {
+    data class Session(val type: SessionType) : Screen
+
+    /** [fromVerse]: the word as written in a verse (sheet opened from the Quran, as a preview). */
+    data class WordSheet(val wordId: Int, val fromVerse: Reference? = null) : Screen
+
+    data class Verses(val wordId: Int) : Screen
+
+    data class Game(val game: TypeJeu, val source: String, val count: Int) : Screen
+
+    data object Settings : Screen
+
+    data object Downloads : Screen
+
+    data class AlphabetLesson(val key: String) : Screen
+
+    data object MyProgress : Screen
+
+    data object AttachedWordsLesson : Screen
+
+    data object About : Screen
+}
+
+/** A screen of the stack, with a unique number: reopening the same screen gives a brand new screen. */
+class StackEntry(val id: Long, val screen: Screen)
 
 /**
- * Un écran plein écran qu'on vient de fermer : il n'est plus dans la pile mais reste affiché le temps de son
- * animation de sortie ([index] : la place qu'il avait dans la pile).
+ * A full screen that was just closed: it is no longer in the stack but stays drawn during its exit animation
+ * ([index]: the place it had in the stack).
  */
-class Sortant(val entree: Entree, val index: Int)
+class ExitingScreen(val entry: StackEntry, val index: Int)
 
-/** État de la navigation : onglet choisi et pile des écrans ouverts par-dessus. */
+/** Navigation state: the selected tab and the stack of screens opened on top of it. */
 @Stable
-class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> = emptyList()) {
-    var onglet by mutableStateOf(ongletDepart)
-    private var prochainId = 0L
-    private val _entrees = mutableStateListOf<Entree>().apply { pileDepart.forEach { add(Entree(prochainId++, it)) } }
+class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyList()) {
+    var tab by mutableStateOf(initialTab)
+    private var nextId = 0L
+    private val _entries = mutableStateListOf<StackEntry>().apply { initialStack.forEach { add(StackEntry(nextId++, it)) } }
 
-    /** Les écrans ouverts, du bas vers le haut. */
-    val entrees: List<Entree> get() = _entrees
-    val pile: List<Ecran> get() = _entrees.map { it.ecran }
+    /** The open screens, from bottom to top. */
+    val entries: List<StackEntry> get() = _entries
+    val stack: List<Screen> get() = _entries.map { it.screen }
 
-    /** Les écrans plein écran fermés qui finissent de disparaître (voir [Sortant]). */
-    val sortants = mutableStateListOf<Sortant>()
+    /** The closed full screens that are finishing their exit animation (see [ExitingScreen]). */
+    val exiting = mutableStateListOf<ExitingScreen>()
 
-    fun ouvrir(e: Ecran) {
-        _entrees.add(Entree(prochainId++, e))
+    fun open(screen: Screen) {
+        _entries.add(StackEntry(nextId++, screen))
     }
 
-    /** La barre du bas est-elle visible ? Seulement quand aucun écran n'est ouvert par-dessus les onglets. */
-    val barreVisible: Boolean get() = _entrees.isEmpty()
+    /** Is the bottom tab bar visible? Only when no screen is open on top of the tabs. */
+    val isTabBarVisible: Boolean get() = _entries.isEmpty()
 
-    /** Une séance ou une partie est-elle en cours (même sous une fiche) ? Les effets y restent discrets. */
-    val enSeanceOuJeu: Boolean get() = _entrees.any { it.ecran is Ecran.Seance || it.ecran is Ecran.Jeu }
+    /** Is a session or a game in progress (even under a word sheet)? Effects stay discreet there. */
+    val isInSessionOrGame: Boolean get() = _entries.any { it.screen is Screen.Session || it.screen is Screen.Game }
 
     /**
-     * Ferme l'écran du dessus. Un écran plein écran glisse et s'efface (il passe dans [sortants]) ; une fiche
-     * descend d'elle-même avant d'appeler cette fonction.
+     * Closes the top screen. A full screen slides and fades out (it moves to [exiting]); a word sheet slides down
+     * by itself before calling this function.
      */
-    fun fermer() {
-        if (_entrees.isEmpty()) return
-        val index = _entrees.lastIndex
-        val e = _entrees.removeAt(index)
-        if (e.ecran !is Ecran.Fiche) sortants.add(Sortant(e, index))
+    fun close() {
+        if (_entries.isEmpty()) return
+        val index = _entries.lastIndex
+        val entry = _entries.removeAt(index)
+        if (entry.screen !is Screen.WordSheet) exiting.add(ExitingScreen(entry, index))
     }
 
-    /** L'animation de sortie de [s] est finie : il disparaît pour de bon. */
-    fun sortieTerminee(s: Sortant) {
-        sortants.remove(s)
+    /** The exit animation of [screen] is over: it disappears for good. */
+    fun onExitFinished(screen: ExitingScreen) {
+        exiting.remove(screen)
     }
 
     /**
-     * Ferme tout d'un coup (on part ailleurs : un autre onglet, « Ouvrir dans le Coran »). Un écran rouvert aussitôt
-     * à la même place (« Revenir ») repart de zéro au lieu de reprendre l'état de l'ancien : chaque ouverture a son
-     * propre numéro.
+     * Closes everything at once (going elsewhere: another tab, "Open in the Quran"). A screen reopened right away at
+     * the same place ("Go back") starts from scratch instead of taking over the old one's state: each opening has its
+     * own number.
      */
-    fun fermerTout() {
-        _entrees.clear()
-        sortants.clear()
+    fun closeAll() {
+        _entries.clear()
+        exiting.clear()
     }
 
-    /** Remplace l'écran du dessus (mot suivant du verset dans la fiche) : il garde sa place et son panneau. */
-    fun remplacer(e: Ecran) {
-        if (_entrees.isNotEmpty()) _entrees[_entrees.lastIndex] = Entree(_entrees.last().id, e) else ouvrir(e)
+    /** Replaces the top screen (next word of the verse in the word sheet): it keeps its place and its panel. */
+    fun replaceTop(screen: Screen) {
+        if (_entries.isNotEmpty()) _entries[_entries.lastIndex] = StackEntry(_entries.last().id, screen) else open(screen)
     }
 
-    /** Retour arrière : écran ouvert, sinon retour à l'Accueil. Faux s'il n'y a plus rien à faire. */
-    fun retour(): Boolean = when {
-        _entrees.isNotEmpty() -> {
-            fermer()
+    /** Back: closes the open screen, otherwise goes back to Home. False if there is nothing left to do. */
+    fun back(): Boolean = when {
+        _entries.isNotEmpty() -> {
+            close()
             true
         }
 
-        onglet != Onglet.ACCUEIL -> {
-            onglet = Onglet.ACCUEIL
+        tab != Tab.HOME -> {
+            tab = Tab.HOME
             true
         }
 
@@ -124,60 +143,78 @@ class Navigateur(ongletDepart: Onglet = Onglet.ACCUEIL, pileDepart: List<Ecran> 
 
     companion object {
         /**
-         * Retenu quand Android ferme l'appli en arrière-plan : on revient sur le même onglet, avec les mêmes écrans
-         * ouverts par-dessus (chacun repart de son début).
+         * Saved when Android closes the app in the background: we come back to the same tab, with the same screens
+         * open on top of it (each one starts from its beginning).
          */
-        val Saver: Saver<Navigateur, Any> = Saver(
-            save = { nav -> arrayListOf(nav.onglet.name).apply { nav.pile.forEach { add(encoder(it)) } } },
-            restore = { sauve ->
-                val l = (sauve as List<*>).map { it as String }
-                val onglet = Onglet.entries.firstOrNull { it.name == l.firstOrNull() } ?: Onglet.ACCUEIL
-                Navigateur(onglet, l.drop(1).mapNotNull { decoder(it) })
+        val Saver: Saver<Navigator, Any> = Saver(
+            save = { nav -> arrayListOf(nav.tab.storedName).apply { nav.stack.forEach { add(encode(it)) } } },
+            restore = { saved ->
+                val lines = (saved as List<*>).map { it as String }
+                val tab = Tab.fromStoredName(lines.firstOrNull()) ?: Tab.HOME
+                Navigator(tab, lines.drop(1).mapNotNull { decode(it) })
             }
         )
 
-        private const val SEP = '\u001F'
+        private const val SEPARATOR = '\u001F'
 
-        /** Un écran en une ligne de texte (pour le retrouver après une fermeture de l'appli par Android). */
-        fun encoder(e: Ecran): String = when (e) {
-            is Ecran.Seance -> listOf("seance", e.type.name)
-            is Ecran.Fiche -> listOf("fiche", e.motId, e.depuis?.surah ?: "", e.depuis?.verse ?: "", e.depuis?.position ?: "")
-            is Ecran.Versets -> listOf("versets", e.motId)
-            is Ecran.Jeu -> listOf("jeu", e.jeu.name, e.source, e.nombre)
-            Ecran.Reglages -> listOf("reglages")
-            Ecran.Telechargements -> listOf("telechargements")
-            is Ecran.LeconAlphabet -> listOf("lecon_alphabet", e.cle)
-            Ecran.MaProgression -> listOf("ma_progression")
-            Ecran.LeconPetitsMots -> listOf("lecon_petits_mots")
-            Ecran.APropos -> listOf("a_propos")
-        }.joinToString(SEP.toString())
+        /**
+         * A screen as one line of text (to find it again after Android closed the app). These strings are saved by
+         * Android: they keep their old French values, never change them.
+         */
+        fun encode(screen: Screen): String = when (screen) {
+            is Screen.Session -> listOf("seance", screen.type.storedName)
 
-        /** L'inverse de [encoder] ; null si la ligne n'est pas comprise. */
-        fun decoder(texte: String): Ecran? = try {
-            val p = texte.split(SEP)
+            is Screen.WordSheet -> listOf(
+                "fiche",
+                screen.wordId,
+                screen.fromVerse?.surah ?: "",
+                screen.fromVerse?.verse ?: "",
+                screen.fromVerse?.position ?: ""
+            )
+
+            is Screen.Verses -> listOf("versets", screen.wordId)
+
+            is Screen.Game -> listOf("jeu", screen.game.name, screen.source, screen.count)
+
+            Screen.Settings -> listOf("reglages")
+
+            Screen.Downloads -> listOf("telechargements")
+
+            is Screen.AlphabetLesson -> listOf("lecon_alphabet", screen.key)
+
+            Screen.MyProgress -> listOf("ma_progression")
+
+            Screen.AttachedWordsLesson -> listOf("lecon_petits_mots")
+
+            Screen.About -> listOf("a_propos")
+        }.joinToString(SEPARATOR.toString())
+
+        /** The reverse of [encode]; null if the line is not understood. */
+        fun decode(text: String): Screen? = try {
+            val p = text.split(SEPARATOR)
             when (p[0]) {
-                "seance" -> Ecran.Seance(TypeSeance.valueOf(p[1]))
+                "seance" -> Screen.Session(SessionType.fromStoredName(p[1]))
 
-                "fiche" -> Ecran.Fiche(
+                "fiche" -> Screen.WordSheet(
                     p[1].toInt(),
                     if (p[2].isEmpty()) null else Reference(p[2].toInt(), p[3].toInt(), p[4].toIntOrNull())
                 )
 
-                "versets" -> Ecran.Versets(p[1].toInt())
+                "versets" -> Screen.Verses(p[1].toInt())
 
-                "jeu" -> Ecran.Jeu(TypeJeu.valueOf(p[1]), p[2], p[3].toInt())
+                "jeu" -> Screen.Game(TypeJeu.valueOf(p[1]), p[2], p[3].toInt())
 
-                "reglages" -> Ecran.Reglages
+                "reglages" -> Screen.Settings
 
-                "telechargements" -> Ecran.Telechargements
+                "telechargements" -> Screen.Downloads
 
-                "lecon_alphabet" -> Ecran.LeconAlphabet(p[1])
+                "lecon_alphabet" -> Screen.AlphabetLesson(p[1])
 
-                "ma_progression" -> Ecran.MaProgression
+                "ma_progression" -> Screen.MyProgress
 
-                "lecon_petits_mots" -> Ecran.LeconPetitsMots
+                "lecon_petits_mots" -> Screen.AttachedWordsLesson
 
-                "a_propos" -> Ecran.APropos
+                "a_propos" -> Screen.About
 
                 else -> null
             }

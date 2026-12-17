@@ -79,20 +79,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.review.LearningPath
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.Onglet
-import io.github.jibrilfr.fahimtu.ui.TypeSeance
-import io.github.jibrilfr.fahimtu.ui.composants.CadreFenetre
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.MenuAppuiLong
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.composants.TitreEcran
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.SessionType
+import io.github.jibrilfr.fahimtu.ui.Tab
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.LongPressMenu
+import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.components.WindowBounds
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce
 import io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS
 import io.github.jibrilfr.fahimtu.ui.mots.PastilleAstuce
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.max
@@ -101,12 +101,12 @@ import kotlin.math.roundToInt
 /** Accueil (cahier des charges, §6) : progression, séance du jour, prochains nouveaux mots. */
 @Composable
 fun EcranAccueil() {
-    val ctx = LocalContexte.current
-    val cartes by ctx.progression.cards.collectAsStateWithLifecycle()
-    val joursActifs by ctx.progression.activeDays.collectAsStateWithLifecycle()
-    val reglages by ctx.reglages.settings.collectAsStateWithLifecycle()
-    val aujourdhui = ctx.aujourdhui()
-    val parcours = remember(cartes, aujourdhui) { LearningPath(ctx.base.words, ctx.base.totalOccurrences, cartes, aujourdhui) }
+    val ctx = LocalAppContext.current
+    val cartes by ctx.progress.cards.collectAsStateWithLifecycle()
+    val joursActifs by ctx.progress.activeDays.collectAsStateWithLifecycle()
+    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
+    val aujourdhui = ctx.today()
+    val parcours = remember(cartes, aujourdhui) { LearningPath(ctx.database.words, ctx.database.totalOccurrences, cartes, aujourdhui) }
 
     val compris = remember(parcours) { parcours.understood() }
     val vus = remember(parcours) { parcours.seen() }
@@ -119,11 +119,11 @@ fun EcranAccueil() {
     val serie = LearningPath.streak(joursActifs, aujourdhui)
 
     val defilement = rememberScrollState()
-    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { defilement.animateScrollTo(0) }
+    io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect { defilement.animateScrollTo(0) }
 
     // L'astuce « Les petits mots collés » : une carte sous la séance du jour, jusqu'à ce qu'elle soit faite.
     // L'appui long la soulève (le reste de l'écran flouté) avec « Marquer comme faite », comme dans l'Alphabet.
-    val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
+    val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
     val haptique = LocalHapticFeedback.current
     val flou = rememberHazeState()
     var menuAstuce by remember { mutableStateOf<Rect?>(null) }
@@ -131,19 +131,22 @@ fun EcranAccueil() {
     BackHandler(enabled = menuAstuce != null) { menuAstuce = null }
     val marquerAstuce: () -> Unit = {
         menuAstuce = null
-        ctx.progression.markLessonDone(LECON_PETITS_MOTS)
+        ctx.progress.markLessonDone(LECON_PETITS_MOTS)
     }
 
     Box(Modifier.fillMaxSize().onGloballyPositioned { origine = it.positionInWindow() }) {
         // La marge du haut reste hors de la zone qui défile : le contenu ne passe plus sous l'heure.
         Column(
             Modifier.fillMaxSize().hazeSource(flou).statusBarsPadding().verticalScroll(defilement)
-                .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current)
+                .padding(horizontal = 16.dp).padding(
+                    top = 16.dp,
+                    bottom = io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding.current
+                )
         ) {
             // ---------------------------------------------------------------- en-tête
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                    TitreEcran("Accueil")
+                    ScreenTitle("Accueil")
                     if (serie >= 2) {
                         Text(
                             "$serie jours de suite",
@@ -152,14 +155,14 @@ fun EcranAccueil() {
                         )
                     }
                 }
-                IconButton(onClick = { ctx.nav.ouvrir(Ecran.Reglages) }) { Icon(Icons.Rounded.Settings, "Réglages") }
+                IconButton(onClick = { ctx.nav.open(Screen.Settings) }) { Icon(Icons.Rounded.Settings, "Réglages") }
             }
             Spacer(Modifier.height(16.dp))
 
             // ---------------------------------------------------------------- progression : ce que tu comprends, ce que tu as vu
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(onClickLabel = "Voir ma progression", role = Role.Button) { ctx.nav.ouvrir(Ecran.MaProgression) }
+                    .clickable(onClickLabel = "Voir ma progression", role = Role.Button) { ctx.nav.open(Screen.MyProgress) }
                     .padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 22.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -214,7 +217,7 @@ fun EcranAccueil() {
                 // Hauteur souple : avec une grande police, la pilule grandit au lieu d'être rognée.
                 Modifier.fillMaxWidth().heightIn(min = 80.dp).clip(RoundedCornerShape(40.dp)).background(MaterialTheme.colorScheme.primary)
                     .clickable(onClickLabel = "Lancer la séance", role = Role.Button) {
-                        ctx.nav.ouvrir(Ecran.Seance(if (rienAFaire) TypeSeance.APPRENDRE else TypeSeance.TOUT))
+                        ctx.nav.open(Screen.Session(if (rienAFaire) SessionType.LEARN else SessionType.ALL))
                     }
                     .padding(start = 26.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -237,8 +240,8 @@ fun EcranAccueil() {
                             rienAFaire -> "Encore 5 mots ?"
 
                             else -> listOfNotNull(
-                                aReviser.takeIf { it > 0 }?.let { nombre(it, "mot") + " à revoir" },
-                                nouveauxDuJour.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") },
+                                aReviser.takeIf { it > 0 }?.let { countLabel(it, "mot") + " à revoir" },
+                                nouveauxDuJour.takeIf { it > 0 }?.let { countLabel(it, "nouveau mot", "nouveaux mots") },
                                 // Espaces insécables : « environ 7 min » ne se coupe pas avant « min ».
                                 "environ ${LearningPath.durationMinutes(aReviser, nouveauxDuJour)} min"
                             ).joinToString(" · ")
@@ -256,9 +259,9 @@ fun EcranAccueil() {
             }
             if (!rienAFaire && aReviser > 0 && nouveauxDuJour > 0) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.REVISER)) }) { Text("Seulement réviser") }
+                    TextButton(onClick = { ctx.nav.open(Screen.Session(SessionType.REVIEW)) }) { Text("Seulement réviser") }
                     Text("·")
-                    TextButton(onClick = { ctx.nav.ouvrir(Ecran.Seance(TypeSeance.APPRENDRE)) }) { Text("Seulement apprendre") }
+                    TextButton(onClick = { ctx.nav.open(Screen.Session(SessionType.LEARN)) }) { Text("Seulement apprendre") }
                 }
             } else {
                 Spacer(Modifier.height(12.dp))
@@ -285,8 +288,8 @@ fun EcranAccueil() {
             if (revusAujourdhui + apprisAujourdhui > 0) {
                 Text(
                     "Aujourd’hui : " + listOfNotNull(
-                        revusAujourdhui.takeIf { it > 0 }?.let { nombre(it, "mot revu", "mots revus") },
-                        apprisAujourdhui.takeIf { it > 0 }?.let { nombre(it, "nouveau mot", "nouveaux mots") }
+                        revusAujourdhui.takeIf { it > 0 }?.let { countLabel(it, "mot revu", "mots revus") },
+                        apprisAujourdhui.takeIf { it > 0 }?.let { countLabel(it, "nouveau mot", "nouveaux mots") }
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -296,7 +299,7 @@ fun EcranAccueil() {
             }
 
             // ---------------------------------------------------------------- nouvelle version sur GitHub
-            io.github.jibrilfr.fahimtu.ui.composants.CarteMiseAJour(reglages.checkForUpdates)
+            io.github.jibrilfr.fahimtu.ui.components.UpdateCard(reglages.checkForUpdates)
 
             // ---------------------------------------------------------------- apprendre à lire l'arabe
             if (!reglages.alphabetKnown && !reglages.alphabetTab) CarteAlphabet()
@@ -322,7 +325,7 @@ fun EcranAccueil() {
                 }
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
-                    verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES)
+                    verticalArrangement = Arrangement.spacedBy(io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING)
                 ) {
                     file.take(5).forEach { m -> TuileProchainMot(m, garde = cartes[m.id]?.kept == true) }
                 }
@@ -330,15 +333,15 @@ fun EcranAccueil() {
         }
 
         menuAstuce?.let { r ->
-            MenuAppuiLong(
-                cadre = r,
-                origine = origine,
-                flou = flou,
-                forme = FORME_ASTUCE,
-                libelle = "Marquer comme faite",
-                icone = Icons.Rounded.CheckCircle,
-                fermer = { menuAstuce = null },
-                agir = marquerAstuce
+            LongPressMenu(
+                bounds = r,
+                origin = origine,
+                blurSource = flou,
+                shape = FORME_ASTUCE,
+                label = "Marquer comme faite",
+                icon = Icons.Rounded.CheckCircle,
+                onDismiss = { menuAstuce = null },
+                onAction = marquerAstuce
             ) { ContenuAstuce() }
         }
     }
@@ -354,9 +357,9 @@ private val FORME_ASTUCE = RoundedCornerShape(24.dp)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CarteAstuce(cachee: Boolean, ouvrirMenu: (Rect) -> Unit, marquerFaite: () -> Unit) {
-    val ctx = LocalContexte.current
-    val cadre = remember { CadreFenetre() }
-    val ouvrir = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }
+    val ctx = LocalAppContext.current
+    val cadre = remember { WindowBounds() }
+    val ouvrir = { ctx.nav.open(Screen.AttachedWordsLesson) }
     val appuiLong = {
         cadre.rect?.let(ouvrirMenu)
         Unit
@@ -420,23 +423,23 @@ private fun ContenuAstuce() {
 /** Un des prochains nouveaux mots : l'arabe, la prononciation, le sens, et combien de fois il revient dans le Coran. */
 @Composable
 private fun TuileProchainMot(m: io.github.jibrilfr.fahimtu.data.Word, garde: Boolean) {
-    val ctx = LocalContexte.current
-    val affichage = LocalAffichage.current
+    val ctx = LocalAppContext.current
+    val affichage = LocalDisplayOptions.current
     Row(
-        Modifier.fillMaxWidth().clip(io.github.jibrilfr.fahimtu.ui.composants.FormeTuile)
+        Modifier.fillMaxWidth().clip(io.github.jibrilfr.fahimtu.ui.components.TileShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }
+            .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.open(Screen.WordSheet(m.id)) }
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.widthIn(min = 80.dp), contentAlignment = Alignment.Center) {
-            TexteArabe(m.arabic, taille = 24f, couleur = LocalCouleurs.current.nature(m.category), interligne = 1.6f)
+            ArabicText(m.arabic, size = 24f, color = LocalAppColors.current.categoryColor(m.category), lineHeightFactor = 1.6f)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            val phonetique = if (!affichage.phonetique) {
+            val phonetique = if (!affichage.phonetics) {
                 null
-            } else if (affichage.phonetiqueAcademique) {
+            } else if (affichage.academicPhonetics) {
                 m.academicPhonetic
             } else {
                 m.frenchPhonetic
@@ -460,15 +463,15 @@ private fun TuileProchainMot(m: io.github.jibrilfr.fahimtu.data.Word, garde: Boo
 /** Le téléchargement des sons, à part : il se redessine à chaque pas sans recalculer tout l'Accueil. */
 @Composable
 private fun BandeauTelechargement() {
-    val ctx = LocalContexte.current
-    val telechargements by ctx.telechargements.states.collectAsStateWithLifecycle()
+    val ctx = LocalAppContext.current
+    val telechargements by ctx.downloads.states.collectAsStateWithLifecycle()
     val enCours = telechargements.filterKeys { it == "mots" || it == "alphabet" || it == "noms" }.values.filter { it.active }
     if (enCours.isEmpty()) return
     val avancement = enCours.minOf { it.progress }
     Row(
         Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(onClickLabel = "Ouvrir Sons hors ligne") {
-                ctx.ouvrirSons()
+                ctx.openSoundDownloads()
             }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -490,7 +493,7 @@ private fun BandeauTelechargement() {
  */
 @Composable
 private fun CarteAlphabet() {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val prefs = remember { ctx.app.getSharedPreferences("accueil", Context.MODE_PRIVATE) }
     var masquee by remember { mutableStateOf(prefs.getBoolean(CLE_ALPHABET_MASQUE, false)) }
     if (masquee) return
@@ -498,14 +501,14 @@ private fun CarteAlphabet() {
         Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .clickable(onClickLabel = "Ajouter et ouvrir l’onglet Alphabet", role = Role.Button) {
-                ctx.reglages.update { it.copy(alphabetTab = true) }
-                ctx.nav.fermerTout()
-                ctx.nav.onglet = Onglet.ALPHABET
+                ctx.settings.update { it.copy(alphabetTab = true) }
+                ctx.nav.closeAll()
+                ctx.nav.tab = Tab.ALPHABET
             }
             .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TexteArabe("أ ب ت", taille = 22f, couleur = MaterialTheme.colorScheme.onSecondaryContainer)
+        ArabicText("أ ب ت", size = 22f, color = MaterialTheme.colorScheme.onSecondaryContainer)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -533,7 +536,7 @@ private const val CLE_ALPHABET_MASQUE = "carte_alphabet_masquee"
 /** « Objectif 80 % : encore 364 mots », ou « atteint », ou « tous ses mots sont vus ». */
 internal fun phraseObjectif(objectif: Int, compris: Double, restants: Int): String = when {
     compris * 100 >= objectif -> "Objectif $objectif % atteint !"
-    restants > 0 -> "Objectif $objectif % : encore ${nombre(restants, "mot")}"
+    restants > 0 -> "Objectif $objectif % : encore ${countLabel(restants, "mot")}"
     else -> "Objectif $objectif % : tous ses mots sont vus, continue de les réviser"
 }
 
