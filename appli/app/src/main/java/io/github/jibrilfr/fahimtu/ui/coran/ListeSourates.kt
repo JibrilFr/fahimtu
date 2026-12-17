@@ -212,7 +212,7 @@ fun EcranSourates() {
                                 Icon(Icons.Rounded.DownloadDone, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    "Récitation téléchargée : elle s'écoute sans connexion.",
+                                    "Récitation téléchargée : elle s’écoute sans connexion.",
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }

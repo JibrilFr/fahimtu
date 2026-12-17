@@ -26,6 +26,28 @@ class RevisionTest {
     }
 
     @Test
+    fun `un mot marque connu recoit une date et la perd quand il ne l'est plus`() {
+        val connu = Carte(1, connu = true).avecDateConnu(5_000)
+        assertEquals(5_000L, connu.connuLe)
+        // Déjà daté : la date ne bouge pas à l'enregistrement suivant.
+        assertEquals(5_000L, connu.avecDateConnu(9_000).connuLe)
+        assertNull(connu.copy(connu = false).avecDateConnu(9_000).connuLe)
+        assertNull(Carte(1).avecDateConnu(9_000).connuLe)
+    }
+
+    @Test
+    fun `vus recemment, un mot marque connu sans reponse passe devant un mot repondu plus tot`() {
+        val maintenant = System.currentTimeMillis()
+        val aujourdhui = Jour.du(maintenant)
+        val repondu = Carte(1, dernierJour = aujourdhui - 3, vuLe = aujourdhui - 3)
+        val connu = Carte(2, connu = true).avecDateConnu(maintenant)
+        assertTrue(compareValuesBy(connu.clesVuRecemment(null), repondu.clesVuRecemment(maintenant - 3 * 86_400_000L),
+            { it.first }, { it.second }) > 0)
+        // Un ancien mot connu, sans date : il reste derrière.
+        assertEquals(-1L to -1L, Carte(3, connu = true).clesVuRecemment(null))
+    }
+
+    @Test
     fun `un mot appris revient le lendemain`() {
         val c = Carte(1).apprise(reussieAuQuiz = true, aujourdhui = 100)
         assertEquals(101L, c.echeance)

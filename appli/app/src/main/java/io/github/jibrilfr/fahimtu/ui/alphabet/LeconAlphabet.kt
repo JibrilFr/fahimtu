@@ -18,11 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,6 +51,8 @@ import io.github.jibrilfr.fahimtu.ui.Ecran
 import io.github.jibrilfr.fahimtu.ui.LocalContexte
 import io.github.jibrilfr.fahimtu.ui.composants.BoutonSon
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
+import io.github.jibrilfr.fahimtu.ui.composants.RondSon
+import io.github.jibrilfr.fahimtu.ui.composants.TAILLE_SON_GRANDE
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.jeux.BoutonChoix
 import io.github.jibrilfr.fahimtu.ui.jeux.CadreJeu
@@ -151,7 +152,7 @@ fun EcranLeconAlphabet(cle: String) {
                 title = { Text("Arrêter la leçon ?") },
                 text = {
                     Text("Tu as répondu à ${nombre(p.reponses, "question")} sur ${questions.size}. " +
-                        "Si tu reviens dans l'heure, tu reprendras là où tu en es ; plus tard, les exercices recommenceront au début.")
+                        "Si tu reviens dans l’heure, tu reprendras là où tu en es ; plus tard, les exercices recommenceront au début.")
                 },
                 confirmButton = { TextButton(onClick = { confirmer = false; ctx.nav.fermer() }) { Text("Arrêter") } },
                 dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Continuer la leçon") } },
@@ -252,7 +253,7 @@ private fun CarteLettre(l: Lettre, acad: Boolean) {
                     onClick = { ctx.jouerSyllabe(l, v) }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 6.dp),
                 ) {
-                    Icon(Icons.Rounded.VolumeUp, null, Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
                     TexteArabe(l.syllabe(v), taille = 20f)
                     Spacer(Modifier.size(4.dp))
@@ -271,7 +272,7 @@ private fun CarteLettre(l: Lettre, acad: Boolean) {
             }
         }
         if (!l.lieeApres) {
-            Text("Ne s'attache jamais à la lettre qui suit : la lettre d'après reprend sa forme de début de mot.",
+            Text("Ne s’attache jamais à la lettre qui suit : la lettre d’après reprend sa forme de début de mot.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 10.dp))
         }
@@ -303,7 +304,7 @@ private fun Section(titre: String, texte: String, exemples: List<Exemple>, acad:
                             contentPadding = PaddingValues(horizontal = 12.dp),
                             modifier = Modifier.widthIn(min = 72.dp),
                         ) {
-                            Icon(Icons.Rounded.VolumeUp, null, Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(lu)
                         }
@@ -322,7 +323,7 @@ private fun PageVoyelles(acad: Boolean) {
         style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 8.dp))
     Section(
         "Les voyelles courtes",
-        styler("Fatha (un trait dessus) : a. Kasra (un trait dessous) : i. Damma (un petit ${ar("و")} dessus) : {ou}. Touche un son pour l'entendre.", acad),
+        styler("Fatha (un trait dessus) : a. Kasra (un trait dessous) : i. Damma (un petit ${ar("و")} dessus) : {ou}. Touche un son pour l’entendre.", acad),
         listOf(Exemple("بَ", "ba", "ba", Voyelle.A), Exemple("بِ", "bi", "bi", Voyelle.I), Exemple("بُ", "bou", "bu", Voyelle.OU)),
         acad,
     )
@@ -372,8 +373,8 @@ private fun SignesEnPlus(acad: Boolean) {
             "Un petit arrêt de la voix, comme au milieu de « oh-oh ! ». Souvent posée sur ${ar("ا")}, ${ar("و")} ou ${ar("ي")} : " +
                 "${ar("أ")} ${ar("إ")} ${ar("ؤ")} ${ar("ئ")}. ${ar("أَمْر")} = amr."),
         Signe("آ", "madda", "madda",
-            "Un alif coiffé d'une vague : « â » au début d'un mot. ${ar("آيَة")} = âya.",
-            "Un alif coiffé d'une vague : « ā » au début d'un mot. ${ar("آيَة")} = āya."),
+            "Un alif coiffé d’une vague : « â » au début d’un mot. ${ar("آيَة")} = âya.",
+            "Un alif coiffé d’une vague : « ā » au début d’un mot. ${ar("آيَة")} = āya."),
         Signe("ى", "alif maqsoura", "alif maqṣūra",
             "Un ${ar("ي")} sans points, en fin de mot : il se lit « â ». ${ar("عَلَى")} = ‘alâ.",
             "Un ${ar("ي")} sans points, en fin de mot : il se lit « ā ». ${ar("عَلَى")} = ʿalā."),
@@ -384,8 +385,8 @@ private fun SignesEnPlus(acad: Boolean) {
             "Un alif qui ne se lit pas : après le « an » du tanwin (${ar("كِتَابًا")} = kitâban) et à la fin de certains verbes (${ar("قَالُوا")} = qâloû).",
             "Un alif qui ne se lit pas : après le « an » du tanwin (${ar("كِتَابًا")} = kitāban) et à la fin de certains verbes (${ar("قَالُوا")} = qālū)."),
         Signe("ٱ", "alif wasla", "alif waṣla",
-            "Un alif avec un petit signe dessus, au début d'un mot : il ne se prononce pas quand on enchaîne avec le mot d'avant. Fréquent dans le Coran.",
-            "Un alif avec un petit signe dessus, au début d'un mot : il ne se prononce pas quand on enchaîne avec le mot d'avant. Fréquent dans le Coran."),
+            "Un alif avec un petit signe dessus, au début d’un mot : il ne se prononce pas quand on enchaîne avec le mot d’avant. Fréquent dans le Coran.",
+            "Un alif avec un petit signe dessus, au début d’un mot : il ne se prononce pas quand on enchaîne avec le mot d’avant. Fréquent dans le Coran."),
     )
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(18.dp),
@@ -539,9 +540,7 @@ private fun Question(titre: String, q: QAlphabet, p: Partie, total: Int, quitter
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(16.dp))
             if (q.son != null) {
-                FilledTonalIconButton(onClick = { ctx.lecteur.jouerFichier(q.son) }, modifier = Modifier.size(88.dp)) {
-                    Icon(Icons.Rounded.VolumeUp, "Réécouter", Modifier.size(40.dp))
-                }
+                RondSon({ ctx.lecteur.jouerFichier(q.son) }, "Réécouter", taille = TAILLE_SON_GRANDE)
             }
             q.arabe?.let { TexteArabe(it, taille = 60f) }
             Spacer(Modifier.height(8.dp))
@@ -567,7 +566,7 @@ private fun Question(titre: String, q: QAlphabet, p: Partie, total: Int, quitter
                     Text(it, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 }
                 // Le mot lu, récité : on l'entend après avoir répondu (s'il existe dans le pack son « Mots »).
-                q.motId?.let { BoutonSon(it, Modifier.padding(top = 12.dp), texte = true, auto = true) }
+                q.motId?.let { BoutonSon(it, Modifier.padding(top = 12.dp), auto = true) }
             }
         }
         if (p.choisi != null) {

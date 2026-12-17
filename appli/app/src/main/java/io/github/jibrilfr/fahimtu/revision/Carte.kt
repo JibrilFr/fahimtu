@@ -1,7 +1,9 @@
 package io.github.jibrilfr.fahimtu.revision
 
 import io.github.jibrilfr.fahimtu.donnees.Statut
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlin.math.min
 
 /**
@@ -24,9 +26,26 @@ data class Carte(
     /** Moment où le mot a été gardé dans les Mots gardés (millisecondes), null s'il n'y est pas. */
     val gardeLe: Long? = null,
     val notePerso: String? = null,
+    /**
+     * Moment où le mot a été marqué « Je le connais déjà » (millisecondes), null s'il ne l'est pas. Sert au tri
+     * « vus récemment » : un mot marqué connu sans jamais avoir été répondu n'a pas d'autre date. Null aussi pour
+     * les mots marqués connus avant que cette date existe (ils restent derrière les mots datés).
+     */
+    val connuLe: Long? = null,
 ) {
     val vu: Boolean get() = vuLe != null || connu
     val garde: Boolean get() = gardeLe != null
+
+    /**
+     * La carte prête à être enregistrée : un mot qui vient d'être marqué connu reçoit la date [maintenant] (il
+     * garde la sienne s'il l'avait déjà), un mot qui ne l'est plus la perd. Tous les écrans qui marquent un mot
+     * connu passent par l'enregistrement : la date se pose sans qu'ils aient à s'en occuper.
+     */
+    fun avecDateConnu(maintenant: Long): Carte = when {
+        connu && connuLe == null -> copy(connuLe = maintenant)
+        !connu && connuLe != null -> copy(connuLe = null)
+        else -> this
+    }
 
     val statut: Statut
         get() = when {
@@ -43,6 +62,17 @@ data class Carte(
             vuLe == null -> 0f
             else -> min(1.0, (stabilite ?: 0.0) / SEUIL_SU).toFloat()
         }
+
+    /**
+     * Les clés du tri « vus récemment » (la plus grande d'abord) : le jour d'étude où le mot a été vu, puis le
+     * moment précis pour départager les mots du même jour. « Vu » : la dernière réponse ([dernierMoment], lu dans
+     * l'historique) ou le « Je le connais déjà ». Un mot seulement gardé prend la date où il l'a été ; -1 : aucune date.
+     */
+    fun clesVuRecemment(dernierMoment: Long?): Pair<Long, Long> {
+        val jour = listOfNotNull(dernierJour, connuLe?.let(Jour::du)).maxOrNull() ?: gardeLe?.let(Jour::du) ?: -1L
+        val moment = listOfNotNull(dernierMoment, connuLe).maxOrNull() ?: gardeLe ?: -1L
+        return jour to moment
+    }
 
     fun aReviser(aujourdhui: Long): Boolean = !connu && vuLe != null && (echeance ?: Long.MAX_VALUE) <= aujourdhui
 
@@ -83,4 +113,7 @@ object Jour {
 
     fun aujourdhui(maintenant: LocalDateTime = LocalDateTime.now()): Long =
         maintenant.minusHours(HEURE_DE_BASCULE).toLocalDate().toEpochDay()
+
+    /** Le jour d'étude d'un moment donné en millisecondes (heure du téléphone). */
+    fun du(millis: Long): Long = aujourdhui(LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault()))
 }

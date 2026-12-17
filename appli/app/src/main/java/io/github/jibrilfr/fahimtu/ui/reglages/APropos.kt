@@ -108,7 +108,7 @@ fun EcranAPropos() {
                 Tuile {
                     Credit(
                         "Minutage mot par mot : quran.com",
-                        "Le moment où chaque mot est prononcé, pour l'allumer pendant la récitation (API publique de quran.com).",
+                        "Le moment où chaque mot est prononcé, pour l’allumer pendant la récitation (API publique de quran.com).",
                     )
                 }
                 Tuile {
@@ -119,9 +119,9 @@ fun EcranAPropos() {
                 }
                 Tuile {
                     Credit(
-                        "Sons de l'alphabet",
-                        "Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l'école " +
-                            "Pondok Tahfidz Yanbu'ul Qur'an (Indonésie), licence AFL-3.0.",
+                        "Sons de l’alphabet",
+                        "Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l’école " +
+                            "Pondok Tahfidz Yanbu’ul Qur’an (Indonésie), licence AFL-3.0.",
                     )
                     TextButton(onClick = { ouvrir(context, DEPOT_AUDIO) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
                         Text("Les packs de sons sur GitHub")
@@ -133,7 +133,7 @@ fun EcranAPropos() {
                 Tuile { Credit("Amiri Quran", "Police de Khaled Hosny, licence SIL Open Font License 1.1.") }
                 Tuile { Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.") }
                 Tuile { Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.") }
-                Tuile { Credit("FSRS", "Algorithme de révision espacée de l'Open Spaced Repetition, licence MIT.") }
+                Tuile { Credit("FSRS", "Algorithme de révision espacée de l’Open Spaced Repetition, licence MIT.") }
             }
 
             Text(

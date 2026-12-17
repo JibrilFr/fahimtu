@@ -8,18 +8,18 @@ import org.junit.Test
 /** Recherche des sourates (audit n° 24) : les façons courantes d'écrire un nom doivent toutes trouver la sourate. */
 class RechercheSouratesTest {
     private val index = listOf(
-        Sourate(1, "Al-Fâtiha", "L'Ouverture", 7),
+        Sourate(1, "Al-Fâtiha", "L’Ouverture", 7),
         Sourate(2, "Al-Baqara", "La Vache", 286),
-        Sourate(3, "Âl ‘Imrân", "La Famille d'Imran", 200),
+        Sourate(3, "Âl ‘Imrân", "La Famille d’Imran", 200),
         Sourate(12, "Yoûsouf", "Joseph", 111),
         Sourate(22, "Al-Hadjdj", "Le Pèlerinage", 78),
         Sourate(24, "An-Noûr", "La Lumière", 64),
-        Sourate(29, "Al-‘Ankaboût", "L'Araignée", 69),
+        Sourate(29, "Al-‘Ankaboût", "L’Araignée", 69),
         Sourate(36, "Yâ-Sîn", "Yâ-Sîn", 83),
         Sourate(37, "As-Sâffât", "Les Rangés", 182),
         Sourate(79, "An-Nâzi‘ât", "Les Anges qui arrachent les âmes", 46),
         Sourate(91, "Ach-Chams", "Le Soleil", 15),
-        Sourate(96, "Al-‘Alaq", "L'Adhérence", 19),
+        Sourate(96, "Al-‘Alaq", "L’Adhérence", 19),
         Sourate(114, "An-Nâs", "Les Hommes", 6),
     ).map { RechercheSourates.indexer(it) }
 
@@ -43,6 +43,9 @@ class RechercheSouratesTest {
     fun numeroEtSens() {
         assertEquals(listOf(36), RechercheSourates.chercher(index, "36").map { it.numero })
         assertEquals(2, premier("vache"))
+        // La base écrit « L’Ouverture » : l'apostrophe droite tapée au clavier la trouve aussi.
+        assertEquals(1, premier("l'ouverture"))
+        assertEquals(3, premier("famille d'imran"))
         // « anges » trouve les Anges, pas « Les Rangés »
         assertEquals(listOf(79), RechercheSourates.chercher(index, "anges").map { it.numero })
         assertEquals(emptyList<Int>(), RechercheSourates.chercher(index, "xylophone").map { it.numero })

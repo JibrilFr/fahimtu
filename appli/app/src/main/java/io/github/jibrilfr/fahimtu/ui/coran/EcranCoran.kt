@@ -428,7 +428,7 @@ private fun EnTete(
                 Icon(Icons.Rounded.Lightbulb, null, Modifier.size(20.dp), tint = c.onSecondaryContainer)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "Touche un mot pour voir son sens, et le numéro d'un verset pour l'écouter ou le copier.",
+                    "Touche un mot pour voir son sens, et le numéro d’un verset pour l’écouter ou le copier.",
                     Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSecondaryContainer,
                 )
                 TextButton(onClick = surAstuceVue) { Text("OK") }
@@ -566,10 +566,12 @@ private fun EnTeteCompact(numero: Int, nom: String, nbVersets: Int, lecture: Eta
         Text("$numero. $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         surAllerAuVerset?.let { IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, "Aller au verset") } }
-        // Même bouton que l'en-tête : lecture, pause, reprise (jamais un autre verset pendant une pause).
-        IconButton(onClick = { ctx.basculerLecture(lecture, numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) }) {
-            IconeLecture(lecture, 24.dp, "Écouter depuis ici")
-        }
+        // Même bouton que l'en-tête, dans un rond comme lui : lecture, pause, reprise (jamais un autre verset pendant
+        // une pause). Un peu plus petit, pour tenir dans la barre compacte.
+        FilledIconButton(
+            onClick = { ctx.basculerLecture(lecture, numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) },
+            modifier = Modifier.padding(end = 4.dp).size(40.dp),
+        ) { IconeLecture(lecture, 22.dp, "Écouter depuis ici") }
     }
 }
 
