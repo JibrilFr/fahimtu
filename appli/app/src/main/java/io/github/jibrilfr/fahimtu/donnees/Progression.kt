@@ -17,12 +17,13 @@ import org.json.JSONObject
  */
 class Progression(context: Context) {
 
-    private val helper = object : SQLiteOpenHelper(context, "progression.db", null, 1) {
+    // Version 2 : la colonne connu_le (moment où le mot a été marqué « Je le connais déjà »).
+    private val helper = object : SQLiteOpenHelper(context, "progression.db", null, 2) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """CREATE TABLE carte (mot_id INTEGER PRIMARY KEY, stabilite REAL, difficulte REAL, echeance INTEGER,
                    dernier_jour INTEGER, vu_le INTEGER, repetitions INTEGER, oublis INTEGER, connu INTEGER,
-                   garde_le INTEGER, note_perso TEXT)"""
+                   garde_le INTEGER, note_perso TEXT, connu_le INTEGER)"""
             )
             // Historique des réponses : sert aux statistiques et à l'export.
             db.execSQL("CREATE TABLE reponse (moment INTEGER, jour INTEGER, mot_id INTEGER, note INTEGER, type TEXT)")
@@ -33,7 +34,10 @@ class Progression(context: Context) {
             db.execSQL("CREATE TABLE lecon (cle TEXT PRIMARY KEY, faite_le INTEGER)")
         }
 
-        override fun onUpgrade(db: SQLiteDatabase, ancienne: Int, nouvelle: Int) = Unit
+        // Migration douce : les mots déjà marqués connus gardent une date vide (ils passent après les mots datés).
+        override fun onUpgrade(db: SQLiteDatabase, ancienne: Int, nouvelle: Int) {
+            if (ancienne < 2) db.execSQL("ALTER TABLE carte ADD COLUMN connu_le INTEGER")
+        }
     }
 
     private val db get() = helper.writableDatabase
@@ -57,9 +61,11 @@ class Progression(context: Context) {
 
     fun carte(motId: Int): Carte = _cartes.value[motId] ?: Carte(motId)
 
+    /** Un mot marqué connu reçoit ici sa date (voir [Carte.avecDateConnu]). */
     fun enregistrer(carte: Carte) = synchronized(verrouCartes) {
-        db.insertWithOnConflict("carte", null, carte.valeurs(), SQLiteDatabase.CONFLICT_REPLACE)
-        _cartes.value = _cartes.value + (carte.motId to carte)
+        val c = carte.avecDateConnu(System.currentTimeMillis())
+        db.insertWithOnConflict("carte", null, c.valeurs(), SQLiteDatabase.CONFLICT_REPLACE)
+        _cartes.value = _cartes.value + (c.motId to c)
     }
 
     /**
@@ -154,7 +160,7 @@ class Progression(context: Context) {
     /** Remplace toute la progression par celle du fichier. Renvoie les réglages qu'il contenait. */
     fun importer(texte: String): JSONObject? {
         val racine = JSONObject(texte)
-        require(racine.optString("format") == "fahimtu-progression") { "Ce fichier n'est pas une progression Fahimtu." }
+        require(racine.optString("format") == "fahimtu-progression") { "Ce fichier n’est pas une progression Fahimtu." }
         val d = db
         d.beginTransaction()
         try {
@@ -200,6 +206,7 @@ class Progression(context: Context) {
                     echeance = l("echeance"), dernierJour = l("dernier_jour"), vuLe = l("vu_le"),
                     repetitions = l("repetitions")?.toInt() ?: 0, oublis = l("oublis")?.toInt() ?: 0,
                     connu = (l("connu") ?: 0L) == 1L, gardeLe = l("garde_le"), notePerso = s("note_perso"),
+                    connuLe = l("connu_le"),
                 )
                 m[carte.motId] = carte
             }
@@ -238,13 +245,13 @@ class Progression(context: Context) {
 private fun Carte.valeurs() = ContentValues().apply {
     put("mot_id", motId); put("stabilite", stabilite); put("difficulte", difficulte); put("echeance", echeance)
     put("dernier_jour", dernierJour); put("vu_le", vuLe); put("repetitions", repetitions); put("oublis", oublis)
-    put("connu", if (connu) 1 else 0); put("garde_le", gardeLe); put("note_perso", notePerso)
+    put("connu", if (connu) 1 else 0); put("garde_le", gardeLe); put("note_perso", notePerso); put("connu_le", connuLe)
 }
 
 private fun Carte.json() = JSONObject().apply {
     put("mot_id", motId); putOpt("stabilite", stabilite); putOpt("difficulte", difficulte); putOpt("echeance", echeance)
     putOpt("dernier_jour", dernierJour); putOpt("vu_le", vuLe); put("repetitions", repetitions); put("oublis", oublis)
-    put("connu", connu); putOpt("garde_le", gardeLe); putOpt("note_perso", notePerso)
+    put("connu", connu); putOpt("garde_le", gardeLe); putOpt("note_perso", notePerso); putOpt("connu_le", connuLe)
 }
 
 private fun carteDepuisJson(o: JSONObject) = Carte(
@@ -253,6 +260,7 @@ private fun carteDepuisJson(o: JSONObject) = Carte(
     echeance = o.optLongOrNull("echeance"), dernierJour = o.optLongOrNull("dernier_jour"), vuLe = o.optLongOrNull("vu_le"),
     repetitions = o.optInt("repetitions"), oublis = o.optInt("oublis"), connu = o.optBoolean("connu"),
     gardeLe = o.optLongOrNull("garde_le"), notePerso = if (o.has("note_perso")) o.getString("note_perso") else null,
+    connuLe = o.optLongOrNull("connu_le"),
 )
 
 private fun JSONObject.optDoubleOrNull(k: String) = if (has(k) && !isNull(k)) getDouble(k) else null

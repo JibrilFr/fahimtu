@@ -156,13 +156,14 @@ private fun calculer(index: List<MotIndexe>, cartes: Map<Int, Carte>, moments: M
         Tri.FREQUENCE -> retenus // l'index suit déjà la fréquence (identifiant = rang)
         Tri.ARABE -> retenus.sortedBy { it.cleArabe }
         Tri.SENS -> retenus.sortedBy { it.cleSens }
-        // Le jour d'abord, puis, pour les mots du même jour, le moment de la dernière réponse.
-        Tri.RECENTS -> retenus.sortedWith(
-            compareByDescending<MotIndexe> { i ->
-                val c = cartes[i.mot.id]
-                c?.dernierJour ?: c?.gardeLe?.div(86_400_000) ?: -1
-            }.thenByDescending { i -> moments[i.mot.id] ?: cartes[i.mot.id]?.gardeLe ?: -1 }
-        )
+        // Le jour d'abord, puis, pour les mots du même jour, le moment de la dernière réponse (ou du « Je le connais
+        // déjà » : un mot marqué connu sans avoir été répondu remonte aussi en tête).
+        Tri.RECENTS -> {
+            val cles = retenus.associate { i -> i.mot.id to (cartes[i.mot.id]?.clesVuRecemment(moments[i.mot.id]) ?: (-1L to -1L)) }
+            retenus.sortedWith(
+                compareByDescending<MotIndexe> { cles.getValue(it.mot.id).first }.thenByDescending { cles.getValue(it.mot.id).second }
+            )
+        }
         Tri.AJOUT -> retenus.sortedByDescending { cartes[it.mot.id]?.gardeLe ?: -1 }
     }
     return tries.map { it.mot }
@@ -286,7 +287,7 @@ fun EcranMots() {
                             choisi = categorie?.ordinal,
                             tous = "Toutes les natures",
                             pastilles = Categorie.entries.map { couleurs.nature(it) },
-                            entete = "La couleur de l'arabe montre la nature du mot.",
+                            entete = "La couleur de l’arabe montre la nature du mot.",
                         ) { i -> categorie = i?.let { Categorie.entries[it] } }
                         Menu(
                             titre = "Thème",
@@ -323,9 +324,9 @@ fun EcranMots() {
                         requete.isNotBlank() -> MessageVide("Aucun mot ne correspond à « ${requete.trim()} ».")
                         criteres.filtres -> MessageVide("Aucun mot pour ces filtres.", "Retirer les filtres") { retirerFiltres() }
                         selection == Selection.MOTS_GARDES ->
-                            MessageVide("Tu n'as encore gardé aucun mot. Touche « Garder » sur la fiche d'un mot pour le retrouver ici.")
+                            MessageVide("Tu n’as encore gardé aucun mot. Touche « Garder » sur la fiche d’un mot pour le retrouver ici.")
                         selection == Selection.MES_MOTS ->
-                            MessageVide("Tu n'as encore vu aucun mot. Lance ta première séance depuis l'Accueil, ou regarde « Tous les mots ».")
+                            MessageVide("Tu n’as encore vu aucun mot. Lance ta première séance depuis l’Accueil, ou regarde « Tous les mots ».")
                         else -> MessageVide("Aucun mot.")
                     }
                 }

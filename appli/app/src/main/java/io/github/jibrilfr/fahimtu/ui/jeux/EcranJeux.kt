@@ -278,7 +278,7 @@ private fun PanneauSource(
             section("Par nature", null, Categorie.entries.map { "c:${it.name}" })
             section("Par thème", null, themes.map { "t:$it" })
             item {
-                Button(onClick = fermer, modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp)) { Text("C'est bon") }
+                Button(onClick = fermer, modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp)) { Text("C’est bon") }
             }
         }
     }
@@ -306,7 +306,7 @@ private fun PasAssezDeMots(source: String, n: Int, changer: (String) -> Unit) {
     ) {
         Text(
             when {
-                base == "mes" && filtre == null -> "Tu n'as pas encore vu assez de mots pour jouer (il en faut $MOTS_MINIMUM)."
+                base == "mes" && filtre == null -> "Tu n’as pas encore vu assez de mots pour jouer (il en faut $MOTS_MINIMUM)."
                 base == "garde" && filtre == null -> "Tu as gardé ${nombre(n, "mot")} : il en faut au moins $MOTS_MINIMUM pour jouer."
                 else -> "Seulement ${nombre(n, "mot")} avec ce choix : il en faut au moins $MOTS_MINIMUM."
             },

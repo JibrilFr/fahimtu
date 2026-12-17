@@ -80,7 +80,7 @@ import kotlin.math.roundToInt
 
 /** Le nom affiché d'un pack : plus parlant que son identifiant. */
 private fun nomPack(p: Pack) = when (p.id) {
-    "alphabet" -> "Sons de l'alphabet"
+    "alphabet" -> "Sons de l’alphabet"
     "mots" -> "Prononciation des mots"
     else -> p.titre
 }
@@ -201,7 +201,7 @@ fun EcranTelechargements() {
         ) {
             // 1. Les packs d'abord : petits, utiles partout.
             item {
-                Groupe(Modifier.padding(top = 12.dp), titre = "Sons de l'appli") {
+                Groupe(Modifier.padding(top = 12.dp), titre = "Sons de l’appli") {
                     catalogue.forEach { p ->
                         val e = etats[p.id]
                         // Arrivé ici depuis « pack manquant » : la ligne du bon pack clignote quelques fois.
