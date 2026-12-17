@@ -69,195 +69,195 @@ import java.util.Locale
 import kotlin.math.ceil
 
 /**
- * Premier lancement (cahier des charges, §5) : bienvenue, puis des questions directes, et pour finir
- * le téléchargement des sons.
+ * First launch (specification, §5): welcome, then direct questions, and finally the download of the sounds.
  */
 @Composable
-fun EcranOnboarding(app: FahimtuApp, base: WordDatabase) {
-    var etape by rememberSaveable { mutableIntStateOf(0) }
-    var alphabetConnu by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    var phonetique by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    var objectif by rememberSaveable { mutableStateOf<Int?>(null) }
-    var rythme by rememberSaveable { mutableStateOf<Int?>(null) }
-    var pluriels by rememberSaveable { mutableStateOf(false) }
-    var formes by rememberSaveable { mutableStateOf(false) }
+fun OnboardingScreen(app: FahimtuApp, database: WordDatabase, modifier: Modifier = Modifier) {
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    var alphabetKnown by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var phonetics by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var goal by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pace by rememberSaveable { mutableStateOf<Int?>(null) }
+    var plurals by rememberSaveable { mutableStateOf(false) }
+    var forms by rememberSaveable { mutableStateOf(false) }
 
-    val paliers = remember(base) {
-        listOf(80, 90, 95).associateWith { p -> base.words.count { (it.tier ?: 999) <= p } }
+    val tiers = remember(database) {
+        listOf(80, 90, 95).associateWith { p -> database.words.count { (it.tier ?: 999) <= p } }
     }
-    val derniere = 6
+    val lastStep = 6
 
-    fun terminer() {
+    fun finish() {
         app.settings.update {
             it.copy(
                 onboardingDone = true,
-                alphabetKnown = alphabetConnu == true,
-                alphabetTab = alphabetConnu != true,
-                phonetics = phonetique ?: (alphabetConnu != true),
-                goal = objectif ?: 80,
-                pace = rythme ?: 10,
-                pluralsModule = pluriels,
-                formsModule = formes
+                alphabetKnown = alphabetKnown == true,
+                alphabetTab = alphabetKnown != true,
+                phonetics = phonetics ?: (alphabetKnown != true),
+                goal = goal ?: 80,
+                pace = pace ?: 10,
+                pluralsModule = plurals,
+                formsModule = forms
             )
         }
     }
 
-    BackHandler(enabled = etape > 0) { etape-- }
+    BackHandler(enabled = step > 0) { step-- }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        // La barre du haut apparaît en fondu en quittant l'écran de bienvenue.
-        AnimatedVisibility(visible = etape > 0, enter = fadeIn(), exit = fadeOut()) {
+    Column(modifier.fillMaxSize().safeDrawingPadding()) {
+        // The top bar fades in when leaving the welcome screen.
+        AnimatedVisibility(visible = step > 0, enter = fadeIn(), exit = fadeOut()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { if (etape > 0) etape-- }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
+                IconButton(onClick = { if (step > 0) step-- }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
                 Spacer(Modifier.weight(1f))
-                Points((etape - 1).coerceAtLeast(0), derniere)
+                StepDots((step - 1).coerceAtLeast(0), lastStep)
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.width(48.dp))
             }
         }
         AnimatedContent(
-            targetState = etape,
+            targetState = step,
             transitionSpec = {
-                val sens = if (targetState > initialState) 1 else -1
-                slideInHorizontally { it * sens } togetherWith slideOutHorizontally { -it * sens }
+                val direction = if (targetState > initialState) 1 else -1
+                slideInHorizontally { it * direction } togetherWith slideOutHorizontally { -it * direction }
             },
             modifier = Modifier.weight(1f),
-            label = "etape"
-        ) { e ->
-            when (e) {
-                0 -> Bienvenue(paliers[80] ?: 451) { etape = 1 }
+            label = "step"
+        ) { s ->
+            when (s) {
+                0 -> WelcomeStep(tiers[80] ?: 451) { step = 1 }
 
-                // Une réponse = un appui, qui passe à l'étape suivante. Rien n'est coché d'avance.
-                1 -> Question(
-                    e,
-                    derniere,
+                // One answer = one touch, which moves to the next step. Nothing is checked in advance.
+                1 -> QuestionStep(
+                    s,
+                    lastStep,
                     "Tu connais déjà l’alphabet arabe ?",
                     "Non : un onglet Alphabet apparaît pour l’apprendre. Modifiable à tout moment.",
                     options = listOf(
-                        Option("Oui, je sais le lire", null, alphabetConnu == true) {
-                            alphabetConnu = true
-                            etape = 2
+                        ChoiceOption("Oui, je sais le lire", null, alphabetKnown == true) {
+                            alphabetKnown = true
+                            step = 2
                         },
-                        Option("Non, pas encore", null, alphabetConnu == false) {
-                            alphabetConnu = false
-                            etape = 2
+                        ChoiceOption("Non, pas encore", null, alphabetKnown == false) {
+                            alphabetKnown = false
+                            step = 2
                         }
                     )
                 )
 
-                2 -> Question(
-                    e,
-                    derniere,
+                2 -> QuestionStep(
+                    s,
+                    lastStep,
                     "Afficher la phonétique ?",
                     "La phonétique, c’est l’arabe écrit avec nos lettres : كِتَاب se lit « kitâb ». Elle s’affiche avec la réponse, jamais quand tu dois deviner.",
                     options = listOf(
-                        Option("Oui", "Ex. : kitâb", phonetique == true, recommande = alphabetConnu == false) {
-                            phonetique = true
-                            etape = 3
+                        ChoiceOption("Oui", "Ex. : kitâb", phonetics == true, recommended = alphabetKnown == false) {
+                            phonetics = true
+                            step = 3
                         },
-                        Option("Non", "L’arabe seul", phonetique == false) {
-                            phonetique = false
-                            etape = 3
+                        ChoiceOption("Non", "L’arabe seul", phonetics == false) {
+                            phonetics = false
+                            step = 3
                         }
                     )
                 )
 
-                3 -> Question(
-                    e,
-                    derniere,
+                3 -> QuestionStep(
+                    s,
+                    lastStep,
                     "Ton objectif",
                     "Les mots les plus fréquents d’abord : les premiers rapportent le plus.",
                     options = listOf(80, 90, 95).map { p ->
-                        val mots = paliers[p] ?: 0
-                        Option(
+                        val words = tiers[p] ?: 0
+                        ChoiceOption(
                             "Comprendre $p % du texte du Coran",
-                            "${milliers(mots)} mots à apprendre · ${duree(mots, 10)} à 10 mots par jour",
-                            objectif == p,
-                            recommande = p == 80
+                            "${formatThousands(words)} mots à apprendre · ${durationLabel(words, 10)} à 10 mots par jour",
+                            goal == p,
+                            recommended = p == 80
                         ) {
-                            objectif = p
-                            etape = 4
+                            goal = p
+                            step = 4
                         }
                     }
                 )
 
-                4 -> Question(
-                    e,
-                    derniere,
+                4 -> QuestionStep(
+                    s,
+                    lastStep,
                     "Ton rythme",
                     "Nouveaux mots par jour. C’est un objectif, pas une limite.",
                     options = listOf(5, 10, 15).map { r ->
-                        Option(
+                        ChoiceOption(
                             "$r mots par jour",
-                            "Objectif atteint en ${duree(paliers[objectif ?: 80] ?: 0, r)}",
-                            rythme == r,
-                            recommande = r == 10
+                            "Objectif atteint en ${durationLabel(tiers[goal ?: 80] ?: 0, r)}",
+                            pace == r,
+                            recommended = r == 10
                         ) {
-                            rythme = r
-                            etape = 5
+                            pace = r
+                            step = 5
                         }
                     }
                 )
 
-                5 -> Question(
-                    e,
-                    derniere,
+                5 -> QuestionStep(
+                    s,
+                    lastStep,
                     "Aller plus loin ? (facultatif)",
                     "Ce n’est pas de la grammaire : tu apprends juste à reconnaître ces formes quand tu les vois dans le Coran. " +
                         "Elles s’ajoutent à tes séances, aux jeux et à la fiche des mots. Tu pourras changer d’avis dans les Réglages.",
-                    // Le sens de lecture est forcé de gauche à droite (« singulier → pluriel », comme on lit le français),
-                    // et chaque mot arabe est isolé (⁨…⁩) pour ne pas être remis dans l'ordre arabe.
+                    // The reading direction is forced left to right (« singulier → pluriel », as French is read), and
+                    // each Arabic word is isolated (FSI … PDI) so that it is not put back in Arabic order.
                     options = listOf(
-                        Option(
+                        ChoiceOption(
                             "Les pluriels",
                             "cœur → cœurs",
-                            pluriels,
-                            coche = true,
-                            exemple = "⁨قَلْب⁩ → ⁨قُلُوب⁩",
-                            mention = "+ le jeu Pluriels"
-                        ) { pluriels = !pluriels },
-                        Option(
+                            plurals,
+                            checkbox = true,
+                            example = "\u2068قَلْب\u2069 → \u2068قُلُوب\u2069",
+                            note = "+ le jeu Pluriels"
+                        ) { plurals = !plurals },
+                        ChoiceOption(
                             "Les formes des verbes",
                             "il a dit → il dit, dis !",
-                            formes,
-                            coche = true,
-                            exemple = "⁨قَالَ⁩ → ⁨يَقُولُ⁩, ⁨قُلْ⁩",
-                            mention = "+ le jeu Formes"
-                        ) { formes = !formes }
+                            forms,
+                            checkbox = true,
+                            example = "\u2068قَالَ\u2069 → \u2068يَقُولُ\u2069, \u2068قُلْ\u2069",
+                            note = "+ le jeu Formes"
+                        ) { forms = !forms }
                     ),
-                    bouton = "Continuer",
-                    continuer = { etape = 6 }
+                    buttonLabel = "Continuer",
+                    onContinue = { step = 6 }
                 )
 
                 else -> {
-                    // Les packs Alphabet et Noms des lettres seulement pour ceux qui apprennent à lire ; la taille vient du catalogue.
-                    val packs = remember(alphabetConnu) {
-                        app.downloads.catalog.value.filter { (it.id != "alphabet" && it.id != "noms") || alphabetConnu != true }
+                    // The Alphabet and Letter names packs only for those who learn to read; the size comes from the catalog.
+                    // "alphabet", "noms": identifiers of the sound packs (stored values).
+                    val packs = remember(alphabetKnown) {
+                        app.downloads.catalog.value.filter { (it.id != "alphabet" && it.id != "noms") || alphabetKnown != true }
                     }
-                    val taille = Downloads.formatSize(packs.sumOf { it.size })
-                    val attendreWifi = remember { app.settings.current.wifiOnly && !app.downloads.isOnWifi() }
-                    Question(
-                        e,
-                        derniere,
+                    val size = Downloads.formatSize(packs.sumOf { it.size })
+                    val waitForWifi = remember { app.settings.current.wifiOnly && !app.downloads.isOnWifi() }
+                    QuestionStep(
+                        s,
+                        lastStep,
                         "Télécharger les sons pour le hors ligne ?",
                         (if (packs.any { it.id == "alphabet" }) "Les lettres de l’alphabet et les mots récités" else "Les mots récités") +
-                            ", environ $taille. Sinon : Réglages → Sons hors ligne, quand tu veux.",
+                            ", environ $size. Sinon : Réglages → Sons hors ligne, quand tu veux.",
                         options = listOf(
-                            Option(
+                            ChoiceOption(
                                 "Oui, télécharger",
-                                // « Wi-Fi uniquement » est actif par défaut : sans Wi-Fi, on attend au lieu d'utiliser le forfait.
-                                if (attendreWifi) {
+                                // « Wi-Fi uniquement » is on by default: without Wi-Fi, we wait instead of using the data plan.
+                                if (waitForWifi) {
                                     "Pas de Wi-Fi pour l’instant : ça commencera tout seul dès que tu seras en Wi-Fi"
                                 } else {
                                     "En arrière-plan, pendant que tu commences"
                                 },
                                 false,
-                                recommande = true
+                                recommended = true
                             ) {
                                 packs.forEach { app.downloads.downloadPack(it) }
-                                terminer()
+                                finish()
                             },
-                            Option("Plus tard", null, false) { terminer() }
+                            ChoiceOption("Plus tard", null, false) { finish() }
                         )
                     )
                 }
@@ -266,21 +266,21 @@ fun EcranOnboarding(app: FahimtuApp, base: WordDatabase) {
     }
 }
 
-/** 1074 → « 1 074 » (espace des milliers, comme en français). */
-private fun milliers(n: Int): String = String.format(Locale.FRANCE, "%,d", n).replace(' ', ' ')
+/** 1074 → « 1 074 » (thousands separated by a space, as in French). */
+private fun formatThousands(n: Int): String = String.format(Locale.FRANCE, "%,d", n).replace('\u202F', '\u00A0')
 
-private fun duree(mots: Int, rythme: Int): String {
-    val jours = ceil(mots / rythme.toDouble()).toInt()
+private fun durationLabel(words: Int, pace: Int): String {
+    val days = ceil(words / pace.toDouble()).toInt()
     return when {
-        jours < 14 -> "$jours jours"
-        jours < 60 -> "${ceil(jours / 7.0).toInt()} semaines environ"
-        else -> "${ceil(jours / 30.0).toInt()} mois environ"
+        days < 14 -> "$days jours"
+        days < 60 -> "${ceil(days / 7.0).toInt()} semaines environ"
+        else -> "${ceil(days / 30.0).toInt()} mois environ"
     }
 }
 
 @Composable
-private fun Bienvenue(mots80: Int, continuer: () -> Unit) {
-    // Le bouton reste fixé en bas (comme « Continuer ») : en paysage, le reste défile au-dessus.
+private fun WelcomeStep(wordsFor80: Int, onContinue: () -> Unit) {
+    // The button stays fixed at the bottom (like « Continuer »): in landscape, the rest scrolls above it.
     Column(Modifier.fillMaxSize().padding(horizontal = 28.dp)) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 28.dp),
@@ -292,94 +292,94 @@ private fun Bienvenue(mots80: Int, continuer: () -> Unit) {
             Text("« j’ai compris »", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(40.dp))
             Text(
-                "$mots80 mots suffisent pour comprendre 80 % des mots du Coran",
+                "$wordsFor80 mots suffisent pour comprendre 80 % des mots du Coran",
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center
             )
         }
-        Button(onClick = continuer, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 56.dp)) {
+        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 56.dp)) {
             Text("Commencer", style = MaterialTheme.typography.titleMedium)
         }
     }
 }
 
-private class Option(
-    val titre: String,
+private class ChoiceOption(
+    val title: String,
     val detail: String?,
-    val choisi: Boolean,
-    val coche: Boolean = false,
-    val recommande: Boolean = false,
-    /** Un exemple en arabe, affiché en grand au-dessus du détail. */
-    val exemple: String? = null,
-    /** Une petite mention sous le détail (ex. : « + le jeu Pluriels »). */
-    val mention: String? = null,
+    val selected: Boolean,
+    val checkbox: Boolean = false,
+    val recommended: Boolean = false,
+    /** An example in Arabic, shown large above the detail. */
+    val example: String? = null,
+    /** A small note under the detail (e.g. « + le jeu Pluriels »). */
+    val note: String? = null,
     val action: () -> Unit
 )
 
 @Composable
-private fun Question(
-    numero: Int,
+private fun QuestionStep(
+    number: Int,
     total: Int,
-    titre: String,
-    sousTitre: String,
-    options: List<Option>,
-    bouton: String? = null,
-    continuer: () -> Unit = {}
+    title: String,
+    subtitle: String,
+    options: List<ChoiceOption>,
+    buttonLabel: String? = null,
+    onContinue: () -> Unit = {}
 ) {
-    // TalkBack annonce l'étape à chaque changement d'écran : « Étape 3 sur 6 : Ton objectif ».
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).semantics { paneTitle = "Étape $numero sur $total : $titre" }) {
+    // TalkBack announces the step at each screen change: « Étape 3 sur 6 : Ton objectif ».
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).semantics { paneTitle = "Étape $number sur $total : $title" }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(24.dp))
             Text(
-                titre,
+                title,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }
             )
             Spacer(Modifier.height(12.dp))
-            Text(sousTitre, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(32.dp))
-            // Les choix uniques forment un groupe (boutons radio) ; les cases à cocher restent indépendantes.
-            Column(if (options.none { it.coche }) Modifier.selectableGroup() else Modifier) {
+            // Single choices form a group (radio buttons); the checkboxes stay independent.
+            Column(if (options.none { it.checkbox }) Modifier.selectableGroup() else Modifier) {
                 options.forEach { o ->
-                    CarteOption(o)
+                    OptionCard(o)
                     Spacer(Modifier.height(12.dp))
                 }
             }
         }
-        // Seule la question à cases à cocher (modules) a un bouton pour valider.
-        if (bouton != null) {
+        // Only the checkbox question (modules) has a button to confirm.
+        if (buttonLabel != null) {
             Button(
-                onClick = continuer,
+                onClick = onContinue,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 56.dp)
-            ) { Text(bouton, style = MaterialTheme.typography.titleMedium) }
+            ) { Text(buttonLabel, style = MaterialTheme.typography.titleMedium) }
         }
     }
 }
 
 @Composable
-private fun CarteOption(o: Option) {
+private fun OptionCard(o: ChoiceOption) {
     val c = MaterialTheme.colorScheme
-    val forme = RoundedCornerShape(24.dp)
-    // Rôle et état pour TalkBack : case à cocher (cochée ou non) ou bouton radio (sélectionné ou non).
-    val action = if (o.coche) {
-        Modifier.toggleable(value = o.choisi, role = Role.Checkbox, onValueChange = { o.action() })
+    val shape = RoundedCornerShape(24.dp)
+    // Role and state for TalkBack: checkbox (checked or not) or radio button (selected or not).
+    val action = if (o.checkbox) {
+        Modifier.toggleable(value = o.selected, role = Role.Checkbox, onValueChange = { o.action() })
     } else {
-        Modifier.selectable(selected = o.choisi, role = Role.RadioButton, onClick = o.action)
+        Modifier.selectable(selected = o.selected, role = Role.RadioButton, onClick = o.action)
     }
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(forme)
-            .background(if (o.choisi) c.primaryContainer else c.surfaceContainerLow)
-            // Un liseré sur les cartes non choisies : elles se détachent du fond, même en clair.
-            .border(if (o.choisi) 2.dp else 1.dp, if (o.choisi) c.primary else c.outlineVariant, forme)
+            .clip(shape)
+            .background(if (o.selected) c.primaryContainer else c.surfaceContainerLow)
+            // A border on the cards not chosen: they stand out from the background, even in light mode.
+            .border(if (o.selected) 2.dp else 1.dp, if (o.selected) c.primary else c.outlineVariant, shape)
             .then(action)
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            if (o.recommande) {
+            if (o.recommended) {
                 Text(
                     "Recommandé",
                     Modifier.padding(bottom = 4.dp).clip(CircleShape).background(c.primary).padding(horizontal = 8.dp, vertical = 2.dp),
@@ -387,13 +387,13 @@ private fun CarteOption(o: Option) {
                     style = MaterialTheme.typography.labelSmall
                 )
             }
-            Text(o.titre, style = MaterialTheme.typography.titleMedium, color = if (o.choisi) c.onPrimaryContainer else c.onSurface)
-            if (o.exemple != null) {
+            Text(o.title, style = MaterialTheme.typography.titleMedium, color = if (o.selected) c.onPrimaryContainer else c.onSurface)
+            if (o.example != null) {
                 Text(
-                    o.exemple,
-                    // L'arabe est lu par TalkBack via le détail français, plus utile à un débutant.
+                    o.example,
+                    // The Arabic is read by TalkBack through the French detail, more useful to a beginner.
                     Modifier.padding(vertical = 2.dp).clearAndSetSemantics {},
-                    color = if (o.choisi) c.onPrimaryContainer else c.onSurface,
+                    color = if (o.selected) c.onPrimaryContainer else c.onSurface,
                     style = TextStyle(fontFamily = ArabicFont, fontSize = 24.sp, lineHeight = 40.sp, textDirection = TextDirection.Ltr)
                 )
             }
@@ -401,41 +401,41 @@ private fun CarteOption(o: Option) {
                 Text(
                     o.detail,
                     style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
-                    color = if (o.choisi) c.onPrimaryContainer else c.onSurfaceVariant
+                    color = if (o.selected) c.onPrimaryContainer else c.onSurfaceVariant
                 )
             }
-            if (o.mention != null) {
+            if (o.note != null) {
                 Text(
-                    o.mention,
+                    o.note,
                     Modifier.padding(top = 4.dp),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (o.choisi) c.onPrimaryContainer else c.primary
+                    color = if (o.selected) c.onPrimaryContainer else c.primary
                 )
             }
         }
-        if (o.coche) {
+        if (o.checkbox) {
             Box(
                 Modifier.size(28.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (o.choisi) c.primary else c.surfaceContainerLow)
-                    // Case vide bien visible : une bordure, pas seulement un fond pâle.
-                    .border(2.dp, if (o.choisi) c.primary else c.outline, RoundedCornerShape(8.dp)),
+                    .background(if (o.selected) c.primary else c.surfaceContainerLow)
+                    // Empty box clearly visible: a border, not only a pale background.
+                    .border(2.dp, if (o.selected) c.primary else c.outline, RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center
-            ) { if (o.choisi) Icon(Icons.Rounded.Check, null, tint = c.onPrimary, modifier = Modifier.size(18.dp)) }
+            ) { if (o.selected) Icon(Icons.Rounded.Check, null, tint = c.onPrimary, modifier = Modifier.size(18.dp)) }
         }
     }
 }
 
 @Composable
-private fun Points(actif: Int, total: Int) {
+private fun StepDots(active: Int, total: Int) {
     Row(
-        Modifier.clearAndSetSemantics { contentDescription = "Étape ${actif + 1} sur $total" },
+        Modifier.clearAndSetSemantics { contentDescription = "Étape ${active + 1} sur $total" },
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         repeat(total) { i ->
             Box(
-                Modifier.height(6.dp).width(if (i == actif) 22.dp else 6.dp).clip(CircleShape)
-                    .background(if (i <= actif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
+                Modifier.height(6.dp).width(if (i == active) 22.dp else 6.dp).clip(CircleShape)
+                    .background(if (i <= active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
             )
         }
     }

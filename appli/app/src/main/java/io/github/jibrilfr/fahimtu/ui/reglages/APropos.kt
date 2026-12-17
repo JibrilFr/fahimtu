@@ -25,7 +25,7 @@ import io.github.jibrilfr.fahimtu.BuildConfigLite
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
-import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
+import io.github.jibrilfr.fahimtu.ui.components.TitleBar
 
 private const val DEPOT = "https://github.com/JibrilFr/fahimtu"
 private const val DEPOT_AUDIO = "https://github.com/JibrilFr/fahimtu-audio"
@@ -55,7 +55,7 @@ fun EcranAPropos() {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Crédits et licences") { ctx.nav.close() }
+        TitleBar("Crédits et licences", onBack = { ctx.nav.close() })
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = LocalBottomPadding.current + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)

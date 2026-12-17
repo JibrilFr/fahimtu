@@ -73,8 +73,8 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
+import io.github.jibrilfr.fahimtu.ui.components.TitleBar
 import io.github.jibrilfr.fahimtu.ui.countLabel
-import io.github.jibrilfr.fahimtu.ui.mots.BarreTitre
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -202,7 +202,7 @@ fun EcranTelechargements() {
     }
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Sons hors ligne") { ctx.nav.close() }
+        TitleBar("Sons hors ligne", onBack = { ctx.nav.close() })
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalBottomPadding.current + 16.dp),
             verticalArrangement = Arrangement.spacedBy(TILE_SPACING)
