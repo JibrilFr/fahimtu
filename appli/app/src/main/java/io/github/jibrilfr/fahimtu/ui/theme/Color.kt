@@ -110,6 +110,10 @@ internal val EmeraldLight = lightColorScheme(
 /**
  * The app's own colors, on top of the Material scheme: one color per word category.
  * Matched to each palette, and without red (red suggests a mistake): blue, teal or purple, plum, gold.
+ *
+ * [alertContainer] / [onAlertContainer] / [alert] / [onAlert]: the soft pastel red of what must not be missed (the new
+ * version card, decision of 17/12/2026 in the evening): visible without looking like an error. The texts keep a
+ * contrast of at least 4.5:1 (10:1 to 12:1 on the card, 6.5:1 to 8:1 on the button).
  */
 @Immutable
 data class AppColors(
@@ -118,7 +122,11 @@ data class AppColors(
     val particle: Color,
     val properNoun: Color,
     val success: Color,
-    val isDark: Boolean
+    val isDark: Boolean,
+    val alertContainer: Color,
+    val onAlertContainer: Color,
+    val alert: Color,
+    val onAlert: Color
 ) {
     fun categoryColor(c: Category): Color = when (c) {
         Category.NOUN -> noun
@@ -135,7 +143,11 @@ internal val GoldDarkCategories = AppColors(
     particle = Color(0xFFD2B0EE),
     properNoun = Color(0xFFE6C17D),
     success = Color(0xFF8BD9A5),
-    isDark = true
+    isDark = true,
+    alertContainer = Color(0xFF4A2621),
+    onAlertContainer = Color(0xFFFFDAD3),
+    alert = Color(0xFFFFB4A8),
+    onAlert = Color(0xFF561E16)
 )
 internal val GoldLightCategories = AppColors(
     noun = Color(0xFF2B5F9E),
@@ -143,7 +155,11 @@ internal val GoldLightCategories = AppColors(
     particle = Color(0xFF6F4A9C),
     properNoun = Color(0xFF85600A),
     success = Color(0xFF24693D),
-    isDark = false
+    isDark = false,
+    alertContainer = Color(0xFFFADAD3),
+    onAlertContainer = Color(0xFF45140D),
+    alert = Color(0xFFA23B2E),
+    onAlert = Color(0xFFFFFFFF)
 )
 
 // Emerald: the accent is green, so no teal for the verbs: blue, purple, plum, gold.
@@ -153,7 +169,11 @@ internal val EmeraldDarkCategories = AppColors(
     particle = Color(0xFFEAAEDC),
     properNoun = Color(0xFFE6C17D),
     success = Color(0xFF8BD9A5),
-    isDark = true
+    isDark = true,
+    alertContainer = Color(0xFF4A2428),
+    onAlertContainer = Color(0xFFFFD9DB),
+    alert = Color(0xFFFFB3B7),
+    onAlert = Color(0xFF5A1A21)
 )
 internal val EmeraldLightCategories = AppColors(
     noun = Color(0xFF2B5E9E),
@@ -161,5 +181,9 @@ internal val EmeraldLightCategories = AppColors(
     particle = Color(0xFF8A3D7C),
     properNoun = Color(0xFF7A5900),
     success = Color(0xFF24693D),
-    isDark = false
+    isDark = false,
+    alertContainer = Color(0xFFF8D9D7),
+    onAlertContainer = Color(0xFF451418),
+    alert = Color(0xFF9E3840),
+    onAlert = Color(0xFFFFFFFF)
 )

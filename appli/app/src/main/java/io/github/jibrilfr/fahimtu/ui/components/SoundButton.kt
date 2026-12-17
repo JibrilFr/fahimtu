@@ -46,6 +46,12 @@ fun AppContext.soundState(wordId: Int): SoundState = when {
     else -> SoundState.NO_RECORDING
 }
 
+/**
+ * Does a word play by itself when it appears? Only if the screen asks for it ([requested]), the setting « Lire les
+ * sons automatiquement » is on (off by default, decision of 17/12/2026 in the evening) and the sound is there.
+ */
+fun autoPlays(requested: Boolean, settingOn: Boolean, state: SoundState): Boolean = requested && settingOn && state == SoundState.AVAILABLE
+
 /** The normal sound circle, everywhere (cards, lists, choices, corrections, word sheet). */
 val SOUND_BUTTON_SIZE = 40.dp
 
@@ -76,7 +82,8 @@ fun SoundCircle(
 
 /**
  * The sound button of a word: the [SoundCircle] (or an "Écouter" pill with [withLabel], no longer used in the app).
- * Without the pack, a download icon leads to the offline sounds. [autoPlay]: the word plays by itself when it appears.
+ * Without the pack, a download icon leads to the offline sounds. [autoPlay]: the word plays by itself when it appears,
+ * if the setting « Lire les sons automatiquement » is on (see [autoPlays]).
  */
 @Composable
 fun SoundButton(
@@ -91,7 +98,7 @@ fun SoundButton(
     val diskVersion by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
     val state = remember(wordId, diskVersion) { ctx.soundState(wordId) }
     if (state == SoundState.NO_RECORDING) return
-    if (autoPlay && state == SoundState.AVAILABLE) LaunchedEffect(wordId) { ctx.playWord(wordId) }
+    if (autoPlays(autoPlay, ctx.settings.current.autoPlaySounds, state)) LaunchedEffect(wordId) { ctx.playWord(wordId) }
     val c = MaterialTheme.colorScheme
     val action = { if (state == SoundState.AVAILABLE) ctx.playWord(wordId) else ctx.openSoundDownloads("mots") }
     val icon = if (state == SoundState.AVAILABLE) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.CloudDownload

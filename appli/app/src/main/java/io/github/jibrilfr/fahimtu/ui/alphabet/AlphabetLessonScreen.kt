@@ -228,6 +228,8 @@ private fun QuestionScreen(
 ) {
     val ctx = LocalAppContext.current
     val haptics = LocalHapticFeedback.current
+    // « Quelle syllabe entends-tu ? »: the sound is the question itself, so it plays even with « Lire les sons
+    // automatiquement » off (the other sounds wait for a touch).
     LaunchedEffect(round.index) { if (round.selected == null) question.sound?.let { ctx.player.playFile(it) } }
     GameFrame(title, round.index / total.toFloat(), onQuit, modifier, trailing = "${round.index + 1} / $total") {
         Column(

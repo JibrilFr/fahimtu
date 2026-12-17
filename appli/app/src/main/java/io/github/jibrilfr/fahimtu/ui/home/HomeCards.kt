@@ -1,6 +1,12 @@
 package io.github.jibrilfr.fahimtu.ui.home
 
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,8 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +39,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.audio.DownloadKind
+import io.github.jibrilfr.fahimtu.audio.GlobalDownload
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
@@ -44,7 +57,6 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
-import kotlin.math.roundToInt
 
 /** One of the next new words: the Arabic, the pronunciation, the meaning, and how many times it comes back in the Quran. */
 @Composable
@@ -86,31 +98,43 @@ internal fun NextWordTile(word: Word, kept: Boolean) {
     }
 }
 
-/** The download of the sounds, apart: it redraws at each step without recomputing the whole Home screen. */
+/**
+ * The round download button of the Home screen, on the left of the gear (decision of 17/12/2026 in the evening): an
+ * arrow pointing down in a circle that fills up. It shows during any download, whether notifications are allowed or
+ * not, and redraws at each step without recomputing the whole Home screen. It opens « Sons hors ligne », or shows the
+ * update card ([onShowUpdate]) when it is the new version that is downloading.
+ */
 @Composable
-internal fun DownloadBanner() {
+internal fun DownloadButton(onShowUpdate: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
-    val downloads by ctx.downloads.states.collectAsStateWithLifecycle()
-    // "mots", "alphabet", "noms": identifiers of the sound packs (stored values).
-    val active = downloads.filterKeys { it == "mots" || it == "alphabet" || it == "noms" }.values.filter { it.active }
-    if (active.isEmpty()) return
-    val progress = active.minOf { it.progress }
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(onClickLabel = "Ouvrir Sons hors ligne") {
-                ctx.openSoundDownloads()
-            }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(20.dp), strokeWidth = 3.dp)
-        Spacer(Modifier.width(12.dp))
-        val text = when {
-            active.all { it.waitingForWifi && it.offline } -> "Sons en pause : pas de connexion"
-            active.all { it.waitingForWifi } -> "Sons en attente du Wi-Fi"
-            else -> "Téléchargement des sons… ${(progress * 100).roundToInt()} %"
+    val sounds by ctx.downloads.states.collectAsStateWithLifecycle()
+    val update by ctx.app.updater.downloadState.collectAsStateWithLifecycle()
+    val current = GlobalDownload.of(sounds, update)
+    // The last download stays drawn while the button fades out.
+    var shown by remember { mutableStateOf(current) }
+    if (current != null) shown = current
+    AnimatedVisibility(current != null, modifier, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+        val d = shown ?: return@AnimatedVisibility
+        val c = MaterialTheme.colorScheme
+        val progress by animateFloatAsState(d.progress, label = "download")
+        Box(
+            Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
+                .clickable(role = Role.Button, onClickLabel = if (d.kind == DownloadKind.SOUNDS) "Ouvrir Sons hors ligne" else null) {
+                    if (d.kind == DownloadKind.SOUNDS) ctx.openSoundDownloads() else onShowUpdate()
+                }
+                .semantics { contentDescription = d.description },
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.size(34.dp),
+                color = if (d.paused) c.outline else c.primary,
+                trackColor = c.outlineVariant,
+                strokeWidth = 3.dp,
+                gapSize = 0.dp
+            )
+            Icon(Icons.Rounded.ArrowDownward, null, tint = c.onSurface, modifier = Modifier.size(18.dp))
         }
-        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

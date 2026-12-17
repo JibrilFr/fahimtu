@@ -66,7 +66,7 @@ const val ATTACHED_WORDS_LESSON = "petits_mots"
 
 /**
  * The lesson on the small attached words is a « tip to see once » (decision of 17/12/2026): the same name and the
- * same light-bulb icon everywhere (Home, word sheet, My progress), without a lesson number.
+ * same light-bulb icon everywhere (before the session, Words tab, word sheet, My progress), without a lesson number.
  */
 const val TIP_NAME = "Les petits mots collés"
 val TipIcon: ImageVector get() = Icons.Rounded.Lightbulb
@@ -76,8 +76,8 @@ private const val PASS_THRESHOLD = 4
 
 /**
  * The tip « Les petits mots collés » (specification, §6): the prefixes and pronouns that stick to words.
- * A single explanation, to see once (offered on Home until it is done). It is only passed with at least
- * [PASS_THRESHOLD] correct answers out of 5, or with « Je les connais déjà ».
+ * A single explanation, to see once (offered before the first session, then in the Words tab, until it is done).
+ * It is only passed with at least [PASS_THRESHOLD] correct answers out of 5, or with « Je les connais déjà ».
  */
 @Composable
 fun AttachedWordsLessonScreen(modifier: Modifier = Modifier) {
@@ -146,7 +146,7 @@ fun AttachedWordsLessonScreen(modifier: Modifier = Modifier) {
                 Text(if (done) "Refaire les exercices" else "J’ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
             }
             if (!done) {
-                // For those who already know them: the tip is marked done and no longer comes back on Home.
+                // For those who already know them: the tip is marked done and is no longer offered.
                 TextButton(
                     onClick = {
                         ctx.progress.markLessonDone(ATTACHED_WORDS_LESSON)
