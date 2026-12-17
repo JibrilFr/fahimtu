@@ -112,9 +112,9 @@ fun EcranLeconPetitsMots(surFin: (() -> Unit)? = null, surPlusTard: (() -> Unit)
         ) {
             item {
                 Text(
-                    "En arabe, beaucoup de petits mots s'écrivent collés au mot suivant ou au mot précédent. " +
-                        "Par exemple وَٱلْكِتَٰبِ, c'est وَ (et) + ٱلْ (le) + كِتَٰب (livre) : « et le Livre ». " +
-                        "Les reconnaître, c'est comprendre beaucoup de mots d'un coup.",
+                    "En arabe, beaucoup de petits mots s’écrivent collés au mot suivant ou au mot précédent. " +
+                        "Par exemple وَٱلْكِتَٰبِ, c’est وَ (et) + ٱلْ (le) + كِتَٰب (livre) : « et le Livre ». " +
+                        "Les reconnaître, c’est comprendre beaucoup de mots d’un coup.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -143,7 +143,7 @@ fun EcranLeconPetitsMots(surFin: (() -> Unit)? = null, surPlusTard: (() -> Unit)
                 .padding(bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 12.dp),
         ) {
             Button(onClick = { exercices = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(if (LECON_PETITS_MOTS in lecons) "Refaire les exercices" else "J'ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
+                Text(if (LECON_PETITS_MOTS in lecons) "Refaire les exercices" else "J’ai compris : 5 questions", style = MaterialTheme.typography.titleMedium)
             }
             if (surPlusTard != null) {
                 TextButton(onClick = surPlusTard, modifier = Modifier.fillMaxWidth()) { Text("Plus tard : aller à la séance") }
@@ -220,7 +220,7 @@ private fun ExercicesPetitsMots(
                         style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        if (reussie) "Tu reconnais les petits mots collés : ils vont t'aider dans presque chaque verset."
+                        if (reussie) "Tu reconnais les petits mots collés : ils vont t’aider dans presque chaque verset."
                         else "Il faut $SEUIL_LECON bonnes réponses sur ${questions.size} pour valider la leçon. Relis-la ou réessaie.",
                         style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

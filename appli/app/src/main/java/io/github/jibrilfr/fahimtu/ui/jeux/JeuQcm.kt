@@ -10,15 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +42,8 @@ import io.github.jibrilfr.fahimtu.ui.composants.BoutonSon
 import io.github.jibrilfr.fahimtu.ui.composants.EtatSon
 import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
 import io.github.jibrilfr.fahimtu.ui.composants.Prononciation
+import io.github.jibrilfr.fahimtu.ui.composants.RondSon
+import io.github.jibrilfr.fahimtu.ui.composants.TAILLE_SON_GRANDE
 import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
 import io.github.jibrilfr.fahimtu.ui.composants.etatSon
 import io.github.jibrilfr.fahimtu.ui.mots.BlocVerset
@@ -121,9 +117,7 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                 is Enonce.Verset -> BlocVerset(e.reference, tailleArabe = 24f, avecTraduction = false)
                 is Enonce.Son -> {
                     LaunchedEffect(index) { ctx.jouerMot(e.motId) }
-                    FilledTonalIconButton(onClick = { ctx.jouerMot(e.motId) }, modifier = Modifier.size(96.dp).padding(8.dp)) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Réécouter", Modifier.size(40.dp))
-                    }
+                    RondSon({ ctx.jouerMot(e.motId) }, "Réécouter", Modifier.padding(8.dp), taille = TAILLE_SON_GRANDE)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -143,9 +137,7 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                 BoutonChoix(
                     texte, q.choixArabes, etat, sousTexte = phonetique,
                     fin = if (son) {
-                        { IconButton(onClick = { ctx.jouerMot(motChoix.id) }) {
-                            Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Écouter ce choix", tint = MaterialTheme.colorScheme.primary)
-                        } }
+                        { RondSon({ ctx.jouerMot(motChoix.id) }, "Écouter ce choix") }
                     } else null,
                 ) {
                     choisi = i
@@ -180,7 +172,7 @@ fun JeuQcm(jeu: TypeJeu, questions: List<Qcm>, noter: (Resultat) -> Unit, termin
                         when {
                             bon -> "Bien joué !"
                             q.choixArabes -> "Raté : la bonne réponse est marquée en vert"
-                            else -> "Raté : c'était « ${q.choix[q.bon]} »"
+                            else -> "Raté : c’était « ${q.choix[q.bon]} »"
                         },
                     )
                 }

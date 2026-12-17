@@ -153,7 +153,7 @@ fun EcranSeance(type: TypeSeance) {
                 val n = etat.aPerdre
                 val deja = etat.dejaEnregistres
                 Text(
-                    "Tu n'as pas encore fait le petit quiz sur ${if (n > 1) "les $n derniers mots" else "le dernier mot"} : " +
+                    "Tu n’as pas encore fait le petit quiz sur ${if (n > 1) "les $n derniers mots" else "le dernier mot"} : " +
                         "${if (n > 1) "ils resteront" else "il restera"} à découvrir." +
                         when {
                             deja == 0 -> ""
@@ -231,7 +231,7 @@ private fun IntroLecon(commencer: () -> Unit, plusTard: () -> Unit, dejaConnue: 
             Spacer(Modifier.height(12.dp))
             Text(
                 "En arabe, de petits mots se collent aux autres : « et », « par », « lui »… Tu les croiseras dans presque " +
-                    "chaque verset. Une courte leçon (3 minutes environ) t'apprend à les reconnaître.",
+                    "chaque verset. Une courte leçon (3 minutes environ) t’apprend à les reconnaître.",
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -297,7 +297,7 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
         } else {
             val jours = carte.joursSiSu(aujourdhui)
             io.github.jibrilfr.fahimtu.ui.composants.BoutonsSuPasSu(
-                "Revient tout à l'heure", if (jours <= 1) "Revient demain" else "Revient dans $jours jours",
+                "Revient tout à l’heure", if (jours <= 1) "Revient demain" else "Revient dans $jours jours",
                 pasSu = { etat.repondreCarte(e, false) }, su = { etat.repondreCarte(e, true) },
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -375,7 +375,7 @@ fun Verdict(juste: Boolean, bonneReponse: String) {
         Icon(if (juste) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = couleur, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(10.dp))
         Text(
-            if (juste) "Bonne réponse !" else "Pas tout à fait. C'était : « $bonneReponse »",
+            if (juste) "Bonne réponse !" else "Pas tout à fait. C’était : « $bonneReponse »",
             style = MaterialTheme.typography.titleSmall,
         )
     }
@@ -433,7 +433,7 @@ private fun Fin(etat: EtatSeance) {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         ctx.reglages.modifier { it.copy(rappelActif = ok, rappelPropose = true) }
         Rappel.programmer(context)
-        ctx.message(if (ok) "Rappel activé" else "Sans autorisation, le rappel ne peut pas s'afficher")
+        ctx.message(if (ok) "Rappel activé" else "Sans autorisation, le rappel ne peut pas s’afficher")
     }
 
     Column(
@@ -450,7 +450,7 @@ private fun Fin(etat: EtatSeance) {
             if (etat.bilanRevus > 0) add(nombre(etat.bilanRevus, "mot revu", "mots revus"))
             if (etat.rates.isNotEmpty()) add("${etat.rates.size} à retravailler")
         }
-        Text(if (lignes.isEmpty()) "Rien à réviser pour l'instant." else lignes.joinToString(" · "),
+        Text(if (lignes.isEmpty()) "Rien à réviser pour l’instant." else lignes.joinToString(" · "),
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
 
@@ -465,7 +465,7 @@ private fun Fin(etat: EtatSeance) {
                     Text("Un rappel chaque jour ?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
                 Text(
-                    "Il sonne à l'heure où tu fais tes séances (18 h au début), et jamais si ta séance du jour est faite.",
+                    "Il sonne à l’heure où tu fais tes séances (18 h au début), et jamais si ta séance du jour est faite.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.padding(vertical = 8.dp),
                 )
@@ -489,7 +489,7 @@ private fun Fin(etat: EtatSeance) {
         if (etat.rates.isNotEmpty()) {
             Text("À revoir", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
             Text(
-                "Les mots ratés aujourd'hui. Ils reviendront vite en révision ; touche-en un pour revoir sa fiche.",
+                "Les mots ratés aujourd’hui. Ils reviendront vite en révision ; touche-en un pour revoir sa fiche.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
             )
@@ -525,7 +525,7 @@ private fun Fin(etat: EtatSeance) {
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { ctx.nav.fermer() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l'accueil") }
+        TextButton(onClick = { ctx.nav.fermer() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l’accueil") }
     }
 }
 
