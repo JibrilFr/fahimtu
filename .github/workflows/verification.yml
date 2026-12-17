@@ -1,0 +1,107 @@
+# Vérifie chaque pull request (et chaque fusion dans main) : tests, Android Lint, mise en forme, APK de test.
+# Ne publie rien. Le résultat s'affiche sur la pull request (coche verte ou croix rouge).
+# Pour lancer les mêmes contrôles sur l'ordinateur : voir docs/qualite.md.
+name: Vérification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Une nouvelle poussée sur la même pull request annule la vérification en cours, devenue inutile.
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  appli:
+    name: Appli Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Garde en mémoire les téléchargements de Gradle d'une vérification à l'autre (plus rapide).
+      - name: Préparer Gradle (avec cache)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      # Le SDK Android est déjà installé sur les machines de GitHub (comme dans apk.yml).
+      - name: Accepter les licences du SDK Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      # La base de mots n'est pas dans Git (données tierces) : on la récupère, déjà construite.
+      - name: Récupérer la base de mots
+        run: |
+          mkdir -p build
+          curl -fsSL "${{ vars.BASE_URL }}" -o build/fahimtu.sqlite
+          ls -la build/fahimtu.sqlite
+
+      - name: Mise en forme du Kotlin (ktlint)
+        working-directory: appli
+        run: ./gradlew ktlintCheck
+
+      - name: Tests
+        working-directory: appli
+        run: ./gradlew testDebugUnitTest
+
+      - name: Android Lint
+        working-directory: appli
+        run: ./gradlew lintDebug
+
+      - name: Construire l'APK de test
+        working-directory: appli
+        run: ./gradlew assembleDebug
+
+      # En cas d'échec, les rapports détaillés sont téléchargeables depuis la page de la vérification.
+      - name: Garder les rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports
+          path: |
+            appli/app/build/reports/
+            appli/app/build/test-results/
+          retention-days: 7
+
+  python:
+    name: Scripts Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Installer ruff
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Erreurs (ruff check)
+        run: ruff check --output-format=github .
+
+      - name: Mise en forme (ruff format)
+        run: ruff format --check .
+
+      - name: Tests de la typographie
+        run: python pipeline/typographie.py
+
+      - name: Tests de la phonétique
+        run: python pipeline/phonetique.py
