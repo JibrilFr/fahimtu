@@ -79,9 +79,9 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.audio.Reciter
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -110,22 +110,22 @@ private object SouratesTelechargees {
  */
 @Composable
 fun EcranSourates() {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val context = LocalContext.current
     val focus = LocalFocusManager.current
-    val cartes by ctx.progression.cards.collectAsStateWithLifecycle()
+    val cartes by ctx.progress.cards.collectAsStateWithLifecycle()
     var requete by rememberSaveable { mutableStateOf("") }
     var rechercheActive by remember { mutableStateOf(false) }
     // La vraie position de lecture : elle ne change qu'après avoir lu un peu (pas en ouvrant une sourate par erreur).
     val lue = PositionLecture.de(context).position
     val actuelle = lue?.surah
-    val index = remember(ctx.base) { ctx.base.surahs.map { RechercheSourates.indexer(it) } }
+    val index = remember(ctx.database) { ctx.database.surahs.map { RechercheSourates.indexer(it) } }
     val sourates = remember(requete, index) { RechercheSourates.chercher(index, requete) }
     // Le % de chaque sourate se calcule hors du fil principal (la première ouverture gelait l'écran).
     val pourcentages by produceState<Map<Int, Int>?>(null, cartes) {
         value = withContext(Dispatchers.Default) {
-            ctx.base.surahs.associate { s ->
-                s.number to pourcentageCompris(ctx.base.lemmasBySurah[s.number], cartes)
+            ctx.database.surahs.associate { s ->
+                s.number to pourcentageCompris(ctx.database.lemmasBySurah[s.number], cartes)
             }
         }
     }
@@ -143,12 +143,12 @@ fun EcranSourates() {
         etat.scrollToItem(0)
     }
     // Toucher l'onglet Coran quand on y est déjà : retour en haut de la liste.
-    io.github.jibrilfr.fahimtu.ui.AuRetourEnHaut { etat.animateScrollToItem(0) }
+    io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect { etat.animateScrollToItem(0) }
     // On ferme le clavier dès qu'on fait défiler la liste.
     LaunchedEffect(etat.isScrollInProgress) { if (etat.isScrollInProgress) focus.clearFocus() }
     // Les sourates déjà téléchargées pour le récitateur choisi (récitation hors ligne).
-    val revision by ctx.telechargements.diskVersion.collectAsStateWithLifecycle()
-    val reglages by ctx.reglages.settings.collectAsStateWithLifecycle()
+    val revision by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
+    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
     val recitateur = reglages.reciter
     // Lu une fois puis gardé en mémoire : l'icône « téléchargée » est là dès l'affichage, sans retard.
     val telechargees by produceState(SouratesTelechargees.connues(recitateur) ?: emptySet(), revision, recitateur) {
@@ -156,7 +156,7 @@ fun EcranSourates() {
         if (SouratesTelechargees.aJour(recitateur, revision)) return@produceState
         val lues = withContext(Dispatchers.IO) {
             // Une seule lecture du dossier, bien plus rapide que de tester chaque verset.
-            ctx.telechargements.surahsOnDevice(recitateur, ctx.base.surahs.map { it.number to it.verseCount }).keys
+            ctx.downloads.surahsOnDevice(recitateur, ctx.database.surahs.map { it.number to it.verseCount }).keys
         }
         SouratesTelechargees.noter(recitateur, revision, lues)
         value = lues
@@ -224,22 +224,22 @@ fun EcranSourates() {
                 start = 16.dp,
                 end = 16.dp,
                 // Le bas de la liste reste visible au-dessus de la barre de lecture et des onglets.
-                bottom = io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current
+                bottom = io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding.current
             )
         ) {
             // L'onglet Coran s'ouvre ici : le titre, puis « Reprendre » là où on s'était arrêté (caché pendant la
             // recherche). Les deux défilent avec la liste : on ne les voit en grand que tout en haut de la page.
             item(key = "titre") {
-                io.github.jibrilfr.fahimtu.ui.composants.TitreEcran("Coran", Modifier.padding(start = 4.dp, top = 12.dp))
+                io.github.jibrilfr.fahimtu.ui.components.ScreenTitle("Coran", Modifier.padding(start = 4.dp, top = 12.dp))
             }
             item(key = "reprendre") {
                 AnimatedVisibility(!rechercheActive && requete.isBlank()) {
-                    ctx.base.surahs.getOrNull((lue?.surah ?: 1) - 1)?.let { s ->
+                    ctx.database.surahs.getOrNull((lue?.surah ?: 1) - 1)?.let { s ->
                         CarteReprendre(
                             s.name,
                             lue?.verse ?: 0,
                             dejaLue = lue != null,
-                            lire = { v -> ctx.ouvrirSourate(s.number, v) },
+                            lire = { v -> ctx.openSurah(s.number, v) },
                             ecouter = { v -> ctx.reprendreEnEcoutant(s.number, v, s.verseCount) }
                         )
                     }
@@ -298,14 +298,14 @@ fun EcranSourates() {
                     "Sourate ${s.number}",
                     s.name,
                     s.meaning,
-                    nombre(s.verseCount, "verset"),
+                    countLabel(s.verseCount, "verset"),
                     "tu comprends $pct %".takeIf { montrerPourcentages },
                     "récitation téléchargée".takeIf { s.number in telechargees },
                     "dernière lue".takeIf { enCours }
                 ).joinToString(", ")
-                val ouvrir = { ctx.ouvrirSourate(s.number, if (enCours) lue?.verse ?: 0 else 0) }
+                val ouvrir = { ctx.openSurah(s.number, if (enCours) lue?.verse ?: 0 else 0) }
                 Row(
-                    Modifier.fillMaxWidth().padding(bottom = io.github.jibrilfr.fahimtu.ui.composants.ESPACE_TUILES)
+                    Modifier.fillMaxWidth().padding(bottom = io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING)
                         .clip(RoundedCornerShape(haut, haut, bas, bas))
                         .background(
                             if (enCours) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainer
@@ -359,16 +359,18 @@ fun EcranSourates() {
                                 }
                             }
                             s.arabicName?.let {
-                                TexteArabe(
+                                ArabicText(
                                     it,
-                                    taille = 20f,
-                                    interligne = 1.25f,
+                                    size = 20f,
+                                    lineHeightFactor = 1.25f,
                                     modifier = Modifier.padding(start = 10.dp).alignByBaseline()
                                 )
                             }
                         }
                         Text(
-                            listOfNotNull(s.meaning, nombre(s.verseCount, "verset"), "dernière lue".takeIf { enCours }).joinToString(" · "),
+                            listOfNotNull(s.meaning, countLabel(s.verseCount, "verset"), "dernière lue".takeIf { enCours }).joinToString(
+                                " · "
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

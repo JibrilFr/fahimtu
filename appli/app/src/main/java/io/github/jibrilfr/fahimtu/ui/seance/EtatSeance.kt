@@ -12,8 +12,8 @@ import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.review.Fsrs
 import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.review.QuizChoices
-import io.github.jibrilfr.fahimtu.ui.Contexte
-import io.github.jibrilfr.fahimtu.ui.nombre
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlin.random.Random
 
 /** Ce que la séance montre en ce moment. */
@@ -46,8 +46,8 @@ data class Question(val motId: Int, val choix: List<io.github.jibrilfr.fahimtu.d
  * juste après le changement de carte (double appui), est ignoré.
  */
 @Stable
-class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var nouveaux: List<Int>) {
-    private val aujourdhui = ctx.aujourdhui()
+class EtatSeance(private val ctx: AppContext, revisions: List<Int>, private var nouveaux: List<Int>) {
+    private val aujourdhui = ctx.today()
     private val hasard = Random(aujourdhui)
 
     /** Cartes à revoir : un mot « pas su » revient en fin de file. */
@@ -74,14 +74,14 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
      * Le verset d'exemple de ce mot pour cette séance : le sien, sauf s'il a déjà servi pour un autre mot de la séance
      * (on en prend alors un autre, s'il y en a). Choisi une fois, quand le mot est montré pour la première fois.
      */
-    fun exemple(motId: Int): String? = exemples[motId] ?: ctx.base.word(motId)?.example
+    fun exemple(motId: Int): String? = exemples[motId] ?: ctx.database.word(motId)?.example
 
     private fun retenirExemple(motId: Int) {
         if (motId in exemples) return
-        val sien = ctx.base.word(motId)?.example
+        val sien = ctx.database.word(motId)?.example
         val ref = Reference.parse(sien)
         val choisi = if (ref != null && (ref.surah to ref.verse) in versetsMontres) {
-            ctx.base.exampleExcluding(motId, versetsMontres) ?: sien
+            ctx.database.exampleExcluding(motId, versetsMontres) ?: sien
         } else {
             sien
         }
@@ -154,7 +154,7 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
         private set
 
     init {
-        ctx.progression.recordSession(aujourdhui)
+        ctx.progress.recordSession(aujourdhui)
         avancer()
     }
 
@@ -162,19 +162,19 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
 
     fun repondreCarte(e: Etape.Carte, su: Boolean) {
         if (!accepte(e)) return
-        var apres = ctx.progression.card(e.motId).reviewed(su, aujourdhui)
+        var apres = ctx.progress.card(e.motId).reviewed(su, aujourdhui)
         if (!su) {
             ratesAujourdhui += e.motId
             noterRate(e.motId)
         }
         // Un mot raté puis su dans la même séance revient le lendemain (cahier des charges, §6).
         if (su && e.motId in ratesAujourdhui) apres = apres.copy(due = aujourdhui + 1)
-        ctx.progression.save(apres)
-        ctx.progression.recordAnswer(e.motId, if (su) Fsrs.GOOD else Fsrs.AGAIN, "carte", aujourdhui)
+        ctx.progress.save(apres)
+        ctx.progress.recordAnswer(e.motId, if (su) Fsrs.GOOD else Fsrs.AGAIN, "carte", aujourdhui)
         if (revus.add(e.motId)) bilanRevus = revus.size
         fileCartes.removeFirst()
         if (su) cartesFaites++ else fileCartes.addLast(e.motId)
-        if (fileCartes.isEmpty()) ctx.progression.markActiveDay(aujourdhui)
+        if (fileCartes.isEmpty()) ctx.progress.markActiveDay(aujourdhui)
         avancer()
     }
 
@@ -184,18 +184,18 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
     /** « Je le connais déjà » sur une carte : le mot sort de la révision. « Annuler » le remet dans la séance. */
     fun connuPendantCarte(e: Etape.Carte) {
         if (!accepte(e)) return
-        val avant = ctx.progression.card(e.motId)
-        ctx.progression.save(avant.copy(alreadyKnown = true))
+        val avant = ctx.progress.card(e.motId)
+        ctx.progress.save(avant.copy(alreadyKnown = true))
         nbConnus++
         fileCartes.removeAll { it == e.motId }
         cartesFaites++
-        if (fileCartes.isEmpty()) ctx.progression.markActiveDay(aujourdhui)
-        ctx.message("Marqué comme su") { annulerConnuCarte(e.motId, avant) }
+        if (fileCartes.isEmpty()) ctx.progress.markActiveDay(aujourdhui)
+        ctx.showMessage("Marqué comme su") { annulerConnuCarte(e.motId, avant) }
         avancer()
     }
 
     private fun annulerConnuCarte(motId: Int, avant: io.github.jibrilfr.fahimtu.review.ReviewCard) {
-        ctx.progression.save(ctx.progression.card(motId).copy(alreadyKnown = avant.alreadyKnown))
+        ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = avant.alreadyKnown))
         nbConnus = (nbConnus - 1).coerceAtLeast(0)
         cartesFaites = (cartesFaites - 1).coerceAtLeast(0)
         if (etape is Etape.Carte || etape == Etape.Fin) {
@@ -221,17 +221,17 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
     /** « Je le connais déjà » à la présentation : le mot ne sera pas demandé au quiz. « Annuler » le remet. */
     fun connuPendantPresentation(e: Etape.Presentation) {
         if (!accepte(e)) return
-        val avant = ctx.progression.card(e.motId)
-        ctx.progression.save(avant.copy(alreadyKnown = true))
+        val avant = ctx.progress.card(e.motId)
+        ctx.progress.save(avant.copy(alreadyKnown = true))
         nbConnus++
         groupe.remove(e.motId)
         nouveauxFaits += 1f
-        ctx.message("Marqué comme su") { annulerConnuPresentation(e.motId, avant) }
+        ctx.showMessage("Marqué comme su") { annulerConnuPresentation(e.motId, avant) }
         avancer()
     }
 
     private fun annulerConnuPresentation(motId: Int, avant: io.github.jibrilfr.fahimtu.review.ReviewCard) {
-        ctx.progression.save(ctx.progression.card(motId).copy(alreadyKnown = avant.alreadyKnown))
+        ctx.progress.save(ctx.progress.card(motId).copy(alreadyKnown = avant.alreadyKnown))
         nbConnus = (nbConnus - 1).coerceAtLeast(0)
         nouveauxFaits = (nouveauxFaits - 1f).coerceAtLeast(0f)
         if (etape is Etape.Presentation && indexPresentation <= groupe.size) {
@@ -252,10 +252,10 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
         val juste = motChoisi == id
         repondus += id
         if (!juste) noterRate(id)
-        ctx.progression.recordAnswer(id, if (juste) Fsrs.GOOD else Fsrs.AGAIN, "quiz", aujourdhui)
+        ctx.progress.recordAnswer(id, if (juste) Fsrs.GOOD else Fsrs.AGAIN, "quiz", aujourdhui)
         // Le mot entre dans la révision dès sa réponse : il est retenu même si on quitte la séance ensuite.
-        ctx.progression.save(ctx.progression.card(id).introduced(juste, aujourdhui))
-        ctx.progression.markActiveDay(aujourdhui)
+        ctx.progress.save(ctx.progress.card(id).introduced(juste, aujourdhui))
+        ctx.progress.markActiveDay(aujourdhui)
         bilanAppris++
         aPerdre = (aPerdre - 1).coerceAtLeast(0)
         return true
@@ -285,14 +285,14 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
         return true
     }
 
-    private fun parcours() = LearningPath(ctx.base.words, ctx.base.totalOccurrences, ctx.progression.cards.value, aujourdhui)
+    private fun parcours() = LearningPath(ctx.database.words, ctx.database.totalOccurrences, ctx.progress.cards.value, aujourdhui)
 
     // ------------------------------------------------------------------ déroulé
 
     private fun montrerPresentation() {
         val id = groupe[indexPresentation]
         val annonce = if (presentes.isEmpty() && totalCartes > 0) {
-            "Révisions finies ! Maintenant, ${nombre(nouveauxTotal, "nouveau mot", "nouveaux mots")}."
+            "Révisions finies ! Maintenant, ${countLabel(nouveauxTotal, "nouveau mot", "nouveaux mots")}."
         } else {
             null
         }
@@ -319,7 +319,7 @@ class EtatSeance(private val ctx: Contexte, revisions: List<Int>, private var no
             // Quiz sur le groupe, une fois tous les mots présentés.
             if (questions.isEmpty()) {
                 questions = groupe.shuffled(hasard).map { id ->
-                    Question(id, QuizChoices.choices(ctx.base.word(id)!!, ctx.base.words, groupe, hasard))
+                    Question(id, QuizChoices.choices(ctx.database.word(id)!!, ctx.database.words, groupe, hasard))
                 }
                 indexQuestion = 0
             }

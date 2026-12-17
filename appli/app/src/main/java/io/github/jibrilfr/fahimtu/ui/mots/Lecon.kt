@@ -56,10 +56,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Morpheme
 import io.github.jibrilfr.fahimtu.data.Reference
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.composants.TitreBloc
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.SectionTitle
 import io.github.jibrilfr.fahimtu.ui.seance.ChoixReponse
 import io.github.jibrilfr.fahimtu.ui.seance.EtatReponse
 import io.github.jibrilfr.fahimtu.ui.seance.Verdict
@@ -94,13 +94,13 @@ fun BarreTitre(titre: String, surRetour: () -> Unit) {
  */
 @Composable
 fun EcranLeconPetitsMots() {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     // Une sélection des morceaux les plus utiles, dans l'ordre où on les rencontre.
     val prefixes = listOf("و|CONJ", "ف|REM", "ب|P", "ل|P", "ك|P", "س|FUT", "ال|DET", "أ|INTG", "ي|VOC")
     val suffixes = listOf("PRON|3MS", "PRON|3FS", "PRON|3MP", "PRON|2MS", "PRON|2MP", "PRON|1S", "PRON|1P")
-    val parCle = ctx.base.morphemes.associateBy { it.key }
-    val pronoms = ctx.base.words.filter { it.inSmallWordsLesson }
-    val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
+    val parCle = ctx.database.morphemes.associateBy { it.key }
+    val pronoms = ctx.database.words.filter { it.inSmallWordsLesson }
+    val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
     var exercices by remember { mutableStateOf(false) }
     val faite = LECON_PETITS_MOTS in lecons
     if (exercices) {
@@ -109,13 +109,13 @@ fun EcranLeconPetitsMots() {
         ExercicesPetitsMots(
             prefixes.mapNotNull { parCle[it] } + suffixes.mapNotNull { parCle[it] },
             revoirLecon = { exercices = false },
-            terminer = { ctx.nav.fermer() }
+            terminer = { ctx.nav.close() }
         )
         return
     }
 
     Column(Modifier.fillMaxSize()) {
-        BarreTitre(NOM_ASTUCE) { ctx.nav.fermer() }
+        BarreTitre(NOM_ASTUCE) { ctx.nav.close() }
         LazyColumn(
             Modifier.weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)
@@ -130,12 +130,12 @@ fun EcranLeconPetitsMots() {
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
-            item { TitreBloc("Collés au début du mot") }
+            item { SectionTitle("Collés au début du mot") }
             items(prefixes.mapNotNull { parCle[it] }) { LigneMorceau(it) }
-            item { TitreBloc("Collés à la fin du mot") }
+            item { SectionTitle("Collés à la fin du mot") }
             items(suffixes.mapNotNull { parCle[it] }) { LigneMorceau(it) }
             if (pronoms.isNotEmpty()) {
-                item { TitreBloc("Les pronoms à apprendre") }
+                item { SectionTitle("Les pronoms à apprendre") }
                 item {
                     Text(
                         "Après une préposition (لَهُ « pour lui », بِهِمْ « par eux »), ces pronoms comptent comme des mots. " +
@@ -146,7 +146,7 @@ fun EcranLeconPetitsMots() {
                     )
                 }
                 items(pronoms, key = { it.id }) { m ->
-                    LigneMot(m, ctx.progression.card(m.id)) { ctx.nav.ouvrir(Ecran.Fiche(m.id)) }
+                    LigneMot(m, ctx.progress.card(m.id)) { ctx.nav.open(Screen.WordSheet(m.id)) }
                 }
             }
         }
@@ -161,8 +161,8 @@ fun EcranLeconPetitsMots() {
                 // Pour qui les connaît déjà : l'astuce est marquée faite et ne revient plus sur l'Accueil.
                 TextButton(
                     onClick = {
-                        ctx.progression.markLessonDone(LECON_PETITS_MOTS)
-                        ctx.nav.fermer()
+                        ctx.progress.markLessonDone(LECON_PETITS_MOTS)
+                        ctx.nav.close()
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Je les connais déjà") }
@@ -201,7 +201,7 @@ private fun LigneMorceau(m: Morpheme) {
             Modifier.widthIn(min = 84.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
                 .padding(horizontal = 14.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center
-        ) { TexteArabe(m.arabic ?: "", taille = 26f, couleur = MaterialTheme.colorScheme.onSecondaryContainer, interligne = 1.6f) }
+        ) { ArabicText(m.arabic ?: "", size = 26f, color = MaterialTheme.colorScheme.onSecondaryContainer, lineHeightFactor = 1.6f) }
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
             Text(m.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -213,7 +213,7 @@ private fun LigneMorceau(m: Morpheme) {
 /** 5 questions : un petit mot collé, que veut-il dire ? La leçon est validée dès l'écran de score, si le score suffit. */
 @Composable
 private fun ExercicesPetitsMots(morceaux: List<Morpheme>, revoirLecon: () -> Unit, terminer: () -> Unit) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     // Chaque essai tire de nouvelles questions.
     var essai by remember { mutableIntStateOf(0) }
     val questions = remember(essai) {
@@ -230,7 +230,7 @@ private fun ExercicesPetitsMots(morceaux: List<Morpheme>, revoirLecon: () -> Uni
     val reussie = fini && justes >= SEUIL_LECON
 
     // Enregistrée dès l'arrivée sur l'écran de score : sortir par « retour » ne la fait pas perdre.
-    LaunchedEffect(reussie) { if (reussie) ctx.progression.markLessonDone(LECON_PETITS_MOTS) }
+    LaunchedEffect(reussie) { if (reussie) ctx.progress.markLessonDone(LECON_PETITS_MOTS) }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -295,7 +295,7 @@ private fun ExercicesPetitsMots(morceaux: List<Morpheme>, revoirLecon: () -> Uni
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Spacer(Modifier.height(16.dp))
-                    TexteArabe(bon.arabic ?: "", taille = 56f)
+                    ArabicText(bon.arabic ?: "", size = 56f)
                     Text(
                         "Que veut dire ce petit mot collé ?",
                         style = MaterialTheme.typography.titleMedium,

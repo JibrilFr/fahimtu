@@ -57,13 +57,13 @@ import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordPart
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.mots.arabeIsole
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
-import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
+import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,11 +78,11 @@ class MotDuVersetCharge(val mot: QuranWord, private val tous: List<QuranWord>, v
 /** Charge le mot [ref] du verset, hors du fil principal (la sourate lue est déjà en mémoire : c'est immédiat). */
 @Composable
 fun chargerMotDuVerset(ref: Reference?): MotDuVersetCharge? {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val donnees by produceState<MotDuVersetCharge?>(null, ref) {
         value = ref?.let {
             withContext(Dispatchers.IO) {
-                val versets = ctx.base.surahWords(ref.surah)
+                val versets = ctx.database.surahWords(ref.surah)
                 val tous = versets.flatten()
                 tous.firstOrNull { it.reference.verse == ref.verse && it.reference.position == ref.position }?.let { m ->
                     MotDuVersetCharge(m, tous, versets.getOrNull(ref.verse - 1)?.lastOrNull() == m)
@@ -96,13 +96,16 @@ fun chargerMotDuVerset(ref: Reference?): MotDuVersetCharge? {
 /** La couleur d'un morceau : les préfixes, les suffixes, et le mot de base dans la couleur de sa nature. */
 @Composable
 fun couleurPiece(p: WordPart, motId: Int): Color {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val c = MaterialTheme.colorScheme
-    val couleurs = LocalCouleurs.current
+    val couleurs = LocalAppColors.current
     return when (p.role) {
         "prefixe" -> c.tertiary
+
         "suffixe" -> c.secondary
-        else -> (p.wordId?.let { ctx.base.word(it) } ?: ctx.base.word(motId))?.let { couleurs.nature(it.category) } ?: c.primary
+
+        else -> (p.wordId?.let { ctx.database.word(it) } ?: ctx.database.word(motId))?.let { couleurs.categoryColor(it.category) }
+            ?: c.primary
     }
 }
 
@@ -117,7 +120,7 @@ fun couleurPiece(p: WordPart, motId: Int): Color {
  */
 @Composable
 fun MotColore(mot: QuranWord, taille: Float, modifier: Modifier = Modifier) {
-    val echelle = LocalAffichage.current.tailleArabe
+    val echelle = LocalDisplayOptions.current.arabicScale
     val couleurs = mot.parts.map { couleurPiece(it, mot.wordId) }
     val indexBase = mot.parts.indexOfFirst { it.role == "mot" }.coerceAtLeast(0)
     val couleurUnie = couleurs.getOrNull(indexBase) ?: MaterialTheme.colorScheme.primary
@@ -162,7 +165,7 @@ fun MotColore(mot: QuranWord, taille: Float, modifier: Modifier = Modifier) {
         color = couleurUnie,
         onTextLayout = { mise = it },
         style = TextStyle(
-            fontFamily = PoliceArabe,
+            fontFamily = ArabicFont,
             fontSize = (taille * echelle).sp,
             lineHeight = (taille * echelle * 1.9f).sp,
             textDirection = TextDirection.Rtl
@@ -176,18 +179,18 @@ fun MotColore(mot: QuranWord, taille: Float, modifier: Modifier = Modifier) {
  */
 @Composable
 fun ContenuMotDuVerset(d: MotDuVersetCharge, base: Word?) {
-    val affichage = LocalAffichage.current
+    val affichage = LocalDisplayOptions.current
     val c = MaterialTheme.colorScheme
     val mot = d.mot
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         MotColore(mot, taille = 46f)
         // La prononciation du mot tel qu'il est dans le verset (pas celle de la forme de base).
-        if (affichage.phonetique) {
+        if (affichage.phonetics) {
             val r = mot.reference
-            val prononciation = remember(mot, affichage.phonetiqueAcademique) {
+            val prononciation = remember(mot, affichage.academicPhonetics) {
                 PhonetiqueVerset.transcrire(
                     mot.form,
-                    affichage.phonetiqueAcademique,
+                    affichage.academicPhonetics,
                     pause = d.dernierDuVerset,
                     lettresIsolees = r.position == 1 && (r.verse == 1 || (r.surah == 42 && r.verse == 2))
                 )
@@ -217,23 +220,23 @@ fun ContenuMotDuVerset(d: MotDuVersetCharge, base: Word?) {
 /** Le bouton son du mot tel qu'il est récité dans le verset (repli sur la forme de base s'il n'a pas de minutage). */
 @Composable
 fun BoutonSonDuVerset(ref: Reference, motId: Int, taille: Dp = 40.dp) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val c = MaterialTheme.colorScheme
     val portee = rememberCoroutineScope()
-    // Le même rond que le bouton son de l'appli (BoutonSon), qui joue ici le mot découpé dans la récitation.
+    // Le même rond que le bouton son de l'appli (SoundButton), qui joue ici le mot découpé dans la récitation.
     Box(
         Modifier.minimumInteractiveComponentSize().size(taille).clip(CircleShape)
             .background(c.primaryContainer.copy(alpha = 0.7f))
             .clickable(role = Role.Button) {
                 portee.launch {
-                    when (ctx.lecteur.playWordInVerse(ref, ctx.reglages.current.reciter)) {
+                    when (ctx.player.playWordInVerse(ref, ctx.settings.current.reciter)) {
                         WordPlayback.STARTED -> Unit
 
-                        WordPlayback.OFFLINE -> ctx.message(AudioPlayer.NO_CONNECTION, "Ouvrir") { ctx.ouvrirSons() }
+                        WordPlayback.OFFLINE -> ctx.showMessage(AudioPlayer.NO_CONNECTION, "Ouvrir") { ctx.openSoundDownloads() }
 
                         WordPlayback.NO_TIMING -> {
-                            ctx.jouerMot(motId)
-                            ctx.message("Ce mot n'a pas de minutage : tu entends sa forme de base")
+                            ctx.playWord(motId)
+                            ctx.showMessage("Ce mot n'a pas de minutage : tu entends sa forme de base")
                         }
                     }
                 }
@@ -289,15 +292,15 @@ private fun rolePiece(p: WordPart, morceau: Morpheme?, motPiece: Word?): String 
 @Composable
 fun TuilesMorceaux(mot: QuranWord, modifier: Modifier = Modifier) {
     if (mot.parts.size < 2) return
-    val ctx = LocalContexte.current
-    val parCle = remember(ctx.base) { ctx.base.morphemes.associateBy { it.key } }
+    val ctx = LocalAppContext.current
+    val parCle = remember(ctx.database) { ctx.database.morphemes.associateBy { it.key } }
     Row(
         modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         mot.parts.asReversed().forEach { p ->
             val couleur = couleurPiece(p, mot.wordId)
-            val motPiece = if (p.role == "mot") (p.wordId?.let { ctx.base.word(it) } ?: ctx.base.word(mot.wordId)) else null
+            val motPiece = if (p.role == "mot") (p.wordId?.let { ctx.database.word(it) } ?: ctx.database.word(mot.wordId)) else null
             val morceau = p.key?.let { parCle[it] }?.takeIf { p.role != "mot" }
             val sens = if (p.role == "mot") motPiece?.meaning else morceau?.name
             Column(
@@ -306,7 +309,7 @@ fun TuilesMorceaux(mot: QuranWord, modifier: Modifier = Modifier) {
                     .semantics(mergeDescendants = true) { },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TexteArabe(p.form, taille = 26f, couleur = couleur, interligne = 1.6f)
+                ArabicText(p.form, size = 26f, color = couleur, lineHeightFactor = 1.6f)
                 Text(
                     rolePiece(p, morceau, motPiece),
                     style = MaterialTheme.typography.labelMedium,
@@ -335,8 +338,8 @@ fun TuilesMorceaux(mot: QuranWord, modifier: Modifier = Modifier) {
  */
 @Composable
 fun ComprendreLeMot(mot: QuranWord, titre: @Composable () -> Unit) {
-    val ctx = LocalContexte.current
-    val parCle = remember(ctx.base) { ctx.base.morphemes.associateBy { it.key } }
+    val ctx = LocalAppContext.current
+    val parCle = remember(ctx.database) { ctx.database.morphemes.associateBy { it.key } }
     val lignes: List<Pair<WordPart, String>> = mot.parts.flatMap { p ->
         if (p.role == "mot") {
             // Les marques du mot de base (« PERF+PASS » : passé, passif).
@@ -356,16 +359,16 @@ fun ComprendreLeMot(mot: QuranWord, titre: @Composable () -> Unit) {
                 Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).background(couleur.copy(alpha = 0.10f))
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center
-            ) { TexteArabe(p.form, taille = 22f, couleur = couleur, interligne = 1.6f) }
+            ) { ArabicText(p.form, size = 22f, color = couleur, lineHeightFactor = 1.6f) }
             Spacer(Modifier.width(12.dp))
             Text(explication.arabeIsole(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         }
     }
     if (mot.parts.any { it.role != "mot" }) {
         // L'astuce de départ : même nom et même ampoule que sur l'Accueil et dans Ma progression.
-        val lecons by ctx.progression.lessons.collectAsStateWithLifecycle()
+        val lecons by ctx.progress.lessons.collectAsStateWithLifecycle()
         val vue = io.github.jibrilfr.fahimtu.ui.mots.LECON_PETITS_MOTS in lecons
-        TextButton(onClick = { ctx.nav.ouvrir(Ecran.LeconPetitsMots) }) {
+        TextButton(onClick = { ctx.nav.open(Screen.AttachedWordsLesson) }) {
             Icon(io.github.jibrilfr.fahimtu.ui.mots.IconeAstuce, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text("${if (vue) "Revoir" else "Voir"} l’astuce « ${io.github.jibrilfr.fahimtu.ui.mots.NOM_ASTUCE} »")

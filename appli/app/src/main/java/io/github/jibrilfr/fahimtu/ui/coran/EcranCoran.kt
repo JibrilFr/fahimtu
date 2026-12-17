@@ -107,13 +107,13 @@ import io.github.jibrilfr.fahimtu.audio.RecitationState
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.review.ReviewCard
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
-import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -206,24 +206,24 @@ private suspend fun LazyListState.garderVisible(cible: Rect, haut: Float, bas: F
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EcranCoran() {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val context = LocalContext.current
     val positionLue = remember { PositionLecture.de(context) }
-    val reglages by ctx.reglages.settings.collectAsStateWithLifecycle()
-    val cartes by ctx.progression.cards.collectAsStateWithLifecycle()
-    val lecture by ctx.lecteur.state.collectAsStateWithLifecycle()
-    val position = ctx.positionCoran
+    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
+    val cartes by ctx.progress.cards.collectAsStateWithLifecycle()
+    val lecture by ctx.player.state.collectAsStateWithLifecycle()
+    val position = ctx.quranPosition
     val sourate = position.surah
-    val infos = ctx.base.surahs.getOrNull(sourate - 1) ?: return
+    val infos = ctx.database.surahs.getOrNull(sourate - 1) ?: return
 
     val versets by produceState<List<List<QuranWord>>?>(null, sourate) {
         value = null
-        value = withContext(Dispatchers.IO) { ctx.base.surahWords(sourate) }
+        value = withContext(Dispatchers.IO) { ctx.database.surahWords(sourate) }
     }
     val traductions by produceState<Map<Int, String>>(emptyMap(), sourate, reglages.translation) {
-        value = withContext(Dispatchers.IO) { ctx.base.surahTranslation(sourate, reglages.translation.source) }
+        value = withContext(Dispatchers.IO) { ctx.database.surahTranslation(sourate, reglages.translation.source) }
     }
-    val compris = remember(sourate, cartes) { pourcentageCompris(ctx.base.lemmasBySurah[sourate], cartes) }
+    val compris = remember(sourate, cartes) { pourcentageCompris(ctx.database.lemmasBySurah[sourate], cartes) }
 
     val v = versets
     val l = lecture
@@ -239,7 +239,7 @@ fun EcranCoran() {
     val marge = with(densite) { 12.dp.toPx() }
     val bornes = remember(sourate) { Bornes() }
     // Le mot ouvert dans la fiche (il est entouré et reste visible au-dessus de l'aperçu).
-    val ouvert = (ctx.nav.pile.lastOrNull() as? Ecran.Fiche)?.depuis?.takeIf { it.surah == sourate && it.position != null }
+    val ouvert = (ctx.nav.stack.lastOrNull() as? Screen.WordSheet)?.fromVerse?.takeIf { it.surah == sourate && it.position != null }
     // Le cadre suit le mot ouvert ; la fiche fermée, il reste encore un instant puis s'efface en fondu :
     // dans un long verset, on voit sur quel mot on était.
     var cadre by remember(sourate) { mutableStateOf<Reference?>(null) }
@@ -255,13 +255,13 @@ fun EcranCoran() {
             opaciteCadre.snapTo(1f)
         }
     }
-    val margeBasPx by rememberUpdatedState(with(densite) { io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current.toPx() })
+    val margeBasPx by rememberUpdatedState(with(densite) { io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding.current.toPx() })
     var allerAuVerset by remember { mutableStateOf(false) }
 
     // L'appli rouvre là où on s'était arrêté. Index 0 = en-tête ; le verset v est à l'index v.
     // La liste n'est créée qu'une fois les versets chargés (sinon la position serait ramenée au début),
     // et elle repart à zéro à chaque sourate ou verset demandé (depuis la liste des sourates, par exemple).
-    key(sourate, ctx.demandesCoran) {
+    key(sourate, ctx.quranRequests) {
         val debut = position.verse.coerceIn(0, v.size)
         val liste = rememberLazyListState(initialFirstVisibleItemIndex = debut)
         val portee = rememberCoroutineScope()
@@ -292,7 +292,7 @@ fun EcranCoran() {
             if (debut > 0) liste.scrollBy(-(hautZone - with(densite) { margeHaut.toPx() }))
             // La position d'affichage suit le défilement : l'onglet rouvre la sourate au même endroit.
             snapshotFlow { liste.versetEnHaut(hautZone) }.distinctUntilChanged().collect { i ->
-                ctx.memoriserPositionCoran(sourate, i)
+                ctx.saveQuranPosition(sourate, i)
             }
         }
         // La vraie position de lecture (« Reprendre ») : un verset compte comme lu quand il reste affiché quelques
@@ -306,7 +306,7 @@ fun EcranCoran() {
                 liste.versetLu(haut, liste.layoutInfo.viewportSize.height - margeBasPx, hautZone, v.size)
             }.distinctUntilChanged().collectLatest { i ->
                 delay(DUREE_LU_MS)
-                val e = ctx.lecteur.state.value
+                val e = ctx.player.state.value
                 if (e != null && e.surah == sourate && e.playing) return@collectLatest
                 positionLue.memoriser(sourate, i)
             }
@@ -368,7 +368,7 @@ fun EcranCoran() {
                     end = 16.dp,
                     top = margeHaut,
                     // Le bas reste lisible au-dessus de la barre de lecture et de la barre des onglets.
-                    bottom = maxOf(200.dp, io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current + 72.dp)
+                    bottom = maxOf(200.dp, io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding.current + 72.dp)
                 )
             ) {
                 item(key = "entete") {
@@ -394,10 +394,10 @@ fun EcranCoran() {
                     )
                 }
                 // Fin de la sourate : on passe à la suivante d'un geste.
-                ctx.base.surahs.getOrNull(sourate)?.let { suivante ->
+                ctx.database.surahs.getOrNull(sourate)?.let { suivante ->
                     item(key = "suivante") {
                         FilledTonalButton(
-                            onClick = { ctx.ouvrirSourate(suivante.number, 0) },
+                            onClick = { ctx.openSurah(suivante.number, 0) },
                             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
                         ) { Text("Sourate suivante : ${suivante.number}. ${suivante.name}") }
                     }
@@ -437,18 +437,18 @@ private fun EnTete(
     surAstuceVue: () -> Unit,
     surAllerAuVerset: (() -> Unit)?
 ) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         // Barre d'actions : toujours les mêmes boutons, à la même place. L'écoute, elle, est en bas de l'écran
         // (pilule « Écouter », puis barre de lecture), toujours à portée de pouce.
         Row(Modifier.height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { ctx.fermerSourate() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
+            IconButton(onClick = { ctx.closeSurah() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
             Spacer(Modifier.weight(1f))
             surAllerAuVerset?.let { IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, "Aller au verset") } }
             FilterChip(
                 selected = traductions,
-                onClick = { ctx.reglages.update { it.copy(translationsVisible = !it.translationsVisible) } },
+                onClick = { ctx.settings.update { it.copy(translationsVisible = !it.translationsVisible) } },
                 label = { Text("Traduction") },
                 leadingIcon = { Icon(if (traductions) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff, null, Modifier.size(18.dp)) },
                 modifier = Modifier.padding(end = 4.dp)
@@ -465,7 +465,7 @@ private fun EnTete(
             modifier = Modifier.padding(start = 8.dp, top = 4.dp)
         )
         Text(
-            listOfNotNull(sens, "sourate $numero", nombre(nbVersets, "verset")).joinToString(" · "),
+            listOfNotNull(sens, "sourate $numero", countLabel(nbVersets, "verset")).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             color = c.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp)
@@ -475,8 +475,8 @@ private fun EnTete(
                 Text(erreur, color = c.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 if (lecture.offline) {
                     TextButton(onClick = {
-                        ctx.lecteur.stop()
-                        ctx.ouvrirSons()
+                        ctx.player.stop()
+                        ctx.openSoundDownloads()
                     }) { Text("Télécharger") }
                 }
             }
@@ -497,7 +497,7 @@ private fun EnTete(
                         )
                     }
                 }
-                Switch(surligner, { v -> ctx.reglages.update { it.copy(highlightKnown = v) } })
+                Switch(surligner, { v -> ctx.settings.update { it.copy(highlightKnown = v) } })
             }
         }
         if (traductions) {
@@ -527,7 +527,7 @@ private fun EnTete(
             }
         }
         if (numero != 1 && numero != 9) {
-            TexteArabe(BASMALA, taille = 26f, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
+            ArabicText(BASMALA, size = 26f, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
         }
     }
 }
@@ -547,11 +547,11 @@ private fun Verset(
     opaciteCadre: () -> Float,
     bornes: Bornes
 ) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val context = LocalContext.current
-    val affichage = LocalAffichage.current
-    val echelle = affichage.tailleArabe
-    val couleurs = LocalCouleurs.current
+    val affichage = LocalDisplayOptions.current
+    val echelle = affichage.arabicScale
+    val couleurs = LocalAppColors.current
     val c = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
     val fondVerset by animateColorAsState(
@@ -559,7 +559,7 @@ private fun Verset(
         label = "verset"
     )
     val style = TextStyle(
-        fontFamily = PoliceArabe,
+        fontFamily = ArabicFont,
         fontSize = (27 * echelle).sp,
         lineHeight = (27 * echelle * 1.9f).sp,
         textDirection = TextDirection.Rtl,
@@ -582,8 +582,8 @@ private fun Verset(
         val fond = when {
             enCours -> c.tertiary.copy(alpha = 0.35f)
             !surligner || carte == null || !carte.seen -> Color.Transparent
-            carte.mastery >= SEUIL_RETENU -> c.primary.copy(alpha = if (couleurs.sombre) 0.45f else 0.38f)
-            else -> c.primary.copy(alpha = if (couleurs.sombre) 0.22f else 0.14f)
+            carte.mastery >= SEUIL_RETENU -> c.primary.copy(alpha = if (couleurs.isDark) 0.45f else 0.38f)
+            else -> c.primary.copy(alpha = if (couleurs.isDark) 0.22f else 0.14f)
         }
         Text(
             m.form,
@@ -620,10 +620,10 @@ private fun Verset(
                     }
                 )
                 .semantics {
-                    val prononciation = PhonetiqueVerset.transcrire(m.form, affichage.phonetiqueAcademique)
+                    val prononciation = PhonetiqueVerset.transcrire(m.form, affichage.academicPhonetics)
                     contentDescription = listOfNotNull(prononciation, m.meaningHere?.let { "« $it »" }).joinToString(", ")
                 }
-                .clickable(onClickLabel = "Voir le sens de ce mot") { ctx.nav.ouvrir(Ecran.Fiche(m.wordId, m.reference)) }
+                .clickable(onClickLabel = "Voir le sens de ce mot") { ctx.nav.open(Screen.WordSheet(m.wordId, m.reference)) }
                 .padding(horizontal = 5.dp)
         )
     }
@@ -663,7 +663,7 @@ private fun Verset(
                                 })
                                 DropdownMenuItem({ Text("Écouter depuis ce verset") }, {
                                     menu = false
-                                    ctx.ecouterCoran(sourate, numero, ctx.base.surahs[sourate - 1].verseCount)
+                                    ctx.ecouterCoran(sourate, numero, ctx.database.surahs[sourate - 1].verseCount)
                                 })
                                 DropdownMenuItem({ Text("Copier le verset") }, {
                                     menu = false
@@ -671,7 +671,7 @@ private fun Verset(
                                         mots.joinToString(" ") { it.form } + (traduction?.let { "\n$it" } ?: "") + "\n($sourate:$numero)"
                                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                                         .setPrimaryClip(ClipData.newPlainText("Verset $sourate:$numero", texte))
-                                    ctx.message("Verset copié")
+                                    ctx.showMessage("Verset copié")
                                 })
                             }
                         }
@@ -693,7 +693,7 @@ private fun Verset(
 
 @Composable
 private fun EnTeteCompact(numero: Int, nom: String, surAllerAuVerset: (() -> Unit)?) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
             .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
@@ -701,7 +701,7 @@ private fun EnTeteCompact(numero: Int, nom: String, surAllerAuVerset: (() -> Uni
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = { ctx.fermerSourate() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
+        IconButton(onClick = { ctx.closeSurah() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
         Text(
             "$numero. $nom",
             style = MaterialTheme.typography.titleMedium,

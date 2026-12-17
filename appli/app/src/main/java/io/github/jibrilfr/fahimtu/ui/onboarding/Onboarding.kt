@@ -63,8 +63,8 @@ import androidx.compose.ui.unit.sp
 import io.github.jibrilfr.fahimtu.FahimtuApp
 import io.github.jibrilfr.fahimtu.audio.Downloads
 import io.github.jibrilfr.fahimtu.data.WordDatabase
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import java.util.Locale
 import kotlin.math.ceil
 
@@ -287,7 +287,7 @@ private fun Bienvenue(mots80: Int, continuer: () -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            TexteArabe("فَهِمْتُ", taille = 64f, couleur = MaterialTheme.colorScheme.primary)
+            ArabicText("فَهِمْتُ", size = 64f, color = MaterialTheme.colorScheme.primary)
             Text("Fahimtu", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text("« j’ai compris »", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(40.dp))
@@ -394,7 +394,7 @@ private fun CarteOption(o: Option) {
                     // L'arabe est lu par TalkBack via le détail français, plus utile à un débutant.
                     Modifier.padding(vertical = 2.dp).clearAndSetSemantics {},
                     color = if (o.choisi) c.onPrimaryContainer else c.onSurface,
-                    style = TextStyle(fontFamily = PoliceArabe, fontSize = 24.sp, lineHeight = 40.sp, textDirection = TextDirection.Ltr)
+                    style = TextStyle(fontFamily = ArabicFont, fontSize = 24.sp, lineHeight = 40.sp, textDirection = TextDirection.Ltr)
                 )
             }
             if (o.detail != null) {

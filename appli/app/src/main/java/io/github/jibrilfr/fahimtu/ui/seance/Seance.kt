@@ -66,33 +66,33 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.reminder.Reminder
 import io.github.jibrilfr.fahimtu.review.LearningPath
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.TypeSeance
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.SessionType
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun EcranSeance(type: TypeSeance) {
-    val ctx = LocalContexte.current
+fun EcranSeance(type: SessionType) {
+    val ctx = LocalAppContext.current
 
     // Ce que la séance va contenir, calculé une fois en l'ouvrant.
     val plan = remember {
-        val aujourdhui = ctx.aujourdhui()
-        val parcours = LearningPath(ctx.base.words, ctx.base.totalOccurrences, ctx.progression.cards.value, aujourdhui)
-        val rythme = ctx.reglages.current.pace
+        val aujourdhui = ctx.today()
+        val parcours = LearningPath(ctx.database.words, ctx.database.totalOccurrences, ctx.progress.cards.value, aujourdhui)
+        val rythme = ctx.settings.current.pace
         val restant = (rythme - parcours.learnedToday()).coerceAtLeast(0)
-        val revisions = if (type == TypeSeance.APPRENDRE) emptyList() else parcours.dueWords().map { it.id }
+        val revisions = if (type == SessionType.LEARN) emptyList() else parcours.dueWords().map { it.id }
         val nouveaux = when (type) {
-            TypeSeance.REVISER -> emptyList()
+            SessionType.REVIEW -> emptyList()
 
             // « Seulement apprendre » quand l'objectif du jour est atteint : « Encore 5 mots ».
-            TypeSeance.APPRENDRE -> parcours.newWordQueue().take(if (restant > 0) restant else 5).map { it.id }
+            SessionType.LEARN -> parcours.newWordQueue().take(if (restant > 0) restant else 5).map { it.id }
 
-            TypeSeance.TOUT -> parcours.newWordQueue().take(restant).map { it.id }
+            SessionType.ALL -> parcours.newWordQueue().take(restant).map { it.id }
         }
         revisions to nouveaux
     }
@@ -107,7 +107,7 @@ fun EcranSeance(type: TypeSeance) {
         if (etat.aPerdre > 0) {
             confirmerArret = true
         } else {
-            ctx.nav.fermer()
+            ctx.nav.close()
         }
     }
     BackHandler(enabled = etat.aPerdre > 0) { confirmerArret = true }
@@ -132,7 +132,7 @@ fun EcranSeance(type: TypeSeance) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmerArret = false
-                    ctx.nav.fermer()
+                    ctx.nav.close()
                 }) { Text("Arrêter") }
             },
             dismissButton = { TextButton(onClick = { confirmerArret = false }) { Text("Continuer la séance") } }
@@ -185,10 +185,10 @@ internal fun Avancement(p: Float, modifier: Modifier = Modifier) {
 
 @Composable
 private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     val motId = e.motId
     // Le verset d'exemple de la séance (pas deux fois le même verset pour deux mots).
-    val mot = ctx.base.word(motId)?.let { it.copy(example = etat.exemple(motId)) } ?: return
+    val mot = ctx.database.word(motId)?.let { it.copy(example = etat.exemple(motId)) } ?: return
     var retournee by remember(motId) { mutableStateOf(false) }
     // Un appui trop rapide après le changement de carte (double appui sur « Su ») ne retourne pas la carte.
     val retourner: () -> Unit = {
@@ -197,8 +197,8 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
         }
     }
     val rotation by animateFloatAsState(if (retournee) 180f else 0f, tween(420), label = "retournement")
-    val carte = ctx.progression.card(motId)
-    val aujourdhui = ctx.aujourdhui()
+    val carte = ctx.progress.card(motId)
+    val aujourdhui = ctx.today()
     val pastille = carte.status.label
     val neutre = MaterialTheme.colorScheme.onSurface
 
@@ -209,7 +209,7 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
                     rotationY = rotation
                     cameraDistance = 14f * density
                 }
-                .clip(io.github.jibrilfr.fahimtu.ui.composants.FormeCarte)
+                .clip(io.github.jibrilfr.fahimtu.ui.components.CardShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -220,19 +220,19 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
             contentAlignment = Alignment.Center
         ) {
             if (rotation <= 90f) {
-                io.github.jibrilfr.fahimtu.ui.composants.RectoCarte(
-                    { TexteArabe(mot.arabic, taille = 72f, couleur = neutre, interligne = 1.4f) },
+                io.github.jibrilfr.fahimtu.ui.components.CardFront(
+                    { ArabicText(mot.arabic, size = 72f, color = neutre, lineHeightFactor = 1.4f) },
                     "Touche la carte pour voir la réponse",
                     motId,
                     pastille
                 )
             } else {
                 Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) {
-                    io.github.jibrilfr.fahimtu.ui.composants.ContenuCarteMot(
+                    io.github.jibrilfr.fahimtu.ui.components.WordCardContent(
                         mot,
                         pastille,
-                        connuDeja = { etat.connuPendantCarte(e) },
-                        couleurArabe = neutre
+                        onKnowAlready = { etat.connuPendantCarte(e) },
+                        arabicColor = neutre
                     )
                 }
             }
@@ -243,11 +243,11 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
             }
         } else {
             val jours = carte.daysIfKnown(aujourdhui)
-            io.github.jibrilfr.fahimtu.ui.composants.BoutonsSuPasSu(
+            io.github.jibrilfr.fahimtu.ui.components.RecallButtons(
                 "Revient tout à l’heure",
                 if (jours <= 1) "Revient demain" else "Revient dans $jours jours",
-                pasSu = { etat.repondreCarte(e, false) },
-                su = { etat.repondreCarte(e, true) },
+                onDontKnow = { etat.repondreCarte(e, false) },
+                onKnow = { etat.repondreCarte(e, true) },
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -258,8 +258,8 @@ private fun CarteRevision(e: Etape.Carte, etat: EtatSeance) {
 
 @Composable
 private fun Presentation(e: Etape.Presentation, etat: EtatSeance) {
-    val ctx = LocalContexte.current
-    val mot = ctx.base.word(e.motId)?.let { it.copy(example = etat.exemple(e.motId)) } ?: return
+    val ctx = LocalAppContext.current
+    val mot = ctx.database.word(e.motId)?.let { it.copy(example = etat.exemple(e.motId)) } ?: return
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (e.annonce != null) {
             Text(
@@ -271,14 +271,14 @@ private fun Presentation(e: Etape.Presentation, etat: EtatSeance) {
             )
         }
         Box(
-            Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp).clip(io.github.jibrilfr.fahimtu.ui.composants.FormeCarte)
+            Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp).clip(io.github.jibrilfr.fahimtu.ui.components.CardShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
-            io.github.jibrilfr.fahimtu.ui.composants.ContenuCarteMot(
+            io.github.jibrilfr.fahimtu.ui.components.WordCardContent(
                 mot,
                 "Nouveau mot",
-                connuDeja = { etat.connuPendantPresentation(e) },
-                couleurArabe = MaterialTheme.colorScheme.onSurface
+                onKnowAlready = { etat.connuPendantPresentation(e) },
+                arabicColor = MaterialTheme.colorScheme.onSurface
             )
         }
         Button(onClick = { etat.suivantPresentation(e) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
@@ -298,7 +298,7 @@ enum class EtatReponse { NEUTRE, BON, FAUX, ETEINT }
  */
 @Composable
 fun ChoixReponse(texte: String, etat: EtatReponse, onClick: () -> Unit) {
-    val succes = LocalCouleurs.current.succes
+    val succes = LocalAppColors.current.success
     val erreur = MaterialTheme.colorScheme.error
     val (fond, bord) = when (etat) {
         EtatReponse.NEUTRE -> MaterialTheme.colorScheme.surfaceContainerLow to Color.Transparent
@@ -330,7 +330,7 @@ fun ChoixReponse(texte: String, etat: EtatReponse, onClick: () -> Unit) {
 /** Sous les choix : « Bonne réponse ! » ou « Pas tout à fait. C'était : … », avec une icône. */
 @Composable
 fun Verdict(juste: Boolean, bonneReponse: String) {
-    val couleur = if (juste) LocalCouleurs.current.succes else MaterialTheme.colorScheme.error
+    val couleur = if (juste) LocalAppColors.current.success else MaterialTheme.colorScheme.error
     Row(Modifier.fillMaxWidth().padding(top = 10.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(if (juste) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = couleur, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(10.dp))
@@ -343,9 +343,9 @@ fun Verdict(juste: Boolean, bonneReponse: String) {
 
 @Composable
 private fun Quiz(e: Etape.Quiz, etat: EtatSeance) {
-    val ctx = LocalContexte.current
-    val mot = ctx.base.word(e.question.motId) ?: return
-    val affichage = LocalAffichage.current
+    val ctx = LocalAppContext.current
+    val mot = ctx.database.word(e.question.motId) ?: return
+    val affichage = LocalDisplayOptions.current
     var choisi by remember(e) { mutableStateOf<Int?>(null) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -357,11 +357,11 @@ private fun Quiz(e: Etape.Quiz, etat: EtatSeance) {
                 modifier = Modifier.padding(top = 16.dp)
             )
             Spacer(Modifier.height(16.dp))
-            TexteArabe(mot.arabic, taille = 56f, couleur = MaterialTheme.colorScheme.onSurface)
+            ArabicText(mot.arabic, size = 56f, color = MaterialTheme.colorScheme.onSurface)
             // La phonétique n'apparaît qu'avec la correction ; sa place est gardée pour que rien ne saute.
-            if (affichage.phonetique) {
+            if (affichage.phonetics) {
                 Text(
-                    if (affichage.phonetiqueAcademique) mot.academicPhonetic else mot.frenchPhonetic,
+                    if (affichage.academicPhonetics) mot.academicPhonetic else mot.frenchPhonetic,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.alpha(if (choisi != null) 1f else 0f)
@@ -394,13 +394,13 @@ private fun Quiz(e: Etape.Quiz, etat: EtatSeance) {
 
 @Composable
 private fun Fin(etat: EtatSeance) {
-    val ctx = LocalContexte.current
-    val reglages by ctx.reglages.settings.collectAsStateWithLifecycle()
+    val ctx = LocalAppContext.current
+    val reglages by ctx.settings.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        ctx.reglages.update { it.copy(reminderEnabled = ok, reminderOffered = true) }
+        ctx.settings.update { it.copy(reminderEnabled = ok, reminderOffered = true) }
         Reminder.schedule(context)
-        ctx.message(if (ok) "Rappel activé" else "Sans autorisation, le rappel ne peut pas s’afficher")
+        ctx.showMessage(if (ok) "Rappel activé" else "Sans autorisation, le rappel ne peut pas s’afficher")
     }
 
     Column(
@@ -408,7 +408,7 @@ private fun Fin(etat: EtatSeance) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        TexteArabe("أَحْسَنْتَ", taille = 48f, couleur = MaterialTheme.colorScheme.primary)
+        ArabicText("أَحْسَنْتَ", size = 48f, color = MaterialTheme.colorScheme.primary)
         Text(
             "Bravo, séance terminée !",
             style = MaterialTheme.typography.headlineSmall,
@@ -417,8 +417,8 @@ private fun Fin(etat: EtatSeance) {
         )
         Spacer(Modifier.height(12.dp))
         val lignes = buildList {
-            if (etat.bilanAppris > 0) add(nombre(etat.bilanAppris, "nouveau mot", "nouveaux mots"))
-            if (etat.bilanRevus > 0) add(nombre(etat.bilanRevus, "mot revu", "mots revus"))
+            if (etat.bilanAppris > 0) add(countLabel(etat.bilanAppris, "nouveau mot", "nouveaux mots"))
+            if (etat.bilanRevus > 0) add(countLabel(etat.bilanRevus, "mot revu", "mots revus"))
             if (etat.rates.isNotEmpty()) add("${etat.rates.size} à retravailler")
         }
         Text(
@@ -455,12 +455,12 @@ private fun Fin(etat: EtatSeance) {
                         if (Build.VERSION.SDK_INT >= 33 && !Reminder.notificationsAllowed(context)) {
                             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else {
-                            ctx.reglages.update { it.copy(reminderEnabled = true, reminderOffered = true) }
+                            ctx.settings.update { it.copy(reminderEnabled = true, reminderOffered = true) }
                             Reminder.schedule(context)
-                            ctx.message("Rappel activé")
+                            ctx.showMessage("Rappel activé")
                         }
                     }) { Text("Oui") }
-                    TextButton(onClick = { ctx.reglages.update { it.copy(reminderOffered = true) } }) { Text("Non merci") }
+                    TextButton(onClick = { ctx.settings.update { it.copy(reminderOffered = true) } }) { Text("Non merci") }
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -475,14 +475,14 @@ private fun Fin(etat: EtatSeance) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
             )
-            etat.rates.mapNotNull { ctx.base.word(it) }.forEach { m ->
+            etat.rates.mapNotNull { ctx.database.word(it) }.forEach { m ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                        .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.ouvrir(io.github.jibrilfr.fahimtu.ui.Ecran.Fiche(m.id)) }
+                        .clickable(onClickLabel = "Ouvrir la fiche") { ctx.nav.open(io.github.jibrilfr.fahimtu.ui.Screen.WordSheet(m.id)) }
                         .padding(vertical = 6.dp, horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TexteArabe(m.arabic, taille = 24f, modifier = Modifier.width(96.dp))
+                    ArabicText(m.arabic, size = 24f, modifier = Modifier.width(96.dp))
                     Spacer(Modifier.width(12.dp))
                     Text(m.meaning, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 }
@@ -491,14 +491,14 @@ private fun Fin(etat: EtatSeance) {
         }
         // Objectif du jour pas encore atteint : on propose de le terminer ; sinon « Encore 5 mots ? ».
         val restants = remember(etat.bilanAppris) {
-            val aujourdhui = ctx.aujourdhui()
-            (reglages.pace - ctx.progression.cards.value.values.count { !it.alreadyKnown && it.seenOn == aujourdhui }).coerceAtLeast(0)
+            val aujourdhui = ctx.today()
+            (reglages.pace - ctx.progress.cards.value.values.count { !it.alreadyKnown && it.seenOn == aujourdhui }).coerceAtLeast(0)
         }
         val resteDesMots = remember(etat.bilanAppris) { etat.resteDesMots() }
         if (resteDesMots) {
             Button(onClick = { etat.encore(if (restants > 0) restants else 5) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(
-                    if (restants > 0) "Continuer : ${nombre(restants, "nouveau mot", "nouveaux mots")}" else "Encore 5 mots ?",
+                    if (restants > 0) "Continuer : ${countLabel(restants, "nouveau mot", "nouveaux mots")}" else "Encore 5 mots ?",
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -511,7 +511,7 @@ private fun Fin(etat: EtatSeance) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { ctx.nav.fermer() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l’accueil") }
+        TextButton(onClick = { ctx.nav.close() }, modifier = Modifier.fillMaxWidth()) { Text("Retour à l’accueil") }
     }
 }
 
@@ -521,13 +521,13 @@ private fun Fin(etat: EtatSeance) {
  */
 @Composable
 fun FormesDesModules(mot: Word) {
-    val ctx = LocalContexte.current
-    val reglages = ctx.reglages.current
+    val ctx = LocalAppContext.current
+    val reglages = ctx.settings.current
     // Lecture de la base hors du fil principal.
     val formes by produceState(emptyList<io.github.jibrilfr.fahimtu.data.WordForm>(), mot.id, reglages.pluralsModule, reglages.formsModule) {
         if (!reglages.pluralsModule && !reglages.formsModule) return@produceState
         value = withContext(Dispatchers.IO) {
-            val toutes = ctx.base.forms(mot.id).filter {
+            val toutes = ctx.database.forms(mot.id).filter {
                 io.github.jibrilfr.fahimtu.data.WordSearch.normalizeArabic(it.form) !=
                     io.github.jibrilfr.fahimtu.data.WordSearch.normalizeArabic(mot.arabic)
             }
@@ -550,7 +550,7 @@ fun FormesDesModules(mot: Word) {
     ) {
         formes.forEach { f ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TexteArabe(f.form, taille = 24f)
+                ArabicText(f.form, size = 24f)
                 Spacer(Modifier.width(12.dp))
                 Text(
                     io.github.jibrilfr.fahimtu.ui.jeux.etiquetteForme(f.description) + " · ${f.occurrences} fois",

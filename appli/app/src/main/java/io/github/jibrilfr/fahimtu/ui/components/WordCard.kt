@@ -1,9 +1,8 @@
-package io.github.jibrilfr.fahimtu.ui.composants
+package io.github.jibrilfr.fahimtu.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -18,8 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material3.Icon
@@ -28,11 +25,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -41,24 +38,25 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Word
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.mots.AideMemoire
 import io.github.jibrilfr.fahimtu.ui.mots.BlocVerset
-import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
+import io.github.jibrilfr.fahimtu.ui.seance.FormesDesModules
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
-/** La forme des cartes de mots (révision, présentation, jeu Cartes). */
-val FormeCarte = RoundedCornerShape(36.dp)
+/** The shape of the word cards (review, presentation, Cards game). */
+val CardShape = RoundedCornerShape(36.dp)
 
-/** Le haut d'une carte : une pastille (statut, « Nouveau mot 1 / 5 ») et le marque-page « Garder ». */
+/** The top of a card: a badge (status, « Nouveau mot 1 / 5 ») and the "Keep" bookmark. */
 @Composable
-fun EnTeteCarte(motId: Int, pastille: String?) {
-    val ctx = LocalContexte.current
-    val garde = ctx.progression.cards.collectAsStateWithLifecycle().value[motId]?.kept == true
+private fun CardHeader(wordId: Int, badge: String?) {
+    val ctx = LocalAppContext.current
+    val kept = ctx.progress.cards.collectAsStateWithLifecycle().value[wordId]?.kept == true
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (pastille != null) {
+        if (badge != null) {
             Text(
-                pastille,
+                badge,
                 Modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.labelLarge,
@@ -66,50 +64,55 @@ fun EnTeteCarte(motId: Int, pastille: String?) {
             )
         }
         Spacer(Modifier.weight(1f))
-        val repere = rememberRepere()
-        IconButton(onClick = { ctx.garder(motId, repere.centre) }) {
-            IconeGarder(
-                garde,
-                if (garde) "Retirer des mots gardés" else "Garder ce mot",
-                teinte = if (garde) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                repere = repere
+        val marker = rememberPositionMarker()
+        IconButton(onClick = { ctx.keepWord(wordId, marker.center) }) {
+            KeepIcon(
+                kept,
+                if (kept) "Retirer des mots gardés" else "Garder ce mot",
+                tint = if (kept) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                marker = marker
             )
         }
     }
 }
 
 /**
- * Le contenu d'une carte de mot, comme dans la maquette : le mot en grand, son sens, la prononciation avec le son,
- * le verset d'exemple, et « Je le connais déjà ». Ni racine ni nombre d'occurrences : ils sont sur la fiche du mot.
+ * The content of a word card, as in the mockup: the word in large type, its meaning, the pronunciation with the sound,
+ * the example verse, and « Je le connais déjà ». Neither root nor number of occurrences: they are on the word sheet.
  */
 @Composable
-fun ContenuCarteMot(
-    mot: Word,
-    pastille: String?,
-    autoSon: Boolean = true,
-    connuDeja: (() -> Unit)? = null,
+fun WordCardContent(
+    word: Word,
+    badge: String?,
     modifier: Modifier = Modifier,
-    /** Couleur du mot arabe. Null : la couleur de sa nature. La séance la laisse neutre (décision du 16/12/2026). */
-    couleurArabe: Color? = null
+    autoPlay: Boolean = true,
+    onKnowAlready: (() -> Unit)? = null,
+    /** Color of the Arabic word. Null: the color of its category. The session keeps it neutral (decision of 16/12/2026). */
+    arabicColor: Color? = null
 ) {
-    val ctx = LocalContexte.current
+    val ctx = LocalAppContext.current
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        EnTeteCarte(mot.id, pastille)
-        TexteArabe(mot.arabic, taille = 64f, couleur = couleurArabe ?: LocalCouleurs.current.nature(mot.category), interligne = 1.4f)
-        Text(mot.meaning, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        Prononciation(mot, auto = autoSon)
-        mot.knownInFrench?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
-        io.github.jibrilfr.fahimtu.ui.seance.FormesDesModules(mot)
-        Reference.parse(mot.example)?.let { ref ->
+        CardHeader(word.id, badge)
+        ArabicText(
+            word.arabic,
+            size = 64f,
+            color = arabicColor ?: LocalAppColors.current.categoryColor(word.category),
+            lineHeightFactor = 1.4f
+        )
+        Text(word.meaning, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        Pronunciation(word, autoPlay = autoPlay)
+        word.knownInFrench?.let { AideMemoire("Tu connais sûrement déjà ce mot : $it") }
+        FormesDesModules(word)
+        Reference.parse(word.example)?.let { ref ->
             BlocVerset(ref, tailleArabe = 20f)
-            TextButton(onClick = { ctx.nav.ouvrir(Ecran.Fiche(mot.id, ref)) }) { Text("Voir le mot dans son verset") }
+            TextButton(onClick = { ctx.nav.open(Screen.WordSheet(word.id, ref)) }) { Text("Voir le mot dans son verset") }
         }
-        if (connuDeja != null) {
-            TextButton(onClick = connuDeja) {
+        if (onKnowAlready != null) {
+            TextButton(onClick = onKnowAlready) {
                 Text(
                     "Je le connais déjà",
                     style = MaterialTheme.typography.titleSmall,
@@ -118,22 +121,22 @@ fun ContenuCarteMot(
                 )
             }
         }
-        // De la marge sous « Je le connais déjà » : avec une grande police, il reste visible en faisant défiler, même
-        // quand un message du bas (« Marqué comme su · Annuler », 4 secondes) se pose sur le bas de la carte.
+        // Some room under « Je le connais déjà »: with a large font, it stays visible when scrolling, even when a
+        // bottom message (« Marqué comme su · Annuler », 4 seconds) lands on the bottom of the card.
         Spacer(Modifier.height(64.dp))
     }
 }
 
-/** Le recto d'une carte : le mot seul, en grand. La phonétique n'apparaît jamais du côté question. */
+/** The front of a card: the word alone, in large type. The phonetics never show on the question side. */
 @Composable
-fun RectoCarte(texte: @Composable () -> Unit, consigne: String, motId: Int, pastille: String?) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        EnTeteCarte(motId, pastille)
+fun CardFront(text: @Composable () -> Unit, prompt: String, wordId: Int, badge: String?, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        CardHeader(wordId, badge)
         Spacer(Modifier.weight(1f))
-        texte()
+        text()
         Spacer(Modifier.weight(1f))
         Text(
-            consigne,
+            prompt,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(bottom = 8.dp)
@@ -142,53 +145,59 @@ fun RectoCarte(texte: @Composable () -> Unit, consigne: String, motId: Int, past
 }
 
 /**
- * Les deux gros boutons Pas su / Su de la maquette, collés l'un à l'autre. [detailPasSu] et [detailSu] :
- * quand le mot reviendra (seulement en révision : dans les jeux, seuls les ratés comptent).
+ * The two big « Pas su » / « Su » buttons of the mockup, side by side. [notKnownDetail] and [knownDetail]: when the
+ * word will come back (only in review: in games, only the misses count).
  */
 @Composable
-fun BoutonsSuPasSu(detailPasSu: String?, detailSu: String?, pasSu: () -> Unit, su: () -> Unit, modifier: Modifier = Modifier) {
+fun RecallButtons(
+    notKnownDetail: String?,
+    knownDetail: String?,
+    onDontKnow: () -> Unit,
+    onKnow: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        BoutonReponse(
+        AnswerButton(
             "Pas su",
-            detailPasSu,
+            notKnownDetail,
             Icons.Rounded.Close,
             RoundedCornerShape(28.dp, 10.dp, 10.dp, 28.dp),
             MaterialTheme.colorScheme.surfaceContainerHigh,
             MaterialTheme.colorScheme.onSurface,
-            pasSu
+            onDontKnow
         )
-        BoutonReponse(
+        AnswerButton(
             "Su",
-            detailSu,
+            knownDetail,
             Icons.Rounded.Done,
             RoundedCornerShape(10.dp, 28.dp, 28.dp, 10.dp),
             MaterialTheme.colorScheme.primary,
             MaterialTheme.colorScheme.onPrimary,
-            su
+            onKnow
         )
     }
 }
 
 @Composable
-private fun RowScope.BoutonReponse(
-    titre: String,
+private fun RowScope.AnswerButton(
+    title: String,
     detail: String?,
-    icone: androidx.compose.ui.graphics.vector.ImageVector,
-    forme: RoundedCornerShape,
-    fond: Color,
-    texte: Color,
+    icon: ImageVector,
+    shape: RoundedCornerShape,
+    background: Color,
+    content: Color,
     onClick: () -> Unit
 ) {
     Column(
-        Modifier.weight(1f).fillMaxWidth().clip(forme).background(fond).clickable(onClick = onClick).padding(vertical = 8.dp),
+        Modifier.weight(1f).fillMaxWidth().clip(shape).background(background).clickable(onClick = onClick).padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icone, null, tint = texte, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = content, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(titre, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = texte)
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = content)
         }
-        if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = texte.copy(alpha = 0.8f))
+        if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.8f))
     }
 }

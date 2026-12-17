@@ -66,24 +66,24 @@ import io.github.jibrilfr.fahimtu.BuildConfigLite
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Verse
 import io.github.jibrilfr.fahimtu.data.Word
-import io.github.jibrilfr.fahimtu.ui.Contexte
-import io.github.jibrilfr.fahimtu.ui.Ecran
-import io.github.jibrilfr.fahimtu.ui.LocalContexte
-import io.github.jibrilfr.fahimtu.ui.composants.LocalAffichage
-import io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas
-import io.github.jibrilfr.fahimtu.ui.composants.TexteArabe
-import io.github.jibrilfr.fahimtu.ui.nombre
-import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
+import io.github.jibrilfr.fahimtu.ui.AppContext
+import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.Screen
+import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Charge un verset (texte arabe et traduction choisie) hors du fil principal. */
 @Composable
 fun chargerVerset(ref: Reference?): Verse? {
-    val ctx = LocalContexte.current
-    val traduction = ctx.reglages.current.translation.source
+    val ctx = LocalAppContext.current
+    val traduction = ctx.settings.current.translation.source
     val v by produceState<Verse?>(null, ref, traduction) {
-        value = ref?.let { withContext(Dispatchers.IO) { ctx.base.verse(it, traduction) } }
+        value = ref?.let { withContext(Dispatchers.IO) { ctx.database.verse(it, traduction) } }
     }
     return v
 }
@@ -104,8 +104,8 @@ fun String.arabeIsole(): String = if (none { it in '؀'..'ۿ' || it in 'ݐ'..'�
 }
 
 /** « Al-Baqara (2), verset 8 » : la référence d'un verset, avec le nom de la sourate. */
-fun nomVerset(ctx: Contexte, ref: Reference): String {
-    val nom = ctx.base.surahs.getOrNull(ref.surah - 1)?.name
+fun nomVerset(ctx: AppContext, ref: Reference): String {
+    val nom = ctx.database.surahs.getOrNull(ref.surah - 1)?.name
     return if (nom != null) "$nom (${ref.surah}), verset ${ref.verse}" else "Sourate ${ref.surah}, verset ${ref.verse}"
 }
 
@@ -113,19 +113,19 @@ fun nomVerset(ctx: Contexte, ref: Reference): String {
  * Ouvre le verset dans l'onglet Coran sans perdre le mot : la fiche du mot se rouvre en aperçu, sur le verset,
  * et un message propose de revenir exactement où on était (fiche, liste des versets…).
  */
-fun ouvrirDansLeCoran(ctx: Contexte, ref: Reference, motId: Int?) {
-    val pile = ctx.nav.pile.toList()
-    val onglet = ctx.nav.onglet
+fun ouvrirDansLeCoran(ctx: AppContext, ref: Reference, motId: Int?) {
+    val pile = ctx.nav.stack.toList()
+    val onglet = ctx.nav.tab
     // Où on en était dans chaque écran (fiche, liste des versets) : « Revenir » les rouvre au même endroit.
-    val positions = pile.mapNotNull { e -> ctx.defilements[e]?.let { e to it } }.toMap()
-    ctx.ouvrirSourate(ref.surah, ref.verse)
-    if (motId != null && ref.position != null) ctx.nav.ouvrir(Ecran.Fiche(motId, ref))
-    ctx.message("Verset ouvert dans le Coran", "Revenir", longue = true) {
-        ctx.nav.fermerTout()
-        ctx.nav.onglet = onglet
-        ctx.defilementsARetablir.clear()
-        ctx.defilementsARetablir.putAll(positions)
-        pile.forEach { ctx.nav.ouvrir(it) }
+    val positions = pile.mapNotNull { e -> ctx.scrollPositions[e]?.let { e to it } }.toMap()
+    ctx.openSurah(ref.surah, ref.verse)
+    if (motId != null && ref.position != null) ctx.nav.open(Screen.WordSheet(motId, ref))
+    ctx.showMessage("Verset ouvert dans le Coran", "Revenir", long = true) {
+        ctx.nav.closeAll()
+        ctx.nav.tab = onglet
+        ctx.pendingScrollPositions.clear()
+        ctx.pendingScrollPositions.putAll(positions)
+        pile.forEach { ctx.nav.open(it) }
     }
 }
 
@@ -146,8 +146,8 @@ fun BlocVerset(
 ) {
     val charge = chargerVerset(if (verset == null) ref else null)
     val v = verset ?: charge
-    val ctx = LocalContexte.current
-    val lecture by ctx.lecteur.state.collectAsStateWithLifecycle()
+    val ctx = LocalAppContext.current
+    val lecture by ctx.player.state.collectAsStateWithLifecycle()
     // Ce verset est-il en train d'être récité (lancé ici ou ailleurs) ?
     val ici = ouvrable && lecture?.let { it.surah == ref.surah && it.verse == ref.verse } == true
     val forme = RoundedCornerShape(20.dp)
@@ -185,7 +185,7 @@ fun BlocVerset(
                         Box(
                             Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
                                 .background(c.primaryContainer.copy(alpha = 0.7f))
-                                .clickable(role = Role.Button) { if (e.playing) ctx.lecteur.pause() else ctx.lecteur.resume() },
+                                .clickable(role = Role.Button) { if (e.playing) ctx.player.pause() else ctx.player.resume() },
                             contentAlignment = Alignment.Center
                         ) {
                             when {
@@ -213,7 +213,7 @@ fun BlocVerset(
 
                     // Le même rond qu'en lecture : le bouton ne change pas de forme quand la récitation démarre.
                     else -> Row(
-                        Modifier.clip(CircleShape).clickable(role = Role.Button) { ctx.reciter(ref.surah, ref.verse, ref.verse) }
+                        Modifier.clip(CircleShape).clickable(role = Role.Button) { ctx.recite(ref.surah, ref.verse, ref.verse) }
                             .padding(end = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -228,16 +228,16 @@ fun BlocVerset(
                     }
                 }
                 if (ici) {
-                    IconButton(onClick = { ctx.lecteur.stop() }) {
+                    IconButton(onClick = { ctx.player.stop() }) {
                         Icon(Icons.Rounded.Stop, "Arrêter la récitation", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
                 Spacer(Modifier.weight(1f))
                 // Pas pendant une séance ou une partie : on ne quitte pas l'exercice en cours.
                 // Pendant la lecture, la rangée est pleine : le bouton passe sur sa propre ligne, à droite.
-                if (!ctx.nav.enSeanceOuJeu && !ici) BoutonOuvrirDansLeCoran(ctx, ref, motId)
+                if (!ctx.nav.isInSessionOrGame && !ici) BoutonOuvrirDansLeCoran(ctx, ref, motId)
             }
-            if (ici && !ctx.nav.enSeanceOuJeu) {
+            if (ici && !ctx.nav.isInSessionOrGame) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { BoutonOuvrirDansLeCoran(ctx, ref, motId) }
             }
             if (ici) {
@@ -250,7 +250,7 @@ fun BlocVerset(
 }
 
 @Composable
-private fun BoutonOuvrirDansLeCoran(ctx: Contexte, ref: Reference, motId: Int?) {
+private fun BoutonOuvrirDansLeCoran(ctx: AppContext, ref: Reference, motId: Int?) {
     TextButton(onClick = { ouvrirDansLeCoran(ctx, ref, motId) }) {
         Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(18.dp))
         Spacer(Modifier.width(4.dp))
@@ -261,7 +261,7 @@ private fun BoutonOuvrirDansLeCoran(ctx: Contexte, ref: Reference, motId: Int?) 
 /** Le texte arabe d'un verset, le mot [position] (compté à partir de 1) surligné. */
 @Composable
 fun VersetArabe(v: Verse, position: Int?, taille: Float = 22f) {
-    val echelle = LocalAffichage.current.tailleArabe
+    val echelle = LocalDisplayOptions.current.arabicScale
     val accent = MaterialTheme.colorScheme.primary
     val fond = MaterialTheme.colorScheme.primaryContainer
     val texte = buildAnnotatedString {
@@ -279,7 +279,7 @@ fun VersetArabe(v: Verse, position: Int?, taille: Float = 22f) {
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Start,
         style = TextStyle(
-            fontFamily = PoliceArabe,
+            fontFamily = ArabicFont,
             fontSize = (taille * echelle).sp,
             lineHeight = (taille * echelle * 2f).sp,
             textDirection = TextDirection.Rtl,
@@ -299,29 +299,29 @@ private class VersetsCharges(val versets: List<Verse>, val total: Int?)
  */
 @Composable
 fun EcranVersets(motId: Int) {
-    val ctx = LocalContexte.current
-    val mot = ctx.base.word(motId) ?: return
-    val traduction = ctx.reglages.current.translation.source
+    val ctx = LocalAppContext.current
+    val mot = ctx.database.word(motId) ?: return
+    val traduction = ctx.settings.current.translation.source
     val etat by produceState(VersetsCharges(emptyList(), null), motId, traduction) {
         // Un verset où le mot apparaît deux fois n'est montré qu'une fois (première place surlignée).
-        val refs = withContext(Dispatchers.IO) { ctx.base.occurrences(motId).distinctBy { it.surah to it.verse } }
+        val refs = withContext(Dispatchers.IO) { ctx.database.occurrences(motId).distinctBy { it.surah to it.verse } }
         val charges = ArrayList<Verse>(refs.size)
         value = VersetsCharges(emptyList(), refs.size)
         refs.chunked(30).forEach { paquet ->
-            charges += withContext(Dispatchers.IO) { paquet.map { ctx.base.verse(it, traduction) } }
+            charges += withContext(Dispatchers.IO) { paquet.map { ctx.database.verse(it, traduction) } }
             value = VersetsCharges(charges.toList(), refs.size)
         }
     }
     // Position notée en continu : « Revenir » (après « Ouvrir dans le Coran ») rouvre la liste au même verset.
-    val ecran = remember(motId) { Ecran.Versets(motId) }
+    val ecran = remember(motId) { Screen.Verses(motId) }
     val liste = rememberLazyListState()
-    val aRetablir = remember(ecran) { ctx.defilementsARetablir.remove(ecran) }
+    val aRetablir = remember(ecran) { ctx.pendingScrollPositions.remove(ecran) }
     var retabli by remember(ecran) { mutableStateOf(aRetablir == null) }
     LaunchedEffect(ecran) {
         snapshotFlow { liste.firstVisibleItemIndex * 100_000 + liste.firstVisibleItemScrollOffset.coerceAtMost(99_999) }
-            .collect { if (retabli) ctx.defilements[ecran] = it }
+            .collect { if (retabli) ctx.scrollPositions[ecran] = it }
     }
-    DisposableEffect(ecran) { onDispose { ctx.defilements.remove(ecran) } }
+    DisposableEffect(ecran) { onDispose { ctx.scrollPositions.remove(ecran) } }
     // Les versets arrivent par paquets : on attend que celui où on était soit chargé.
     val pret = aRetablir != null && !retabli && etat.versets.size >= aRetablir / 100_000
     LaunchedEffect(pret) {
@@ -331,10 +331,10 @@ fun EcranVersets(motId: Int) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        BarreTitre("Dans le Coran") { ctx.nav.fermer() }
+        BarreTitre("Dans le Coran") { ctx.nav.close() }
         LazyColumn(
             state = liste,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalMargeBas.current),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalBottomPadding.current),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(key = "titre") { TitreVersets(mot, etat.total) }
@@ -357,7 +357,7 @@ private fun TitreVersets(mot: Word, total: Int?) {
         Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics(mergeDescendants = true) { heading() },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TexteArabe(mot.arabic, taille = 40f, interligne = 1.6f)
+        ArabicText(mot.arabic, size = 40f, lineHeightFactor = 1.6f)
         Text(
             "« ${mot.meaning} »",
             style = MaterialTheme.typography.titleLarge,
@@ -365,7 +365,7 @@ private fun TitreVersets(mot: Word, total: Int?) {
             textAlign = TextAlign.Center
         )
         Text(
-            if (total != null) "dans ${nombre(total, "verset")} du Coran" else "Recherche des versets…",
+            if (total != null) "dans ${countLabel(total, "verset")} du Coran" else "Recherche des versets…",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
