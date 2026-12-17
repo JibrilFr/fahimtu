@@ -103,6 +103,9 @@ def nettoyer(texte):
     # Une espace après : ; ! ? quand une lettre suit directement (« dit:Je » → « dit : Je »).
     t = re.sub(r"([;!?])(?=[^\W\d_])", r"\1 ", t)
     t = re.sub(r"(?<!\d):(?=[^\W\d_])", ": ", t)
+    # Pas d'espace juste à l'intérieur des parenthèses et crochets : « ( As-Ṣalāt ) » → « (As-Ṣalāt) ».
+    t = re.sub(r"([(\[])" + _ESPACES + r"+", r"\1", t)
+    t = re.sub(_ESPACES + r"+([)\]])", r"\1", t)
     # Espaces en double (les retours à la ligne restent).
     t = re.sub(r"[ \t]{2,}", " ", t)
     t = re.sub(r" ?  ?", INSECABLE, t)
@@ -111,6 +114,7 @@ def nettoyer(texte):
 
 
 TESTS = [
+    ("accomplissent la prière ( As-Ṣalāt ) et qui", "accomplissent la prière (As-Ṣalāt) et qui"),
     ('Et parmi les gens, il y a ceux qui disent: "Nous croyons en Allah et au Jour Dernier!" tandis qu’en fait',
      "Et parmi les gens, il y a ceux qui disent : « Nous croyons en Allah et au Jour Dernier ! » tandis qu’en fait"),
     ("acquittez l'aumône (Az- Zakāt) , et inclinez-vous", "acquittez l’aumône (Az- Zakāt), et inclinez-vous"),
