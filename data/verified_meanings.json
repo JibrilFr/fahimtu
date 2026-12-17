@@ -1,5 +1,5 @@
 {
- "_explication": "Sens vérifiés (méthode : cahier des charges, §13). Produit par pipeline/verification.py à partir de donnees/sens/.",
+ "_explication": "Sens vérifiés (méthode : cahier des charges, §13). Produit par pipeline/verification.py à partir de data/meanings/.",
  "mots": {
   "مِن": {
    "lemme": "مِن",

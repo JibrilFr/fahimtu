@@ -5,10 +5,11 @@ Méthode et décisions : cahier des charges, §14. Rapport de la dernière prép
 ## Commandes
 
 ```powershell
-python pipeline/audio/minutage.py [--controle]   # 1. minutage mot par mot d'Alafasy -> build/audio/minutage_alafasy.json
-python pipeline/audio/pack_mots.py               # 2. pack Mots  -> build/audio/packs/mots/ + pack-mots-v1.zip
-python pipeline/audio/pack_alphabet.py           # 3. pack Alphabet -> build/audio/packs/alphabet/ + pack-alphabet-v1.zip
-python pipeline/audio/pack_noms.py               # 4. pack Noms des lettres -> build/audio/packs/noms/ + pack-noms-v1.zip
+python pipeline/audio/timings.py [--check]        # 1. minutage mot par mot d'Alafasy -> build/audio/minutage_alafasy.json
+python pipeline/audio/timings_others.py           #    minutage de Husary, Minshawi et Abdul Basit -> build/audio/minutage_{nom}.json
+python pipeline/audio/pack_words.py [--limit N]   # 2. pack Mots  -> build/audio/packs/mots/ + pack-mots-v1.zip
+python pipeline/audio/pack_alphabet.py [--per-sound]  # 3. pack Alphabet -> build/audio/packs/alphabet/ + pack-alphabet-v1.zip
+python pipeline/audio/pack_names.py               # 4. pack Noms des lettres -> build/audio/packs/noms/ + pack-noms-v1.zip
 ```
 
 Prérequis : Python 3 (bibliothèque standard seulement), `curl` et `ffmpeg` / `ffprobe` dans le PATH,
@@ -36,11 +37,11 @@ octet pour octet (vérifié par SHA-256) : le minutage par verset vaut pour les 
 
 | Fichier | Rôle |
 |---|---|
-| `commun_audio.py` | Chemins, téléchargement par curl, appels à ffmpeg, normalisation + encodage MP3, manifeste et zip des packs |
-| `minutage.py` | Télécharge les segments (114 + 114 réponses JSON dans `sources/audio/qurancom/`), contrôle la couverture et écrit les deux fichiers de minutage |
-| `minutage_autres.py` | (ajouté par l'agent de l'appli) même minutage pour Husary, Minshawi et Abdul Basit -> `build/audio/minutage_{nom}.json` |
-| `pack_mots.py` | Choisit une occurrence par mot, télécharge les versets nécessaires dans `sources/audio/alafasy/versets/`, découpe, normalise, encode ; listes `mots_selection.csv`, `mots_douteux.csv`, `mots_ignores.csv` |
-| `pack_noms.py` | Télécharge l'enregistrement de Commons (SHA-1 vérifié), le découpe aux silences en 28 noms (ordre hijâ'î vérifié), normalise, encode, ajoute crédits et licence au zip |
+| `audio_common.py` | Chemins, téléchargement par curl, appels à ffmpeg, normalisation + encodage MP3, manifeste et zip des packs |
+| `timings.py` | Télécharge les segments (114 + 114 réponses JSON dans `sources/audio/qurancom/`), contrôle la couverture et écrit les deux fichiers de minutage |
+| `timings_others.py` | (ajouté par l'agent de l'appli) même minutage pour Husary, Minshawi et Abdul Basit -> `build/audio/minutage_{nom}.json` |
+| `pack_words.py` | Choisit une occurrence par mot, télécharge les versets nécessaires dans `sources/audio/alafasy/versets/`, découpe, normalise, encode ; listes `mots_selection.csv`, `mots_douteux.csv`, `mots_ignores.csv` |
+| `pack_names.py` | Télécharge l'enregistrement de Commons (SHA-1 vérifié), le découpe aux silences en 28 noms (ordre hijâ'î vérifié), normalise, encode, ajoute crédits et licence au zip |
 | `pack_alphabet.py` | Télécharge et décompresse le dataset, mesure les ~8 900 prises, présélectionne une prise par son, encode ; liste `alphabet_selection.csv` pour la validation à l'oreille |
 
 ## Format du minutage (`build/audio/minutage_alafasy.json`)

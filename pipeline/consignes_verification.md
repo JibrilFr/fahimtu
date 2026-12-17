@@ -4,7 +4,7 @@ Ces consignes servent à vérifier le sens français des mots du Coran pour l'ap
 
 ## Ce que tu reçois
 
-Un fichier `build/verification/lot_XX.json` qui contient :
+Un fichier `build/verification/batch_XX.json` (le lot n° XX) qui contient :
 
 - `mots` : pour chaque mot de base (lemme) :
   - son rang de fréquence, sa racine, sa catégorie proposée, son nombre d'occurrences ;
@@ -25,7 +25,7 @@ Un fichier `build/verification/lot_XX.json` qui contient :
    - tes propres connaissances de l'arabe coranique.
 2. **Si tout concorde**, la confiance est « haute » et la méthode « sources concordantes ».
 3. **Si les sources divergent ou si tu as un doute**, fais une recherche ciblée :
-   - lis la page de Kazimirski : la commande indiquée (`python pipeline/racines.py <racine>`), lancée depuis la racine du projet, affiche son texte numérisé. Le français y est lisible, l'arabe mal reconnu ;
+   - lis la page de Kazimirski : la commande indiquée (`python pipeline/roots.py <racine>`), lancée depuis la racine du projet, affiche son texte numérisé. Le français y est lisible, l'arabe mal reconnu ;
    - au besoin, fais une recherche web.
    
    La méthode devient alors « vérifié par recherche ». Si le doute reste, mets la confiance « basse » et explique-le dans `note_interne`.
@@ -94,7 +94,7 @@ Pour chaque racine du lot, donne son **sens général** : l'idée commune à la 
 
 ## Ce que tu écris
 
-Le fichier `donnees/sens/lot_XX.json` (même numéro que le lot reçu), en JSON valide, encodé en UTF-8 :
+Le fichier `data/meanings/batch_XX.json` (même numéro que le lot reçu), en JSON valide, encodé en UTF-8. Les clés restent en français, comme dans l'exemple :
 
 ```json
 {

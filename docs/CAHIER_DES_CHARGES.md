@@ -106,7 +106,7 @@ Ce qu'on a observé chez eux (décembre 2026) :
 
 ## 3. Les chiffres qui fondent l'app
 
-Calculés à partir des données morphologiques du Coran (voir [§13](#13-données-texte--sources-fiabilité-préparation)). Premier calcul le 15/12/2026 avec `recherche/couverture.py`, **recalculé le même jour par le pipeline** (`pipeline/lexique.py`) après trois corrections : pronoms collés regroupés par personne (ـهُمْ, ـكُمْ…), pronoms isolés séparés (هُوَ, هُمْ…) et mots homographes séparés par racine (عَصا « bâton » / عَصَى « désobéir »). Les chiffres ont un peu changé.
+Calculés à partir des données morphologiques du Coran (voir [§13](#13-données-texte--sources-fiabilité-préparation)). Premier calcul le 15/12/2026 avec `research/coverage.py`, **recalculé le même jour par le pipeline** (`pipeline/lexicon.py`) après trois corrections : pronoms collés regroupés par personne (ـهُمْ, ـكُمْ…), pronoms isolés séparés (هُوَ, هُمْ…) et mots homographes séparés par racine (عَصا « bâton » / عَصَى « désobéir »). Les chiffres ont un peu changé.
 
 ### Taille du Coran
 
@@ -147,7 +147,7 @@ Un mot du Coran est **compris** si on connaît **le sens de son mot principal**,
 
 **Conséquence : les mots outils sont inclus.** Environ 120 mots couvrent plus d'un tiers du texte : sans eux, impossible de comprendre une phrase.
 
-> Classification affinée le 15/12/2026 : catégorie majoritaire sur toutes les occurrences (يَوْم redevient un nom), plus les corrections de `donnees/categories_corrections.csv` (« avant », « après », « tout »… comptent comme mots outils).
+> Classification affinée le 15/12/2026 : catégorie majoritaire sur toutes les occurrences (يَوْم redevient un nom), plus les corrections de `data/category_corrections.csv` (« avant », « après », « tout »… comptent comme mots outils).
 
 D'autres chiffres sont en [annexe A](#a-chiffres-détaillés).
 
@@ -631,7 +631,7 @@ Taille : il faut **au moins ~2 000 mots** (palier 95 %). On peut prioriser la v�
 
 ### Notes des mots : astuces et remarques internes (16/12/2026)
 
-Dans `donnees/sens/`, chaque mot a deux notes : `note`, une **astuce pour l'utilisateur** affichée dans la fiche (pluriel, emploi typique, verset), et `note_interne`, nos **remarques de travail** (comparaison des sources, défauts du corpus, « à séparer »…), jamais envoyée dans l'appli. `pipeline/notes.py` a fait le tri le 16/12/2026 ; `construire.py` filtre toute note qui contient encore ce jargon (QUL, corpus, lemme, Kazimirski, Hamidullah…) et l'affiche en avertissement.
+Dans `data/meanings/`, chaque mot a deux notes : `note`, une **astuce pour l'utilisateur** affichée dans la fiche (pluriel, emploi typique, verset), et `note_interne`, nos **remarques de travail** (comparaison des sources, défauts du corpus, « à séparer »…), jamais envoyée dans l'appli. `pipeline/notes.py` a fait le tri le 16/12/2026 ; `build_database.py` filtre toute note qui contient encore ce jargon (QUL, corpus, lemme, Kazimirski, Hamidullah…) et l'affiche en avertissement.
 
 ---
 
@@ -839,7 +839,7 @@ Finitions demandées par l'utilisateur :
 - [x] ~~Trouver le nom de l'app~~ (15/12/2026) : **Fahimtu** (فَهِمْتُ, « j'ai compris »).
 - [x] ~~Trouver l'**icône** de l'app~~ (17/12/2026) : le mot فهم (« compréhension »), calligraphie naskh (police Amiri Bold), en or sur fond nuit.
 - [x] ~~Créer une adresse e-mail pour le projet~~ (15/12/2026) : fahimtu.rule960@passmail.com.
-- [ ] **Signaler à QuranEnc** l'erreur de la traduction de Hamidullah au verset 6:24 (déjà corrigée chez nous, voir `donnees/erreurs_sources.csv`).
+- [ ] **Signaler à QuranEnc** l'erreur de la traduction de Hamidullah au verset 6:24 (déjà corrigée chez nous, voir `data/source_errors.csv`).
 - [ ] **Relire `docs/choix-a-valider.md`** (choix faits pendant la phase 0) et confirmer ou corriger.
 - [x] ~~Installer Android Studio et GitHub CLI~~ (fait par Claude via winget le 15/12/2026).
 - [x] ~~Ouvrir Android Studio une fois et suivre l'assistant « Standard »~~ (fait le 15/12/2026).
@@ -856,20 +856,20 @@ Finitions demandées par l'utilisateur :
 - [x] ~~Déterminer où récupérer les sens anglais par occurrence~~ (15/12/2026) : mot à mot anglais de QUL, dans le style du Quranic Arabic Corpus, aligné mot pour mot sur la morphologie.
 - [x] ~~Vérifier la licence de la version corrigée de la morphologie (mustafa0x)~~ (15/12/2026) : le dépôt ne déclare aucune licence. On s'en tient à la GPL du corpus d'origine.
 - [x] ~~Vérifier la qualité de l'OCR du Kazimirski numérisé~~ (15/12/2026) : le français est lisible, l'arabe non. On retrouve chaque racine grâce à l'index de l'Arabic Almanac.
-- [x] ~~Écrire le script racine → page de Kazimirski → texte~~ (15/12/2026) : `pipeline/racines.py`.
-- [x] ~~Rédiger les explications des 50 morceaux et des marques de forme~~ (15/12/2026) : `donnees/morceaux.json`, à faire relire si possible.
+- [x] ~~Écrire le script racine → page de Kazimirski → texte~~ (15/12/2026) : `pipeline/roots.py`.
+- [x] ~~Rédiger les explications des 50 morceaux et des marques de forme~~ (15/12/2026) : `data/word_parts.json`, à faire relire si possible.
 - [x] ~~Construire le pipeline de données~~ (15/12/2026) : `pipeline/`, base `build/fahimtu.sqlite`.
 - [x] ~~Vérifier les sens du palier 80 %~~ (15/12/2026) : les 451 mots, tous en confiance haute, et 258 racines.
 - [x] ~~Vérifier les sens de tous les autres mots~~ (16/12/2026) : les 4 805 mots ont un sens vérifié (4 714 en confiance haute, 90 moyenne, 1 basse : وَطْء). 60 lots de plus, traités par 60 assistants.
-- [x] ~~Corriger les formes de base~~ (16/12/2026) : 1 252 formes corrigées par les vérificateurs (champ `forme_de_base`), en plus des 15 de `donnees/formes_de_base.csv`.
+- [x] ~~Corriger les formes de base~~ (16/12/2026) : 1 252 formes corrigées par les vérificateurs (champ `forme_de_base`), en plus des 15 de `data/base_forms.csv`.
 - [x] ~~Vérifier le sens général des racines~~ (16/12/2026) : les 1 651 racines ont un sens vérifié.
 - [ ] Contrôler le **« sens dans ce verset »** (mot à mot QUL) mot par mot, ou décider de ne pas l'afficher (voir `docs/choix-a-valider.md`, n° 10).
-- [ ] Faire relire les **explications des morceaux** (`donnees/morceaux.json`) et les **noms des sourates** (`donnees/sourates.csv`).
-- [x] ~~Fixer la convention phonétique et coder le générateur~~ (15/12/2026) : `pipeline/phonetique.py`, 43 tests.
+- [ ] Faire relire les **explications des morceaux** (`data/word_parts.json`) et les **noms des sourates** (`data/surahs.csv`).
+- [x] ~~Fixer la convention phonétique et coder le générateur~~ (15/12/2026) : `pipeline/phonetics.py`, 43 tests.
 - [x] ~~Présélectionner les prises du dataset alphabet et lister les sons de Mu'alim~~ (16/12/2026 : `build/audio/alphabet_selection.csv`, `build/audio/mualim_fichiers.csv`).
 - [x] ~~Choisir le récitateur du pack Mots et découper les extraits~~ (16/12/2026 : Alafasy, `pipeline/audio/`).
 - [x] ~~Rédiger les messages de demande d'autorisation~~ (16/12/2026 : `docs/messages/mualim-alquran.md`).
-- [x] ~~Affiner la classification des catégories~~ (15/12/2026) : catégorie majoritaire, plus `donnees/categories_corrections.csv`.
+- [x] ~~Affiner la classification des catégories~~ (15/12/2026) : catégorie majoritaire, plus `data/category_corrections.csv`.
 - [x] ~~Faire une maquette visuelle (Accueil, carte, Coran) dans les 3 palettes~~ : faite le 15/12/2026 ([maquette](https://claude.ai/artifact/3JG7bNk81xSokfdEJwvnXP)). Chaque écran a un réglage « mode » (naturel / clair / sombre). Les chiffres affichés sont réels : avec les 100 mots les plus fréquents, on comprend 57 % du Coran et 38 % des mots d'Al-Fâtiha.
 - [ ] Faire la **maquette de la fiche d'un mot** : l'aperçu et la fiche complète en plein écran.
 - [ ] Vérifier la **licence de la police KFGQPC**.
@@ -1076,7 +1076,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 - **Choix fait :**
   - 16 mots reclassés « mot outil » ;
   - 2 noms de temps remis en « nom » ;
-  - liste et raisons dans `donnees/categories_corrections.csv`.
+  - liste et raisons dans `data/category_corrections.csv`.
   
   La catégorie de chaque mot est maintenant celle qu'il a dans la majorité de ses occurrences : يَوْم (jour) redevient un nom.
 - **Autre option :** suivre strictement la grammaire arabe.
@@ -1085,18 +1085,18 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 - **Contexte :** dans le texte numérisé de Kazimirski, le français est lisible, mais l'arabe est mal reconnu. On ne peut donc pas découper automatiquement l'article de chaque racine. L'index de l'Arabic Almanac donne la bonne page, à une page près dans la plupart des cas.
 - **Choix fait :**
   - le sens général des racines est rédigé à partir du Wiktionnaire (~320 racines), de la famille de mots et des connaissances du vérificateur ;
-  - Kazimirski est consulté pour les cas douteux (`python pipeline/racines.py <racine>` affiche la page) ;
+  - Kazimirski est consulté pour les cas douteux (`python pipeline/roots.py <racine>` affiche la page) ;
   - la base garde pour chaque racine sa page de Kazimirski et un lien vers le scan.
 - **Autre option :** lire Kazimirski pour chacune des ~860 racines. Beaucoup plus long, pour un gain faible sur les racines courantes.
 
 #### 5. Explications des 50 petits morceaux, rédigées par Claude
 - **Contexte :** il fallait une phrase simple par préfixe ou suffixe (و « et », بِ « par, avec », ـهُمْ « eux, leur »…) et par marque de forme (pluriel, duel…).
-- **Choix fait :** rédigées à partir des étiquettes et de la documentation du Quranic Arabic Corpus, dans `donnees/morceaux.json`.
+- **Choix fait :** rédigées à partir des étiquettes et de la documentation du Quranic Arabic Corpus, dans `data/word_parts.json`.
 - **À faire si possible :** les faire relire par quelqu'un qui connaît la grammaire arabe.
 
 #### 6. Noms français des sourates
 - **Contexte :** aucune source téléchargée ne donnait les noms des sourates en français.
-- **Choix fait :** les 114 noms sont écrits à la main dans `donnees/sourates.csv`, avec deux colonnes :
+- **Choix fait :** les 114 noms sont écrits à la main dans `data/surahs.csv`, avec deux colonnes :
   - le nom en transcription française, avec la même convention que la phonétique (Al-Fâtiha, Al-Baqara) ;
   - son sens, avec les titres usuels de Hamidullah (L'Ouverture, La Vache).
 - **À vérifier :** une relecture rapide de la liste.
@@ -1117,7 +1117,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
   - une hamza en début de mot ne s'écrit pas (أَرْض → ard) ;
   - Allah s'écrit « Allâh ».
   
-  Le générateur passe 43 tests (`python pipeline/phonetique.py`).
+  Le générateur passe 43 tests (`pipeline/tests/test_phonetics.py`, `python -m pytest`).
 - **Limite connue :** le style français ne distingue pas ح de ه, ni ض de د. Le style académique, lui, les distingue.
 
 #### 10. « Sens dans ce verset » : le mot à mot QUL tel quel, pour l'instant
@@ -1134,7 +1134,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 #### 12. Formes de base de 15 verbes corrigées
 - **Contexte :** dans la version corrigée du corpus qu'on utilise, la forme de base de certains verbes est bizarre : أَحْبَبْ au lieu de أَحَبَّ (« aimer »), يَشْعُرُ (au présent) au lieu de شَعَرَ, مَلَكَتْ (« elle a possédé ») au lieu de مَلَكَ. La fiche affiche cette forme comme « forme de base ».
 - **Choix fait :**
-  - les 15 verbes concernés dans le palier 80 % sont corrigés à la main (`donnees/formes_de_base.csv`, avec la raison de chaque correction) ;
+  - les 15 verbes concernés dans le palier 80 % sont corrigés à la main (`data/base_forms.csv`, avec la raison de chaque correction) ;
   - une exception : يَذَرُ (« laisser »), qui n'existe qu'au présent, garde sa forme de présent ;
   - environ 60 autres verbes, au-delà du palier 80 %, ont le même défaut. Ils seront corrigés avec la vérification des paliers 90 et 95 %.
 - **Autre option :** chercher la liste d'origine du Quranic Arabic Corpus (téléchargement avec un e-mail), dont les formes de base sont peut-être plus propres.
@@ -1158,7 +1158,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 - **Autre option :** ne garder que la liste « sans hésitation ».
 
 #### 15. Catégories corrigées pendant la vérification
-- **Choix fait :** 9 mots supplémentaires passent en « mot outil » ou en « nom », ajoutés à `donnees/categories_corrections.csv` :
+- **Choix fait :** 9 mots supplémentaires passent en « mot outil » ou en « nom », ajoutés à `data/category_corrections.csv` :
   - أَجْمَع et جَمِيع « tous » ;
   - عَسَى « peut-être » ;
   - أَنَّى « comment, d'où » ;
@@ -1172,9 +1172,9 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 #### 16. Erreur dans Hamidullah (verset 6:24) : réglé, corrigée le 15/12/2026
 - **Contexte :** dans la source (QuranEnc), la traduction de Hamidullah du verset 6:24 contient en fait le texte du verset 6:42. J'ai contrôlé les 4 traductions : c'est la seule erreur de ce genre.
 - **Choix fait :**
-  - on n'a pas le droit de modifier le texte : cette traduction est donc retirée de la base, avec une note (`donnees/erreurs_sources.csv`) ;
+  - on n'a pas le droit de modifier le texte : cette traduction est donc retirée de la base, avec une note (`data/source_errors.csv`) ;
   - l'appli affichera une autre traduction pour ce verset.
-- **Décision de l'utilisateur (15/12/2026) :** corriger plutôt que retirer, puisque c'est une simple réparation d'erreur. Le bon texte vient de quran.com, qui diffuse la même édition (versets voisins identiques). Une espace manquante est aussi corrigée en 6:42. Tout est tracé dans `donnees/erreurs_sources.csv`.
+- **Décision de l'utilisateur (15/12/2026) :** corriger plutôt que retirer, puisque c'est une simple réparation d'erreur. Le bon texte vient de quran.com, qui diffuse la même édition (versets voisins identiques). Une espace manquante est aussi corrigée en 6:42. Tout est tracé dans `data/source_errors.csv`.
 - **À faire par toi, si tu veux bien :** signaler l'erreur à QuranEnc (formulaire de contact du site). Message possible : « Dans la traduction française de Hamidullah (french_hameedullah), le verset 6:24 contient le texte du verset 6:42. »
 
 #### 17. Phonétique : les terminaisons usuelles
@@ -1206,7 +1206,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 - **Autre option :** ne compter que les mots « Su ». Le chiffre monterait beaucoup plus lentement.
 
 #### 3. La leçon « Les petits mots collés »
-- **Choix :** une leçon à lire, proposée en haut de l'Accueil tant qu'elle n'est pas faite. Elle présente 9 préfixes (وَ, فَ, بِ, لِ, كَ, سَ, ال, أَ, يَا) et 7 pronoms collés, avec les explications de `donnees/morceaux.json`. Le bouton « J'ai compris » la marque comme faite. Les 11 pronoms qui comptent comme des mots (ـهُ, ـهُمْ, ـكُمْ…) passent en tête de la file des nouveaux mots, juste après les Mots gardés.
+- **Choix :** une leçon à lire, proposée en haut de l'Accueil tant qu'elle n'est pas faite. Elle présente 9 préfixes (وَ, فَ, بِ, لِ, كَ, سَ, ال, أَ, يَا) et 7 pronoms collés, avec les explications de `data/word_parts.json`. Le bouton « J'ai compris » la marque comme faite. Les 11 pronoms qui comptent comme des mots (ـهُ, ـهُمْ, ـكُمْ…) passent en tête de la file des nouveaux mots, juste après les Mots gardés.
 - **Autre option :** des exercices sur les préfixes. Prévu avec les jeux (phase 2) si on le veut.
 
 #### 4. Le petit quiz des nouveaux mots
@@ -1216,7 +1216,7 @@ Choix faits en autonomie pendant la phase 0, puis présentés à l'utilisateur e
 - **Choix :** arabe → français, comme prévu au §6. Les deux sens arrivent avec le jeu Cartes (phase 2). Un « Pas su » remet la carte en fin de séance (« tout à l'heure ») ; elle revient ensuite le lendemain.
 
 #### 6. Le verset d'exemple de chaque mot
-- **Choix :** parmi les versets où le mot apparaît, celui dont la traduction de Hamidullah fait environ 90 caractères : assez court pour une carte, assez long pour ne pas être un bout de phrase sorti de son contexte. Calculé par le pipeline (`pipeline/construire.py`, colonne `exemple`).
+- **Choix :** parmi les versets où le mot apparaît, celui dont la traduction de Hamidullah fait environ 90 caractères : assez court pour une carte, assez long pour ne pas être un bout de phrase sorti de son contexte. Calculé par le pipeline (`pipeline/build_database.py`, colonne `exemple`).
 
 #### 7. La fiche ouverte depuis l'onglet Mots
 - **Choix :** elle s'ouvre directement en plein écran (§7 : « sa fiche complète »). L'aperçu réduit, au-dessus de la barre, arrivera avec l'onglet Coran (phase 3), où il sert à garder le verset visible.
