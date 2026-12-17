@@ -4,8 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
@@ -46,7 +47,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -75,9 +75,13 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -111,6 +115,8 @@ import io.github.jibrilfr.fahimtu.ui.nombre
 import io.github.jibrilfr.fahimtu.ui.theme.LocalCouleurs
 import io.github.jibrilfr.fahimtu.ui.theme.PoliceArabe
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -159,6 +165,26 @@ private fun LazyListState.versetEnHaut(hautZone: Float): Int {
     return info.visibleItemsInfo.firstOrNull { it.offset - info.viewportStartOffset + it.size > hautZone + 2f }?.index
         ?: firstVisibleItemIndex
 }
+
+/**
+ * Le verset en train d'être lu : le plus haut qui tient entièrement entre [haut] et [bas] (pixels depuis le haut de
+ * la liste) ; 0 = l'en-tête de la sourate. Un verset plus grand que l'écran ne tient jamais en entier : c'est alors
+ * celui du haut de la zone de lecture.
+ */
+private fun LazyListState.versetLu(haut: Float, bas: Float, hautZone: Float, nbVersets: Int): Int {
+    val info = layoutInfo
+    val entier = info.visibleItemsInfo.firstOrNull {
+        val dessus = it.offset - info.viewportStartOffset
+        it.index <= nbVersets && dessus >= haut - 2f && dessus + it.size <= bas + 2f
+    }
+    return (entier?.index ?: versetEnHaut(hautZone)).coerceAtMost(nbVersets)
+}
+
+/** Un verset compte comme lu (pour « Reprendre ») quand il reste affiché ce temps-là : un défilement rapide ne compte pas. */
+private const val DUREE_LU_MS = 3_000L
+
+/** Le cadre du mot ouvert reste ce temps-là après la fermeture de sa fiche, puis s'efface en fondu. */
+private const val CADRE_RESTE_MS = 500L
 
 private suspend fun attendreAffichage() = repeat(2) { withFrameNanos { } }
 
@@ -213,6 +239,22 @@ fun EcranCoran() {
     val bornes = remember(sourate) { Bornes() }
     // Le mot ouvert dans la fiche (il est entouré et reste visible au-dessus de l'aperçu).
     val ouvert = (ctx.nav.pile.lastOrNull() as? Ecran.Fiche)?.depuis?.takeIf { it.sourate == sourate && it.position != null }
+    // Le cadre suit le mot ouvert ; la fiche fermée, il reste encore un instant puis s'efface en fondu :
+    // dans un long verset, on voit sur quel mot on était.
+    var cadre by remember(sourate) { mutableStateOf<Reference?>(null) }
+    val opaciteCadre = remember { Animatable(1f) }
+    LaunchedEffect(ouvert) {
+        if (ouvert != null) {
+            opaciteCadre.snapTo(1f)
+            cadre = ouvert
+        } else if (cadre != null) {
+            delay(CADRE_RESTE_MS)
+            opaciteCadre.animateTo(0f, tween(250))
+            cadre = null
+            opaciteCadre.snapTo(1f)
+        }
+    }
+    val margeBasPx by rememberUpdatedState(with(densite) { io.github.jibrilfr.fahimtu.ui.composants.LocalMargeBas.current.toPx() })
     var allerAuVerset by remember { mutableStateOf(false) }
 
     // L'appli rouvre là où on s'était arrêté. Index 0 = en-tête ; le verset v est à l'index v.
@@ -233,17 +275,37 @@ fun EcranCoran() {
         if (n > 0) bornes.versets[n]?.let { liste.garderVisible(it, zoneHautFenetre(), Float.MAX_VALUE, enHaut = true) }
     }
 
+    // Dès que la rangée de boutons du grand en-tête (retour, aller au verset, traduction) a défilé, l'en-tête compact
+    // prend le relais. Sinon, rouvert au verset 1 (le haut de l'en-tête défile hors de l'écran mais il reste le premier
+    // élément), il n'y avait plus ni retour, ni titre.
+    // Le seuil : la marge au-dessus de cette rangée. Au-delà, elle passerait sous la barre d'état (à moitié cachée,
+    // par exemple quand l'aperçu d'un mot fait défiler la page de quelques points) : l'en-tête compact la remplace.
+    val seuilEntete = with(densite) { (margeHaut - barreEtat).toPx() }
+    val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 || liste.firstVisibleItemScrollOffset > seuilEntete } }
+
     LaunchedEffect(liste) {
         // Le verset repris s'affiche sous l'en-tête compact, pas caché dessous.
         snapshotFlow { liste.layoutInfo.totalItemsCount }.first { it > 0 }
         if (debut > 0) liste.scrollBy(-(hautZone - with(densite) { margeHaut.toPx() }))
-        // La position d'affichage suit le défilement ; la vraie position de lecture (« Reprendre ») ne change
-        // qu'une fois qu'on a vraiment fait défiler : ouvrir une sourate par erreur ne l'efface pas.
-        var premier = true
+        // La position d'affichage suit le défilement : l'onglet rouvre la sourate au même endroit.
         snapshotFlow { liste.versetEnHaut(hautZone) }.distinctUntilChanged().collect { i ->
             ctx.memoriserPositionCoran(sourate, i)
-            if (!premier) positionLue.memoriser(sourate, i)
-            premier = false
+        }
+    }
+    // La vraie position de lecture (« Reprendre ») : un verset compte comme lu quand il reste affiché quelques
+    // secondes, qu'on ait fait défiler ou non (une courte sourate se lit sans défiler). Ouvrir une sourate par erreur,
+    // ou la parcourir vite, ne l'efface donc pas. Pendant que cette sourate est récitée, c'est l'écoute qui la tient
+    // (voir [ecouterCoran]) ; le plus récent des deux l'emporte.
+    LaunchedEffect(liste) {
+        snapshotFlow { liste.layoutInfo.totalItemsCount }.first { it > 0 }
+        snapshotFlow {
+            val haut = if (enteteCache) hautZone else 0f
+            liste.versetLu(haut, liste.layoutInfo.viewportSize.height - margeBasPx, hautZone, v.size)
+        }.distinctUntilChanged().collectLatest { i ->
+            delay(DUREE_LU_MS)
+            val e = ctx.lecteur.etat.value
+            if (e != null && e.sourate == sourate && e.enLecture) return@collectLatest
+            positionLue.memoriser(sourate, i)
         }
     }
     // Pendant la récitation, l'écran suit le verset récité et le garde entre l'en-tête et la barre de lecture.
@@ -251,6 +313,7 @@ fun EcranCoran() {
     val ficheOuverte = ouvert != null
     LaunchedEffect(l?.verset, l?.sourate, l?.enLecture, ficheOuverte) {
         if (l == null || l.sourate != sourate || !l.enLecture) return@LaunchedEffect
+        // Une récitation lancée ailleurs (depuis la fiche d'un mot) et suivie ici compte aussi pour « Reprendre ».
         positionLue.memoriser(sourate, l.verset)
         if (ficheOuverte) return@LaunchedEffect
         if (liste.layoutInfo.visibleItemsInfo.none { it.index == l.verset }) liste.scrollToItem(l.verset)
@@ -285,13 +348,6 @@ fun EcranCoran() {
         liste.garderVisible(cible, zoneHautFenetre() + marge, basVisible - marge, enHaut = false)
     }
 
-    // Dès que la rangée de boutons du grand en-tête (retour, lecture) a défilé, l'en-tête compact prend le relais.
-    // Sinon, rouvert au verset 1 (le haut de l'en-tête défile hors de l'écran mais il reste le premier élément),
-    // il n'y avait plus ni retour, ni titre, ni bouton Lecture.
-    // Le seuil : la marge au-dessus de cette rangée. Au-delà, elle passerait sous la barre d'état (à moitié cachée,
-    // par exemple quand l'aperçu d'un mot fait défiler la page de quelques points) : l'en-tête compact la remplace.
-    val seuilEntete = with(densite) { (margeHaut - barreEtat).toPx() }
-    val enteteCache by remember { derivedStateOf { liste.firstVisibleItemIndex > 0 || liste.firstVisibleItemScrollOffset > seuilEntete } }
     // La fiche en aperçu demande quel mot est sous le doigt : un mot caché sous l'en-tête compact ne compte pas.
     val enteteCacheMaj by rememberUpdatedState(enteteCache)
     DisposableEffect(bornes) {
@@ -327,7 +383,8 @@ fun EcranCoran() {
                 numero = i + 1, mots = mots, traduction = traductions[i + 1].takeIf { reglages.traductionsVisibles },
                 cartes = cartes, surligner = reglages.surlignerConnus,
                 recite = l?.takeIf { it.sourate == sourate && it.verset == i + 1 },
-                ouvert = ouvert?.takeIf { it.verset == i + 1 }?.position,
+                ouvert = cadre?.takeIf { it.verset == i + 1 }?.position,
+                opaciteCadre = { opaciteCadre.value },
                 bornes = bornes,
             )
         }
@@ -345,8 +402,7 @@ fun EcranCoran() {
     androidx.compose.animation.AnimatedVisibility(
         enteteCache, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(),
     ) {
-        EnTeteCompact(sourate, infos.nom, infos.nbVersets, l?.takeIf { it.sourate == sourate },
-            surAllerAuVerset = if (versetsLongs) ({ allerAuVerset = true }) else null)
+        EnTeteCompact(sourate, infos.nom, surAllerAuVerset = if (versetsLongs) ({ allerAuVerset = true }) else null)
     }
     }
     if (allerAuVerset) {
@@ -367,8 +423,9 @@ private fun EnTete(
     val ctx = LocalContexte.current
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-        // Barre d'actions : toujours les mêmes boutons, à la même place (rien ne saute quand la lecture démarre).
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Barre d'actions : toujours les mêmes boutons, à la même place. L'écoute, elle, est en bas de l'écran
+        // (pilule « Écouter », puis barre de lecture), toujours à portée de pouce.
+        Row(Modifier.height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { ctx.fermerSourate() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Liste des sourates") }
             Spacer(Modifier.weight(1f))
             surAllerAuVerset?.let { IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, "Aller au verset") } }
@@ -377,12 +434,8 @@ private fun EnTete(
                 onClick = { ctx.reglages.modifier { it.copy(traductionsVisibles = !it.traductionsVisibles) } },
                 label = { Text("Traduction") },
                 leadingIcon = { Icon(if (traductions) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff, null, Modifier.size(18.dp)) },
+                modifier = Modifier.padding(end = 4.dp),
             )
-            Spacer(Modifier.width(8.dp))
-            FilledIconButton(
-                onClick = { ctx.basculerLecture(lecture, numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) },
-                modifier = Modifier.size(52.dp),
-            ) { IconeLecture(lecture, 28.dp, "Écouter la sourate") }
         }
         // Le titre tient sur une ligne (il rétrécit plutôt que de se couper au milieu d'un mot), le sous-titre dessous.
         Text(
@@ -449,8 +502,10 @@ private fun Verset(
     cartes: Map<Int, Carte>,
     surligner: Boolean,
     recite: EtatLecture?,
-    /** Position du mot ouvert dans la fiche, s'il est dans ce verset. */
+    /** Position du mot ouvert dans la fiche (ou dont la fiche vient de se fermer), s'il est dans ce verset. */
     ouvert: Int?,
+    /** Opacité de son cadre : lue au dessin seulement (le fondu ne recompose pas le verset). */
+    opaciteCadre: () -> Float,
     bornes: Bornes,
 ) {
     val ctx = LocalContexte.current
@@ -492,7 +547,19 @@ private fun Verset(
                 // Pour tous les mots, une seule fois : la place reste à jour d'elle-même (le mot touché sous la fiche).
                 .onPlaced { bornes.placesMots[numero to pos] = it to m }
                 .clip(forme).background(fond)
-                .then(if (estOuvert) Modifier.border(2.dp, c.primary, forme) else Modifier)
+                .then(
+                    if (estOuvert) Modifier.drawWithContent {
+                        drawContent()
+                        val trait = 2.dp.toPx()
+                        drawRoundRect(
+                            c.primary.copy(alpha = opaciteCadre()),
+                            topLeft = Offset(trait / 2f, trait / 2f),
+                            size = Size(size.width - trait, size.height - trait),
+                            cornerRadius = CornerRadius(12.dp.toPx() - trait / 2f),
+                            style = Stroke(trait),
+                        )
+                    } else Modifier
+                )
                 .semantics {
                     val prononciation = PhonetiqueVerset.transcrire(m.forme, affichage.phonetiqueAcademique)
                     contentDescription = listOfNotNull(prononciation, m.sensIci?.let { "« $it »" }).joinToString(", ")
@@ -526,10 +593,10 @@ private fun Verset(
                         // Le menu se lit de gauche à droite, comme le reste de l'appli.
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem({ Text("Écouter ce verset") }, { menu = false; ctx.reciter(sourate, numero, numero) })
+                                DropdownMenuItem({ Text("Écouter ce verset") }, { menu = false; ctx.ecouterCoran(sourate, numero, numero) })
                                 DropdownMenuItem({ Text("Écouter depuis ce verset") }, {
                                     menu = false
-                                    ctx.reciter(sourate, numero, ctx.base.sourates[sourate - 1].nbVersets)
+                                    ctx.ecouterCoran(sourate, numero, ctx.base.sourates[sourate - 1].nbVersets)
                                 })
                                 DropdownMenuItem({ Text("Copier le verset") }, {
                                     menu = false
@@ -553,7 +620,7 @@ private fun Verset(
 }
 
 @Composable
-private fun EnTeteCompact(numero: Int, nom: String, nbVersets: Int, lecture: EtatLecture?, surAllerAuVerset: (() -> Unit)?) {
+private fun EnTeteCompact(numero: Int, nom: String, surAllerAuVerset: (() -> Unit)?) {
     val ctx = LocalContexte.current
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
@@ -566,12 +633,6 @@ private fun EnTeteCompact(numero: Int, nom: String, nbVersets: Int, lecture: Eta
         Text("$numero. $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         surAllerAuVerset?.let { IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, "Aller au verset") } }
-        // Même bouton que l'en-tête, dans un rond comme lui : lecture, pause, reprise (jamais un autre verset pendant
-        // une pause). Un peu plus petit, pour tenir dans la barre compacte.
-        FilledIconButton(
-            onClick = { ctx.basculerLecture(lecture, numero, ctx.positionCoran.verset.coerceAtLeast(1), nbVersets) },
-            modifier = Modifier.padding(end = 4.dp).size(40.dp),
-        ) { IconeLecture(lecture, 22.dp, "Écouter depuis ici") }
     }
 }
 
