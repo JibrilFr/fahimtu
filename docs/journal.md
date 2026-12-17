@@ -2,6 +2,13 @@
 
 La plus récente en haut. Chaque entrée dit ce qui a changé et pourquoi.
 
+## 17/12/2026 — Les noms des lettres
+
+- **Recherche** des enregistrements des noms des 28 lettres (Commons, Wiktionnaire, Lingua Libre, Hugging Face, Kaggle, Mendeley, GitHub, sites de Qaida, synthèse vocale). Deux sources libres sérieuses : GCompris (GPL) et un enregistrement de Wikipédia arabe (GFDL). L'utilisateur a écouté les deux : GCompris dit « alifoun, bâ'oun… » (terminaison grammaticale), il a choisi **Wikipédia arabe (Ibraheem alex, GFDL)**.
+- **Pack « noms-v1 »** publié dans `fahimtu-audio` : 28 MP3 découpés aux silences, normalisés, avec la licence GFDL et les crédits ; script `pipeline/audio/pack_noms.py`.
+- **Dans l'appli** : le sélecteur de « Toutes les lettres » devient « Nom · a · i · ou » (Nom par défaut) ; dans les leçons, le nom de chaque lettre s'écoute ; le pack se télécharge avec le pack Alphabet ; crédits et licence ajoutés.
+- Mu'alim al-Qur'an a aussi les 28 noms (voix de Qaida) : la demande d'autorisation les inclut.
+
 ## 17/12/2026 — Mises à jour dans l'appli, version 0.3.0
 
 - **Vérification des mises à jour** (PR #53) : une fois par jour, au lancement, l'appli demande à l'API de GitHub la dernière Release (rien d'autre n'est envoyé) ; si elle est plus récente, une carte sur l'Accueil propose de la télécharger. L'APK est téléchargé dans le cache de l'appli, vérifié (taille, empreinte sha256 donnée par GitHub), puis l'installeur d'Android s'ouvre ; si on annule, « Installer » le relance sans retélécharger. Dans À propos : la version, l'interrupteur « Vérifier les mises à jour » (activé par défaut) et « Vérifier maintenant ». Rien d'automatique dans la version de test. Nouvelle permission `REQUEST_INSTALL_PACKAGES`.
