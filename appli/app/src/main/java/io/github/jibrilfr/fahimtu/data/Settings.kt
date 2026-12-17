@@ -75,7 +75,19 @@ data class AppSettings(
     /** Downloads on Wi-Fi only. */
     val wifiOnly: Boolean = true,
     /** Once a day, ask GitHub whether a new version exists (decision of 17/12/2026). */
-    val checkForUpdates: Boolean = true
+    val checkForUpdates: Boolean = true,
+    /**
+     * Sounds play by themselves when a word appears (new word, card, answer). Off by default (decision of 17/12/2026
+     * in the evening): the extracts cut from the recitation are not pleasant to hear without asking.
+     */
+    val autoPlaySounds: Boolean = false,
+    /**
+     * How many times « Plus tard » was chosen on the tip « Les petits mots collés » offered before a session (« Jamais »
+     * is a lesson of the progress, see `ATTACHED_WORDS_TIP_DECLINED`).
+     */
+    val attachedWordsTipPostponements: Int = 0,
+    /** Study day of the last « Plus tard » (null: never). */
+    val attachedWordsTipPostponedOn: Long? = null
 )
 
 /**
@@ -144,7 +156,11 @@ class SettingsRepository(context: Context) {
         highlightKnown = prefs.getBoolean("surligner_connus", true),
         translationsVisible = prefs.getBoolean("traductions_visibles", true),
         wifiOnly = prefs.getBoolean("wifi_seulement", true),
-        checkForUpdates = prefs.getBoolean("verifier_mises_a_jour", true)
+        checkForUpdates = prefs.getBoolean("verifier_mises_a_jour", true),
+        autoPlaySounds = prefs.getBoolean("lecture_auto_sons", false),
+        attachedWordsTipPostponements = prefs.getInt("astuce_petits_mots_reports", 0),
+        // An Int, not a Long: a backup restored by loadJson writes whole numbers as Int.
+        attachedWordsTipPostponedOn = prefs.getInt("astuce_petits_mots_reportee_le", -1).takeIf { it >= 0 }?.toLong()
     )
 
     private fun write(s: AppSettings) = prefs.edit {
@@ -171,6 +187,9 @@ class SettingsRepository(context: Context) {
         putBoolean("traductions_visibles", s.translationsVisible)
         putBoolean("wifi_seulement", s.wifiOnly)
         putBoolean("verifier_mises_a_jour", s.checkForUpdates)
+        putBoolean("lecture_auto_sons", s.autoPlaySounds)
+        putInt("astuce_petits_mots_reports", s.attachedWordsTipPostponements)
+        putInt("astuce_petits_mots_reportee_le", s.attachedWordsTipPostponedOn?.toInt() ?: -1)
     }
 
     private inline fun <reified E> readEnum(key: String, default: E): E where E : Enum<E>, E : StoredEnum =

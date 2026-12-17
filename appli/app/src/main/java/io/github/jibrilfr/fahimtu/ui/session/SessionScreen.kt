@@ -67,6 +67,9 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
 import io.github.jibrilfr.fahimtu.ui.countLabel
+import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipIntro
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipOffer
 
 /** A session (specification, §6): the reviews as cards, then the new words with their quiz. */
 @Composable
@@ -91,9 +94,34 @@ fun SessionScreen(type: SessionType, modifier: Modifier = Modifier) {
         reviews to newWords
     }
 
-    // The lesson « Les petits mots collés » no longer interrupts the session: it is a tip to see once,
-    // offered on Home (decision of 17/12/2026).
     val state = remember { SessionState(ctx, plan.first, plan.second) }
+
+    // The tip « Les petits mots collés », offered before the first session (decision of 17/12/2026 in the evening):
+    // « La faire maintenant » opens it on top of the session, which starts once it is closed.
+    var tipIntro by remember {
+        mutableStateOf(AttachedWordsTipOffer.shouldOffer(ctx.progress.lessons.value, ctx.settings.current, ctx.today()))
+    }
+    if (tipIntro) {
+        AttachedWordsTipIntro(
+            onNow = {
+                tipIntro = false
+                ctx.nav.open(Screen.AttachedWordsLesson)
+            },
+            onLater = {
+                tipIntro = false
+                ctx.settings.update { AttachedWordsTipOffer.postponed(it, ctx.today()) }
+                ctx.showMessage("Tu la retrouveras dans l’onglet Mots")
+            },
+            onNever = {
+                tipIntro = false
+                ctx.progress.markLessonDone(ATTACHED_WORDS_TIP_DECLINED)
+                ctx.showMessage("D’accord. Tu pourras toujours l’ouvrir depuis la fiche d’un mot")
+            },
+            onClose = { ctx.nav.close() },
+            modifier = modifier
+        )
+        return
+    }
 
     // Leaving in the middle of a group would lose the words introduced but not yet quizzed: we ask first.
     var confirmStop by remember { mutableStateOf(false) }
