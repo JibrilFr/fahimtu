@@ -40,8 +40,8 @@ android {
         applicationId = "io.github.jibrilfr.fahimtu"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.4.1"
         manifestPlaceholders["nomAppli"] = "Fahimtu"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
