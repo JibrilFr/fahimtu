@@ -2,7 +2,12 @@ package io.github.jibrilfr.fahimtu.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.Reciter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,32 +23,51 @@ interface StoredEnum {
     val storedName: String
 }
 
-enum class Palette(val label: String, override val storedName: String) : StoredEnum {
-    GOLD("Or", "OR"),
-    EMERALD("Émeraude", "EMERAUDE"),
-    SYSTEM("Couleurs du téléphone", "TELEPHONE")
+enum class Palette(@StringRes val labelRes: Int, override val storedName: String) : StoredEnum {
+    GOLD(R.string.prefs_palette_gold, "OR"),
+    EMERALD(R.string.prefs_palette_emerald, "EMERAUDE"),
+    SYSTEM(R.string.prefs_palette_system, "TELEPHONE");
+
+    val label: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(labelRes)
 }
 
-enum class ThemeMode(val label: String, override val storedName: String) : StoredEnum {
-    AUTO("Automatique", "AUTO"),
-    LIGHT("Clair", "CLAIR"),
-    DARK("Sombre", "SOMBRE")
+enum class ThemeMode(@StringRes val labelRes: Int, override val storedName: String) : StoredEnum {
+    AUTO(R.string.prefs_theme_auto, "AUTO"),
+    LIGHT(R.string.prefs_theme_light, "CLAIR"),
+    DARK(R.string.prefs_theme_dark, "SOMBRE");
+
+    val label: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(labelRes)
 }
 
-enum class PhoneticStyle(val label: String, override val storedName: String) : StoredEnum {
-    FRENCH("Française", "FRANCAISE"),
-    ACADEMIC("Académique", "ACADEMIQUE")
+enum class PhoneticStyle(@StringRes val labelRes: Int, override val storedName: String) : StoredEnum {
+    FRENCH(R.string.prefs_phonetic_french, "FRANCAISE"),
+    ACADEMIC(R.string.prefs_phonetic_academic, "ACADEMIQUE");
+
+    val label: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(labelRes)
 }
 
-/** The French translations of the database, under the name of their source. */
-enum class Translation(val source: String, val label: String) : StoredEnum {
-    HAMIDULLAH("Hamidullah", "Muhammad Hamidullah"),
-    MAACH("Rachid Maach", "Rachid Maach"),
-    MONTADA("Montada (Noor International)", "Montada"),
-    MUKHTASAR("Al-Mukhtasar (explication)", "Al-Mukhtasar (explication courte)")
+/**
+ * The French translations of the database, under the name of their source ([source]: a value of the database, never
+ * translated). [labelRes]: the displayed name.
+ */
+enum class Translation(val source: String, @StringRes val labelRes: Int) : StoredEnum {
+    HAMIDULLAH("Hamidullah", R.string.prefs_translation_hamidullah),
+    MAACH("Rachid Maach", R.string.prefs_translation_maach),
+    MONTADA("Montada (Noor International)", R.string.prefs_translation_montada),
+    MUKHTASAR("Al-Mukhtasar (explication)", R.string.prefs_translation_mukhtasar)
     ;
 
     override val storedName: String get() = name
+
+    val label: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(labelRes)
 }
 
 /** All the app settings (specification, §11). */

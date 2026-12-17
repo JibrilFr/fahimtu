@@ -18,10 +18,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.jibrilfr.fahimtu.BuildConfigLite
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
@@ -38,11 +40,8 @@ private const val LETTER_NAMES_COMMONS_URL = "https://commons.wikimedia.org/wiki
  * read in place (« Lire la licence complète »), as the Tanzil license requires.
  */
 private val LICENSE_SUMMARIES = mapOf(
-    "Tanzil" to (
-        "Texte arabe du Coran : Tanzil (tanzil.net), version Uthmani 1.1, sous licence Creative Commons " +
-            "Attribution 3.0. Reproduit sans aucune modification." to "https://tanzil.net/docs/text_license"
-        ),
-    "QUL" to ("Mot à mot français et anglais : Quranic Universal Library (qul.tarteel.ai)." to "https://qul.tarteel.ai")
+    "Tanzil" to (R.string.settings_credits_tanzil to "https://tanzil.net/docs/text_license"),
+    "QUL" to (R.string.settings_credits_qul to "https://qul.tarteel.ai")
 )
 
 private fun openUrl(context: Context, url: String) {
@@ -57,7 +56,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
     Column(modifier.fillMaxSize()) {
-        TitleBar("Crédits et licences", onBack = { ctx.nav.close() })
+        TitleBar(stringResource(R.string.settings_about_title), onBack = { ctx.nav.close() })
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = LocalBottomPadding.current + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -65,16 +64,16 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             TileGroup(title = "Fahimtu") {
                 Tile {
                     Credit(
-                        "Fahimtu ${BuildConfigLite.version(context)} · données ${ctx.database.dataVersion}",
-                        "Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité."
+                        stringResource(R.string.settings_credits_app_version, BuildConfigLite.version(context), ctx.database.dataVersion),
+                        stringResource(R.string.settings_credits_app_text)
                     )
                     TextButton(onClick = { openUrl(context, REPOSITORY_URL) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
-                        Text("Code source sur GitHub")
+                        Text(stringResource(R.string.settings_credits_source_code))
                     }
                 }
             }
 
-            TileGroup(title = "Textes et traductions") {
+            TileGroup(title = stringResource(R.string.settings_credits_texts)) {
                 ctx.database.licenses.forEach { (source, text) ->
                     val summary = LICENSE_SUMMARIES[source]
                     Tile {
@@ -82,7 +81,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
                             Credit(source, text)
                         } else {
                             var fullText by rememberSaveable(source) { mutableStateOf(false) }
-                            Credit(source, summary.first)
+                            Credit(source, stringResource(summary.first))
                             if (fullText) {
                                 Text(
                                     text.trim(),
@@ -95,10 +94,20 @@ fun AboutScreen(modifier: Modifier = Modifier) {
                                 // Only the raw license text is in English: it is offered, not imposed.
                                 if (text.trimStart().startsWith("#")) {
                                     TextButton(onClick = { fullText = !fullText }) {
-                                        Text(if (fullText) "Masquer la licence complète" else "Lire la licence complète (en anglais)")
+                                        Text(
+                                            stringResource(
+                                                if (fullText) {
+                                                    R.string.settings_credits_hide_license
+                                                } else {
+                                                    R.string.settings_credits_read_license
+                                                }
+                                            )
+                                        )
                                     }
                                 }
-                                TextButton(onClick = { openUrl(context, summary.second) }) { Text("Site de la source") }
+                                TextButton(onClick = { openUrl(context, summary.second) }) {
+                                    Text(stringResource(R.string.settings_credits_source_site))
+                                }
                             }
                         }
                     }
@@ -106,66 +115,64 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             }
 
             // The sounds (specification, §14).
-            TileGroup(title = "Sons") {
+            TileGroup(title = stringResource(R.string.settings_credits_sounds)) {
                 Tile {
                     Credit(
-                        "Récitation du Coran : EveryAyah",
-                        "Un fichier par verset, téléchargé depuis everyayah.com. Récitateurs : Mishary Alafasy, " +
-                            "Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi et Abdul Basit Abdul Samad."
+                        stringResource(R.string.settings_credits_recitation_title),
+                        stringResource(R.string.settings_credits_recitation_text)
                     )
                 }
                 Tile {
                     Credit(
-                        "Minutage mot par mot : quran.com",
-                        "Le moment où chaque mot est prononcé, pour l’allumer pendant la récitation (API publique de quran.com)."
+                        stringResource(R.string.settings_credits_timings_title),
+                        stringResource(R.string.settings_credits_timings_text)
                     )
                 }
                 Tile {
                     Credit(
-                        "Prononciation des mots",
-                        "Un extrait par mot, découpé dans la récitation de Mishary Alafasy (EveryAyah) grâce au minutage de quran.com."
+                        stringResource(R.string.settings_credits_words_title),
+                        stringResource(R.string.settings_credits_words_text)
                     )
                 }
                 Tile {
                     Credit(
-                        "Sons de l’alphabet",
-                        "Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l’école " +
-                            "Pondok Tahfidz Yanbu’ul Qur’an (Indonésie), licence AFL-3.0."
+                        stringResource(R.string.settings_credits_alphabet_title),
+                        stringResource(R.string.settings_credits_alphabet_text)
                     )
                 }
                 Tile {
                     Credit(
-                        "Noms des lettres",
-                        "Voix d’Ibraheem alex (Wikipédia en arabe), enregistrement « Arabic alphabet » de Wikimedia Commons, " +
-                            "licence GNU Free Documentation License (GFDL) 1.2 ou ultérieure. Découpé en un fichier par lettre " +
-                            "et mis au même volume ; le texte de la licence est dans le pack."
+                        stringResource(R.string.settings_credits_letter_names_title),
+                        stringResource(R.string.settings_credits_letter_names_text)
                     )
                     Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
                         TextButton(onClick = { openUrl(context, LETTER_NAMES_COMMONS_URL) }) {
-                            Text("L’enregistrement sur Wikimedia Commons")
+                            Text(stringResource(R.string.settings_credits_letter_names_recording))
                         }
-                        TextButton(onClick = { openUrl(context, AUDIO_REPOSITORY_URL) }) { Text("Les packs de sons sur GitHub") }
+                        TextButton(onClick = { openUrl(context, AUDIO_REPOSITORY_URL) }) {
+                            Text(stringResource(R.string.settings_credits_sound_packs))
+                        }
                     }
                 }
             }
 
-            TileGroup(title = "Police et bibliothèques") {
+            TileGroup(title = stringResource(R.string.settings_credits_fonts)) {
                 Tile {
                     Credit(
                         "Kitab",
-                        "Police du texte arabe, par Quran Academy et Khaled Hosny, d'après Scheherazade (SIL), " +
-                            "licence SIL Open Font License 1.1."
+                        stringResource(R.string.settings_credits_kitab)
                     )
                 }
-                Tile { Credit("Amiri", "Police de Khaled Hosny pour l'icône, licence SIL Open Font License 1.1.") }
-                Tile { Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.") }
-                Tile { Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.") }
-                Tile { Credit("FSRS", "Algorithme de révision espacée de l’Open Spaced Repetition, licence MIT.") }
+                Tile { Credit("Amiri", stringResource(R.string.settings_credits_amiri)) }
+                Tile { Credit("Haze", stringResource(R.string.settings_credits_haze)) }
+                Tile {
+                    Credit(stringResource(R.string.settings_credits_compose_title), stringResource(R.string.settings_credits_compose))
+                }
+                Tile { Credit("FSRS", stringResource(R.string.settings_credits_fsrs)) }
             }
 
             Text(
-                "Les sens français ont été vérifiés en croisant plusieurs traductions et dictionnaires. " +
-                    "Une erreur ? Écris à ${ctx.database.contact}.",
+                stringResource(R.string.settings_credits_report, ctx.database.contact),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp)

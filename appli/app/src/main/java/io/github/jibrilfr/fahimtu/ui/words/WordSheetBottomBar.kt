@@ -31,11 +31,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.AppContext
@@ -80,7 +82,7 @@ internal fun WordSheetBottomBar(
             ) {
                 KeepIcon(card.kept, null, Modifier.size(18.dp), marker = marker)
                 Spacer(Modifier.width(6.dp))
-                Text(if (card.kept) "Gardé" else "Garder", textAlign = TextAlign.Center)
+                Text(stringResource(if (card.kept) R.string.words_sheet_kept else R.string.words_sheet_keep), textAlign = TextAlign.Center)
             }
             if (fromVerse != null) {
                 val previous = inVerse?.previous
@@ -88,14 +90,14 @@ internal fun WordSheetBottomBar(
                 OutlinedIconButton(
                     onClick = { previous?.let { ctx.nav.replaceTop(Screen.WordSheet(it.wordId, it.reference)) } },
                     enabled = previous != null
-                ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Mot précédent") }
+                ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.cd_words_sheet_previous)) }
                 FilledTonalButton(
                     onClick = { next?.let { ctx.nav.replaceTop(Screen.WordSheet(it.wordId, it.reference)) } },
                     enabled = next != null,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     contentPadding = padding
                 ) {
-                    Text("Mot suivant", textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.words_sheet_next), textAlign = TextAlign.Center)
                     Spacer(Modifier.width(4.dp))
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(20.dp))
                 }
@@ -118,7 +120,7 @@ internal fun WordSheetBottomBar(
 internal fun AppContext.toggleKnown(wordId: Int) {
     val before = progress.card(wordId).alreadyKnown
     progress.save(progress.card(wordId).copy(alreadyKnown = !before))
-    showMessage(if (before) "Remis dans le parcours" else "Marqué comme su") {
+    showMessage(app.getString(if (before) R.string.common_back_in_path else R.string.common_marked_known)) {
         progress.save(progress.card(wordId).copy(alreadyKnown = before))
     }
 }
@@ -129,7 +131,8 @@ internal fun AppContext.toggleKnown(wordId: Int) {
  */
 @Composable
 private fun KnownButton(known: Boolean, contentPadding: PaddingValues, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val state = Modifier.semantics { stateDescription = if (known) "Marqué comme connu" else "Pas marqué comme connu" }
+    val stateText = stringResource(if (known) R.string.cd_words_sheet_known_state else R.string.cd_words_sheet_not_known_state)
+    val state = Modifier.semantics { stateDescription = stateText }
     if (known) {
         val success = LocalAppColors.current.success
         FilledTonalButton(
@@ -140,13 +143,13 @@ private fun KnownButton(known: Boolean, contentPadding: PaddingValues, onToggle:
         ) {
             Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Remettre à apprendre", textAlign = TextAlign.Center)
+            Text(stringResource(R.string.words_sheet_unmark_known), textAlign = TextAlign.Center)
         }
     } else {
         OutlinedButton(onClick = onToggle, modifier = modifier.then(state), contentPadding = contentPadding) {
             Icon(Icons.Rounded.CheckCircleOutline, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Je le connais déjà", textAlign = TextAlign.Center)
+            Text(stringResource(R.string.common_know_already), textAlign = TextAlign.Center)
         }
     }
 }
@@ -155,14 +158,15 @@ private fun KnownButton(known: Boolean, contentPadding: PaddingValues, onToggle:
 @Composable
 internal fun SmallKnownButton(known: Boolean, onToggle: () -> Unit) {
     val color = if (known) LocalAppColors.current.success else MaterialTheme.colorScheme.primary
+    val stateText = stringResource(if (known) R.string.cd_words_sheet_known_state else R.string.cd_words_sheet_not_known_state)
     TextButton(
         onClick = onToggle,
-        modifier = Modifier.semantics { stateDescription = if (known) "Marqué comme connu" else "Pas marqué comme connu" },
+        modifier = Modifier.semantics { stateDescription = stateText },
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
         colors = ButtonDefaults.textButtonColors(contentColor = color)
     ) {
         Icon(if (known) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline, null, Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(if (known) "Remettre à apprendre" else "Je le connais déjà")
+        Text(stringResource(if (known) R.string.words_sheet_unmark_known else R.string.common_know_already))
     }
 }

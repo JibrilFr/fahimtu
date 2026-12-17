@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.core.content.edit
 import io.github.jibrilfr.fahimtu.FahimtuApp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.review.ReviewCard
@@ -110,7 +111,7 @@ class AppContext(
             val arabic = database.word(wordId)?.arabic
             if (arabic != null) flyingWords += FlyingWord(nextFlyingId++, arabic, from, toPill = !nav.isTabBarVisible)
         }
-        showMessage(if (kept) "Mot gardé" else "Mot retiré des mots gardés") { progress.toggleKept(wordId) }
+        showMessage(app.getString(if (kept) R.string.app_word_kept else R.string.app_word_unkept)) { progress.toggleKept(wordId) }
     }
 
     /** « Je le connais déjà »: the word leaves the learning path and counts as known. */
@@ -119,17 +120,22 @@ class AppContext(
         if (before.alreadyKnown) {
             progress.save(before.copy(alreadyKnown = false))
             // « Annuler » only restores the "known" choice: an answer given in the meantime stays.
-            showMessage("Remis dans le parcours") { progress.save(progress.card(wordId).copy(alreadyKnown = before.alreadyKnown)) }
+            showMessage(app.getString(R.string.common_back_in_path)) {
+                progress.save(progress.card(wordId).copy(alreadyKnown = before.alreadyKnown))
+            }
         } else {
             progress.save(before.copy(alreadyKnown = true))
-            showMessage("Marqué comme su") { progress.save(progress.card(wordId).copy(alreadyKnown = before.alreadyKnown)) }
+            showMessage(app.getString(R.string.common_marked_known)) {
+                progress.save(progress.card(wordId).copy(alreadyKnown = before.alreadyKnown))
+            }
         }
     }
 
     // ------------------------------------------------------------------ messages
 
     /** A bottom message, with « Annuler » if [onUndo] is given. */
-    fun showMessage(text: String, onUndo: (() -> Unit)? = null) = showMessage(text, if (onUndo != null) "Annuler" else null, onUndo)
+    fun showMessage(text: String, onUndo: (() -> Unit)? = null) =
+        showMessage(text, if (onUndo != null) app.getString(R.string.common_cancel) else null, onUndo)
 
     fun showMessage(text: String, actionLabel: String?, action: (() -> Unit)?) = showMessage(text, actionLabel, false, action)
 
@@ -168,7 +174,7 @@ class AppContext(
 
     /** "You don't have this pack": a message with a button that leads straight to it. */
     fun showMissingPack(pack: String, name: String) =
-        showMessage("Le pack son « $name » n’est pas téléchargé", "Télécharger") { openSoundDownloads(pack) }
+        showMessage(app.getString(R.string.app_missing_pack, name), app.getString(R.string.common_download)) { openSoundDownloads(pack) }
 
     fun today() = StudyDay.today()
 
@@ -182,9 +188,9 @@ class AppContext(
     fun playWord(wordId: Int) {
         if (player.playWord(wordId)) return
         if (!isWordAudioAvailable()) {
-            showMissingPack("mots", "Mots")
+            showMissingPack("mots", app.getString(R.string.audio_pack_words_title))
         } else {
-            showMessage("Pas d’enregistrement pour ce petit mot collé : il n’est jamais prononcé seul")
+            showMessage(app.getString(R.string.app_no_recording_attached_word))
         }
     }
 

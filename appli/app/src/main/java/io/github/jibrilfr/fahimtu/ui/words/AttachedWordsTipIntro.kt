@@ -34,12 +34,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppSettings
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
@@ -87,7 +89,7 @@ fun AttachedWordsTipIntro(onNow: () -> Unit, onLater: () -> Unit, onNever: () ->
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Arrêter la séance") }
+            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_common_stop_session)) }
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
@@ -98,23 +100,20 @@ fun AttachedWordsTipIntro(onNow: () -> Unit, onLater: () -> Unit, onNever: () ->
                 Icon(TipIcon, null, tint = c.onSurfaceVariant, modifier = Modifier.size(28.dp))
             }
             Text(
-                "Avant de commencer : les petits mots collés",
+                stringResource(R.string.words_attached_intro_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
             Text(
-                "Leçon unique · 3 minutes",
+                stringResource(R.string.words_attached_duration),
                 style = MaterialTheme.typography.labelLarge,
                 color = c.onSurfaceVariant,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(c.surfaceContainerHigh)
                     .padding(horizontal = 14.dp, vertical = 6.dp)
             )
             Text(
-                (
-                    "En arabe, des petits mots se collent aux autres : وَ « et », ال « le »… " +
-                        "Apprends à les reconnaître, ça t’aidera dans chaque verset."
-                    ).isolateArabic(),
+                stringResource(R.string.words_attached_intro_text).isolateArabic(),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center
             )
@@ -125,10 +124,12 @@ fun AttachedWordsTipIntro(onNow: () -> Unit, onLater: () -> Unit, onNever: () ->
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(onClick = onNow, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text("La faire maintenant", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.words_attached_now), style = MaterialTheme.typography.titleMedium)
             }
-            FilledTonalButton(onClick = onLater, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Plus tard") }
-            TextButton(onClick = onNever, modifier = Modifier.fillMaxWidth()) { Text("Jamais") }
+            FilledTonalButton(onClick = onLater, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.common_later))
+            }
+            TextButton(onClick = onNever, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.words_attached_never)) }
         }
     }
 }
@@ -138,18 +139,23 @@ fun AttachedWordsTipIntro(onNow: () -> Unit, onLater: () -> Unit, onNever: () ->
 private fun AttachedWordsExample() {
     val colors = LocalAppColors.current
     val pieces = listOf(
-        Triple("وَ", "et", colors.particle),
-        Triple("ٱلْ", "le", colors.verb),
-        Triple("كِتَٰبُ", "livre", colors.noun)
+        Triple("وَ", stringResource(R.string.words_attached_example_and), colors.particle),
+        Triple("ٱلْ", stringResource(R.string.words_attached_example_the), colors.verb),
+        Triple("كِتَٰبُ", stringResource(R.string.words_attached_example_book), colors.noun)
     )
+    val description = stringResource(R.string.cd_words_attached_example)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(horizontal = 16.dp, vertical = 14.dp)
-            .clearAndSetSemantics { contentDescription = "Exemple : « et le livre », c’est « et » plus « le » plus « livre »." },
+            .clearAndSetSemantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         ArabicText("وَٱلْكِتَٰبُ", size = 40f, lineHeightFactor = 1.6f)
-        Text("« et le livre »", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.words_attached_example_meaning),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Spacer(Modifier.height(12.dp))
         // Right to left, like the word: « et » is on the right.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -171,6 +177,11 @@ private fun Piece(arabic: String, french: String, color: Color) {
                 .padding(horizontal = 12.dp, vertical = 2.dp),
             contentAlignment = Alignment.Center
         ) { ArabicText(arabic, size = 30f, color = color, lineHeightFactor = 1.6f) }
-        Text("« $french »", style = MaterialTheme.typography.labelLarge, color = color, modifier = Modifier.padding(top = 4.dp))
+        Text(
+            stringResource(R.string.words_attached_example_piece, french),
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
+            modifier = Modifier.padding(top = 4.dp)
+        )
     }
 }

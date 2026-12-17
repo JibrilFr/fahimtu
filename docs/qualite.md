@@ -12,6 +12,24 @@ Ces outils vérifient le code automatiquement. Ils tournent sur GitHub à chaque
 | Tests du pipeline (pytest) | Typographie, phonétique, tri des notes | `pipeline/tests/`, `pytest.ini` à la racine |
 | Dependabot | Propose chaque mois les mises à jour des bibliothèques | `.github/dependabot.yml` |
 
+## Textes de l'appli
+
+Tous les textes affichés (écrans, boutons, messages, descriptions TalkBack, notifications) sont dans
+`appli/app/src/main/res/values/strings.xml`, avec des `<plurals>` pour les accords. Deux contrôles empêchent d'en
+réécrire un dans le code :
+
+- **Android Lint**, règle `HardcodedText`, passée en erreur (`error += setOf("HardcodedText")` dans
+  `build.gradle.kts`). Elle ne regarde que les mises en page XML : Android Lint n'a pas de règle pour les textes
+  écrits en dur dans Compose.
+- **`HardcodedTextTest`** (tests unitaires) comble ce manque : il cherche dans le Kotlin un texte écrit tel quel là où
+  l'appli en affiche un (`Text("…")`, `contentDescription = "…"`, `title = "…"`, `showMessage("…")`, notifications…).
+  Un texte fait seulement de nombres, de symboles ou de valeurs (`"$fait / $total"`, `" · "`) est accepté, ainsi que le
+  nom « Fahimtu ».
+
+Restent volontairement dans le code : les valeurs enregistrées (clés des réglages, SQL, `storedName`, identifiants
+des packs), les URL, les messages de journalisation, les tableaux des lettres de l'alphabet (`ui/alphabet/Letters.kt` :
+contenu pédagogique lié à la transcription française, comme le contenu de la base) et les noms propres.
+
 ## Lancer les contrôles sur l'ordinateur
 
 Appli (PowerShell, depuis `appli/`, la base `build/fahimtu.sqlite` doit exister) :

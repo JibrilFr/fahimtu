@@ -1,5 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.words
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.IndexedWord
 import io.github.jibrilfr.fahimtu.data.Status
@@ -62,27 +66,25 @@ import io.github.jibrilfr.fahimtu.ui.components.InlineSearchField
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.rememberFloatingSearchState
-import io.github.jibrilfr.fahimtu.ui.countLabel
-import io.github.jibrilfr.fahimtu.ui.pluralForm
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** [KEPT_RECENTLY] is only offered for kept words: it is the only sort by date added. */
-private enum class SortOrder(val label: String) {
-    FREQUENCY("fréquence"),
-    ARABIC("alphabet arabe"),
-    MEANING("sens (A → Z)"),
-    RECENTLY_SEEN("vus récemment"),
-    KEPT_RECENTLY("gardés récemment")
+private enum class SortOrder(@StringRes val labelRes: Int) {
+    FREQUENCY(R.string.words_sort_frequency),
+    ARABIC(R.string.words_sort_arabic),
+    MEANING(R.string.words_sort_meaning),
+    RECENTLY_SEEN(R.string.words_sort_recently_seen),
+    KEPT_RECENTLY(R.string.words_sort_kept_recently)
 }
 
 /** [explanation]: the info bubble shown under the selector when the choice is touched. */
-internal enum class WordSelection(val label: String, val explanation: String) {
-    MY_WORDS("Mes mots", "Les mots que tu as déjà vus en séance ou appris, et tes mots gardés."),
-    KEPT_WORDS("Mots gardés", "Les mots que tu as gardés avec le marque-page, même s’ils ne sont pas encore appris."),
-    ALL("Tous", "Tous les mots du Coran, y compris ceux que tu n’as pas encore vus.")
+internal enum class WordSelection(@StringRes val labelRes: Int, @StringRes val explanationRes: Int) {
+    MY_WORDS(R.string.words_selection_my_words, R.string.words_selection_my_words_explanation),
+    KEPT_WORDS(R.string.words_selection_kept, R.string.words_selection_kept_explanation),
+    ALL(R.string.words_selection_all, R.string.words_selection_all_explanation)
 }
 
 /**
@@ -249,6 +251,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
     }
     val sorts = SortOrder.entries.filter { it != SortOrder.KEPT_RECENTLY || selection == WordSelection.KEPT_WORDS }
     val colors = LocalAppColors.current
+    val searchPlaceholder = stringResource(R.string.words_search_placeholder)
 
     Box(modifier.fillMaxSize().statusBarsPadding()) {
         LazyColumn(
@@ -256,11 +259,13 @@ fun WordsScreen(modifier: Modifier = Modifier) {
             state = listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = LocalBottomPadding.current)
         ) {
-            item(key = "titre") { ScreenTitle("Mots", Modifier.padding(start = 4.dp, top = 16.dp, bottom = 12.dp)) }
+            item(key = "titre") {
+                ScreenTitle(stringResource(R.string.words_title), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 12.dp))
+            }
             // The search field scrolls with the list, at its normal size (decision of 17/12/2026): once it is out of the
             // screen, the round glass button takes over (see FloatingSearch below).
             item(key = SEARCH_KEY) {
-                InlineSearchField(search, query, { query = it }, SEARCH_PLACEHOLDER, Modifier.padding(bottom = 16.dp))
+                InlineSearchField(search, query, { query = it }, searchPlaceholder, Modifier.padding(bottom = 16.dp))
             }
             if (query.isBlank()) {
                 // Explains the number badge of the Words tab: kept words not looked at yet.
@@ -277,7 +282,11 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                             WordSelection.entries.forEachIndexed { i, s ->
                                 // « Mots gardés (2) »: the number of kept words. The non-breaking space keeps « (2) »
                                 // next to « gardés » when the label wraps.
-                                val label = if (s == WordSelection.KEPT_WORDS && keptCount > 0) "${s.label}\u00A0($keptCount)" else s.label
+                                val label = if (s == WordSelection.KEPT_WORDS && keptCount > 0) {
+                                    stringResource(R.string.words_selection_kept_with_count, keptCount)
+                                } else {
+                                    stringResource(s.labelRes)
+                                }
                                 SegmentedButton(
                                     selected = selection == s,
                                     onClick = {
@@ -294,7 +303,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                         // The explanation of the touched choice, just below, the arrow in the middle of that choice.
                         val n = WordSelection.entries.size
                         InfoBubble(
-                            text = bubble?.explanation,
+                            text = bubble?.let { stringResource(it.explanationRes) },
                             pointer = ((bubble?.ordinal ?: 0) * 2 + 1) / (2f * n),
                             onDismiss = { bubble = null }
                         )
@@ -305,7 +314,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                     // A single row of chips, which scrolls sideways if it overflows (fade on the edge).
                     ScrollingChipRow(Modifier.padding(bottom = 8.dp)) {
                         MenuChip(
-                            title = "Statut",
+                            title = stringResource(R.string.words_filter_status),
                             options = listOf(Status.LEARNED.label, Status.LEARNING.label),
                             selected = when (status) {
                                 Status.LEARNED -> 0
@@ -319,33 +328,37 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                                     else -> null
                                 }
                             },
-                            allLabel = "Tous les statuts",
-                            header = "« Su » : retenu au moins trois semaines, ou déjà connu. « En cours » : en train d’être appris."
+                            allLabel = stringResource(R.string.words_filter_status_all),
+                            header = stringResource(R.string.words_filter_status_help)
                         )
                         MenuChip(
-                            title = "Nature",
+                            title = stringResource(R.string.words_filter_category),
                             options = Category.entries.map { it.plural },
                             selected = category?.ordinal,
                             onSelect = { i -> category = i?.let { Category.entries[it] } },
-                            allLabel = "Toutes les natures",
+                            allLabel = stringResource(R.string.words_filter_category_all),
                             dots = Category.entries.map { colors.categoryColor(it) },
-                            header = "La couleur de l’arabe montre la nature du mot."
+                            header = stringResource(R.string.words_filter_category_help)
                         )
                         MenuChip(
-                            title = "Thème",
+                            title = stringResource(R.string.words_filter_theme),
                             options = themes,
                             selected = theme?.let { themes.indexOf(it) }?.takeIf { it >= 0 },
                             onSelect = { i -> theme = i?.let { themes[it] } },
-                            allLabel = "Tous les thèmes"
+                            allLabel = stringResource(R.string.words_filter_theme_all)
                         )
                         MenuChip(
-                            title = "Tri",
+                            title = stringResource(R.string.words_sort),
                             // The default sort (frequency) is not shown: the chip stays short.
-                            label = if (sort == SortOrder.FREQUENCY) "Tri" else "Tri : ${sort.label}",
-                            options = sorts.map { it.label },
+                            label = if (sort == SortOrder.FREQUENCY) {
+                                stringResource(R.string.words_sort)
+                            } else {
+                                stringResource(R.string.words_sort_chosen, stringResource(sort.labelRes))
+                            },
+                            options = sorts.map { stringResource(it.labelRes) },
                             selected = sorts.indexOf(sort),
                             onSelect = { i -> sort = sorts[i ?: 0] },
-                            header = "Trier par"
+                            header = stringResource(R.string.words_sort_header)
                         )
                     }
                 }
@@ -360,9 +373,9 @@ fun WordsScreen(modifier: Modifier = Modifier) {
                     item(key = "nombre") {
                         Text(
                             if (l.size >= WordSearch.MAX_RESULTS) {
-                                "Les ${l.size} premiers mots trouvés"
+                                stringResource(R.string.words_search_first_results, l.size)
                             } else {
-                                "${countLabel(l.size, "mot")} ${pluralForm(l.size, "trouvé")}"
+                                pluralStringResource(R.plurals.words_search_count, l.size, l.size)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -375,19 +388,18 @@ fun WordsScreen(modifier: Modifier = Modifier) {
             if (l != null && l.isEmpty()) {
                 item(key = "vide") {
                     when {
-                        query.isNotBlank() -> EmptyMessage("Aucun mot ne correspond à « ${query.trim()} ».")
+                        query.isNotBlank() -> EmptyMessage(stringResource(R.string.words_empty_search, query.trim()))
 
-                        criteria.hasFilters -> EmptyMessage("Aucun mot pour ces filtres.", "Retirer les filtres") { clearFilters() }
+                        criteria.hasFilters -> EmptyMessage(
+                            stringResource(R.string.words_empty_filters),
+                            stringResource(R.string.words_empty_filters_action)
+                        ) { clearFilters() }
 
-                        selection == WordSelection.KEPT_WORDS ->
-                            EmptyMessage("Tu n’as encore gardé aucun mot. Touche « Garder » sur la fiche d’un mot pour le retrouver ici.")
+                        selection == WordSelection.KEPT_WORDS -> EmptyMessage(stringResource(R.string.words_empty_kept))
 
-                        selection == WordSelection.MY_WORDS ->
-                            EmptyMessage(
-                                "Tu n’as encore vu aucun mot. Lance ta première séance depuis l’Accueil, ou regarde « Tous les mots »."
-                            )
+                        selection == WordSelection.MY_WORDS -> EmptyMessage(stringResource(R.string.words_empty_my_words))
 
-                        else -> EmptyMessage("Aucun mot.")
+                        else -> EmptyMessage(stringResource(R.string.words_empty))
                     }
                 }
             }
@@ -404,7 +416,7 @@ fun WordsScreen(modifier: Modifier = Modifier) {
             SEARCH_INDEX,
             query,
             { query = it },
-            SEARCH_PLACEHOLDER,
+            searchPlaceholder,
             hazeState,
             Modifier.align(Alignment.TopEnd)
         )
@@ -415,8 +427,6 @@ fun WordsScreen(modifier: Modifier = Modifier) {
 private const val SEARCH_KEY = "recherche"
 private const val SEARCH_INDEX = 1
 
-private const val SEARCH_PLACEHOLDER = "Français, phonétique ou arabe"
-
 /**
  * « 2 mots gardés depuis ta dernière visite · Voir »: explains the number badge of the Words tab.
  * Touching it opens « Mots gardés », which resets the badge.
@@ -426,20 +436,25 @@ private fun KeptWordsBanner(count: Int, onShow: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp)).background(c.primaryContainer)
-            .clickable(onClickLabel = "Voir les mots gardés", role = Role.Button, onClick = onShow)
+            .clickable(onClickLabel = stringResource(R.string.cd_words_kept_banner), role = Role.Button, onClick = onShow)
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.Bookmark, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(
-            "${countLabel(count, "mot gardé", "mots gardés")} depuis ta dernière visite",
+            pluralStringResource(R.plurals.words_kept_banner, count, count),
             style = MaterialTheme.typography.bodyMedium,
             color = c.onPrimaryContainer,
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(12.dp))
-        Text("Voir", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = c.primary)
+        Text(
+            stringResource(R.string.words_kept_banner_show),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = c.primary
+        )
     }
 }
 

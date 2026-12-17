@@ -1,6 +1,8 @@
 package io.github.jibrilfr.fahimtu.ui.alphabet
 
+import android.content.res.Resources
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +55,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
@@ -65,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect
@@ -72,7 +78,6 @@ import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /** Key of the vowels and signs lesson, saved in the progress: it must never change. */
@@ -105,14 +110,21 @@ internal data class Lesson(
 /** The stages group the lessons: the 28 letters, then the vowels and signs, then reading words. */
 internal class Stage(val number: Int, val title: String, val lessons: List<Lesson>)
 
-internal enum class LessonState(val label: String) { DONE("Faite"), NOW("À faire maintenant"), UPCOMING("À venir") }
+internal enum class LessonState(@StringRes val labelRes: Int) {
+    DONE(R.string.alphabet_state_done),
+    NOW(R.string.alphabet_state_now),
+    UPCOMING(R.string.alphabet_state_upcoming)
+}
 
-private fun stages(academic: Boolean): List<Stage> {
+private fun stages(resources: Resources, academic: Boolean): List<Stage> {
     val familyCount = FAMILIES.size
+    val vowelsAndSigns = resources.getString(R.string.alphabet_vowels_and_signs)
+    val wordsTitle = resources.getString(R.string.alphabet_words_lesson_title)
+    val readWords = resources.getString(R.string.alphabet_stage_words)
     return listOf(
         Stage(
             1,
-            "Les 28 lettres",
+            resources.getString(R.string.alphabet_stage_letters),
             FAMILIES.map { family ->
                 val names = family.names(academic)
                 Lesson(
@@ -124,41 +136,41 @@ private fun stages(academic: Boolean): List<Stage> {
                     subtitle = names,
                     preview = null,
                     shortName = names,
-                    description = "lettres $names"
+                    description = resources.getString(R.string.alphabet_lesson_letters_description, names)
                 )
             }
         ),
         Stage(
             2,
-            "Voyelles et signes",
+            vowelsAndSigns,
             listOf(
                 Lesson(
                     VOWELS_LESSON,
                     familyCount + 1,
                     Screen.AlphabetLesson("voyelles"),
-                    "Voyelles courtes et longues, soukoun, shadda, tanwin",
+                    resources.getString(R.string.alphabet_vowels_lesson_title),
                     arabicTitle = false,
                     subtitle = null,
                     preview = "بَ بِ بُ · بَا · بْ · بّ · بٌ",
-                    shortName = "Voyelles et signes",
-                    description = "voyelles courtes et longues, soukoun, shadda, tanwin"
+                    shortName = vowelsAndSigns,
+                    description = resources.getString(R.string.alphabet_vowels_lesson_description)
                 )
             )
         ),
         Stage(
             3,
-            "Lire des mots",
+            readWords,
             listOf(
                 Lesson(
                     WORDS_LESSON,
                     familyCount + 2,
                     Screen.AlphabetLesson("mots"),
-                    WORDS_LESSON_TITLE,
+                    wordsTitle,
                     arabicTitle = false,
                     subtitle = null,
                     preview = "رَبّ · يَوْم · كِتَاب",
-                    shortName = "Lire des mots",
-                    description = WORDS_LESSON_TITLE.lowercase()
+                    shortName = readWords,
+                    description = wordsTitle.lowercase()
                 )
             )
         )
@@ -173,6 +185,7 @@ internal class LessonMenuRequest(val lesson: Lesson, val state: LessonState, val
 fun AlphabetScreen(modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
     val academic = LocalDisplayOptions.current.academicPhonetics
+    val resources = LocalResources.current
     var selectedView by rememberSaveable { mutableIntStateOf(0) }
     val doneLessons by ctx.progress.lessons.collectAsStateWithLifecycle()
     val diskVersion by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
@@ -212,9 +225,12 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
         ) {
             item(span = { GridItemSpan(4) }) {
                 Column {
-                    ScreenTitle("Alphabet", Modifier.padding(start = 4.dp, bottom = 12.dp))
+                    ScreenTitle(stringResource(R.string.alphabet_title), Modifier.padding(start = 4.dp, bottom = 12.dp))
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        listOf("Leçons", "Toutes les lettres").forEachIndexed { i, label ->
+                        listOf(
+                            stringResource(R.string.alphabet_tab_lessons),
+                            stringResource(R.string.alphabet_tab_all_letters)
+                        ).forEachIndexed { i, label ->
                             SegmentedButton(selectedView == i, {
                                 selectedView = i
                                 menu = null
@@ -226,19 +242,18 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
                     }
                     // The Alphabet pack also brings the letter names; if it is already there without them, we offer the names alone.
                     if (!hasSyllableSounds) {
-                        SoundsBanner("Télécharge le pack son « Alphabet » (moins de 1 Mo) pour entendre les lettres.") {
+                        SoundsBanner(stringResource(R.string.alphabet_banner_pack)) {
                             ctx.openSoundDownloads("alphabet")
                         }
                     } else if (!hasLetterNames) {
                         SoundsBanner(
-                            "Télécharge les noms des lettres (moins de 300 Ko) pour entendre « ${letter(1).name(academic)} », " +
-                                "« ${letter(2).name(academic)} »…"
+                            stringResource(R.string.alphabet_banner_letter_names, letter(1).name(academic), letter(2).name(academic))
                         ) { ctx.openSoundDownloads("noms") }
                     }
                 }
             }
             if (selectedView == 0) {
-                val stages = stages(academic)
+                val stages = stages(resources, academic)
                 val allLessons = stages.flatMap { it.lessons }
                 // The next lesson to do: the first one not done yet, in order.
                 val nextLesson = allLessons.firstOrNull { it.key !in doneLessons }
@@ -270,10 +285,10 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
                 }
             } else {
                 item(span = { GridItemSpan(4) }) {
+                    // The three vowels, in the transcription of the Phonetics setting.
                     val vowels = if (academic) "a · i · u" else "a · i · ou"
                     Text(
-                        "Touche une lettre pour entendre son nom. Avec $vowels, tu l’entends avec chaque voyelle. " +
-                            "L’arabe se lit de droite à gauche : le tableau commence en haut à droite.",
+                        stringResource(R.string.alphabet_grid_intro, vowels),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -306,7 +321,7 @@ private fun SoundsBanner(text: String, onOpen: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
-            .clickable(onClickLabel = "Ouvrir Sons hors ligne", onClick = onOpen).padding(16.dp),
+            .clickable(onClickLabel = stringResource(R.string.cd_common_open_offline_sounds), onClick = onOpen).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.CloudDownload, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -337,18 +352,16 @@ private fun ProgressCard(nextLesson: Lesson?, doneCount: Int, total: Int) {
         if (nextLesson == null) {
             Icon(Icons.Rounded.CheckCircle, null, tint = LocalAppColors.current.success)
             Spacer(Modifier.width(12.dp))
-            Text("Toutes les leçons sont faites", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.alphabet_all_done), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text("$total / $total", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
         } else {
-            Column(
-                Modifier.weight(1f).clearAndSetSemantics {
-                    contentDescription = "Leçon ${nextLesson.number} sur $total : ${nextLesson.shortName}. " +
-                        "${countLabel(doneCount, "leçon faite", "leçons faites")} sur $total."
-                }
-            ) {
+            val description =
+                pluralStringResource(R.plurals.cd_alphabet_progress, doneCount, nextLesson.number, total, nextLesson.shortName, doneCount)
+            val position = stringResource(R.string.alphabet_progress_lesson, nextLesson.number, total)
+            Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = description }) {
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Leçon ${nextLesson.number} sur $total") }
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(position) }
                         withStyle(SpanStyle(color = c.onSurfaceVariant)) { append(" · ${nextLesson.shortName}") }
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -366,7 +379,7 @@ private fun ProgressCard(nextLesson: Lesson?, doneCount: Int, total: Int) {
             }
             Spacer(Modifier.width(12.dp))
             Button(onClick = { ctx.nav.open(nextLesson.screen) }, contentPadding = PaddingValues(start = 16.dp, end = 10.dp)) {
-                Text("Continuer")
+                Text(stringResource(R.string.common_continue))
                 Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp))
             }
         }
@@ -383,14 +396,14 @@ private fun AlphabetDoneCard() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            "Bravo, tu sais lire !",
+            stringResource(R.string.alphabet_done_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             textAlign = TextAlign.Center
         )
         Text(
-            "Tu peux masquer cet onglet. Il se remet dans les Réglages si tu veux réviser.",
+            stringResource(R.string.alphabet_done_text),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             textAlign = TextAlign.Center,
@@ -400,6 +413,6 @@ private fun AlphabetDoneCard() {
         Button(onClick = {
             ctx.settings.update { it.copy(alphabetTab = false) }
             ctx.nav.tab = Tab.HOME
-        }) { Text("Masquer l’onglet") }
+        }) { Text(stringResource(R.string.alphabet_hide_tab)) }
     }
 }

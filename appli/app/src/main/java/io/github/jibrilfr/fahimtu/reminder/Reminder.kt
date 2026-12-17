@@ -19,7 +19,6 @@ import io.github.jibrilfr.fahimtu.MainActivity
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.app
 import io.github.jibrilfr.fahimtu.review.StudyDay
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -75,8 +74,12 @@ object Reminder {
     }
 
     fun createChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL_ID, "Rappel quotidien", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Un rappel par jour pour ta séance de mots"
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.notif_channel_reminder),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = context.getString(R.string.notif_channel_reminder_description)
         }
         context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
     }
@@ -121,9 +124,9 @@ object Reminder {
         if (!notificationsAllowed(context)) return
         val due = app.progress.cards.value.values.count { it.isDue(today) }
         val text = if (due > 0) {
-            "${countLabel(due, "mot")} à revoir, et de nouveaux mots à découvrir."
+            context.resources.getQuantityString(R.plurals.notif_reminder_text_due, due, due)
         } else {
-            "De nouveaux mots t’attendent."
+            context.getString(R.string.notif_reminder_text_new)
         }
         createChannel(context)
         // Like a tap on the app icon: brings back the already open app, without opening a second copy.
@@ -136,7 +139,7 @@ object Reminder {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("C’est l’heure de ta séance")
+            .setContentTitle(context.getString(R.string.notif_reminder_title))
             .setContentText(text)
             .setContentIntent(open)
             .setAutoCancel(true)

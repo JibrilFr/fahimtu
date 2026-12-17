@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Verse
 import io.github.jibrilfr.fahimtu.ui.AppContext
@@ -67,12 +69,13 @@ fun rememberVerse(reference: Reference?): Verse? {
 }
 
 /** « Al-Baqara (2), verset 8 »: the reference of a verse, with the name of the surah. */
+@Composable
 fun verseLabel(ctx: AppContext, reference: Reference): String {
     val name = ctx.database.surahs.getOrNull(reference.surah - 1)?.name
     return if (name != null) {
-        "$name (${reference.surah}), verset ${reference.verse}"
+        stringResource(R.string.words_verse_label, name, reference.surah, reference.verse)
     } else {
-        "Sourate ${reference.surah}, verset ${reference.verse}"
+        stringResource(R.string.words_verse_label_no_name, reference.surah, reference.verse)
     }
 }
 
@@ -87,7 +90,7 @@ fun openInQuran(ctx: AppContext, reference: Reference, wordId: Int?) {
     val positions = stack.mapNotNull { s -> ctx.scrollPositions[s]?.let { s to it } }.toMap()
     ctx.openSurah(reference.surah, reference.verse)
     if (wordId != null && reference.position != null) ctx.nav.open(Screen.WordSheet(wordId, reference))
-    ctx.showMessage("Verset ouvert dans le Coran", "Revenir", long = true) {
+    ctx.showMessage(ctx.app.getString(R.string.words_verse_opened), ctx.app.getString(R.string.words_verse_opened_back), long = true) {
         ctx.nav.closeAll()
         ctx.nav.tab = tab
         ctx.pendingScrollPositions.clear()
@@ -159,20 +162,35 @@ fun VerseCard(
                             when {
                                 p.loading -> {
                                     CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 2.5.dp, color = c.onPrimaryContainer)
-                                    Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(16.dp), tint = c.onPrimaryContainer)
+                                    Icon(
+                                        Icons.Rounded.Pause,
+                                        stringResource(R.string.cd_words_verse_pause),
+                                        Modifier.size(16.dp),
+                                        tint = c.onPrimaryContainer
+                                    )
                                 }
 
-                                p.playing -> Icon(Icons.Rounded.Pause, "Mettre en pause", Modifier.size(22.dp), tint = c.onPrimaryContainer)
+                                p.playing -> Icon(
+                                    Icons.Rounded.Pause,
+                                    stringResource(R.string.cd_words_verse_pause),
+                                    Modifier.size(22.dp),
+                                    tint = c.onPrimaryContainer
+                                )
 
-                                else -> Icon(Icons.Rounded.PlayArrow, "Reprendre", Modifier.size(22.dp), tint = c.onPrimaryContainer)
+                                else -> Icon(
+                                    Icons.Rounded.PlayArrow,
+                                    stringResource(R.string.cd_common_resume),
+                                    Modifier.size(22.dp),
+                                    tint = c.onPrimaryContainer
+                                )
                             }
                         }
                         Spacer(Modifier.width(4.dp))
                         Text(
                             when {
-                                p.loading -> "Chargement…"
-                                p.playing -> "Récitation en cours"
-                                else -> "En pause"
+                                p.loading -> stringResource(R.string.words_verse_loading)
+                                p.playing -> stringResource(R.string.words_verse_playing)
+                                else -> stringResource(R.string.words_verse_paused)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
@@ -194,12 +212,12 @@ fun VerseCard(
                             contentAlignment = Alignment.Center
                         ) { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp), tint = c.onPrimaryContainer) }
                         Spacer(Modifier.width(4.dp))
-                        Text("Écouter", style = MaterialTheme.typography.labelLarge, color = c.primary)
+                        Text(stringResource(R.string.words_verse_listen), style = MaterialTheme.typography.labelLarge, color = c.primary)
                     }
                 }
                 if (playingHere) {
                     IconButton(onClick = { ctx.player.stop() }) {
-                        Icon(Icons.Rounded.Stop, "Arrêter la récitation", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Rounded.Stop, stringResource(R.string.cd_common_stop_recitation), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -224,7 +242,7 @@ private fun OpenInQuranButton(ctx: AppContext, reference: Reference, wordId: Int
     TextButton(onClick = { openInQuran(ctx, reference, wordId) }) {
         Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(18.dp))
         Spacer(Modifier.width(4.dp))
-        Text("Ouvrir dans le Coran", maxLines = 1)
+        Text(stringResource(R.string.words_verse_open_in_quran), maxLines = 1)
     }
 }
 

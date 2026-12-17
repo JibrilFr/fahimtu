@@ -39,8 +39,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 
 /**
  * A row of chips that scrolls sideways when it overflows. It goes from one edge of the screen to the other (over the
@@ -118,7 +120,9 @@ internal fun MenuChip(
         FilterChip(
             selected = activeFilter,
             onClick = { expanded = true },
-            label = { Text(if (activeFilter) "$title : ${options[selected!!]}" else label, maxLines = 1) },
+            label = {
+                Text(if (activeFilter) stringResource(R.string.words_filter_chosen, title, options[selected!!]) else label, maxLines = 1)
+            },
             leadingIcon = if (activeFilter && dots != null) {
                 { ColorDot(dots[selected!!]) }
             } else {
@@ -128,7 +132,7 @@ internal fun MenuChip(
                 if (activeFilter) {
                     Icon(
                         Icons.Rounded.Close,
-                        "Retirer le filtre $title",
+                        stringResource(R.string.cd_words_filter_remove, title),
                         Modifier.size(18.dp).clip(CircleShape).clickable { onSelect(null) }
                     )
                 } else {
@@ -145,7 +149,9 @@ internal fun MenuChip(
                     modifier = Modifier.widthIn(max = 260.dp).padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
-            val check: @Composable (Boolean) -> Unit = { yes -> if (yes) Icon(Icons.Rounded.Check, "Choisi", Modifier.size(20.dp)) }
+            val check: @Composable (Boolean) -> Unit = { yes ->
+                if (yes) Icon(Icons.Rounded.Check, stringResource(R.string.cd_words_filter_chosen), Modifier.size(20.dp))
+            }
             if (allLabel != null) {
                 DropdownMenuItem(
                     text = { Text(allLabel) },

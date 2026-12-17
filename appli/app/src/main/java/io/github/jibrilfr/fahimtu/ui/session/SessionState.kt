@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.Fsrs
@@ -15,7 +16,6 @@ import io.github.jibrilfr.fahimtu.review.LearningPath
 import io.github.jibrilfr.fahimtu.review.QuizChoices
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.AppContext
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlin.random.Random
 
 /** What the session shows right now. */
@@ -25,9 +25,10 @@ sealed interface Step {
 
     /**
      * Introduction of a new word. [number] / [total]: its place among the new words of the session.
-     * [announcement]: a sentence announcing the move from reviews to new words.
+     * [announcedCount]: the number of new words, announced when moving from reviews to new words
+     * (« Révisions finies ! Maintenant, 5 nouveaux mots. »), null otherwise.
      */
-    data class NewWord(val wordId: Int, val number: Int, val total: Int, val lastInGroup: Boolean, val announcement: String? = null) : Step
+    data class NewWord(val wordId: Int, val number: Int, val total: Int, val lastInGroup: Boolean, val announcedCount: Int? = null) : Step
 
     data class Quiz(val question: QuizQuestion, val number: Int, val total: Int) : Step
 
@@ -192,7 +193,7 @@ class SessionState(private val ctx: AppContext, reviews: List<Int>, private var 
         cardQueue.removeAll { it == s.wordId }
         cardsDone++
         if (cardQueue.isEmpty()) ctx.progress.markActiveDay(today)
-        ctx.showMessage("Marqué comme su") { undoKnownOnCard(s.wordId, before) }
+        ctx.showMessage(ctx.app.getString(R.string.common_marked_known)) { undoKnownOnCard(s.wordId, before) }
         advance()
     }
 
@@ -228,7 +229,7 @@ class SessionState(private val ctx: AppContext, reviews: List<Int>, private var 
         knownCount++
         group.remove(s.wordId)
         newWordsDone += 1f
-        ctx.showMessage("Marqué comme su") { undoKnownOnNewWord(s.wordId, before) }
+        ctx.showMessage(ctx.app.getString(R.string.common_marked_known)) { undoKnownOnNewWord(s.wordId, before) }
         advance()
     }
 
@@ -294,11 +295,7 @@ class SessionState(private val ctx: AppContext, reviews: List<Int>, private var 
 
     private fun showNewWord() {
         val id = group[introductionIndex]
-        val announcement = if (introduced.isEmpty() && totalCards > 0) {
-            "Révisions finies ! Maintenant, ${countLabel(newWordsTotal, "nouveau mot", "nouveaux mots")}."
-        } else {
-            null
-        }
+        val announcedCount = if (introduced.isEmpty() && totalCards > 0) newWordsTotal else null
         if (id !in introduced) introduced += id
         show(
             Step.NewWord(
@@ -306,7 +303,7 @@ class SessionState(private val ctx: AppContext, reviews: List<Int>, private var 
                 introduced.indexOf(id) + 1,
                 newWordsTotal.coerceAtLeast(introduced.size),
                 lastInGroup = introductionIndex == group.lastIndex,
-                announcement = announcement
+                announcedCount = announcedCount
             )
         )
     }

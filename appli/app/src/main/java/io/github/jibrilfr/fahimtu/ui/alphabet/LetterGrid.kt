@@ -23,12 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import kotlinx.coroutines.delay
@@ -43,7 +45,7 @@ internal fun VowelChoice(academic: Boolean) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
         choices.forEachIndexed { i, vowel ->
             SegmentedButton(gridVowel == vowel, { gridVowel = vowel }, SegmentedButtonDefaults.itemShape(i, choices.size)) {
-                Text(vowel?.sound(academic) ?: "Nom")
+                Text(vowel?.sound(academic) ?: stringResource(R.string.alphabet_grid_name))
             }
         }
     }
@@ -65,6 +67,11 @@ internal fun LetterCell(letter: Letter, academic: Boolean) {
         label = "case"
     )
     val vowel = gridVowel
+    val description = if (vowel == null) {
+        stringResource(R.string.cd_alphabet_cell_name, letter.nameWithHint(academic))
+    } else {
+        stringResource(R.string.cd_alphabet_cell_syllable, letter.nameWithHint(academic), letter.transcription(vowel, academic))
+    }
     val play = {
         lit = true
         if (vowel == null) ctx.playLetterName(letter) else ctx.playSyllable(letter, vowel)
@@ -76,8 +83,7 @@ internal fun LetterCell(letter: Letter, academic: Boolean) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(background)
             .clickable(onClick = play)
             .clearAndSetSemantics {
-                contentDescription = "${letter.nameWithHint(academic)}. " +
-                    if (vowel == null) "Écouter son nom" else "Écouter « ${letter.transcription(vowel, academic)} »"
+                contentDescription = description
                 role = Role.Button
                 onClick {
                     play()

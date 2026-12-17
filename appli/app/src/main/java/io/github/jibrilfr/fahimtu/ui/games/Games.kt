@@ -1,16 +1,22 @@
 package io.github.jibrilfr.fahimtu.ui.games
 
 import android.content.Context
+import android.content.res.Resources
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.AppContext
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.sqrt
@@ -20,16 +26,26 @@ import kotlin.random.Random
  * The games of the Games tab (specification, §8).
  * [storedName]: saved in the navigation state and used as the key of the records (old French value, never change it).
  */
-enum class GameType(val title: String, val description: String, val storedName: String) {
-    CARDS("Cartes", "Recto, verso, dans les deux sens", "CARTES"),
-    QUIZ("Quiz", "4 choix : arabe, français, phonétique", "QUIZ"),
-    PAIRS("Paires", "Relie 5 mots à leur sens", "PAIRES"),
-    SPRINT("Sprint", "60 secondes de vrai ou faux", "SPRINT"),
-    CONTEXT("Mot en contexte", "Un vrai verset : que veut dire ce mot ?", "CONTEXTE"),
-    ROOTS("Racines", "Retrouve la famille d’un mot", "RACINES"),
-    LISTENING("Écoute", "Entends un mot, trouve son sens", "ECOUTE"),
-    PLURALS("Pluriels", "Reconnais le singulier d’un pluriel", "PLURIELS"),
-    VERB_FORMS("Formes", "Reconnais le verbe sous sa forme", "FORMES");
+enum class GameType(@StringRes val titleRes: Int, @StringRes val descriptionRes: Int, val storedName: String) {
+    CARDS(R.string.games_cards_title, R.string.games_cards_description, "CARTES"),
+    QUIZ(R.string.games_quiz_title, R.string.games_quiz_description, "QUIZ"),
+    PAIRS(R.string.games_pairs_title, R.string.games_pairs_description, "PAIRES"),
+    SPRINT(R.string.games_sprint_title, R.string.games_sprint_description, "SPRINT"),
+    CONTEXT(R.string.games_context_title, R.string.games_context_description, "CONTEXTE"),
+    ROOTS(R.string.games_roots_title, R.string.games_roots_description, "RACINES"),
+    LISTENING(R.string.games_listening_title, R.string.games_listening_description, "ECOUTE"),
+    PLURALS(R.string.games_plurals_title, R.string.games_plurals_description, "PLURIELS"),
+    VERB_FORMS(R.string.games_verb_forms_title, R.string.games_verb_forms_description, "FORMES");
+
+    /** The name of the game, as displayed. */
+    val title: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(titleRes)
+
+    /** What the game is about, in a few words (on its tile). */
+    val description: String
+        @Composable @ReadOnlyComposable
+        get() = stringResource(descriptionRes)
 
     companion object {
         fun fromStoredName(name: String): GameType = entries.first { it.storedName == name }
@@ -45,30 +61,43 @@ const val MIN_WORDS = 5
  * « mes », « garde|p80 », « tous|t:Animaux », « mes|c:NOM ».
  */
 object WordSource {
-    /** The three sets, with their explanation. */
+    /** The three sets: key, name and explanation (string resources). */
     val SETS = listOf(
-        Triple("mes", "Mes mots", "Les mots déjà vus : appris en séance, ou que tu as marqués « je le connais déjà »"),
-        Triple("garde", "Mots gardés", "Les mots que tu as gardés avec le marque-page, même pas encore appris"),
-        Triple("tous", "Tous les mots", "Y compris ceux que tu n’as pas encore appris (les plus fréquents d’abord)")
+        Triple("mes", R.string.games_set_mine, R.string.games_set_mine_explanation),
+        Triple("garde", R.string.games_set_kept, R.string.games_set_kept_explanation),
+        Triple("tous", R.string.games_set_all, R.string.games_set_all_explanation)
     )
 
     fun wordSet(key: String) = key.substringBefore('|').let { if (it == "liste") "garde" else it }
 
     fun filter(key: String): String? = key.substringAfter('|', "").ifEmpty { null }
 
+    /** The tier of a filter « p80 »: « 80 » (null for another filter). */
+    fun tier(f: String): String? = if (f.startsWith("p")) f.drop(1) else null
+
     /** The filter in plain words: no jargon (« Palier 80 % » becomes « Les mots qui font 80 % du Coran »). */
+    @Composable
     fun filterLabel(f: String): String = when {
-        f.startsWith("p") -> "Les mots qui font ${f.drop(1)} % du Coran"
+        f.startsWith("p") -> stringResource(R.string.games_filter_tier, f.drop(1))
         f.startsWith("t:") -> f.drop(2)
         f.startsWith("c:") -> Category.fromStoredName(f.drop(2)).plural
         else -> f
     }
 
     /** Short version, for the chips of the sheet. */
-    fun shortFilterLabel(f: String): String = if (f.startsWith("p")) "${f.drop(1)} % du Coran" else filterLabel(f)
+    @Composable
+    fun shortFilterLabel(f: String): String = tier(f)?.let { stringResource(R.string.games_filter_tier_short, it) } ?: filterLabel(f)
 
-    fun label(key: String): String =
-        (SETS.firstOrNull { it.first == wordSet(key) }?.second ?: "Mes mots") + (filter(key)?.let { " · " + filterLabel(it) } ?: "")
+    /** The name of the set of words of this key (« Mes mots » by default). */
+    @StringRes
+    fun setLabel(key: String): Int = SETS.firstOrNull { it.first == wordSet(key) }?.second ?: R.string.games_set_mine
+
+    /** « Mes mots », or « Tous les mots · Les mots qui font 90 % du Coran » with a filter. */
+    @Composable
+    fun label(key: String): String {
+        val set = stringResource(setLabel(key))
+        return filter(key)?.let { stringResource(R.string.games_two_parts, set, filterLabel(it)) } ?: set
+    }
 
     fun words(key: String, database: WordDatabase, cards: Map<Int, ReviewCard>): List<Word> {
         fun card(id: Int) = cards[id] ?: ReviewCard(id)
@@ -161,11 +190,13 @@ object Games {
     }
 
     /**
-     * Why this game cannot start with these words (null: it can). We stop as soon as enough playable words are
-     * found, to stay fast even with « Tous les mots ».
+     * Why this game cannot start with these words (null: it can), as a plural resource to use with [MIN_WORDS]
+     * (« Il te faut au moins 5 mots »). We stop as soon as enough playable words are found, to stay fast even with
+     * « Tous les mots ».
      */
-    fun missingReason(game: GameType, words: List<Word>, database: WordDatabase, hasSound: (Int) -> Boolean): String? {
-        if (words.size < MIN_WORDS) return "Il te faut au moins $MIN_WORDS mots"
+    @PluralsRes
+    fun missingReason(game: GameType, words: List<Word>, database: WordDatabase, hasSound: (Int) -> Boolean): Int? {
+        if (words.size < MIN_WORDS) return R.plurals.games_missing_words
 
         fun enough(playable: (Word) -> Boolean) = words.asSequence().filter(playable).take(MIN_WORDS).count() >= MIN_WORDS
         return when (game) {
@@ -174,18 +205,18 @@ object Games {
             ) {
                 null
             } else {
-                "Il te faut $MIN_WORDS mots de sens différents"
+                R.plurals.games_missing_distinct_meanings
             }
 
-            GameType.CONTEXT -> if (enough { it.occurrences > 0 }) null else "Il te faut $MIN_WORDS mots présents dans un verset"
+            GameType.CONTEXT -> if (enough { it.occurrences > 0 }) null else R.plurals.games_missing_in_verse
 
-            GameType.ROOTS -> if (enough { it.rootId != null }) null else "Il te faut $MIN_WORDS mots avec une racine"
+            GameType.ROOTS -> if (enough { it.rootId != null }) null else R.plurals.games_missing_root
 
-            GameType.LISTENING -> if (enough { hasSound(it.id) }) null else "Il te faut $MIN_WORDS mots qui ont un son"
+            GameType.LISTENING -> if (enough { hasSound(it.id) }) null else R.plurals.games_missing_sound
 
-            GameType.PLURALS -> if (enough { hasPlural(database, it) }) null else "Il te faut $MIN_WORDS noms qui ont un pluriel"
+            GameType.PLURALS -> if (enough { hasPlural(database, it) }) null else R.plurals.games_missing_plural
 
-            GameType.VERB_FORMS -> if (enough { hasVerbForms(database, it) }) null else "Il te faut $MIN_WORDS verbes avec leurs formes"
+            GameType.VERB_FORMS -> if (enough { hasVerbForms(database, it) }) null else R.plurals.games_missing_verb_forms
 
             else -> null
         }
@@ -224,6 +255,10 @@ object Games {
         return if (previous == null) NewRecord.FIRST else NewRecord.BETTER
     }
 
-    fun formatRecord(game: GameType, value: Int): String =
-        if (game == GameType.PAIRS) "%d,%d s".format(value / 10, value % 10) else countLabel(value, "point")
+    /** A record as displayed: a time for Pairs (« 12,3 s », [value] in tenths of a second), points for Sprint. */
+    fun formatRecord(resources: Resources, game: GameType, value: Int): String = if (game == GameType.PAIRS) {
+        resources.getString(R.string.games_time_seconds, value / 10, value % 10)
+    } else {
+        resources.getQuantityString(R.plurals.games_points, value, value)
+    }
 }

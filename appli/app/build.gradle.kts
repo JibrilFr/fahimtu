@@ -92,6 +92,9 @@ android {
         checkReleaseBuilds = false
         // New library versions are proposed by Dependabot (.github/dependabot.yml).
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // Displayed texts go in res/values/strings.xml: a text written in an XML layout fails the check.
+        // For Compose (not covered by Lint), see HardcodedTextTest.
+        error += setOf("HardcodedText")
     }
 }
 

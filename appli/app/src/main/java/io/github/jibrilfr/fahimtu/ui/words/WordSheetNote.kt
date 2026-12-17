@@ -30,7 +30,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import kotlinx.coroutines.delay
 
@@ -49,10 +51,10 @@ internal fun NoteSection(card: ReviewCard, onExpand: () -> Unit, onSave: (String
         }, modifier = Modifier.padding(top = 16.dp)) {
             Icon(Icons.Rounded.EditNote, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Ajouter une note")
+            Text(stringResource(R.string.words_sheet_add_note))
         }
     } else {
-        DetailsSectionTitle("Ma note")
+        DetailsSectionTitle(stringResource(R.string.words_sheet_my_note))
         PersonalNoteField(card, onFocus = onExpand, focusAtStart = requested, onSave = onSave)
     }
 }
@@ -93,7 +95,7 @@ private fun PersonalNoteField(card: ReviewCard, onFocus: () -> Unit, focusAtStar
             if (!it.isFocused && focused) latestOnSave(text)
             focused = it.isFocused
         },
-        placeholder = { Text("Une astuce pour t'en souvenir…") },
+        placeholder = { Text(stringResource(R.string.words_sheet_note_placeholder)) },
         shape = RoundedCornerShape(16.dp)
     )
 }

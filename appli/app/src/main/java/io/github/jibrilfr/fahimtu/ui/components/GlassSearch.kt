@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import dev.chrisbanes.haze.HazeState
+import io.github.jibrilfr.fahimtu.R
 import kotlin.math.roundToInt
 
 /*
@@ -244,6 +246,7 @@ private fun GlassSearchBar(
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val expanded = state.expanded
+    val searchLabel = stringResource(R.string.cd_common_search)
     val progress by animateFloatAsState(
         if (expanded) 1f else 0f,
         spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow),
@@ -282,7 +285,7 @@ private fun GlassSearchBar(
                             } else {
                                 Modifier
                                     .clickable(role = Role.Button) { state.open() }
-                                    .semantics { contentDescription = "Rechercher" }
+                                    .semantics { contentDescription = searchLabel }
                             }
                         ),
                     contentAlignment = Alignment.Center
@@ -297,7 +300,13 @@ private fun GlassSearchBar(
                     IconButton(onClick = {
                         focus.clearFocus()
                         state.close()
-                    }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Fermer la recherche", tint = c.onSurfaceVariant) }
+                    }) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ArrowBack,
+                            stringResource(R.string.cd_common_close_search),
+                            tint = c.onSurfaceVariant
+                        )
+                    }
                     Spacer(Modifier.width(4.dp))
                     SearchTextField(
                         query,
@@ -363,7 +372,7 @@ private fun RowScope.SearchTextField(query: String, onQueryChange: (String) -> U
 private fun ClearButton(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
     if (query.isEmpty()) return
     IconButton(onClick = { onQueryChange("") }, modifier) {
-        Icon(Icons.Rounded.Close, "Effacer la recherche", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Rounded.Close, stringResource(R.string.cd_common_clear_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -1,5 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.alphabet
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -59,6 +60,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -78,13 +81,13 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
+import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
 import io.github.jibrilfr.fahimtu.ui.components.isBlurEnabled
-import io.github.jibrilfr.fahimtu.ui.countLabel
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
 
@@ -114,17 +117,19 @@ internal fun StageBlock(
     val total = stage.lessons.size
     val finished = doneCount == total
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "fleche")
+    val description = pluralStringResource(R.plurals.cd_alphabet_stage, doneCount, stage.number, stage.title, doneCount, total)
+    val expansionState = stringResource(if (expanded) R.string.cd_alphabet_stage_expanded else R.string.cd_alphabet_stage_collapsed)
+    val expansionAction = stringResource(if (expanded) R.string.cd_alphabet_stage_collapse else R.string.cd_alphabet_stage_expand)
     Column {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
                 .clickable(onClick = onToggleExpand)
                 .clearAndSetSemantics {
                     heading()
-                    contentDescription =
-                        "Étape ${stage.number}, ${stage.title}, ${countLabel(doneCount, "leçon faite", "leçons faites")} sur $total"
-                    stateDescription = if (expanded) "ouverte" else "repliée"
+                    contentDescription = description
+                    stateDescription = expansionState
                     role = Role.Button
-                    onClick(label = if (expanded) "Replier" else "Ouvrir") {
+                    onClick(label = expansionAction) {
                         onToggleExpand()
                         true
                     }
@@ -132,7 +137,11 @@ internal fun StageBlock(
                 .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Étape ${stage.number} · ${stage.title}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(
+                stringResource(R.string.alphabet_stage_header, stage.number, stage.title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
             Spacer(Modifier.width(8.dp))
             if (finished) {
                 Icon(Icons.Rounded.CheckCircle, null, tint = success, modifier = Modifier.size(18.dp))
@@ -180,7 +189,9 @@ private fun LessonRow(
         bounds.rect?.let { openMenu(lesson, state, it) }
         Unit
     }
-    val action = menuLabel(state == LessonState.DONE)
+    val action = stringResource(menuLabel(state == LessonState.DONE))
+    val description = stringResource(R.string.cd_alphabet_lesson_row, lesson.number, lesson.description, stringResource(state.labelRes))
+    val openLabel = stringResource(R.string.cd_alphabet_open_lesson)
     Box(
         Modifier.fillMaxWidth()
             .onGloballyPositioned { bounds.rect = it.boundsInWindow() }
@@ -188,9 +199,9 @@ private fun LessonRow(
             .clip(TileShape)
             .combinedClickable(onClick = open, onLongClick = longPress, onLongClickLabel = action)
             .clearAndSetSemantics {
-                contentDescription = "Leçon ${lesson.number}, ${lesson.description}. ${state.label}."
+                contentDescription = description
                 role = Role.Button
-                onClick(label = "Ouvrir la leçon") {
+                onClick(label = openLabel) {
                     open()
                     true
                 }
@@ -210,7 +221,8 @@ private fun LessonRow(
     }
 }
 
-private fun menuLabel(done: Boolean) = if (done) "Marquer à refaire" else "Marquer comme faite"
+@StringRes
+private fun menuLabel(done: Boolean) = if (done) R.string.alphabet_mark_to_redo else R.string.alphabet_mark_done
 
 /** The drawing of a row: number in a circle, letters and names, state on the right. The next lesson is highlighted. */
 @Composable
@@ -252,7 +264,7 @@ private fun LessonRowContent(lesson: Lesson, state: LessonState, shape: Shape) {
             LessonState.DONE -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.CheckCircle, null, tint = success, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(state.label, style = MaterialTheme.typography.labelLarge, color = success)
+                Text(stringResource(state.labelRes), style = MaterialTheme.typography.labelLarge, color = success)
             }
 
             LessonState.NOW -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -260,7 +272,7 @@ private fun LessonRowContent(lesson: Lesson, state: LessonState, shape: Shape) {
                 Spacer(Modifier.width(2.dp))
                 // « À faire maintenant » wraps onto two lines rather than squeezing the letter names.
                 Text(
-                    state.label,
+                    stringResource(state.labelRes),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = c.onPrimaryContainer,
@@ -269,7 +281,11 @@ private fun LessonRowContent(lesson: Lesson, state: LessonState, shape: Shape) {
                 )
             }
 
-            LessonState.UPCOMING -> Text(state.label, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+            LessonState.UPCOMING -> Text(
+                stringResource(state.labelRes),
+                style = MaterialTheme.typography.labelLarge,
+                color = c.onSurfaceVariant
+            )
         }
     }
 }
@@ -299,6 +315,7 @@ internal fun LessonLongPressMenu(
             colorEffects(listOf(HazeColorEffect.tint(background.copy(alpha = 0.25f))))
         }
     }
+    val closeMenu = stringResource(R.string.cd_common_close_menu)
     // A single full-screen box holds the veil and the lifted row with its menu, drawn on top of each other.
     Box(Modifier.fillMaxSize()) {
         // The veil: blurred (or simply darkened if the blur is off). Touching it closes the menu.
@@ -316,7 +333,7 @@ internal fun LessonLongPressMenu(
                 )
                 .pointerInput(Unit) { detectTapGestures { onClose() } }
                 .clearAndSetSemantics {
-                    contentDescription = "Fermer le menu"
+                    contentDescription = closeMenu
                     onClick {
                         onClose()
                         true
@@ -365,7 +382,7 @@ internal fun LessonLongPressMenu(
                     ) {
                         Icon(if (done) Icons.Rounded.Replay else Icons.Rounded.CheckCircle, null, tint = c.primary)
                         Spacer(Modifier.width(12.dp))
-                        Text(menuLabel(done), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        Text(stringResource(menuLabel(done)), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     }
                 }
             },
