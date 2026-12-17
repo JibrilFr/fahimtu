@@ -16,6 +16,7 @@ class FahimtuApp : Application() {
     val reglages by lazy { DepotReglages(this) }
     val progression by lazy { Progression(this) }
     val telechargements by lazy { io.github.jibrilfr.fahimtu.audio.Telechargements(this) }
+    val misesAJour by lazy { io.github.jibrilfr.fahimtu.donnees.MisesAJour(this, reglages) }
 
     private val _base = MutableStateFlow<BaseMots?>(null)
 
