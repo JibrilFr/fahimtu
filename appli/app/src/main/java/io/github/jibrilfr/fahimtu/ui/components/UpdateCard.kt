@@ -3,25 +3,30 @@ package io.github.jibrilfr.fahimtu.ui.components
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -39,6 +46,7 @@ import io.github.jibrilfr.fahimtu.data.AppUpdater
 import io.github.jibrilfr.fahimtu.data.NewVersion
 import io.github.jibrilfr.fahimtu.data.UpdateDownloadState
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
+import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -50,8 +58,9 @@ fun openLink(context: Context, url: String) {
 }
 
 /**
- * A new version is published on GitHub (decision of 17/12/2026): a small discreet card on the Home screen.
- * The button downloads then installs it (see [UpdateActions]); the cross hides it until the next version.
+ * A new version is published on GitHub: a card at the very top of the Home screen, in a soft pastel red matched to
+ * the palette, so that it cannot be missed (decision of 17/12/2026 in the evening). Its button downloads then installs
+ * the version (see [UpdateActions]); the cross hides it until the next version.
  */
 @Composable
 fun UpdateCard(checkEnabled: Boolean, modifier: Modifier = Modifier) {
@@ -59,34 +68,54 @@ fun UpdateCard(checkEnabled: Boolean, modifier: Modifier = Modifier) {
     val available by ctx.app.updater.available.collectAsStateWithLifecycle()
     val version = available ?: return
     if (!checkEnabled) return
-    val c = MaterialTheme.colorScheme
+    val colors = LocalAppColors.current
     Row(
-        modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp))
-            .background(c.surfaceContainerLow)
-            .padding(start = 16.dp, top = 10.dp, bottom = 4.dp, end = 4.dp),
+        modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(28.dp))
+            .background(colors.alertContainer)
+            .padding(start = 18.dp, top = 16.dp, bottom = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Icon(Icons.Rounded.SystemUpdate, null, tint = c.primary, modifier = Modifier.padding(top = 2.dp).size(22.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text("Nouvelle version ${version.version} disponible", style = MaterialTheme.typography.bodyMedium)
-            // The button text lines up with the title.
-            UpdateActions(version, Modifier.offset(x = (-12).dp))
+        Box(Modifier.size(40.dp).clip(CircleShape).background(colors.alert), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.SystemUpdate, null, tint = colors.onAlert, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f).padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                "Nouvelle version ${version.version}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onAlertContainer
+            )
+            Text(
+                "Installe-la pour avoir les dernières corrections.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onAlertContainer
+            )
+            UpdateActions(
+                version,
+                Modifier.padding(top = 10.dp),
+                prominent = ProminentColors(colors.alert, colors.onAlert, colors.onAlertContainer)
+            )
         }
         IconButton(onClick = { ctx.app.updater.dismiss(version.version) }) {
-            Icon(Icons.Rounded.Close, "Plus tard", tint = c.onSurfaceVariant)
+            Icon(Icons.Rounded.Close, "Plus tard", tint = colors.onAlertContainer)
         }
     }
 }
+
+/** The colors of the filled update button ([container], [content]) and of the texts around it ([text]). */
+@Immutable
+class ProminentColors(val container: Color, val content: Color, val text: Color)
 
 /**
  * The update button, on the Home screen as in the Settings: « Télécharger », then « Téléchargement… 45 % », then
  * Android's installer opens. If the installation is cancelled, the button stays on « Installer » and opens the
  * installer again with the file already downloaded. On failure: « Réessayer », or the version's page on GitHub, to
- * open in the browser.
+ * open in the browser. [prominent]: the main action is a filled button in these colors (Home card), otherwise a text
+ * button (Settings).
  */
 @Composable
-fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier) {
+fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier, prominent: ProminentColors? = null) {
     val ctx = LocalAppContext.current
     val context = LocalContext.current
     val updater = ctx.app.updater
@@ -122,36 +151,43 @@ fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier) {
             TextButton(onClick = { openLink(context, version.page) }) { Text("Voir sur GitHub") }
             return@Column
         }
+        val errorColor = prominent?.text ?: MaterialTheme.colorScheme.error
         when (forThisVersion) {
-            is UpdateDownloadState.InProgress -> TextButton(onClick = {}, enabled = false) {
-                Text("Téléchargement… ${(forThisVersion.progress * 100).toInt()} %")
-            }
+            is UpdateDownloadState.InProgress -> MainAction(
+                "Téléchargement… ${(forThisVersion.progress * 100).toInt()} %",
+                prominent,
+                enabled = false
+            ) {}
 
-            is UpdateDownloadState.Ready -> TextButton(onClick = { install(version.version) }) { Text("Installer") }
+            is UpdateDownloadState.Ready -> MainAction("Installer", prominent) { install(version.version) }
 
             is UpdateDownloadState.Failed -> {
                 Text(
                     "Le téléchargement n’a pas abouti. Vérifie ta connexion, ou télécharge-la depuis GitHub.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(start = 12.dp, top = 4.dp)
+                    color = errorColor,
+                    modifier = Modifier.padding(start = if (prominent == null) 12.dp else 0.dp, top = 4.dp, bottom = 4.dp)
                 )
-                Row {
-                    TextButton(onClick = { downloadThenInstall(version, updater, scope, ::install) }) { Text("Réessayer") }
-                    TextButton(onClick = { openLink(context, version.page) }) { Text("Ouvrir sur GitHub") }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MainAction("Réessayer", prominent) { downloadThenInstall(version, updater, scope, ::install) }
+                    TextButton(onClick = { openLink(context, version.page) }) {
+                        Text("Ouvrir sur GitHub", color = prominent?.text ?: Color.Unspecified)
+                    }
                 }
             }
 
-            else -> TextButton(onClick = { downloadThenInstall(version, updater, scope, ::install) }) { Text("Télécharger") }
+            else -> MainAction("Télécharger", prominent) { downloadThenInstall(version, updater, scope, ::install) }
         }
         if (installerMissing) {
             Text(
                 "L’installeur n’a pas pu s’ouvrir. Télécharge la version depuis GitHub.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 12.dp)
+                color = errorColor,
+                modifier = Modifier.padding(start = if (prominent == null) 12.dp else 0.dp, top = 4.dp)
             )
-            TextButton(onClick = { openLink(context, version.page) }) { Text("Ouvrir sur GitHub") }
+            TextButton(onClick = { openLink(context, version.page) }) {
+                Text("Ouvrir sur GitHub", color = prominent?.text ?: Color.Unspecified)
+            }
         }
     }
 
@@ -175,6 +211,26 @@ fun UpdateActions(version: NewVersion, modifier: Modifier = Modifier) {
             dismissButton = { TextButton(onClick = { permissionNeeded = null }) { Text("Annuler") } }
         )
     }
+}
+
+/** The main update action: a filled button with [prominent] colors, otherwise a text button. */
+@Composable
+private fun MainAction(text: String, prominent: ProminentColors?, enabled: Boolean = true, onClick: () -> Unit) {
+    if (prominent == null) {
+        TextButton(onClick = onClick, enabled = enabled) { Text(text) }
+        return
+    }
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = prominent.container,
+            contentColor = prominent.content,
+            // While downloading, the button stays readable (it shows the percentage).
+            disabledContainerColor = prominent.container.copy(alpha = 0.75f),
+            disabledContentColor = prominent.content
+        )
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold) }
 }
 
 /** Starts the download; once the file is verified, opens the installer (if the screen is still there). */

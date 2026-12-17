@@ -142,6 +142,23 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
     init {
         // An APK already downloaded (and verified) during a previous launch: « Installer » right away.
         readPublished()?.let { n -> if (apkFile(n.version).exists()) mutableDownloadState.value = UpdateDownloadState.Ready(n.version) }
+        followInNotification()
+    }
+
+    /**
+     * The silent notification follows the download (see [UpdateNotification]). « Prête » only right after a download,
+     * not at each launch; at most about two updates a second (Android drops the faster ones).
+     */
+    private fun followInNotification() {
+        val notification = UpdateNotification(context)
+        scope.launch {
+            var previous: UpdateDownloadState? = null
+            downloadState.collect { s ->
+                if (s !is UpdateDownloadState.Ready || previous is UpdateDownloadState.InProgress) notification.show(s)
+                previous = s
+                if (s is UpdateDownloadState.InProgress) delay(NOTIFICATION_INTERVAL_MS)
+            }
+        }
     }
 
     /** At launch: cleans up old APKs, then checks in the background if allowed and if the last check is more than a day old. */
@@ -394,6 +411,7 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
         /** Folder in the cache (and FileProvider path, see `res/xml/chemins_mise_a_jour.xml`): must not change. */
         const val DIRECTORY = "mise-a-jour"
         const val ONE_DAY_MS = 24L * 60 * 60 * 1000
+        const val NOTIFICATION_INTERVAL_MS = 500L
 
         // Keys of the "mises_a_jour" preferences: stored values, they must not change.
         const val KEY_LAST_CHECK = "derniere_verification"

@@ -89,7 +89,8 @@ enum class SettingItem(val section: SettingsSection) {
     TAB_LABELS(SettingsSection.DISPLAY),
     BLUR(SettingsSection.DISPLAY),
     TRANSLATION(SettingsSection.QURAN),
-    RECITER(SettingsSection.QURAN)
+    RECITER(SettingsSection.QURAN),
+    AUTO_PLAY_SOUNDS(SettingsSection.QURAN)
 }
 
 /** The setting to show the next time the Settings open. Read only once, then forgotten. */
@@ -293,7 +294,12 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         onOpenDialog = { dialog = it }
                     )
 
-                    SettingsSection.QURAN -> QuranSettingsPage(settings = settings, blinking = blinking, onOpenDialog = { dialog = it })
+                    SettingsSection.QURAN -> QuranSettingsPage(
+                        settings = settings,
+                        blinking = blinking,
+                        onUpdate = ::update,
+                        onOpenDialog = { dialog = it }
+                    )
 
                     SettingsSection.DATA -> DataSettingsPage(
                         onExport = { exportLauncher.launch("fahimtu-progression-${LocalDate.now()}.json") },
