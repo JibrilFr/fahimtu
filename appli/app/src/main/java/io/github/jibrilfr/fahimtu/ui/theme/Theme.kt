@@ -32,8 +32,12 @@ import io.github.jibrilfr.fahimtu.donnees.Categorie
 import io.github.jibrilfr.fahimtu.donnees.Mode
 import io.github.jibrilfr.fahimtu.donnees.Palette
 
-/** Police du texte arabe : Amiri Quran (licence OFL), faite pour le texte coranique vocalisé. */
-val PoliceArabe = FontFamily(Font(R.font.amiri_quran))
+/**
+ * Police du texte arabe : Kitab (licence OFL), un naskh fait pour le texte coranique vocalisé de Tanzil. Ses voyelles
+ * restent collées aux lettres, même sur un petit mot seul. Le fichier est agrandi de 10 % (unitsPerEm 2048 → 1862)
+ * pour garder la taille de lettre de l'ancienne police, Amiri Quran.
+ */
+val PoliceArabe = FontFamily(Font(R.font.kitab))
 
 // Les messages du bas (Snackbar) utilisent les couleurs « inverses » : on les définit pour chaque palette,
 // sinon Material met du violet. En clair, les tuiles (surfaceContainer…) sont presque blanches sur un fond

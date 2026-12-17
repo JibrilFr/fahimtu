@@ -130,7 +130,8 @@ fun EcranAPropos() {
             }
 
             Groupe(titre = "Police et bibliothèques") {
-                Tuile { Credit("Amiri Quran", "Police de Khaled Hosny, licence SIL Open Font License 1.1.") }
+                Tuile { Credit("Kitab", "Police du texte arabe, par Quran Academy et Khaled Hosny, d'après Scheherazade (SIL), licence SIL Open Font License 1.1.") }
+                Tuile { Credit("Amiri", "Police de Khaled Hosny pour l'icône, licence SIL Open Font License 1.1.") }
                 Tuile { Credit("Haze", "Effet de verre dépoli, par Chris Banes, licence Apache 2.0.") }
                 Tuile { Credit("Jetpack Compose et Material 3", "Google, licence Apache 2.0.") }
                 Tuile { Credit("FSRS", "Algorithme de révision espacée de l'Open Spaced Repetition, licence MIT.") }
