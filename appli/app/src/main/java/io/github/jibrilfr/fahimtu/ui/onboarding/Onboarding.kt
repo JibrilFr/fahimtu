@@ -173,15 +173,16 @@ fun EcranOnboarding(app: FahimtuApp, base: BaseMots) {
 
                 5 -> Question(
                     e, derniere,
-                    "Apprendre aussi les pluriels et les formes des verbes ?",
-                    "Deux modules en option. Coche ceux que tu veux, ou aucun. Les petits mots de liaison (et, de, dans…) sont toujours inclus.",
+                    "Aller plus loin ? (facultatif)",
+                    "Ce n’est pas de la grammaire : tu apprends juste à reconnaître ces formes quand tu les vois dans le Coran. " +
+                        "Elles s’ajoutent à tes séances, aux jeux et à la fiche des mots. Tu pourras changer d’avis dans les Réglages.",
                     // Le sens de lecture est forcé de gauche à droite (« singulier → pluriel », comme on lit le français),
                     // et chaque mot arabe est isolé (⁨…⁩) pour ne pas être remis dans l'ordre arabe.
                     options = listOf(
                         Option("Les pluriels", "cœur → cœurs", pluriels, coche = true,
-                            exemple = "⁨قَلْب⁩ → ⁨قُلُوب⁩") { pluriels = !pluriels },
+                            exemple = "⁨قَلْب⁩ → ⁨قُلُوب⁩", mention = "+ le jeu Pluriels") { pluriels = !pluriels },
                         Option("Les formes des verbes", "il a dit → il dit, dis !", formes, coche = true,
-                            exemple = "⁨قَالَ⁩ → ⁨يَقُولُ⁩, ⁨قُلْ⁩") { formes = !formes },
+                            exemple = "⁨قَالَ⁩ → ⁨يَقُولُ⁩, ⁨قُلْ⁩", mention = "+ le jeu Formes") { formes = !formes },
                     ),
                     bouton = "Continuer",
                     continuer = { etape = 6 },
@@ -264,6 +265,8 @@ private class Option(
     val recommande: Boolean = false,
     /** Un exemple en arabe, affiché en grand au-dessus du détail. */
     val exemple: String? = null,
+    /** Une petite mention sous le détail (ex. : « + le jeu Pluriels »). */
+    val mention: String? = null,
     val action: () -> Unit,
 )
 
@@ -343,6 +346,12 @@ private fun CarteOption(o: Option) {
                 o.detail,
                 style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
                 color = if (o.choisi) c.onPrimaryContainer else c.onSurfaceVariant,
+            )
+            if (o.mention != null) Text(
+                o.mention,
+                Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (o.choisi) c.onPrimaryContainer else c.primary,
             )
         }
         if (o.coche) Box(
