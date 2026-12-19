@@ -3,9 +3,12 @@ package io.github.jibrilfr.fahimtu.ui.settings
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -65,9 +68,17 @@ internal fun ChoiceRow(options: List<String>, selected: Int, onSelect: (Int) -> 
         }
         return
     }
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
+    // All as tall as the tallest: a label on two lines does not stick out.
+    SingleChoiceSegmentedButtonRow(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp).height(IntrinsicSize.Min)
+    ) {
         options.forEachIndexed { i, option ->
-            SegmentedButton(selected == i, { onSelect(i) }, SegmentedButtonDefaults.itemShape(i, options.size)) {
+            SegmentedButton(
+                selected == i,
+                { onSelect(i) },
+                SegmentedButtonDefaults.itemShape(i, options.size),
+                Modifier.fillMaxHeight()
+            ) {
                 Text(option, maxLines = 2, textAlign = TextAlign.Center)
             }
         }
