@@ -67,7 +67,7 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
-import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsPath
 import io.github.jibrilfr.fahimtu.ui.words.TipIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -402,9 +402,9 @@ fun UnderstandWord(word: QuranWord, modifier: Modifier = Modifier, title: @Compo
             }
         }
         if (word.parts.any { it.role != "mot" }) {
-            // The starting tip: same name and same light bulb as on the Home screen and in « Ma progression ».
+            // Same name and same light bulb as in the Words tab.
             val lessons by ctx.progress.lessons.collectAsStateWithLifecycle()
-            val seen = ATTACHED_WORDS_LESSON in lessons
+            val seen = AttachedWordsPath.next(lessons) == null
             TextButton(onClick = { ctx.nav.open(Screen.AttachedWordsLesson) }) {
                 Icon(TipIcon, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))

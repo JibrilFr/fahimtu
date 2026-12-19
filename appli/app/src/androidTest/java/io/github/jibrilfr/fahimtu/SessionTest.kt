@@ -55,11 +55,7 @@ class SessionTest {
             compose.waitForHome()
             compose.onNodeWithText(text(R.string.home_session_today)).performClick()
 
-            // Before the first session: the tip « Les petits mots collés », put off.
-            compose.waitForText(text(R.string.words_attached_intro_title))
-            compose.onNodeWithText(text(R.string.common_later)).performClick()
-
-            // The first new word.
+            // The first new word, at once: the lessons on the small attached words only come on the third day.
             compose.waitFor(hasText(text(R.string.session_new_word_badge)))
 
             // New words (« Suivant », « Passer au quiz ») then quiz (any answer, then « Suivant »), until the end screen.

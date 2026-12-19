@@ -122,14 +122,28 @@ private fun BasePhonetic(word: Word) {
     }
 }
 
-/** The Nouveau / En cours / Su chip, and the mastery gauge once the word is started. */
+/** The Nouveau / En cours / Su chip, and once the word is started: its mastery gauge and when it comes back. */
 @Composable
 private fun StatusAndMastery(card: ReviewCard) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatusChip(card.status)
-        if (card.status != Status.NEW) {
-            val description = stringResource(R.string.cd_words_sheet_mastery, (card.mastery * 100).roundToInt())
-            MasteryGauge(card.mastery, Modifier.width(48.dp).semantics { contentDescription = description })
+    val today = LocalAppContext.current.today()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatusChip(card.status)
+            if (card.status != Status.NEW) {
+                val description = stringResource(R.string.cd_words_sheet_mastery, (card.mastery * 100).roundToInt())
+                MasteryGauge(card.mastery, Modifier.width(48.dp).semantics { contentDescription = description })
+            }
+        }
+        card.daysBeforeReview(today)?.let { days ->
+            Text(
+                when (days) {
+                    0 -> stringResource(R.string.words_sheet_review_today)
+                    1 -> stringResource(R.string.words_sheet_review_tomorrow)
+                    else -> pluralText(R.plurals.words_sheet_review_in_days, days, days)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

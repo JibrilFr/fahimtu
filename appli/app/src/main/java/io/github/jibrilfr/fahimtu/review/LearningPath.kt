@@ -11,7 +11,9 @@ class LearningPath(
     private val words: List<Word>,
     private val totalOccurrences: Long,
     private val cards: Map<Int, ReviewCard>,
-    private val today: Long
+    private val today: Long,
+    /** The attached pronouns may come as new words: their lesson is done (see `AttachedWordsPath.pronounsAllowed`). */
+    private val pronounsAllowed: Boolean = true
 ) {
     private fun card(id: Int) = cards[id] ?: ReviewCard(id)
 
@@ -20,13 +22,15 @@ class LearningPath(
      * then all the others by frequency. The attached pronouns of the lesson « Les petits mots collés »
      * are slipped among them, at most 2 out of 5 words (decision of 16/12/2026): the first session mixes
      * common words that have a sound (min « de », Allah…) and a few small attached words, never pronounced alone.
+     * Until their lesson ([pronounsAllowed] false), they wait at the very end (decision of 19/12/2026).
      */
     fun newWordQueue(): List<Word> {
         val unseen = words.filter { !card(it.id).seen }
         val kept = unseen.filter { card(it.id).kept }.sortedBy { card(it.id).keptAt }
         val keptIds = kept.mapTo(HashSet()) { it.id }
         val rest = unseen.filter { it.id !in keptIds }
-        return kept + interleave(rest.filter { !it.inSmallWordsLesson }, rest.filter { it.inSmallWordsLesson })
+        val (pronouns, others) = rest.partition { it.inSmallWordsLesson }
+        return kept + if (pronounsAllowed) interleave(others, pronouns) else others + pronouns
     }
 
     /** The words to review today, the most overdue first. */

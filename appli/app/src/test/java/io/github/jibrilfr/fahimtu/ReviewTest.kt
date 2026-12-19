@@ -137,6 +137,17 @@ class ReviewTest {
         // Each list keeps its frequency order.
         assertEquals((1..10).toList(), queue.filter { !it.inSmallWordsLesson }.map { it.id })
         assertEquals((11..16).toList(), queue.filter { it.inSmallWordsLesson }.map { it.id })
+        // Before their lesson, they wait behind all the others (nothing is lost).
+        val waiting = LearningPath(others + small, 20_000, emptyMap(), 1, pronounsAllowed = false).newWordQueue()
+        assertEquals((1..16).toList(), waiting.map { it.id })
+    }
+
+    @Test
+    fun `a word says in how many days it comes back`() {
+        assertEquals(null, ReviewCard(1).daysBeforeReview(10))
+        assertEquals(null, ReviewCard(1, alreadyKnown = true, seenOn = 5, due = 12).daysBeforeReview(10))
+        assertEquals(1, ReviewCard(1).introduced(true, 10).daysBeforeReview(10))
+        assertEquals(0, ReviewCard(1).introduced(true, 5).daysBeforeReview(10))
     }
 
     @Test
