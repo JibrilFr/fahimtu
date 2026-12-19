@@ -166,6 +166,19 @@
         <item quantity="other">Pas su %1$d fois en révision</item>
     </plurals>
 
+    <!-- Home: history of the sessions -->
+    <string name="history_title">Historique des séances</string>
+    <string name="history_subtitle">Tes mots jour par jour, pour les revoir</string>
+    <string name="history_empty">Ta première séance apparaîtra ici.</string>
+    <string name="history_today">Aujourd’hui</string>
+    <string name="history_yesterday">Hier</string>
+    <string name="history_redo">Refaire cette séance</string>
+    <string name="history_redo_text">Un entraînement libre : seuls les mots ratés reviendront plus tôt dans tes révisions.</string>
+    <string name="history_missed">À revoir</string>
+    <string name="history_learned">Nouveaux mots</string>
+    <string name="history_reviewed">Mots revus</string>
+    <string name="cd_home_open_history">Ouvrir l’historique des séances</string>
+
     <!-- Session: tip before the first session -->
     <string name="session_tip_later">Tu la retrouveras dans l’onglet Mots</string>
     <string name="session_tip_never">D’accord. Tu la retrouveras dans l’onglet Mots si tu changes d’avis</string>
