@@ -16,5 +16,5 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Copies de travail des agents
-.claude/worktrees/
+# Fichiers locaux des outils de développement
+.claude/

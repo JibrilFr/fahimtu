@@ -38,7 +38,7 @@ Tu préfères ne pas écrire en public ? Envoie un message à **fahimtu.rule960@
 
 Ouvre une issue avec le formulaire « Idée ou amélioration » : explique le besoin (ce qui te manque, ce qui est pénible) avant la solution. Pour un gros changement, attends qu'on en ait discuté dans l'issue avant d'écrire du code : ça évite de travailler pour rien.
 
-Toutes les décisions prises sur l'appli sont dans [`docs/CAHIER_DES_CHARGES.md`](docs/CAHIER_DES_CHARGES.md). Jette un œil avant de proposer : la question a peut-être déjà été tranchée, avec ses raisons.
+Jette un œil aux [issues existantes](https://github.com/JibrilFr/fahimtu/issues?q=is%3Aissue) avant de proposer : la question a peut-être déjà été posée.
 
 ## Construire l'appli
 
@@ -77,8 +77,7 @@ Gradle lance les tests puis produit l'APK de test dans `appli/app/build/outputs/
 1. Fais un fork du dépôt, puis crée une branche à partir de `main`.
 2. **Une pull request par changement** : une correction ou une fonction à la fois. Une petite PR se relit vite ; une grosse attend.
 3. Remplis le modèle de PR : ce qui change, pourquoi, comment tu l'as testé.
-4. Note ton changement en haut de [`docs/journal.md`](docs/journal.md) : la date, ce qui a changé et pourquoi.
-5. La vérification GitHub doit passer avant la fusion.
+4. La vérification GitHub doit passer avant la fusion.
 
 ## Règles du code
 
@@ -95,7 +94,7 @@ Gradle lance les tests puis produit l'APK de test dans `appli/app/build/outputs/
 
 ## Règles sur les données
 
-- **Fiabilité avant tout.** Un sens français n'est marqué « vérifié » qu'après **croisement de plusieurs sources** : mot à mot de QUL, sens anglais du Quranic Arabic Corpus, traductions françaises du verset, explication d'Al-Mukhtasar, dictionnaire de Kazimirski. Si elles ne concordent pas, on fait une recherche ciblée et on note la décision. La méthode complète est au §13 du [cahier des charges](docs/CAHIER_DES_CHARGES.md) et dans [`pipeline/consignes_verification.md`](pipeline/consignes_verification.md).
+- **Fiabilité avant tout.** Un sens français n'est marqué « vérifié » qu'après **croisement de plusieurs sources** : mot à mot de QUL, sens anglais du Quranic Arabic Corpus, traductions françaises du verset, explication d'Al-Mukhtasar, dictionnaire de Kazimirski. Si elles ne concordent pas, on fait une recherche ciblée et on note la décision. La méthode complète est dans [`pipeline/consignes_verification.md`](pipeline/consignes_verification.md).
 - **Traçabilité.** Chaque sens garde, dans les fichiers de `data/`, ses sources et sa méthode de validation. Ces remarques de travail restent dans `note_interne` et ne sont jamais affichées dans l'appli.
 - **Pas de données tierces dans Git.** Les fichiers téléchargés vont dans `sources/`, ignoré par Git : les scripts savent les retélécharger. Le dépôt ne contient que notre propre travail (`data/`) et les scripts. Les sons sont dans un dépôt à part, [fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio).
 - **Licences.** N'ajoute une source (texte, son, police, bibliothèque) que si sa licence permet de la redistribuer, et crédite-la dans [`CREDITS.md`](CREDITS.md). Certaines sources demandent un texte **non modifié** (Tanzil, QuranEnc) : on ne les retouche pas ; une erreur de la source se corrige à part, avec sa provenance (`data/source_errors.csv`).

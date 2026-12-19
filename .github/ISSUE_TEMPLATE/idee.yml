@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Merci pour ton idée ! Avant de proposer, tu peux jeter un œil au [cahier des charges](https://github.com/JibrilFr/fahimtu/blob/main/docs/CAHIER_DES_CHARGES.md) : la question a peut-être déjà été tranchée.
+        Merci pour ton idée ! Avant de proposer, tu peux jeter un œil aux [issues existantes](https://github.com/JibrilFr/fahimtu/issues?q=is%3Aissue) : la question a peut-être déjà été posée.
   - type: textarea
     id: besoin
     attributes:
