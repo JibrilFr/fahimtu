@@ -2,7 +2,7 @@
 
 **Fahimtu** (فَهِمْتُ, « j'ai compris ») est une appli Android gratuite, open source, sans compte et sans publicité, pour **apprendre les mots les plus fréquents du Coran** : en arabe, en français et en phonétique, avec des petits jeux et un onglet Coran où chaque mot se touche.
 
-> Projet en cours. Toutes les étapes sont codées ; l'appli est en test avant sa première publication.
+> **Télécharger l'appli :** l'APK est dans la [dernière version publiée](https://github.com/JibrilFr/fahimtu/releases/latest) (Android 8 ou plus récent).
 
 ## Le principe
 
@@ -16,7 +16,7 @@
 |---|---|
 | **Accueil** | Ta progression (« Tu comprends 57 % des mots du Coran »), la séance du jour (révisions puis nouveaux mots), les prochains mots à apprendre |
 | **Jeux** | Cartes, Quiz, Paires, Sprint, Mot en contexte, Racines, Écoute, Pluriels, Formes des verbes |
-| **Mots** | Le dictionnaire : recherche en arabe, en français ou en phonétique, Ma liste, la fiche complète de chaque mot (sens selon le contexte, racine et famille, versets) |
+| **Mots** | Le dictionnaire : recherche en arabe, en français ou en phonétique, les mots gardés, la fiche complète de chaque mot (sens selon le contexte, racine et famille, versets) |
 | **Coran** | Lecture verset par verset avec 4 traductions françaises, chaque mot se touche, mots connus surlignés, récitation (chaque mot s'allume avec Mishary Alafasy) |
 | **Alphabet** | Apprendre à lire : les lettres par familles de formes, les voyelles et les signes, la lecture de vrais mots |
 
