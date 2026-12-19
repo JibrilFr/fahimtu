@@ -915,7 +915,6 @@
 
     <!-- Alphabet: names of the sound packs (« not downloaded » message) -->
     <string name="alphabet_pack_alphabet">Alphabet</string>
-    <string name="alphabet_pack_letter_names">Noms des lettres</string>
 
     <!-- First launch: welcome -->
     <string name="onboarding_app_meaning">« j’ai compris »</string>
@@ -1183,7 +1182,7 @@
     <string name="downloads_no_wifi_later">Pas de Wi-Fi : le téléchargement commencera dès que tu seras en Wi-Fi.</string>
     <string name="downloads_download_anyway">Télécharger quand même</string>
     <string name="downloads_pack_alphabet">Sons de l’alphabet</string>
-    <string name="downloads_pack_letter_names">Noms des lettres</string>
+    <string name="downloads_pack_alphabet_description">Le nom des 28 lettres, et leurs sons avec a, i, ou</string>
     <string name="downloads_pack_words">Prononciation des mots</string>
     <string name="downloads_app_sounds">Sons de l’appli</string>
     <string name="downloads_options">Options</string>
