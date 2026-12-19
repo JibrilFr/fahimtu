@@ -24,7 +24,7 @@ ktlint_code_style = android_studio
 max_line_length = 140
 # Jetpack Compose: @Composable functions are written in PascalCase (e.g. HomeScreen).
 ktlint_function_naming_ignore_when_annotated_with = Composable, Preview
-# The CompositionLocals of the app (context, display settings, bottom padding, colors): intended, see ui/.
-compose_allowed_composition_locals = LocalAppContext,LocalDisplayOptions,LocalBottomPadding,LocalAppColors
+# The CompositionLocals of the app (context, display settings, bottom padding, colors, rules of the game): intended, see ui/.
+compose_allowed_composition_locals = LocalAppContext,LocalDisplayOptions,LocalBottomPadding,LocalAppColors,LocalGameRules
 # Imports with * (androidx.compose.foundation.layout.*, etc.): allowed, as Android Studio does.
 ktlint_standard_no-wildcard-imports = disabled

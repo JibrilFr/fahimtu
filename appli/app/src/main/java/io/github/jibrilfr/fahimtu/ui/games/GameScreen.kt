@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -39,15 +40,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -55,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -77,10 +75,7 @@ import io.github.jibrilfr.fahimtu.ui.components.SoundState
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.components.soundState
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
-import kotlin.random.Random
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 /**
  * A game, from the first move to the end screen (score, missed words, Rejouer).
@@ -98,6 +93,8 @@ fun GameScreen(
     val ctx = LocalAppContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmQuit by remember { mutableStateOf(false) }
+    val settings by ctx.settings.settings.collectAsStateWithLifecycle()
+    var rulesOpen by remember { mutableStateOf(false) }
 
     // Quit: if answers have already been given, we ask first.
     val onQuit: () -> Unit = {
@@ -122,6 +119,18 @@ fun GameScreen(
             dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(stringResource(R.string.games_quit_dismiss)) } }
         )
     }
+
+    // The first time, the rules come before the game; then they open from the « ? » (the stopwatch waits).
+    if (game.storedName !in settings.gameRulesSeen) {
+        GameRulesScreen(
+            game,
+            onStart = { ctx.settings.update { it.copy(gameRulesSeen = it.gameRulesSeen + game.storedName) } },
+            onQuit = { ctx.nav.close() },
+            modifier = modifier
+        )
+        return
+    }
+    if (rulesOpen) GameRulesDialog(game, onDismiss = { rulesOpen = false })
 
     val r = state.result
     if (r != null) {
@@ -159,16 +168,19 @@ fun GameScreen(
         Games.applyResults(ctx, listOf(answer))
     }
     val onFinish: (GameResult) -> Unit = viewModel::finish
-    when (game) {
-        GameType.CARDS -> CardsGame(words.take(count), onAnswer, onFinish, onQuit, modifier)
+    val paused = confirmQuit || rulesOpen
+    CompositionLocalProvider(LocalGameRules provides { rulesOpen = true }) {
+        when (game) {
+            GameType.CARDS -> CardsGame(words.take(count), onAnswer, onFinish, onQuit, modifier)
 
-        // The questions are drawn once per game (not on each recomposition).
-        GameType.QUIZ, GameType.CONTEXT, GameType.ROOTS, GameType.LISTENING, GameType.PLURALS, GameType.VERB_FORMS ->
-            key(gameNumber) { MultipleChoiceGame(game, p.questions, onAnswer, onFinish, onQuit, modifier) }
+            // The questions are drawn once per game (not on each recomposition).
+            GameType.QUIZ, GameType.CONTEXT, GameType.ROOTS, GameType.LISTENING, GameType.PLURALS, GameType.VERB_FORMS ->
+                key(gameNumber) { MultipleChoiceGame(game, p.questions, onAnswer, onFinish, onQuit, modifier) }
 
-        GameType.PAIRS -> PairsGame(words, count, confirmQuit, onAnswer, onFinish, onQuit, modifier)
+            GameType.PAIRS -> PairsGame(words, count, paused, onAnswer, onFinish, onQuit, modifier)
 
-        GameType.SPRINT -> SprintGame(words, p.random, confirmQuit, onAnswer, onFinish, onQuit, modifier)
+            GameType.SPRINT -> SprintGame(words, p.random, paused, onAnswer, onFinish, onQuit, modifier)
+        }
     }
 }
 
@@ -195,7 +207,10 @@ fun rememberStopwatch(paused: Boolean): State<Long> {
     return elapsed
 }
 
-/** The common frame: close button, name of the game, progress, and a piece of info on the right (counter, stopwatch). */
+/**
+ * The common frame: close button, name of the game, progress, a piece of info on the right (counter, stopwatch), and the
+ * « ? » of the rules in a game.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GameFrame(
@@ -221,8 +236,17 @@ fun GameFrame(
                     trailing,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(end = 12.dp)
+                    modifier = Modifier.padding(end = 4.dp)
                 )
+            }
+            LocalGameRules.current?.let { showRules ->
+                IconButton(onClick = showRules) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.HelpOutline,
+                        stringResource(R.string.cd_games_rules),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), content = content)

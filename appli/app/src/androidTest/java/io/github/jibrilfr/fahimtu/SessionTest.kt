@@ -92,6 +92,8 @@ class SessionTest {
             compose.onNodeWithText(text(R.string.history_today)).performClick()
             compose.waitForText(text(R.string.history_redo))
             compose.onNodeWithText(text(R.string.history_redo)).performClick()
+            compose.waitForText(text(R.string.games_rules_start))
+            compose.onNodeWithText(text(R.string.games_rules_start)).performClick()
             compose.waitForText(text(R.string.games_counter, 1, pace))
         }
     }

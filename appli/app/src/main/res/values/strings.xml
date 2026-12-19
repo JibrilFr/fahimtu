@@ -736,6 +736,25 @@
     <string name="games_end_missed_some_in_review">Ceux que tu as déjà appris reviendront plus tôt dans ta révision. Touche un mot pour revoir sa fiche.</string>
     <string name="cd_games_listen_word">Écouter %1$s</string>
 
+    <!-- Games: rules -->
+    <string name="games_rules_title">Comment jouer</string>
+    <string name="games_rules_start">C’est parti</string>
+    <string name="cd_games_rules">Voir les règles</string>
+    <string name="games_rule_cards">Souviens-toi du mot, retourne la carte, puis dis si tu le savais.</string>
+    <string name="games_rule_quiz">Choisis la bonne réponse parmi 4 : de l’arabe au français, ou l’inverse.</string>
+    <string name="games_rule_pairs">Relie chaque mot à son sens, le plus vite possible. Une erreur ajoute 2 secondes.</string>
+    <string name="games_rule_sprint">Vrai ou faux ? Tu as 60 secondes. Juste : +1 point. Raté : −1 point.</string>
+    <string name="games_rule_context">Lis le verset, puis trouve le sens du mot surligné.</string>
+    <string name="games_rule_roots">Beaucoup de mots arabes viennent de 3 lettres. Retrouve celles du mot affiché.</string>
+    <string name="games_rule_listening">Écoute le mot, puis choisis son sens.</string>
+    <string name="games_rule_plurals">Un mot s’affiche au pluriel. Retrouve son sens.</string>
+    <string name="games_rule_verb_forms">Un verbe conjugué s’affiche. Retrouve son sens.</string>
+    <string name="games_example_book">livre</string>
+    <string name="games_example_heart">cœur</string>
+    <string name="games_example_day">jour</string>
+    <string name="games_example_say">dire</string>
+    <string name="games_example_plus_one">+1</string>
+
     <!-- Games: cards -->
     <string name="games_cards_detail">mots sus</string>
     <string name="games_cards_prompt_to_arabic">Quel est le mot arabe ? Touche pour voir</string>
