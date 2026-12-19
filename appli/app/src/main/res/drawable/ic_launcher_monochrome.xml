@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icône monochrome : Android la teinte lui-même (thèmes d'icônes).
-     Le mot فهم (« compréhension »), police Amiri Bold (licence OFL), tracé par
-     pipeline/logo_icone.py : 76 px dans une maquette de 132 px, centré dans la zone visible de 72 dp. -->
+<!-- Monochrome icon: Android tints it itself (icon themes).
+     The word فهم (« understanding »), Amiri Bold font (OFL license), drawn by
+     pipeline/logo_icon.py: 76 px in a 132 px mockup, centered in the visible 72 dp area. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

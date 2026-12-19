@@ -1,4 +1,4 @@
-# Règles de mise en forme communes (éditeurs, ktlint). Voir docs/qualite.md.
+# Shared formatting rules (editors, ktlint). See docs/qualite.md.
 root = true
 
 [*]
@@ -19,12 +19,12 @@ end_of_line = crlf
 trim_trailing_whitespace = false
 
 [*.{kt,kts}]
-# Style Android Studio (celui de la documentation Android), lignes de 140 caractères au plus.
+# Android Studio style (the one of the Android documentation), lines of 140 characters at most.
 ktlint_code_style = android_studio
 max_line_length = 140
-# Jetpack Compose : les fonctions @Composable s'écrivent en PascalCase (ex. EcranAccueil).
+# Jetpack Compose: @Composable functions are written in PascalCase (e.g. HomeScreen).
 ktlint_function_naming_ignore_when_annotated_with = Composable, Preview
-# Les CompositionLocal de l'appli (contexte, réglages d'affichage, marge du bas, couleurs) : voulus, voir ui/.
+# The CompositionLocals of the app (context, display settings, bottom padding, colors): intended, see ui/.
 compose_allowed_composition_locals = LocalAppContext,LocalDisplayOptions,LocalBottomPadding,LocalAppColors
-# Imports avec * (androidx.compose.foundation.layout.*, etc.) : autorisés, comme le fait Android Studio.
+# Imports with * (androidx.compose.foundation.layout.*, etc.): allowed, as Android Studio does.
 ktlint_standard_no-wildcard-imports = disabled

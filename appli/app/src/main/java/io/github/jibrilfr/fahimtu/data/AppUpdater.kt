@@ -416,7 +416,7 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
         const val RELEASES_PAGE = "https://github.com/JibrilFr/fahimtu/releases"
         const val APK_NAME = "app-release.apk"
 
-        /** Folder in the cache (and FileProvider path, see `res/xml/chemins_mise_a_jour.xml`): must not change. */
+        /** Folder in the cache (and FileProvider path, see `res/xml/update_paths.xml`): must not change. */
         const val DIRECTORY = "mise-a-jour"
         const val ONE_DAY_MS = 24L * 60 * 60 * 1000
         const val NOTIFICATION_INTERVAL_MS = 500L

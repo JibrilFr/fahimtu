@@ -114,23 +114,6 @@ class AppContext(
         showMessage(app.getString(if (kept) R.string.app_word_kept else R.string.app_word_unkept)) { progress.toggleKept(wordId) }
     }
 
-    /** « Je le connais déjà »: the word leaves the learning path and counts as known. */
-    fun markAsKnown(wordId: Int) {
-        val before = progress.card(wordId)
-        if (before.alreadyKnown) {
-            progress.save(before.copy(alreadyKnown = false))
-            // « Annuler » only restores the "known" choice: an answer given in the meantime stays.
-            showMessage(app.getString(R.string.common_back_in_path)) {
-                progress.save(progress.card(wordId).copy(alreadyKnown = before.alreadyKnown))
-            }
-        } else {
-            progress.save(before.copy(alreadyKnown = true))
-            showMessage(app.getString(R.string.common_marked_known)) {
-                progress.save(progress.card(wordId).copy(alreadyKnown = before.alreadyKnown))
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ messages
 
     /** A bottom message, with « Annuler » if [onUndo] is given. */

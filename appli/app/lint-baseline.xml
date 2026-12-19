@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <issues format="6" by="lint 9.5.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.3)" variant="all" version="9.5.3">
 
-    <issue
-        id="PropertyEscape"
-        message="Windows file separators (`\`) and drive letter separators (&apos;:&apos;) must be escaped (`\\`) in property files; use C\\:\\\\Users\\\\Jibril\\\\AppData\\\\Local\\\\Android\\\\Sdk\\r"
-        errorLine1="sdk.dir=C:\\Users\\Jibril\\AppData\\Local\\Android\\Sdk"
-        errorLine2="         ~">
-        <location
-            file="../local.properties"
-            line="1"
-            column="10"/>
-    </issue>
 
     <issue
         id="UnusedAttribute"

@@ -21,14 +21,14 @@ Les sons sont publiés dans un dépôt à part, [JibrilFr/fahimtu-audio](https:/
 |---|---|---|
 | [EveryAyah](https://everyayah.com) | Récitations verset par verset : Mishary Rashid Alafasy, Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi, Abdul Basit Abdul Samad. Pack Mots découpé dans la récitation d'Alafasy. | Pas de licence formelle ; usage courant en citant le récitateur et EveryAyah. Retrait sur simple demande. |
 | [Pelafalan Huruf Hijaiyah](https://huggingface.co/datasets/Reinjin/Pelafalan_Huruf_Hijaiyah) (Hugging Face) | Les 84 sons de l'alphabet (28 lettres × a, i, ou) | AFL-3.0 |
-| [حروف الأبجدية العربية Arabic alphabet.ogg](https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg) (Wikimedia Commons), voix d'**Ibraheem alex** (Wikipédia en arabe, 2011) | Pack « Noms des lettres » : les 28 noms (alif, bâ'… yâ'). Version modifiée : découpée en un fichier par lettre aux silences, volume ramené à −18 LUFS, mono, MP3 64 kb/s (`pipeline/audio/pack_noms.py`). | GNU Free Documentation License 1.2 ou ultérieure, sans sections invariantes ; distribué sous la GFDL 1.3 (`appli/licences/sons-Noms-des-lettres-GFDL-1.3.txt`, aussi dans le pack avec `CREDITS.txt`) |
+| [حروف الأبجدية العربية Arabic alphabet.ogg](https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg) (Wikimedia Commons), voix d'**Ibraheem alex** (Wikipédia en arabe, 2011) | Pack « Noms des lettres » : les 28 noms (alif, bâ'… yâ'). Version modifiée : découpée en un fichier par lettre aux silences, volume ramené à −18 LUFS, mono, MP3 64 kb/s (`pipeline/audio/pack_noms.py`). | GNU Free Documentation License 1.2 ou ultérieure, sans sections invariantes ; distribué sous la GFDL 1.3 (`appli/licenses/sounds-letter-names-GFDL-1.3.txt`, aussi dans le pack avec `CREDITS.txt`) |
 
 ## Code et polices tiers
 
 | Élément | Licence |
 |---|---|
-| Police [Kitab](https://github.com/quranacademy/kitab-font) (Quran Academy, Khaled Hosny, d'après Scheherazade de SIL), pour tout le texte arabe. Version modifiée : agrandie de 10 % (`unitsPerEm` 2048 → 1862), rien d'autre ne change. | SIL Open Font License 1.1 (`appli/licences/police-Kitab-OFL.txt`) |
-| Police [Amiri](https://github.com/aliftype/amiri) (Khaled Hosny) : Amiri Bold pour le dessin de l'icône (فهم) | SIL Open Font License 1.1 (`appli/licences/police-Amiri-OFL.txt`) |
+| Police [Kitab](https://github.com/quranacademy/kitab-font) (Quran Academy, Khaled Hosny, d'après Scheherazade de SIL), pour tout le texte arabe. Version modifiée : agrandie de 10 % (`unitsPerEm` 2048 → 1862), rien d'autre ne change. | SIL Open Font License 1.1 (`appli/licenses/font-Kitab-OFL.txt`) |
+| Police [Amiri](https://github.com/aliftype/amiri) (Khaled Hosny) : Amiri Bold pour le dessin de l'icône (فهم) | SIL Open Font License 1.1 (`appli/licenses/font-Amiri-OFL.txt`) |
 | [Haze](https://github.com/chrisbanes/haze) (Chris Banes), verre dépoli | Apache 2.0 |
 | Jetpack Compose, Material 3, AndroidX dont Media3 pour la récitation (Google) | Apache 2.0 |
 | [FSRS](https://github.com/open-spaced-repetition) : formules et paramètres par défaut, réécrits en Kotlin | MIT |

@@ -9,7 +9,7 @@ Ces outils vérifient le code automatiquement. Ils tournent sur GitHub à chaque
 | Tests d'interface (Compose) | Les parcours importants marchent dans la vraie appli, sur un émulateur | `appli/app/src/androidTest/` |
 | Android Lint | Erreurs propres à Android (ressources, compatibilité, Compose…) | `lint { … }` dans `appli/app/build.gradle.kts` |
 | ktlint (+ règles Compose) | Mise en forme du Kotlin, bonnes pratiques Compose | `.editorconfig` à la racine |
-| ruff | Erreurs et mise en forme du Python (`pipeline/`, `research/`) | `ruff.toml` à la racine |
+| ruff | Erreurs et mise en forme du Python (`pipeline/`) | `ruff.toml` à la racine |
 | Tests du pipeline (pytest) | Typographie, phonétique, tri des notes | `pipeline/tests/`, `pytest.ini` à la racine |
 | Dependabot | Propose chaque mois les mises à jour des bibliothèques | `.github/dependabot.yml` |
 
@@ -108,13 +108,14 @@ fait disparaître presque toutes les mises de côté :
 - **ktlint** : plus de baseline. Tout le Kotlin respecte les règles de `.editorconfig` (règles Compose
   comprises) : `ktlintCheck` doit passer tel quel. Lancer `.\gradlew.bat ktlintFormat` avant de valider ;
   ce qu'il ne corrige pas seul (lignes trop longues, paramètre `modifier` manquant…) se corrige à la main.
-- **Android Lint** : `appli/app/lint-baseline.xml` (1 erreur, 3 avertissements) ; seuls les **nouveaux**
+- **Android Lint** : `appli/app/lint-baseline.xml` (3 avertissements) ; seuls les **nouveaux**
   problèmes font échouer la vérification. Il reste :
-  - l'erreur `ExportedService` : dans le manifeste, le service de lecture audio exporté (normal pour Media3 :
+  - `ExportedService` : dans le manifeste, le service de lecture audio exporté (normal pour Media3 :
     à justifier par un `tools:ignore`) ;
   - `UseKtx` dans `MainActivity.kt` (`ColorDrawable` → `toDrawable()`) ;
-  - `UnusedAttribute` (`enableOnBackInvokedCallback`, ignoré par les vieux Android) ;
-  - `PropertyEscape` dans `local.properties` (fichier propre à chaque ordinateur).
+  - `UnusedAttribute` (`enableOnBackInvokedCallback`, ignoré par les vieux Android).
+
+  `PropertyEscape` est désactivée : elle ne concerne que `local.properties`, un fichier propre à chaque ordinateur.
 
   Les caractères invisibles (U+FEFF, marques d'isolement U+2068/U+2069, espaces insécables) s'écrivent avec
   `\u` dans le code (`"\u2068"`), jamais tels quels : Lint les signale (`ByteOrderMark`, `BidiSpoofing`).
