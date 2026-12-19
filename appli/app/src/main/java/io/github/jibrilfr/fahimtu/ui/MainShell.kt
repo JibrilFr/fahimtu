@@ -70,6 +70,7 @@ import io.github.jibrilfr.fahimtu.FahimtuApp
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.ui.alphabet.AlphabetScreen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.games.GamesScreen
 import io.github.jibrilfr.fahimtu.ui.home.HomeScreen
 import io.github.jibrilfr.fahimtu.ui.quran.ListeningPill
@@ -98,9 +99,9 @@ internal fun MainShell(app: FahimtuApp, database: WordDatabase) {
     // Each tab keeps its choices (filters, sorting, position in the list…) when moving to another one.
     val tabStates = rememberSaveableStateHolder()
 
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberAppHaptics()
     SideEffect {
-        ctx.vibrate = { kept -> haptics.performHapticFeedback(if (kept) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff) }
+        ctx.vibrate = { kept -> haptics.toggle(kept) }
     }
 
     // Badge of the Words tab: the kept words not looked at yet. Opening the Words tab resets it.

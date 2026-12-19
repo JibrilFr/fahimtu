@@ -61,53 +61,6 @@ import io.github.jibrilfr.fahimtu.ui.components.TileShape
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
-/** One of the next new words: the Arabic, the pronunciation, the meaning, and how many times it comes back in the Quran. */
-@Composable
-internal fun NextWordTile(word: Word, kept: Boolean) {
-    val ctx = LocalAppContext.current
-    val display = LocalDisplayOptions.current
-    Row(
-        Modifier.fillMaxWidth().clip(TileShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClickLabel = stringResource(R.string.cd_common_open_sheet)) { ctx.nav.open(Screen.WordSheet(word.id)) }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.widthIn(min = 80.dp), contentAlignment = Alignment.Center) {
-            ArabicText(word.arabic, size = 24f, color = LocalAppColors.current.categoryColor(word.category), lineHeightFactor = 1.6f)
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            val phonetic = if (!display.phonetics) {
-                null
-            } else if (display.academicPhonetics) {
-                word.academicPhonetic
-            } else {
-                word.frenchPhonetic
-            }
-            Text(
-                listOfNotNull(phonetic?.takeIf { it.isNotBlank() }, word.meaning.takeIf { it.isNotBlank() }).joinToString(" · "),
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                pluralText(R.plurals.home_occurrences, word.occurrences, word.occurrences),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (kept) {
-            Icon(
-                Icons.Rounded.Bookmark,
-                stringResource(R.string.cd_common_kept),
-                Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-    }
-}
-
 /**
  * The round download button of the Home screen, on the left of the gear (decision of 17/12/2026 in the evening): an
  * arrow pointing down in a circle that fills up. It shows during any download, whether notifications are allowed or

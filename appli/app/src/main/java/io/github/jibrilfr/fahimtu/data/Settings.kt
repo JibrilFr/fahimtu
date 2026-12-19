@@ -99,7 +99,7 @@ data class AppSettings(
     val translationsVisible: Boolean = true,
     /** Downloads on Wi-Fi only. */
     val wifiOnly: Boolean = true,
-    /** Once a day, ask GitHub whether a new version exists (decision of 17/12/2026). */
+    /** At launch, every 4 hours at most, ask GitHub whether a new version exists (decisions of 17 and 19/12/2026). */
     val checkForUpdates: Boolean = true,
     /**
      * Sounds play by themselves when a word appears (new word, card, answer). Off by default (decision of 17/12/2026

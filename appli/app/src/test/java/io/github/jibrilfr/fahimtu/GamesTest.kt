@@ -4,6 +4,7 @@ import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.games.Games
+import io.github.jibrilfr.fahimtu.ui.games.WordResult
 import io.github.jibrilfr.fahimtu.ui.games.WordSource
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -58,5 +59,21 @@ class GamesTest {
         assertTrue(Games.comesBackSooner(ReviewCard(1, seenOn = 100)))
         assertFalse(Games.comesBackSooner(ReviewCard(1, alreadyKnown = true)))
         assertTrue(Games.comesBackSooner(ReviewCard(1, keptAt = 5)))
+    }
+
+    @Test
+    fun `touching the same button in Sprint brings nothing`() {
+        fun results(right: Int, wrong: Int) = List(right) { WordResult(it, true) } + List(wrong) { WordResult(it, false) }
+        assertEquals(12, Games.sprintScore(results(15, 3)))
+        assertEquals(0, Games.sprintScore(results(40, 40)))
+        // Never a negative score.
+        assertEquals(0, Games.sprintScore(results(1, 5)))
+        assertEquals(0, Games.sprintScore(emptyList()))
+    }
+
+    @Test
+    fun `each mistake in Pairs adds two seconds`() {
+        assertEquals(123, Games.pairsTime(12_345, mistakes = 0))
+        assertEquals(183, Games.pairsTime(12_345, mistakes = 3))
     }
 }

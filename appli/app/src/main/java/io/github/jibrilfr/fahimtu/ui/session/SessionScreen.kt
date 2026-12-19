@@ -40,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,7 @@ import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipIntro
@@ -340,6 +342,7 @@ private fun QuizStep(s: Step.Quiz, onAnswer: (chosenWordId: Int) -> Boolean, onN
     val word = ctx.database.word(s.question.wordId) ?: return
     val display = LocalDisplayOptions.current
     var chosen by remember(s) { mutableStateOf<Int?>(null) }
+    val haptics = rememberAppHaptics()
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Column(
@@ -373,7 +376,12 @@ private fun QuizStep(s: Step.Quiz, onAnswer: (chosenWordId: Int) -> Boolean, onN
                     c.id == chosen -> AnswerState.WRONG
                     else -> AnswerState.DIMMED
                 }
-                AnswerChoice(c.meaning, choiceState, onClick = { if (onAnswer(c.id)) chosen = c.id })
+                AnswerChoice(c.meaning, choiceState, onClick = {
+                    if (onAnswer(c.id)) {
+                        chosen = c.id
+                        haptics.answer(c.id == word.id)
+                    }
+                })
             }
             chosen?.let { AnswerVerdict(it == word.id, word.meaning) }
             Spacer(Modifier.height(12.dp))
@@ -400,6 +408,8 @@ private fun SessionEnd(
     val context = LocalContext.current
     val reminderOn = stringResource(R.string.session_reminder_on)
     val reminderDenied = stringResource(R.string.session_reminder_denied)
+    val haptics = rememberAppHaptics()
+    LaunchedEffect(Unit) { if (state.savedWords > 0) haptics.success() }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         ctx.settings.update { it.copy(reminderEnabled = ok, reminderOffered = true) }
         Reminder.schedule(context)

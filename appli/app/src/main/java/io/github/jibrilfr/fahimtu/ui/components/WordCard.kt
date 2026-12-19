@@ -160,6 +160,7 @@ fun RecallButtons(
     onKnow: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptics = rememberAppHaptics()
     Row(modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AnswerButton(
             stringResource(R.string.common_not_known),
@@ -168,7 +169,10 @@ fun RecallButtons(
             RoundedCornerShape(28.dp, 10.dp, 10.dp, 28.dp),
             MaterialTheme.colorScheme.surfaceContainerHigh,
             MaterialTheme.colorScheme.onSurface,
-            onDontKnow
+            {
+                haptics.click()
+                onDontKnow()
+            }
         )
         AnswerButton(
             stringResource(R.string.common_known),
@@ -177,7 +181,10 @@ fun RecallButtons(
             RoundedCornerShape(10.dp, 28.dp, 28.dp, 10.dp),
             MaterialTheme.colorScheme.primary,
             MaterialTheme.colorScheme.onPrimary,
-            onKnow
+            {
+                haptics.click()
+                onKnow()
+            }
         )
     }
 }

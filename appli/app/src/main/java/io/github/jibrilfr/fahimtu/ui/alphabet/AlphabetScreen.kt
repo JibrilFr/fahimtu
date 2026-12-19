@@ -77,6 +77,7 @@ import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
@@ -191,7 +192,7 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
     val diskVersion by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
     val hasSyllableSounds = remember(diskVersion) { ctx.downloads.isInstalled("alphabet") }
     val hasLetterNames = remember(diskVersion) { ctx.downloads.isInstalled("noms") }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberAppHaptics()
     val hazeState = rememberHazeState()
     var menu by remember { mutableStateOf<LessonMenuRequest?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -203,7 +204,7 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
         if (lesson.key in doneLessons) ctx.progress.unmarkLesson(lesson.key) else ctx.progress.markLessonDone(lesson.key)
     }
     val openMenu: (Lesson, LessonState, Rect) -> Unit = { lesson, state, bounds ->
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        haptics.longPress()
         menu = LessonMenuRequest(lesson, state, bounds)
     }
 

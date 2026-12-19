@@ -58,6 +58,7 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.SectionTitle
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.session.AnswerChoice
 import io.github.jibrilfr.fahimtu.ui.session.AnswerState
 import io.github.jibrilfr.fahimtu.ui.session.AnswerVerdict
@@ -200,6 +201,7 @@ private fun MorphemeRow(m: Morpheme) {
 @Composable
 private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> Unit, finish: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalAppContext.current
+    val haptics = rememberAppHaptics()
     // Each attempt draws new questions.
     var attempt by remember { mutableIntStateOf(0) }
     val questions = remember(attempt) {
@@ -297,6 +299,7 @@ private fun AttachedWordsExercises(pieces: List<Morpheme>, backToLesson: () -> U
                         AnswerChoice(m.name, state, onClick = {
                             if (chosen == null) {
                                 chosen = i
+                                haptics.answer(m == answer)
                                 if (m == answer) correct++
                             }
                         })
