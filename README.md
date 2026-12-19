@@ -7,7 +7,7 @@
 ## Le principe
 
 - **451 mots** suffisent pour comprendre **80 %** des mots du Coran, **1 074** pour 90 %, **1 956** pour 95 %. Ces chiffres sont calculés à partir de la morphologie du Coran (voir `pipeline/`).
-- Les sens français sont **vérifiés en croisant plusieurs sources** (traductions, mot à mot, dictionnaire de Kazimirski) : pour les 4 805 mots du Coran et leurs 1 651 racines.
+- Les sens français sont **vérifiés en croisant plusieurs sources** (traductions, mot à mot, dictionnaire de Kazimirski) : pour les 4 805 mots du Coran et leurs 1 651 racines. Ce croisement a été fait avec l'aide d'une IA, et aucun spécialiste de l'arabe ne l'a encore relu : [les corrections sont bienvenues](CONTRIBUTING.md#signaler-une-erreur).
 - Tout fonctionne **sur le téléphone**. Seuls les sons se téléchargent, quand on le veut.
 
 ## Ce que fait l'appli
@@ -29,7 +29,7 @@ La révision espacée utilise **FSRS**, l'algorithme d'Anki, avec deux boutons s
 | `appli/` | L'appli Android : Kotlin, Jetpack Compose, Material 3 Expressive |
 | `pipeline/` | Scripts Python qui préparent les données (`pipeline/audio/` pour les sons) |
 | `data/` | Notre propre travail : sens vérifiés, explications des petits mots collés, corrections, noms des sourates |
-| `docs/` | Cahier des charges (toutes les décisions), journal des modifications, choix en attente de validation |
+| `docs/` | Architecture de l'appli, contrôles de qualité |
 | `research/` | Scripts d'exploration |
 
 Les sons sont dans un dépôt à part, [fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio), publiés en Releases.
@@ -57,6 +57,10 @@ Les sons sont dans un dépôt à part, [fahimtu-audio](https://github.com/Jibril
 ## Signaler une erreur
 
 Dans l'appli, chaque fiche a un lien « Signaler une erreur ». Sinon : fahimtu.rule960@passmail.com.
+
+## Développement
+
+Fahimtu est développé avec l'aide d'une IA. Les nouveautés de chaque version sont dans les [Releases](https://github.com/JibrilFr/fahimtu/releases).
 
 ## Contribuer
 

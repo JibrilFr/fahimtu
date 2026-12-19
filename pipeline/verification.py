@@ -286,7 +286,7 @@ def merge():
         if e.get("categorie") == "nom propre":
             e["deja_connu_fr"] = None
     explanation = (
-        "Sens vérifiés (méthode : cahier des charges, §13). "
+        "Sens vérifiés (méthode : pipeline/consignes_verification.md). "
         "Produit par pipeline/verification.py à partir de data/meanings/."
     )
     write_json(
