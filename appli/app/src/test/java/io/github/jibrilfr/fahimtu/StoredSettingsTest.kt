@@ -68,4 +68,11 @@ class StoredSettingsTest {
         assertEquals(1.2f, s.arabicSize)
         assertTrue(s.autoPlaySounds)
     }
+
+    @Test
+    fun `the games whose rules were seen are read back`() {
+        assertEquals(emptySet<String>(), StoredSettings.read(emptyMap<String, Any>()).gameRulesSeen)
+        assertEquals(emptySet<String>(), StoredSettings.read(mapOf("regles_jeux_vues" to "")).gameRulesSeen)
+        assertEquals(setOf("QUIZ", "PAIRES"), StoredSettings.read(mapOf("regles_jeux_vues" to "PAIRES,QUIZ")).gameRulesSeen)
+    }
 }

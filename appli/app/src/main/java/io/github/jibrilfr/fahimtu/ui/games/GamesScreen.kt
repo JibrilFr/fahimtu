@@ -1,9 +1,11 @@
 package io.github.jibrilfr.fahimtu.ui.games
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,6 +84,7 @@ import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.components.ChoiceList
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.quantityText
 import io.github.jibrilfr.fahimtu.ui.settings.SettingItem
@@ -128,6 +131,8 @@ fun GamesScreen(modifier: Modifier = Modifier) {
     var source by rememberSaveable { mutableStateOf("mes") }
     var count by rememberSaveable { mutableIntStateOf(10) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    var rulesOf by rememberSaveable { mutableStateOf<GameType?>(null) }
+    val haptics = rememberAppHaptics()
     val words = remember(source, cards) { WordSource.words(source, ctx.database, cards) }
     val themes = remember(ctx.database) { ctx.database.words.mapNotNull { it.theme }.distinct().sorted() }
     val audio = remember(soundsVersion) { ctx.isWordAudioAvailable() }
@@ -187,7 +192,10 @@ fun GamesScreen(modifier: Modifier = Modifier) {
                 row.forEach { (game, b) ->
                     val size = if (game == GameType.PAIRS) count else 0
                     val record = if (game == GameType.SPRINT || game == GameType.PAIRS) Games.record(context, game, size) else null
-                    GameTile(game, count, b, record, modifier = Modifier.weight(1f), onClick = {
+                    GameTile(game, count, b, record, modifier = Modifier.weight(1f), onLongClick = {
+                        haptics.longPress()
+                        rulesOf = game
+                    }, onClick = {
                         when (b) {
                             null -> ctx.nav.open(Screen.Game(game, source, count))
 
@@ -210,6 +218,7 @@ fun GamesScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    rulesOf?.let { GameRulesDialog(it, onDismiss = { rulesOf = null }) }
     if (sheetOpen) {
         SourceSheet(
             source,
@@ -404,7 +413,16 @@ private fun NotEnoughWordsCard(source: String, n: Int, onSourceChange: (String) 
  * with its reason easy to read (« onSurfaceVariant » color, no transparency: contrast ≥ 4.5:1).
  */
 @Composable
-private fun GameTile(game: GameType, count: Int, blocker: Blocker?, record: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+@OptIn(ExperimentalFoundationApi::class)
+private fun GameTile(
+    game: GameType,
+    count: Int,
+    blocker: Blocker?,
+    record: Int?,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val c = MaterialTheme.colorScheme
     val available = blocker == null
     val shape = RoundedCornerShape(28.dp)
@@ -413,7 +431,13 @@ private fun GameTile(game: GameType, count: Int, blocker: Blocker?, record: Int?
     Column(
         modifier.fillMaxHeight().heightIn(min = 150.dp).clip(shape)
             .then(if (available) Modifier.background(c.surfaceContainerHigh) else Modifier.border(1.dp, c.outline, shape))
-            .clickable(role = Role.Button, onClickLabel = if (available) playLabel else null, onClick = onClick)
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = if (available) playLabel else null,
+                onLongClickLabel = stringResource(R.string.cd_games_rules),
+                onLongClick = onLongClick,
+                onClick = onClick
+            )
             .semantics { if (!available) stateDescription = unavailable }
             .padding(16.dp)
     ) {
