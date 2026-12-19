@@ -2,7 +2,7 @@
 
 Usage: python pipeline/logo_icon.py sources/polices/Amiri-Bold.ttf output.json
 The font (OFL license) can be downloaded from https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Bold.ttf
-The path ("d") goes into appli/app/src/main/res/drawable/ic_launcher_premier_plan.xml and ic_launcher_monochrome.xml.
+The path ("d") goes into appli/app/src/main/res/drawable/ic_launcher_foreground.xml and ic_launcher_monochrome.xml.
 Dependencies: fonttools, uharfbuzz.
 """
 

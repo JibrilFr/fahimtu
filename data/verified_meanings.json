@@ -1,5 +1,5 @@
 {
- "_explication": "Sens vérifiés (méthode : pipeline/consignes_verification.md). Produit par pipeline/verification.py à partir de data/meanings/.",
+ "_explication": "Sens vérifiés (méthode : pipeline/verification_guidelines.md). Produit par pipeline/verification.py à partir de data/meanings/.",
  "mots": {
   "مِن": {
    "lemme": "مِن",

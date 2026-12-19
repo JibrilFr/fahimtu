@@ -42,7 +42,7 @@ android {
         targetSdk = 37
         versionCode = 6
         versionName = "0.5.0"
-        manifestPlaceholders["nomAppli"] = "Fahimtu"
+        manifestPlaceholders["appName"] = "Fahimtu"
         // Interface tests (src/androidTest): a runner that starts each test from a blank progress (docs/qualite.md).
         testInstrumentationRunner = "io.github.jibrilfr.fahimtu.FahimtuTestRunner"
     }
@@ -65,7 +65,7 @@ android {
             // The version installed from the computer lives side by side with the official one.
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            manifestPlaceholders["nomAppli"] = "Fahimtu (dev)"
+            manifestPlaceholders["appName"] = "Fahimtu (dev)"
         }
         release {
             if (keystore != null) signingConfig = signingConfigs.getByName("publication")
@@ -100,6 +100,8 @@ android {
         checkReleaseBuilds = false
         // New library versions are proposed by Dependabot (.github/dependabot.yml).
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // Only about local.properties, a file of each computer that is not in Git.
+        disable += "PropertyEscape"
         // Displayed texts go in res/values/strings.xml: a text written in an XML layout fails the check.
         // For Compose (not covered by Lint), see HardcodedTextTest.
         error += setOf("HardcodedText")

@@ -1,8 +1,8 @@
-# Vérifie chaque pull request (et chaque fusion dans main) : tests, Android Lint, mise en forme, APK de test.
-# Ne publie rien. Le résultat s'affiche sur la pull request (coche verte ou croix rouge).
-# Les tests d'interface (sur un émulateur, plus longs) ne tournent que si on lance la vérification à la main :
-# onglet Actions → Vérification → Run workflow (choisir la branche). Voir docs/qualite.md.
-# Pour lancer les mêmes contrôles sur l'ordinateur : voir docs/qualite.md.
+# Checks each pull request (and each merge into main): tests, Android Lint, formatting, test APK.
+# Publishes nothing. The result shows on the pull request (green tick or red cross).
+# The interface tests (on an emulator, longer) only run when the check is started by hand:
+# Actions tab → Vérification → Run workflow (choose the branch). See docs/qualite.md.
+# To run the same checks on a computer: see docs/qualite.md.
 name: Vérification
 
 on:
@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 
-# Une nouvelle poussée sur la même pull request annule la vérification en cours, devenue inutile.
+# A new push on the same pull request cancels the running check, now useless.
 concurrency:
   group: verification-${{ github.ref }}
   cancel-in-progress: true
@@ -35,17 +35,17 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # Garde en mémoire les téléchargements de Gradle d'une vérification à l'autre (plus rapide).
+      # Keeps Gradle's downloads from one check to the next (faster).
       - name: Préparer Gradle (avec cache)
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
 
-      # Le SDK Android est déjà installé sur les machines de GitHub (comme dans apk.yml).
+      # The Android SDK is already installed on GitHub's machines (as in apk.yml).
       - name: Accepter les licences du SDK Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      # La base de mots n'est pas dans Git (données tierces) : on la récupère, déjà construite.
+      # The word database is not in Git (third-party data): it is fetched, already built.
       - name: Récupérer la base de mots
         run: |
           mkdir -p build
@@ -68,7 +68,7 @@ jobs:
         working-directory: appli
         run: ./gradlew assembleDebug
 
-      # En cas d'échec, les rapports détaillés sont téléchargeables depuis la page de la vérification.
+      # On failure, the detailed reports can be downloaded from the page of the check.
       - name: Garder les rapports en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v7
@@ -79,7 +79,7 @@ jobs:
             appli/app/build/test-results/
           retention-days: 7
 
-  # Facultatif : seulement quand la vérification est lancée à la main (une vingtaine de minutes).
+  # Optional: only when the check is started by hand (about twenty minutes).
   interface:
     name: Tests d'interface (émulateur)
     if: github.event_name == 'workflow_dispatch'
@@ -109,7 +109,7 @@ jobs:
           curl -fsSL "${{ vars.BASE_URL }}" -o build/fahimtu.sqlite
           ls -la build/fahimtu.sqlite
 
-      # L'émulateur a besoin de l'accélération matérielle (KVM) de la machine de GitHub.
+      # The emulator needs the hardware acceleration (KVM) of GitHub's machine.
       - name: Autoriser KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -161,6 +161,6 @@ jobs:
       - name: Mise en forme (ruff format)
         run: ruff format --check .
 
-      # Tests du pipeline (typographie, phonétique, notes) : pipeline/tests/, réglages dans pytest.ini.
+      # Pipeline tests (typography, phonetics, notes): pipeline/tests/, settings in pytest.ini.
       - name: Tests (pytest)
         run: python -m pytest
