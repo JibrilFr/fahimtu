@@ -2,9 +2,6 @@ package io.github.jibrilfr.fahimtu
 
 import io.github.jibrilfr.fahimtu.ui.components.FieldPlace
 import io.github.jibrilfr.fahimtu.ui.components.FloatingSearchRules
-import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
-import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
-import io.github.jibrilfr.fahimtu.ui.words.isTipTileShown
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -56,13 +53,5 @@ class FloatingSearchTest {
     fun `a new search goes back to the top, or just under the field when unfolded`() {
         assertEquals(0, FloatingSearchRules.scrollTarget(expanded = false, fieldIndex))
         assertEquals(fieldIndex + 1, FloatingSearchRules.scrollTarget(expanded = true, fieldIndex))
-    }
-
-    @Test
-    fun `the tip tile shows until the tip is done or declined`() {
-        assertTrue(isTipTileShown(emptySet()))
-        assertTrue(isTipTileShown(setOf("alphabet_1")))
-        assertFalse(isTipTileShown(setOf(ATTACHED_WORDS_LESSON)))
-        assertFalse(isTipTileShown(setOf(ATTACHED_WORDS_TIP_DECLINED)))
     }
 }

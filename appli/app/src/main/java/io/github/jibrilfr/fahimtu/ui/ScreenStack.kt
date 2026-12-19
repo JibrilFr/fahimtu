@@ -51,6 +51,7 @@ import io.github.jibrilfr.fahimtu.ui.settings.AboutScreen
 import io.github.jibrilfr.fahimtu.ui.settings.DownloadsScreen
 import io.github.jibrilfr.fahimtu.ui.settings.SettingsScreen
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsLessonScreen
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsMiniLessonScreen
 import io.github.jibrilfr.fahimtu.ui.words.VersesScreen
 import io.github.jibrilfr.fahimtu.ui.words.WordSheetPanel
 import kotlin.coroutines.cancellation.CancellationException
@@ -115,6 +116,7 @@ internal fun OpenScreens(nav: Navigator, hazeState: HazeState) {
                             is Screen.AlphabetLesson -> AlphabetLessonScreen(screen.key)
                             Screen.MyProgress -> MyProgressScreen()
                             Screen.AttachedWordsLesson -> AttachedWordsLessonScreen()
+                            is Screen.AttachedWordsMiniLesson -> AttachedWordsMiniLessonScreen(screen.number)
                             Screen.About -> AboutScreen()
                             is Screen.WordSheet -> Unit
                         }

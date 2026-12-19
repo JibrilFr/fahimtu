@@ -42,50 +42,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.R
-import io.github.jibrilfr.fahimtu.data.AppSettings
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
-import io.github.jibrilfr.fahimtu.ui.isolateArabic
+import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /**
- * « Jamais » on the tip « Les petits mots collés »: stored like a lesson in the progress (stored value: do not
- * change), next to [ATTACHED_WORDS_LESSON] (« faite »). The Words tab reads both.
- */
-const val ATTACHED_WORDS_TIP_DECLINED = "petits_mots_refusee"
-
-/**
- * When the tip « Les petits mots collés » is offered before a session (decision of 17/12/2026 in the evening): at the
- * first session, as long as it is neither done nor declined. « Plus tard » brings it back at most once, at the first
- * session of a later day; after that, it no longer comes back by itself (it stays in the Words tab and the word sheet).
- */
-object AttachedWordsTipOffer {
-    /** After this many « Plus tard », the screen no longer comes back by itself. */
-    const val MAX_POSTPONEMENTS = 2
-
-    /** [lessons]: the lessons of the progress (`ProgressStore.lessons`). */
-    fun shouldOffer(lessons: Set<String>, settings: AppSettings, today: Long): Boolean = !closed(lessons) &&
-        settings.attachedWordsTipPostponements < MAX_POSTPONEMENTS &&
-        settings.attachedWordsTipPostponedOn.let { it == null || today > it }
-
-    /** « Plus tard »: counted, with the day (it does not come back the same day). */
-    fun postponed(settings: AppSettings, today: Long): AppSettings = settings.copy(
-        attachedWordsTipPostponements = settings.attachedWordsTipPostponements + 1,
-        attachedWordsTipPostponedOn = today
-    )
-
-    /**
-     * The tip no longer needs to be offered anywhere: it is done ([ATTACHED_WORDS_LESSON]) or declined with « Jamais »
-     * ([ATTACHED_WORDS_TIP_DECLINED]). It can still be opened from a word sheet.
-     */
-    fun closed(lessons: Set<String>): Boolean = ATTACHED_WORDS_LESSON in lessons || ATTACHED_WORDS_TIP_DECLINED in lessons
-}
-
-/**
- * « Avant de commencer : les petits mots collés »: a short screen before the session, with one sentence, a visual
+ * A mini-lesson offered before the session: what it is about, how long it takes and that it asks questions, a visual
  * example (a word cut into its pieces) and three choices. [onClose]: the cross, which leaves the session.
  */
 @Composable
-fun AttachedWordsTipIntro(onNow: () -> Unit, onLater: () -> Unit, onNever: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun AttachedWordsTipIntro(
+    lesson: AttachedWordsMiniLesson,
+    onNow: () -> Unit,
+    onLater: () -> Unit,
+    onNever: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
@@ -100,20 +73,20 @@ fun AttachedWordsTipIntro(onNow: () -> Unit, onLater: () -> Unit, onNever: () ->
                 Icon(TipIcon, null, tint = c.onSurfaceVariant, modifier = Modifier.size(28.dp))
             }
             Text(
-                stringResource(R.string.words_attached_intro_title),
+                stringResource(lesson.title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
             Text(
-                stringResource(R.string.words_attached_duration),
+                stringResource(R.string.words_mini_offer_duration, lesson.number, AttachedWordsPath.lessons.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = c.onSurfaceVariant,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(c.surfaceContainerHigh)
                     .padding(horizontal = 14.dp, vertical = 6.dp)
             )
             Text(
-                stringResource(R.string.words_attached_intro_text).isolateArabic(),
+                pluralText(R.plurals.words_mini_offer_text, lesson.pieces.size, lesson.pieces.size),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center
             )

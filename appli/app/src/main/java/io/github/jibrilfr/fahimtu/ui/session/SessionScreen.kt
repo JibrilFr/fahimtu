@@ -72,8 +72,10 @@ import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsPath
 import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipIntro
-import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipOffer
+import io.github.jibrilfr.fahimtu.ui.words.PieceQuestion
+import io.github.jibrilfr.fahimtu.ui.words.rememberExample
 
 /** A session (specification, §6): the reviews as cards, then the new words with their quiz. */
 @Composable
@@ -82,35 +84,22 @@ fun SessionScreen(
     modifier: Modifier = Modifier,
     viewModel: SessionViewModel = viewModel(factory = SessionViewModel.factory(LocalAppContext.current.app, type))
 ) {
-    val ctx = LocalAppContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val markedKnown = stringResource(R.string.common_marked_known)
 
-    // The tip « Les petits mots collés », offered before the first session (decision of 17/12/2026 in the evening):
-    // « La faire maintenant » opens it on top of the session, which starts once it is closed.
-    if (state.tipIntro) {
-        val laterMessage = stringResource(R.string.session_tip_later)
-        val neverMessage = stringResource(R.string.session_tip_never)
-        AttachedWordsTipIntro(
-            onNow = {
-                viewModel.closeTipIntro()
-                ctx.nav.open(Screen.AttachedWordsLesson)
-            },
-            onLater = {
-                viewModel.closeTipIntro()
-                ctx.settings.update { AttachedWordsTipOffer.postponed(it, ctx.today()) }
-                ctx.showMessage(laterMessage)
-            },
-            onNever = {
-                viewModel.closeTipIntro()
-                ctx.progress.markLessonDone(ATTACHED_WORDS_TIP_DECLINED)
-                ctx.showMessage(neverMessage)
-            },
-            onClose = { ctx.nav.close() },
+    val intro = state.intro
+    if (intro != null) {
+        SessionIntroScreen(
+            intro,
+            state,
+            onLessonOpen = { viewModel.onLessonOpened() },
+            onStart = { viewModel.closeIntro() },
             modifier = modifier
         )
         return
     }
+
+    val ctx = LocalAppContext.current
+    val markedKnown = stringResource(R.string.common_marked_known)
 
     // Leaving in the middle of a group would lose the words introduced but not yet quizzed: we ask first.
     var confirmStop by remember { mutableStateOf(false) }
@@ -171,6 +160,8 @@ fun SessionScreen(
 
                     is Step.Quiz -> stringResource(R.string.session_counter_question, s.number, s.total)
 
+                    is Step.Reminder -> stringResource(R.string.session_counter_reminder)
+
                     Step.End -> ""
                 },
                 style = MaterialTheme.typography.labelLarge,
@@ -204,6 +195,8 @@ fun SessionScreen(
 
                 is Step.Quiz -> QuizStep(s, onAnswer = { id -> viewModel.answerQuiz(s, id) }, onNext = { viewModel.nextQuestion(s) })
 
+                is Step.Reminder -> ReminderStep(s, onNext = { viewModel.closeReminder(s) })
+
                 Step.End -> SessionEnd(
                     state,
                     hasWordsLeft = { viewModel.hasWordsLeft() },
@@ -211,6 +204,55 @@ fun SessionScreen(
                     onLearnMore = { n -> viewModel.learnMore(n) }
                 )
             }
+        }
+    }
+}
+
+/** Before the cards: a mini-lesson to do, then « Maintenant, ta séance du jour ». */
+@Composable
+private fun SessionIntroScreen(
+    intro: SessionIntro,
+    state: SessionUiState,
+    onLessonOpen: () -> Unit,
+    onStart: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val ctx = LocalAppContext.current
+    when (intro) {
+        is SessionIntro.LessonOffer -> {
+            val laterMessage = stringResource(R.string.session_tip_later)
+            val neverMessage = stringResource(R.string.session_tip_never)
+            AttachedWordsTipIntro(
+                intro.lesson,
+                onNow = {
+                    onLessonOpen()
+                    ctx.nav.open(Screen.AttachedWordsMiniLesson(intro.lesson.number))
+                },
+                onLater = {
+                    onStart()
+                    ctx.settings.update { AttachedWordsPath.postponed(it, ctx.today()) }
+                    ctx.showMessage(laterMessage)
+                },
+                onNever = {
+                    onStart()
+                    ctx.progress.markLessonDone(ATTACHED_WORDS_TIP_DECLINED)
+                    ctx.showMessage(neverMessage)
+                },
+                onClose = { ctx.nav.close() },
+                modifier = modifier
+            )
+        }
+
+        is SessionIntro.Ready -> {
+            val lessons by ctx.progress.lessons.collectAsStateWithLifecycle()
+            SessionReady(
+                lessonDone = AttachedWordsPath.isDone(intro.lesson, lessons),
+                reviews = state.totalCards,
+                newWords = state.newWordsTotal,
+                onStart = onStart,
+                onLater = { ctx.nav.close() },
+                modifier = modifier
+            )
         }
     }
 }
@@ -394,6 +436,31 @@ private fun QuizStep(s: Step.Quiz, onAnswer: (chosenWordId: Int) -> Boolean, onN
     }
 }
 
+// ====================================================================== a small attached word to remember
+
+@Composable
+private fun ReminderStep(s: Step.Reminder, onNext: () -> Unit) {
+    val word = rememberExample(s.piece)
+    var answered by remember(s) { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                stringResource(R.string.session_reminder_piece_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+            word?.let { PieceQuestion(s.piece, it, seed = s.piece.key.hashCode() + 1L, onAnswer = { answered = true }) }
+        }
+        Button(onClick = onNext, enabled = answered, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 8.dp)) {
+            Text(stringResource(R.string.common_next), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
 // ====================================================================== end
 
 @Composable
@@ -439,6 +506,14 @@ private fun SessionEnd(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+        if (state.learnedCount > 0) {
+            Text(
+                pluralText(R.plurals.session_end_tomorrow, state.learnedCount, state.learnedCount),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+        }
         Spacer(Modifier.height(32.dp))
 
         // The reminder is offered only once, at the end of the first session.
