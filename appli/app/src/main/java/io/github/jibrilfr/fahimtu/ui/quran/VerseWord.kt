@@ -181,7 +181,7 @@ fun ColoredWord(word: QuranWord, size: Float, modifier: Modifier = Modifier) {
 
 /**
  * The top of the grey card of the sheet opened from the Quran: the word as it is in the verse (its parts
- * colored), its pronunciation here, its meaning here in large, and the meaning of the base form in small.
+ * colored), its pronunciation here, the checked meaning of the base form in large, and its word-by-word here in small.
  */
 @Composable
 fun VerseWordContent(loaded: LoadedVerseWord, base: Word?, modifier: Modifier = Modifier) {
@@ -204,20 +204,24 @@ fun VerseWordContent(loaded: LoadedVerseWord, base: Word?, modifier: Modifier = 
             Text(pronunciation, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         val here = word.meaningHere?.trimEnd(',', ';', '.', ' ')?.takeIf { it.isNotBlank() }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            if (here != null) stringResource(R.string.quran_word_meaning_here, here) else base?.meaning.orEmpty(),
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center
-        )
-        // The word-by-word can differ from the usual meaning (« Tous les compliments » versus « louange »): we give both.
-        if (here != null && base != null) {
+        if (base != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(base.meaning.isolateArabic(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        }
+        // The word-by-word comes from QUL and was not checked word by word: smaller, and it says so.
+        if (here != null) {
             Text(
-                stringResource(R.string.quran_base_meaning, base.meaning).isolateArabic(),
+                stringResource(R.string.quran_word_meaning_here, here).isolateArabic(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                stringResource(R.string.quran_word_meaning_here_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = c.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
         }
     }

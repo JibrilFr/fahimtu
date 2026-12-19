@@ -517,8 +517,8 @@
     <string name="quran_verse_copied">Verset copié</string>
 
     <!-- Quran: word of the verse (sheet opened from the Quran) -->
-    <string name="quran_word_meaning_here">« %1$s »</string>
-    <string name="quran_base_meaning">Sens de base : %1$s</string>
+    <string name="quran_word_meaning_here">Dans ce verset : « %1$s »</string>
+    <string name="quran_word_meaning_here_note">mot à mot indicatif</string>
     <string name="quran_open">Ouvrir</string>
     <string name="quran_word_no_timing">Ce mot n\'a pas de minutage : tu entends sa forme de base</string>
     <string name="cd_quran_listen_word_in_verse">Écouter ce mot dans le verset</string>
