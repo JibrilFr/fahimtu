@@ -1,7 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.data.Status
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
@@ -65,6 +63,3 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.primary
     )
 }
-
-@Composable
-fun VerticalSpace(height: Dp, modifier: Modifier = Modifier) = Spacer(modifier.height(height))

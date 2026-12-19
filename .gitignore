@@ -1,7 +1,7 @@
-# Sources brutes téléchargées (licences variées : on ne les redistribue pas)
+# Downloaded raw sources (various licenses: not redistributed)
 sources/
 
-# Fichiers produits par le pipeline
+# Files produced by the pipeline
 build/
 
 # Python
@@ -11,10 +11,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Système
+# System
 Thumbs.db
 desktop.ini
 .DS_Store
 
-# Fichiers locaux des outils de développement
+# Local files of the development tools
 .claude/
