@@ -1,6 +1,6 @@
 # Pipeline de préparation des données (phase 0)
 
-Méthode complète : cahier des charges, §13.
+Méthode de vérification des sens : [`consignes_verification.md`](consignes_verification.md).
 
 ## Étapes
 
