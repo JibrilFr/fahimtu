@@ -107,7 +107,7 @@ data class AppSettings(
      */
     val autoPlaySounds: Boolean = false,
     /**
-     * How many times « Plus tard » was chosen on the tip « Les petits mots collés » offered before a session (« Jamais »
+     * How many times in a row « Plus tard » was chosen on the mini-lessons offered before a session (« Ne plus proposer »
      * is a lesson of the progress, see `ATTACHED_WORDS_TIP_DECLINED`).
      */
     val attachedWordsTipPostponements: Int = 0,

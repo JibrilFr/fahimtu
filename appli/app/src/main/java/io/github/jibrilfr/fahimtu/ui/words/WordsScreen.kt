@@ -266,11 +266,8 @@ internal fun WordsScreen(
                         )
                     }
                 }
-                // The tip « Les petits mots collés », as long as it is neither done nor declined.
-                if (isTipTileShown(lessons)) {
-                    item(key = "astuce") {
-                        AttachedWordsTipTile(onOpen = { ctx.nav.open(Screen.AttachedWordsLesson) }, Modifier.padding(bottom = 12.dp))
-                    }
+                item(key = "astuce") {
+                    AttachedWordsTipTile(lessons, onOpen = { ctx.nav.open(Screen.AttachedWordsLesson) }, Modifier.padding(bottom = 12.dp))
                 }
             } else {
                 list?.takeIf { it.isNotEmpty() }?.let { l ->

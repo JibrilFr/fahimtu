@@ -1,7 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,14 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Upcoming
@@ -50,8 +47,6 @@ import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
-import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_LESSON
-import io.github.jibrilfr.fahimtu.ui.words.TipIcon
 import io.github.jibrilfr.fahimtu.ui.words.WordsTabRequest
 
 /** « Ma progression » screen: what you understand, your goals (80, 90, 95 %) and the detail of the words. */
@@ -159,41 +154,6 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                 ) {
                     Text("${cards.values.count(ReviewCard::kept)}", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            // ---------------------------------------------------------------- the starting tip, once done
-            // A discreet line to see it again (while it is not done, it is on Home).
-            val lessons by ctx.progress.lessons.collectAsStateWithLifecycle()
-            if (ATTACHED_WORDS_LESSON in lessons) {
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp))
-                        .clickable(onClickLabel = stringResource(R.string.cd_home_progress_tip_review)) {
-                            ctx.nav.open(Screen.AttachedWordsLesson)
-                        }
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(TipIcon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        stringResource(R.string.home_progress_tip),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Icon(
-                        Icons.Rounded.Check,
-                        stringResource(R.string.cd_home_progress_tip_done),
-                        tint = LocalAppColors.current.success,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        stringResource(R.string.home_progress_tip_review),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
                 }
             }
             // ---------------------------------------------------------------- week by week

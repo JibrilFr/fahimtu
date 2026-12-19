@@ -76,6 +76,10 @@ data class ReviewCard(
 
     fun isDue(today: Long): Boolean = !alreadyKnown && seenOn != null && (due ?: Long.MAX_VALUE) <= today
 
+    /** Days before the word comes back (0: today, or late), null if it is not in the review. */
+    fun daysBeforeReview(today: Long): Int? =
+        if (alreadyKnown || seenOn == null) null else due?.let { (it - today).coerceAtLeast(0).toInt() }
+
     /** First encounter: introduction then quiz. The word comes back the next day. */
     fun introduced(passedQuiz: Boolean, today: Long): ReviewCard {
         val m = Fsrs.first(if (passedQuiz) Fsrs.GOOD else Fsrs.AGAIN)

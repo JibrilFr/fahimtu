@@ -68,7 +68,10 @@ sealed interface Screen {
 
     data object MyProgress : Screen
 
+    /** « Les petits mots collés »: the list of the mini-lessons, and one of them. */
     data object AttachedWordsLesson : Screen
+
+    data class AttachedWordsMiniLesson(val number: Int) : Screen
 
     data object About : Screen
 }
@@ -201,6 +204,8 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
 
             Screen.AttachedWordsLesson -> listOf("lecon_petits_mots")
 
+            is Screen.AttachedWordsMiniLesson -> listOf("mini_lecon_petits_mots", screen.number)
+
             Screen.About -> listOf("a_propos")
         }.joinToString(SEPARATOR.toString())
 
@@ -228,6 +233,8 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
                 "ma_progression" -> Screen.MyProgress
 
                 "lecon_petits_mots" -> Screen.AttachedWordsLesson
+
+                "mini_lecon_petits_mots" -> Screen.AttachedWordsMiniLesson(p[1].toInt())
 
                 "a_propos" -> Screen.About
 
