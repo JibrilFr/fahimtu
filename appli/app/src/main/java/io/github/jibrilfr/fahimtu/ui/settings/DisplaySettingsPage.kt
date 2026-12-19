@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppSettings
 import io.github.jibrilfr.fahimtu.data.PhoneticStyle
+import io.github.jibrilfr.fahimtu.data.PhoneticsMode
 import io.github.jibrilfr.fahimtu.data.ThemeMode
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
@@ -109,15 +110,20 @@ internal fun DisplaySettingsPage(
         HighlightableSetting(SettingItem.PHONETICS, blinking) { highlighted ->
             TileRow(
                 stringResource(R.string.settings_phonetics),
-                subtitle = stringResource(R.string.settings_phonetics_summary),
+                subtitle = stringResource(
+                    when (settings.phoneticsMode) {
+                        PhoneticsMode.NEVER -> R.string.settings_phonetics_never_summary
+                        PhoneticsMode.WITH_ANSWER -> R.string.settings_phonetics_answer_summary
+                        PhoneticsMode.ALWAYS -> R.string.settings_phonetics_always_summary
+                    }
+                ),
                 icon = Icons.Rounded.Abc,
                 highlighted = highlighted,
-                checked = settings.phonetics,
-                onCheckedChange = { v -> onUpdate { it.copy(phonetics = v) } },
-                below = if (!settings.phonetics) {
-                    null
-                } else {
-                    {
+                below = {
+                    ChoiceRow(PhoneticsMode.entries.map { stringResource(it.labelRes) }, settings.phoneticsMode.ordinal) { i ->
+                        onUpdate { it.withPhonetics(PhoneticsMode.entries[i]) }
+                    }
+                    if (settings.phonetics) {
                         ChoiceRow(PhoneticStyle.entries.map { it.label }, settings.phoneticStyle.ordinal) { i ->
                             onUpdate { it.copy(phoneticStyle = PhoneticStyle.entries[i]) }
                         }

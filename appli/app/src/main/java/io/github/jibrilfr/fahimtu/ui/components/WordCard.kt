@@ -131,7 +131,7 @@ fun WordCardContent(
     }
 }
 
-/** The front of a card: the word alone, in large type. The phonetics never show on the question side. */
+/** The front of a card: the word alone, in large type. The phonetics only show there with « Toujours ». */
 @Composable
 fun CardFront(text: @Composable () -> Unit, prompt: String, wordId: Int, badge: String?, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
