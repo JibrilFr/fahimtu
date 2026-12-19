@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
+import io.github.jibrilfr.fahimtu.review.HistoryAnswer
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -127,6 +128,17 @@ class ProgressStore(context: Context) {
     fun reviewMisses(): Map<Int, Int> =
         db.rawQuery("SELECT mot_id, COUNT(*) FROM reponse WHERE type = 'carte' AND note = 1 GROUP BY mot_id", null).use { c ->
             buildMap { while (c.moveToNext()) put(c.getInt(0), c.getInt(1)) }
+        }
+
+    /**
+     * The answers given in the sessions (new words and review cards, not the games), in order: the history day by day.
+     * "quiz" and "carte" are the stored kinds of answers.
+     */
+    fun sessionAnswers(): List<HistoryAnswer> =
+        db.rawQuery("SELECT jour, mot_id, type, note FROM reponse WHERE type IN ('quiz', 'carte') ORDER BY moment", null).use { c ->
+            buildList {
+                while (c.moveToNext()) add(HistoryAnswer(c.getLong(0), c.getInt(1), c.getString(2) == "quiz", c.getInt(3) == 1))
+            }
         }
 
     fun recordSession(day: Long) {

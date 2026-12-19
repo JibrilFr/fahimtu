@@ -69,6 +69,15 @@ object WordSource {
         Triple("tous", R.string.games_set_all, R.string.games_set_all_explanation)
     )
 
+    private const val WORDS_PREFIX = "ids:"
+
+    /** A source made of these words only: a session of the history to do again. Saved in the navigation state. */
+    fun ofWords(ids: List<Int>): String = WORDS_PREFIX + ids.joinToString(",")
+
+    /** The words of a source made with [ofWords], null for the others. */
+    fun wordIds(key: String): Set<Int>? =
+        if (key.startsWith(WORDS_PREFIX)) key.removePrefix(WORDS_PREFIX).split(',').mapNotNullTo(HashSet()) { it.toIntOrNull() } else null
+
     fun wordSet(key: String) = key.substringBefore('|').let { if (it == "liste") "garde" else it }
 
     fun filter(key: String): String? = key.substringAfter('|', "").ifEmpty { null }
@@ -101,6 +110,8 @@ object WordSource {
     }
 
     fun words(key: String, database: WordDatabase, cards: Map<Int, ReviewCard>): List<Word> {
+        wordIds(key)?.let { ids -> return database.words.filter { it.id in ids } }
+
         fun card(id: Int) = cards[id] ?: ReviewCard(id)
         val set = when (wordSet(key)) {
             "garde" -> database.words.filter { card(it.id).kept }

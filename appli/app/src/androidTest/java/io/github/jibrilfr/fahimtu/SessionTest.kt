@@ -82,7 +82,16 @@ class SessionTest {
 
             // Back to Home: the summary of the day counts the words seen.
             compose.onNodeWithText(text(R.string.session_end_back_home)).performClick()
-            compose.waitForText(text(R.string.home_today_summary, plural(R.plurals.home_new_words, pace)))
+            val summary = text(R.string.home_today_summary, plural(R.plurals.home_new_words, pace))
+            compose.waitForText(summary)
+
+            // The history: today, its words, and the session to do again as cards.
+            compose.onNodeWithText(summary).performClick()
+            compose.waitForText(text(R.string.history_today))
+            compose.onNodeWithText(text(R.string.history_today)).performClick()
+            compose.waitForText(text(R.string.history_redo))
+            compose.onNodeWithText(text(R.string.history_redo)).performClick()
+            compose.waitForText(text(R.string.games_counter, 1, pace))
         }
     }
 
