@@ -1,6 +1,6 @@
 # Préparation de l'audio
 
-Méthode et décisions : cahier des charges, §14. Rapport de la dernière préparation : `build/audio/RAPPORT.md`.
+Rapport de la dernière préparation : `build/audio/RAPPORT.md`.
 
 ## Commandes
 

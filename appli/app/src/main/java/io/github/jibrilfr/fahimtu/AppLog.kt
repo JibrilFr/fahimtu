@@ -5,7 +5,7 @@ import android.util.Log
 /**
  * The app's logs, all under the same tag (in Logcat: `tag:Fahimtu`).
  *
- * Rule 8 of CLAUDE.md: no error is swallowed in silence. When the app deliberately goes past an error (no network,
+ * Project rule (CONTRIBUTING.md): no error is swallowed in silence. When the app deliberately goes past an error (no network,
  * optional file missing, best-effort cleanup…), it records it here, with what failed and why it can continue.
  */
 object AppLog {

@@ -14,4 +14,3 @@
 
 - [ ] Tests ajoutés ou mis à jour (ou pas nécessaires, et je dis pourquoi)
 - [ ] ktlint / ruff passés
-- [ ] Journal `docs/journal.md` mis à jour
