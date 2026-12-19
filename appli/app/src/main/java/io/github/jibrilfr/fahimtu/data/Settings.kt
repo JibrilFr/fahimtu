@@ -71,12 +71,21 @@ enum class Translation(val source: String, @StringRes val labelRes: Int) : Store
         get() = stringResource(labelRes)
 }
 
+/** When the phonetics shows (decision of 19/12/2026). [ALWAYS]: also when the word is to be guessed. */
+enum class PhoneticsMode(@StringRes val labelRes: Int) {
+    NEVER(R.string.prefs_phonetics_never),
+    WITH_ANSWER(R.string.prefs_phonetics_answer),
+    ALWAYS(R.string.prefs_phonetics_always)
+}
+
 /** All the app settings (specification, §11). */
 data class AppSettings(
     val onboardingDone: Boolean = false,
     val alphabetKnown: Boolean = false,
     val alphabetTab: Boolean = true,
     val phonetics: Boolean = true,
+    /** The phonetics also shows on the side of the question. Only counts with [phonetics]: see [phoneticsMode]. */
+    val phoneticsAlways: Boolean = false,
     val phoneticStyle: PhoneticStyle = PhoneticStyle.FRENCH,
     val goal: Int = 80,
     val pace: Int = 10,
@@ -113,7 +122,17 @@ data class AppSettings(
     val attachedWordsTipPostponements: Int = 0,
     /** Study day of the last « Plus tard » (null: never). */
     val attachedWordsTipPostponedOn: Long? = null
-)
+) {
+    val phoneticsMode: PhoneticsMode
+        get() = when {
+            !phonetics -> PhoneticsMode.NEVER
+            phoneticsAlways -> PhoneticsMode.ALWAYS
+            else -> PhoneticsMode.WITH_ANSWER
+        }
+
+    fun withPhonetics(mode: PhoneticsMode): AppSettings =
+        copy(phonetics = mode != PhoneticsMode.NEVER, phoneticsAlways = mode == PhoneticsMode.ALWAYS)
+}
 
 /**
  * The settings, stored in the "reglages" preferences. The preference keys (and the enum values, see [StoredEnum])
@@ -162,6 +181,7 @@ class SettingsRepository(context: Context) {
         putBoolean("alphabet_connu", s.alphabetKnown)
         putBoolean("onglet_alphabet", s.alphabetTab)
         putBoolean("phonetique", s.phonetics)
+        putBoolean("phonetique_toujours", s.phoneticsAlways)
         putString("style_phonetique", s.phoneticStyle.storedName)
         putInt("objectif", s.goal)
         putInt("rythme", s.pace)
@@ -200,6 +220,7 @@ internal object StoredSettings {
         "alphabet_connu" to Kind.BOOLEAN,
         "onglet_alphabet" to Kind.BOOLEAN,
         "phonetique" to Kind.BOOLEAN,
+        "phonetique_toujours" to Kind.BOOLEAN,
         "style_phonetique" to Kind.STRING,
         "objectif" to Kind.INT,
         "rythme" to Kind.INT,
@@ -234,6 +255,7 @@ internal object StoredSettings {
             alphabetKnown = bool("alphabet_connu", false),
             alphabetTab = bool("onglet_alphabet", true),
             phonetics = bool("phonetique", true),
+            phoneticsAlways = bool("phonetique_toujours", false),
             phoneticStyle = enum(values, "style_phonetique", PhoneticStyle.FRENCH),
             goal = int("objectif", 80),
             pace = int("rythme", 10),

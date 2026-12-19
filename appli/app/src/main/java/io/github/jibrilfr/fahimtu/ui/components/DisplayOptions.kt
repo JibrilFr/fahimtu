@@ -16,6 +16,8 @@ import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 data class DisplayOptions(
     val arabicScale: Float = 1f,
     val phonetics: Boolean = true,
+    /** Also on the side of the question, when the word is to be guessed (« Toujours »). */
+    val phoneticsOnQuestions: Boolean = false,
     val academicPhonetics: Boolean = false,
     val blur: Boolean = true
 )

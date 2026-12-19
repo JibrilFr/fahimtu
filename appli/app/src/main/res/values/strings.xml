@@ -55,6 +55,10 @@
     <string name="prefs_translation_montada">Montada</string>
     <string name="prefs_translation_mukhtasar">Al-Mukhtasar (explication courte)</string>
 
+    <string name="prefs_phonetics_never">Jamais</string>
+    <string name="prefs_phonetics_answer">Avec la réponse</string>
+    <string name="prefs_phonetics_always">Toujours</string>
+
     <!-- Sounds: packs, recitation, download errors -->
     <string name="audio_pack_alphabet_title">Alphabet</string>
     <string name="audio_pack_alphabet_description">Les 28 lettres, avec a, i, ou</string>
@@ -973,23 +977,28 @@
     <string name="onboarding_recommended">Recommandé</string>
 
     <!-- First launch: alphabet -->
-    <string name="onboarding_alphabet_title">Tu connais déjà l’alphabet arabe ?</string>
-    <string name="onboarding_alphabet_text">Non : un onglet Alphabet apparaît pour l’apprendre. Modifiable à tout moment.</string>
+    <string name="onboarding_alphabet_title">Sais-tu lire l’alphabet arabe ?</string>
+    <string name="onboarding_alphabet_text">Pas besoin de savoir le lire pour commencer. Tu pourras changer ce choix à tout moment.</string>
     <string name="onboarding_alphabet_yes">Oui, je sais le lire</string>
     <string name="onboarding_alphabet_no">Non, pas encore</string>
 
+    <string name="onboarding_alphabet_no_detail">Un onglet Alphabet t’aidera à l’apprendre</string>
+
     <!-- First launch: phonetics -->
-    <string name="onboarding_phonetics_title">Afficher la phonétique ?</string>
-    <string name="onboarding_phonetics_text">La phonétique, c’est l’arabe écrit avec nos lettres : كِتَاب se lit « kitâb ». Elle s’affiche avec la réponse, jamais quand tu dois deviner.</string>
-    <string name="onboarding_phonetics_yes">Oui</string>
-    <string name="onboarding_phonetics_yes_detail">Ex. : kitâb</string>
-    <string name="onboarding_phonetics_no">Non</string>
-    <string name="onboarding_phonetics_no_detail">L’arabe seul</string>
+    <string name="onboarding_phonetics_title">Quand veux-tu voir la phonétique ?</string>
+    <string name="onboarding_phonetics_text">La phonétique, c’est l’arabe écrit avec nos lettres : كِتَاب s’écrit « kitâb ».</string>
+
+    <string name="onboarding_phonetics_always">Toujours l’afficher</string>
+    <string name="onboarding_phonetics_always_detail">Même quand tu dois deviner le sens d’un mot</string>
+    <string name="onboarding_phonetics_answer">L’afficher avec la réponse</string>
+    <string name="onboarding_phonetics_answer_detail">Tu lis d’abord l’arabe, puis tu vérifies</string>
+    <string name="onboarding_phonetics_never">Ne jamais l’afficher</string>
+    <string name="onboarding_phonetics_never_detail">L’arabe seul</string>
 
     <!-- First launch: goal -->
-    <string name="onboarding_goal_title">Ton objectif</string>
-    <string name="onboarding_goal_text">Les mots les plus fréquents d’abord : les premiers rapportent le plus.</string>
-    <string name="onboarding_goal_option">Comprendre %1$d %% du texte du Coran</string>
+    <string name="onboarding_goal_title">Quelle part du Coran veux-tu comprendre ?</string>
+    <string name="onboarding_goal_text">Tu commences par les mots les plus fréquents : ce sont eux qui t’aident le plus.</string>
+    <string name="onboarding_goal_option">Comprendre %1$d %% des mots du Coran</string>
     <string name="onboarding_goal_detail">%1$s mots à apprendre · %2$s à %3$d mots par jour</string>
     <plurals name="onboarding_duration_days">
         <item quantity="one">%1$d jour</item>
@@ -1008,32 +1017,52 @@
     </plurals>
 
     <!-- First launch: pace -->
-    <string name="onboarding_pace_title">Ton rythme</string>
-    <string name="onboarding_pace_text">Nouveaux mots par jour. C’est un objectif, pas une limite.</string>
+    <string name="onboarding_pace_title">Combien de nouveaux mots par jour ?</string>
+    <string name="onboarding_pace_text">C’est un objectif, pas une limite : tu pourras en faire plus ou moins.</string>
     <string name="onboarding_pace_detail">Objectif atteint en %1$s</string>
     <plurals name="onboarding_pace_option">
-        <item quantity="one">%1$d mot par jour</item>
-        <item quantity="many">%1$d mots par jour</item>
-        <item quantity="other">%1$d mots par jour</item>
+        <item quantity="one">%1$d nouveau mot par jour</item>
+        <item quantity="many">%1$d nouveaux mots par jour</item>
+        <item quantity="other">%1$d nouveaux mots par jour</item>
     </plurals>
 
     <!-- First launch: optional modules -->
-    <string name="onboarding_modules_title">Aller plus loin ? (facultatif)</string>
-    <string name="onboarding_modules_text">Ce n’est pas de la grammaire : tu apprends juste à reconnaître ces formes quand tu les vois dans le Coran. Elles s’ajoutent à tes séances, aux jeux et à la fiche des mots. Tu pourras changer d’avis dans les Réglages.</string>
+    <string name="onboarding_modules_title">Veux-tu aussi reconnaître les mots quand ils changent de forme ?</string>
+    <string name="onboarding_modules_text">C’est facultatif, et sans grammaire : tu apprends juste à les reconnaître. Dans le Coran, ces formes sont partout.</string>
     <string name="onboarding_plurals_title">Les pluriels</string>
     <string name="onboarding_plurals_detail">cœur → cœurs</string>
-    <string name="onboarding_plurals_note">+ le jeu Pluriels</string>
-    <string name="onboarding_forms_title">Les formes des verbes</string>
-    <string name="onboarding_forms_detail">il a dit → il dit, dis !</string>
-    <string name="onboarding_forms_note">+ le jeu Formes</string>
+    <string name="onboarding_forms_title">Les verbes conjugués</string>
+    <string name="onboarding_forms_detail">il a dit → il dit</string>
+
+    <string name="onboarding_modules_note">Affichés pendant tes séances, ainsi qu’un jeu en plus.</string>
+    <string name="onboarding_modules_none">Non merci, plus tard</string>
 
     <!-- First launch: offline sounds -->
-    <string name="onboarding_sounds_title">Télécharger les sons pour le hors ligne ?</string>
-    <string name="onboarding_sounds_text_with_alphabet">Les lettres de l’alphabet et les mots récités, environ %1$s. Sinon : Réglages → Sons hors ligne, quand tu veux.</string>
-    <string name="onboarding_sounds_text">Les mots récités, environ %1$s. Sinon : Réglages → Sons hors ligne, quand tu veux.</string>
-    <string name="onboarding_sounds_yes">Oui, télécharger</string>
+    <string name="onboarding_sounds_title">Veux-tu télécharger les sons maintenant ?</string>
+    <string name="onboarding_sounds_text_with_alphabet">Pour écouter les lettres et les mots sans Internet. Environ %1$s.</string>
+    <string name="onboarding_sounds_text">Pour écouter les mots récités sans Internet. Environ %1$s.</string>
+    <string name="onboarding_sounds_yes">Oui, télécharger les sons</string>
     <string name="onboarding_sounds_wait_wifi">Pas de Wi-Fi pour l’instant : ça commencera tout seul dès que tu seras en Wi-Fi</string>
     <string name="onboarding_sounds_background">En arrière-plan, pendant que tu commences</string>
+
+    <string name="onboarding_sounds_later">Non, pas maintenant</string>
+    <string name="onboarding_sounds_later_detail">Tu les trouveras dans Réglages → Sons hors ligne</string>
+
+    <!-- First launch: how the sessions work -->
+    <string name="onboarding_explanation_title">Comment ça marche</string>
+    <string name="onboarding_explanation_memory">Tu le sais ? Il revient de moins en moins souvent.\nTu l’as oublié ? Il revient demain.</string>
+    <string name="onboarding_explanation_example">Un mot que tu retiens bien revient :</string>
+    <string name="onboarding_explanation_today">aujourd’hui</string>
+    <string name="onboarding_explanation_tomorrow">demain</string>
+    <string name="onboarding_explanation_week">dans une semaine</string>
+    <string name="onboarding_explanation_month">dans un mois</string>
+    <string name="onboarding_explanation_start">C’est parti</string>
+    <string name="cd_onboarding_explanation_timeline">Un mot que tu retiens bien revient demain, puis dans une semaine, puis dans un mois environ.</string>
+    <plurals name="onboarding_explanation_daily">
+        <item quantity="one">Chaque jour, tu revois les mots au bon moment, puis tu en apprends %1$d nouveau.</item>
+        <item quantity="many">Chaque jour, tu revois les mots au bon moment, puis tu en apprends %1$d nouveaux.</item>
+        <item quantity="other">Chaque jour, tu revois les mots au bon moment, puis tu en apprends %1$d nouveaux.</item>
+    </plurals>
 
     <!-- Settings: list of the sections -->
     <string name="settings_title">Réglages</string>
@@ -1108,7 +1137,9 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_arabic_size">Taille de l’arabe</string>
     <string name="settings_phonetics">Phonétique</string>
-    <string name="settings_phonetics_summary">Avec la réponse, jamais quand tu dois deviner</string>
+    <string name="settings_phonetics_never_summary">Jamais affichée : l’arabe seul</string>
+    <string name="settings_phonetics_answer_summary">Avec la réponse, jamais quand tu dois deviner</string>
+    <string name="settings_phonetics_always_summary">Toujours, même quand tu dois deviner</string>
     <string name="settings_phonetics_example_french">Exemple : « rasoûl » (messager), « djanna » (paradis). Avec les sons du français.</string>
     <string name="settings_phonetics_example_academic">Exemple : « rasūl » (messager), « ǧanna » (paradis). L’écriture des spécialistes.</string>
     <string name="settings_tab_labels">Noms sous les icônes</string>

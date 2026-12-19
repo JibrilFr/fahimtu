@@ -65,6 +65,7 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.CardFront
 import io.github.jibrilfr.fahimtu.ui.components.CardShape
+import io.github.jibrilfr.fahimtu.ui.components.QuestionPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
@@ -149,6 +150,7 @@ fun CardsGame(
                                 )
                             } else {
                                 ArabicText(word.arabic, size = 72f, lineHeightFactor = 1.4f)
+                                QuestionPhonetic(word)
                             }
                         },
                         stringResource(if (toArabic) R.string.games_cards_prompt_to_arabic else R.string.games_cards_prompt_meaning),
@@ -353,7 +355,12 @@ fun PairsGame(
                         wrong = mistake?.first == l.id,
                         modifier = Modifier.weight(1f),
                         onClick = { onTileClick(Side.ARABIC, l.id) }
-                    ) { ArabicText(l.arabic, size = 28f, lineHeightFactor = 1.6f) }
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            ArabicText(l.arabic, size = 28f, lineHeightFactor = 1.6f)
+                            QuestionPhonetic(l, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                     PairTile(
                         found = r.id in found,
                         selected = selection == (Side.MEANING to r.id),
@@ -575,6 +582,7 @@ private fun RunningSprintGame(
             verticalArrangement = Arrangement.Center
         ) {
             ArabicText(question.first.arabic, size = 56f)
+            QuestionPhonetic(question.first)
             Spacer(Modifier.height(20.dp))
             Text(stringResource(R.string.games_sprint_means), color = c.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))

@@ -45,6 +45,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LARGE_SOUND_BUTTON_SIZE
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.Pronunciation
+import io.github.jibrilfr.fahimtu.ui.components.QuestionPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
@@ -138,7 +139,11 @@ fun MultipleChoiceGame(
                 Text(stringResource(it), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
             when (val prompt = q.prompt) {
-                is QuestionPrompt.Arabic -> ArabicText(prompt.text, size = 56f)
+                is QuestionPrompt.Arabic -> {
+                    ArabicText(prompt.text, size = 56f)
+                    // Not under a plural or a verb form: only the pronunciation of the base word is known.
+                    word?.takeIf { it.arabic == prompt.text }?.let { QuestionPhonetic(it) }
+                }
 
                 is QuestionPrompt.French -> Text(
                     prompt.text,
