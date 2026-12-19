@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.FahimtuApp
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.PhoneticStyle
+import io.github.jibrilfr.fahimtu.data.PhoneticsMode
 import io.github.jibrilfr.fahimtu.ui.components.DisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.onboarding.OnboardingScreen
@@ -37,6 +38,7 @@ fun AppRoot(app: FahimtuApp, modifier: Modifier = Modifier) {
         val display = DisplayOptions(
             arabicScale = settings.arabicSize,
             phonetics = settings.phonetics,
+            phoneticsOnQuestions = settings.phoneticsMode == PhoneticsMode.ALWAYS,
             academicPhonetics = settings.phoneticStyle == PhoneticStyle.ACADEMIC,
             blur = settings.blur
         )

@@ -27,6 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -141,4 +143,18 @@ fun Pronunciation(word: Word, modifier: Modifier = Modifier, autoPlay: Boolean =
         }
         if (withSound) SoundButton(word.id, autoPlay = autoPlay)
     }
+}
+
+/** The pronunciation of a word still to be guessed: only with the setting « Toujours ». */
+@Composable
+fun QuestionPhonetic(word: Word, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.titleMedium) {
+    val display = LocalDisplayOptions.current
+    if (!display.phoneticsOnQuestions) return
+    Text(
+        if (display.academicPhonetics) word.academicPhonetic else word.frenchPhonetic,
+        modifier,
+        style = style,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center
+    )
 }

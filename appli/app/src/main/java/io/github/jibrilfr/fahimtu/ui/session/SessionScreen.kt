@@ -67,6 +67,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.CardFront
 import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.QuestionPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
@@ -303,7 +304,10 @@ private fun ReviewCardStep(
         ) {
             if (rotation <= 90f) {
                 CardFront(
-                    { ArabicText(word.arabic, size = 72f, color = neutral, lineHeightFactor = 1.4f) },
+                    {
+                        ArabicText(word.arabic, size = 72f, color = neutral, lineHeightFactor = 1.4f)
+                        QuestionPhonetic(word)
+                    },
                     stringResource(R.string.session_card_prompt),
                     wordId,
                     badge
@@ -399,13 +403,13 @@ private fun QuizStep(s: Step.Quiz, onAnswer: (chosenWordId: Int) -> Boolean, onN
             )
             Spacer(Modifier.height(16.dp))
             ArabicText(word.arabic, size = 56f, color = MaterialTheme.colorScheme.onSurface)
-            // The phonetics only appear with the correction; their room is kept so that nothing jumps.
+            // The phonetics only appear with the correction (except with « Toujours »); their room is kept: nothing jumps.
             if (display.phonetics) {
                 Text(
                     if (display.academicPhonetics) word.academicPhonetic else word.frenchPhonetic,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.alpha(if (chosen != null) 1f else 0f)
+                    modifier = Modifier.alpha(if (chosen != null || display.phoneticsOnQuestions) 1f else 0f)
                 )
             }
             Spacer(Modifier.height(8.dp))
