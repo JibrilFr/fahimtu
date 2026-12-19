@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Upcoming
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -156,6 +157,17 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            // ---------------------------------------------------------------- day by day
+            Spacer(Modifier.height(16.dp))
+            TileGroup {
+                TileRow(
+                    stringResource(R.string.history_title),
+                    subtitle = stringResource(R.string.history_subtitle),
+                    icon = Icons.Rounded.History,
+                    onClick = { ctx.nav.open(Screen.SessionHistory) }
+                ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+
             // ---------------------------------------------------------------- week by week
             val activeDays by ctx.progress.activeDays.collectAsStateWithLifecycle()
             val today = ctx.today()
