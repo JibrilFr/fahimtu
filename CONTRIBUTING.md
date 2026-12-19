@@ -90,7 +90,7 @@ Gradle lance les tests puis produit l'APK de test dans `appli/app/build/outputs/
 - **Pas d'erreur avalée en silence.** Une erreur est soit journalisée, soit expliquée à l'utilisateur, jamais ignorée sans trace.
 - **Des fichiers de taille raisonnable** : au-delà d'environ 500 lignes, on découpe.
 
-> Les outils de mise en forme (ktlint, ruff) et la vérification GitHub sont **en cours d'installation**. En attendant, garde le style du code qui t'entoure et lance les tests avant d'ouvrir ta PR.
+> GitHub lance ces contrôles sur chaque pull request. Pour les lancer sur ton ordinateur avant de l'ouvrir : voir [`docs/qualite.md`](docs/qualite.md).
 
 ## Règles sur les données
 
