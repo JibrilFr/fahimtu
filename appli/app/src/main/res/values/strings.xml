@@ -147,10 +147,6 @@
     <string name="home_progress_upcoming_text">Pas encore vus</string>
     <string name="home_progress_kept">Mots gardés</string>
     <string name="home_progress_kept_text">Les mots que tu as gardés avec le marque-page</string>
-    <string name="cd_home_progress_tip_review">Revoir l’astuce</string>
-    <string name="home_progress_tip">Astuce de départ : les petits mots collés</string>
-    <string name="cd_home_progress_tip_done">faite</string>
-    <string name="home_progress_tip_review">Revoir</string>
     <string name="home_progress_weeks">Ces 8 dernières semaines</string>
     <string name="home_progress_weeks_text">Nouveaux mots appris chaque semaine (la dernière barre : cette semaine).</string>
     <string name="home_progress_hardest">Tes mots les plus difficiles</string>
@@ -172,9 +168,13 @@
 
     <!-- Session: tip before the first session -->
     <string name="session_tip_later">Tu la retrouveras dans l’onglet Mots</string>
-    <string name="session_tip_never">D’accord. Tu pourras toujours l’ouvrir depuis la fiche d’un mot</string>
+    <string name="session_tip_never">D’accord. Tu la retrouveras dans l’onglet Mots si tu changes d’avis</string>
 
     <!-- Session: stop the session -->
+    <string name="session_ready_lesson_done">Leçon terminée !</string>
+    <string name="session_ready_title">Maintenant, ta séance du jour</string>
+    <string name="session_counter_reminder">Petit rappel</string>
+    <string name="session_reminder_piece_title">Tu te souviens de ce petit mot collé ?</string>
     <string name="session_stop_title">Arrêter la séance ?</string>
     <string name="session_stop_unsaved_one">Tu n’as pas encore fait le petit quiz sur le dernier mot : il restera à découvrir.</string>
     <string name="session_stop_unsaved_many">Tu n’as pas encore fait le petit quiz sur les %1$d derniers mots : ils resteront à découvrir.</string>
@@ -217,6 +217,11 @@
 
     <!-- Session: end of the session -->
     <string name="session_end_title">Bravo, séance terminée !</string>
+    <plurals name="session_end_tomorrow">
+        <item quantity="one">Tu reverras %1$d nouveau mot demain, puis de moins en moins souvent.</item>
+        <item quantity="many">Tu reverras ces %1$d nouveaux mots demain, puis de moins en moins souvent.</item>
+        <item quantity="other">Tu reverras ces %1$d nouveaux mots demain, puis de moins en moins souvent.</item>
+    </plurals>
     <string name="session_end_to_rework">%1$d à retravailler</string>
     <string name="session_end_nothing">Rien à réviser pour l’instant.</string>
     <string name="session_reminder_title">Un rappel chaque jour ?</string>
@@ -353,6 +358,14 @@
         <item quantity="other">%2$s · racine %3$s · %1$d fois</item>
     </plurals>
 
+    <string name="words_sheet_review_today">Prochaine révision : aujourd’hui</string>
+    <string name="words_sheet_review_tomorrow">Prochaine révision : demain</string>
+    <plurals name="words_sheet_review_in_days">
+        <item quantity="one">Prochaine révision : dans %1$d jour</item>
+        <item quantity="many">Prochaine révision : dans %1$d jours</item>
+        <item quantity="other">Prochaine révision : dans %1$d jours</item>
+    </plurals>
+
     <!-- Words: word sheet (details) -->
     <string name="words_sheet_details">Détails</string>
     <string name="cd_words_sheet_help">C\'est quoi, « %1$s » ?</string>
@@ -406,34 +419,55 @@
     <string name="cd_words_sheet_close">Fermer la fiche</string>
     <string name="cd_words_sheet_expand">Agrandir la fiche</string>
 
-    <!-- Words: tip « Les petits mots collés » (lesson and exercises) -->
+    <!-- Words: « Les petits mots collés » (mini-lessons) -->
     <string name="words_attached_tip_name">Les petits mots collés</string>
-    <string name="words_attached_intro">En arabe, beaucoup de petits mots s’écrivent collés au mot suivant ou au mot précédent. Par exemple وَٱلْكِتَٰبِ, c’est وَ (et) + ٱلْ (le) + كِتَٰب (livre) : « et le Livre ». Les reconnaître, c’est comprendre beaucoup de mots d’un coup. Cette petite leçon te les montre une fois pour toutes.</string>
-    <string name="words_attached_prefixes">Collés au début du mot</string>
-    <string name="words_attached_suffixes">Collés à la fin du mot</string>
-    <string name="words_attached_pronouns">Les pronoms à apprendre</string>
-    <string name="words_attached_pronouns_text">Après une préposition (لَهُ « pour lui », بِهِمْ « par eux »), ces pronoms comptent comme des mots. Tu les apprendras au fil de tes premières séances.</string>
-    <string name="words_attached_redo">Refaire les exercices</string>
-    <string name="words_attached_start">J’ai compris : 5 questions</string>
+    <string name="words_attached_intro">En arabe, beaucoup de petits mots s’écrivent collés à un autre : وَٱلْكِتَٰبِ, c’est وَ (et) + ٱلْ (le) + كِتَٰبِ (livre). En les reconnaissant, tu comprends beaucoup de mots d’un coup.</string>
+    <string name="words_mini_title_1">« Et », « le », « par », « pour »</string>
+    <string name="words_mini_title_2">« Puis », « comme », le futur, la question</string>
+    <string name="words_mini_title_3">« Son », « leur », « votre », « notre », « ton »</string>
+    <string name="words_mini_number">Leçon %1$d / %2$d</string>
+    <string name="words_mini_duration">1 minute, avec des mini-questions</string>
+    <string name="words_mini_review">Faite · revoir</string>
+    <string name="cd_words_mini_done">Leçon faite</string>
+    <string name="cd_words_mini_close">Fermer la leçon</string>
+    <string name="words_mini_tile_start">%1$d mini-leçons d’une minute</string>
+    <string name="words_mini_tile_progress">%1$d sur %2$d faites · continuer</string>
+    <string name="words_mini_tile_done">Leçons faites · revoir</string>
+    <string name="words_mini_offer_duration">Petits mots collés · leçon %1$d sur %2$d · 1 minute</string>
+    <string name="words_mini_all_pieces">Tous les petits mots</string>
+    <string name="words_mini_done_title">Leçon terminée !</string>
+    <string name="words_mini_done_text">Tu les verras collés à d’autres mots dans presque chaque verset. On te les redemandera de temps en temps.</string>
+    <string name="words_mini_book">livre</string>
+    <string name="words_mini_the_book">le livre</string>
+    <string name="words_mini_and_the_book">et le livre</string>
+    <string name="words_mini_by_the_book">par le livre</string>
+    <string name="words_mini_people">peuple</string>
+    <string name="words_mini_for_people">pour un peuple</string>
+    <string name="words_mini_he_said">il a dit</string>
+    <string name="words_mini_then_he_said">puis il a dit</string>
+    <string name="words_mini_example">exemple</string>
+    <string name="words_mini_like_example">comme l’exemple</string>
+    <string name="words_mini_he_says">il dit</string>
+    <string name="words_mini_he_will_say">il dira</string>
+    <string name="words_mini_you_place">tu places</string>
+    <string name="words_mini_do_you_place">est-ce que tu places… ?</string>
+    <string name="words_mini_lord">Seigneur</string>
+    <string name="words_mini_his_lord">son Seigneur</string>
+    <string name="words_mini_their_lord">leur Seigneur</string>
+    <string name="words_mini_your_plural_lord">votre Seigneur</string>
+    <string name="words_mini_our_lord">notre Seigneur</string>
+    <string name="words_mini_your_lord">ton Seigneur</string>
+    <plurals name="words_mini_offer_text">
+        <item quantity="one">%1$d petit mot à découvrir. Après chacun, une mini-question : se tromper ne bloque pas.</item>
+        <item quantity="many">%1$d petits mots à découvrir. Après chacun, une mini-question : se tromper ne bloque pas.</item>
+        <item quantity="other">%1$d petits mots à découvrir. Après chacun, une mini-question : se tromper ne bloque pas.</item>
+    </plurals>
     <string name="words_attached_already_known">Je les connais déjà</string>
-    <string name="words_attached_badge_done">Astuce vue · à revoir quand tu veux</string>
-    <string name="words_attached_badge">Astuce à voir une fois · 3 min</string>
-    <string name="cd_words_attached_back_to_lesson">Revenir à la leçon</string>
-    <string name="words_attached_question_number">%1$d / %2$d</string>
-    <string name="words_attached_score">%1$d / %2$d</string>
-    <string name="words_attached_passed">Bravo, leçon réussie !</string>
-    <string name="words_attached_not_yet">Pas encore tout à fait</string>
-    <string name="words_attached_passed_text">Tu reconnais les petits mots collés : ils vont t’aider dans presque chaque verset.</string>
-    <string name="words_attached_failed_text">Il faut %1$d bonnes réponses sur %2$d pour valider la leçon. Relis-la ou réessaie.</string>
-    <string name="words_attached_finish">Terminer</string>
     <string name="words_attached_question">Que veut dire ce petit mot collé ?</string>
 
-    <!-- Words: tip « Les petits mots collés » (before the session, tile of the Words tab) -->
-    <string name="words_attached_intro_title">Avant de commencer : les petits mots collés</string>
-    <string name="words_attached_duration">Leçon unique · 3 minutes</string>
-    <string name="words_attached_intro_text">En arabe, des petits mots se collent aux autres : وَ « et », ال « le »… Apprends à les reconnaître, ça t’aidera dans chaque verset.</string>
-    <string name="words_attached_now">La faire maintenant</string>
-    <string name="words_attached_never">Jamais</string>
+    <!-- Words: « Les petits mots collés » (offered before the session) -->
+    <string name="words_attached_now">C’est parti</string>
+    <string name="words_attached_never">Ne plus proposer</string>
     <string name="cd_words_attached_example">Exemple : « et le livre », c’est « et » plus « le » plus « livre ».</string>
     <string name="words_attached_example_meaning">« et le livre »</string>
     <string name="words_attached_example_and">et</string>

@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -44,22 +42,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.DownloadKind
 import io.github.jibrilfr.fahimtu.audio.GlobalDownload
-import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
-import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
-import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
-import io.github.jibrilfr.fahimtu.ui.components.TileShape
-import io.github.jibrilfr.fahimtu.ui.pluralText
-import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
 /**
  * The round download button of the Home screen, on the left of the gear (decision of 17/12/2026 in the evening): an

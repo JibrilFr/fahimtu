@@ -10,20 +10,22 @@ import androidx.compose.ui.res.stringResource
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 
-/** The tip tile of the Words tab shows as long as the tip is neither done nor declined (« Jamais »). */
-internal fun isTipTileShown(lessons: Set<String>): Boolean = !AttachedWordsTipOffer.closed(lessons)
-
 /**
- * The tip « Les petits mots collés » in the Words tab (decision of 17/12/2026): a plain tile like the other rows of the
- * app, neutral background and small grey light bulb, without yellow nor badge.
+ * « Les petits mots collés » in the Words tab: a plain tile, always there (decision of 19/12/2026), which tells how many
+ * mini-lessons are done and lets the user see them again.
  */
 @Composable
-internal fun AttachedWordsTipTile(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AttachedWordsTipTile(lessons: Set<String>, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
+    val total = AttachedWordsPath.lessons.size
     TileGroup(modifier) {
         TileRow(
             title = stringResource(R.string.words_attached_tip_name),
-            subtitle = stringResource(R.string.words_attached_duration),
+            subtitle = when (val done = AttachedWordsPath.doneCount(lessons)) {
+                0 -> stringResource(R.string.words_mini_tile_start, total)
+                total -> stringResource(R.string.words_mini_tile_done)
+                else -> stringResource(R.string.words_mini_tile_progress, done, total)
+            },
             icon = TipIcon,
             iconColor = grey,
             onClick = onOpen

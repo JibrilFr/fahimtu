@@ -5,9 +5,11 @@ import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.session.SessionData
+import io.github.jibrilfr.fahimtu.ui.session.SessionIntro
 import io.github.jibrilfr.fahimtu.ui.session.SessionPlan
 import io.github.jibrilfr.fahimtu.ui.session.SessionViewModel
 import io.github.jibrilfr.fahimtu.ui.session.Step
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -224,12 +226,47 @@ class SessionViewModelTest {
     }
 
     @Test
-    fun `the tip is offered before the session when asked`() {
+    fun `a mini-lesson is offered once, then the session says it starts`() {
+        val lesson = AttachedWordsPath.lessons.first()
         val d = data()
-        val vm = SessionViewModel(d, SessionPlan(emptyList(), emptyList()), today, offerTip = true, clock = { now })
-        assertTrue(vm.state.value.tipIntro)
-        vm.closeTipIntro()
-        assertFalse(vm.state.value.tipIntro)
+        val plan = SessionPlan.compute(SessionType.REVIEW, d, today, 5)
+        val vm = SessionViewModel(d, plan, today, lessonToOffer = { lesson }, clock = { now })
+        assertEquals(SessionIntro.LessonOffer(lesson), vm.state.value.intro)
+        vm.onLessonOpened()
+        assertEquals(SessionIntro.Ready(lesson), vm.state.value.intro)
+        vm.closeIntro()
+        assertNull(vm.state.value.intro)
+        assertEquals(Step.Card(1, 0), vm.state.value.step)
+        // Five more words in the same session: not a second lesson.
+        assertTrue(vm.learnMore(5))
+        assertNull(vm.state.value.intro)
+    }
+
+    @Test
+    fun `a lesson can also come before five more words`() {
+        val lesson = AttachedWordsPath.lessons.first()
+        var ready = false
+        val plan = SessionPlan(emptyList(), emptyList())
+        val vm = SessionViewModel(data(), plan, today, lessonToOffer = { lesson.takeIf { ready } }, clock = { now })
+        assertNull(vm.state.value.intro)
+        ready = true
+        assertTrue(vm.learnMore(5))
+        assertEquals(SessionIntro.LessonOffer(lesson), vm.state.value.intro)
+    }
+
+    @Test
+    fun `a learned piece is asked again just before the end, once`() {
+        val piece = AttachedWordsPath.lessons.first().pieces.first()
+        val d = data()
+        val vm = SessionViewModel(d, SessionPlan(listOf(1), emptyList()), today, reminder = piece, clock = { now })
+        later()
+        vm.answerCard(Step.Card(1, 0), true)
+        assertEquals(Step.Reminder(piece), vm.state.value.step)
+        later()
+        vm.closeReminder(Step.Reminder(piece))
         assertEquals(Step.End, vm.state.value.step)
+        // Nothing was done: no reminder.
+        val empty = SessionViewModel(d, SessionPlan(emptyList(), emptyList()), today, reminder = piece, clock = { now })
+        assertEquals(Step.End, empty.state.value.step)
     }
 }

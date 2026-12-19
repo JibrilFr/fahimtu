@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.jibrilfr.fahimtu.FahimtuApp
 import io.github.jibrilfr.fahimtu.data.ProgressStore
 import io.github.jibrilfr.fahimtu.data.Reference
+import io.github.jibrilfr.fahimtu.data.SettingsRepository
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.review.Fsrs
@@ -16,7 +17,9 @@ import io.github.jibrilfr.fahimtu.review.QuizChoices
 import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.review.StudyDay
 import io.github.jibrilfr.fahimtu.ui.SessionType
-import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsTipOffer
+import io.github.jibrilfr.fahimtu.ui.words.AttachedPiece
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsMiniLesson
+import io.github.jibrilfr.fahimtu.ui.words.AttachedWordsPath
 import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,16 +39,31 @@ sealed interface Step {
 
     data class Quiz(val question: QuizQuestion, val number: Int, val total: Int) : Step
 
+    /** A small attached word already learned, asked again now and then at the end of a session. */
+    data class Reminder(val piece: AttachedPiece) : Step
+
     data object End : Step
 }
 
 data class QuizQuestion(val wordId: Int, val choices: List<Word>)
+
+/** What comes before the first card of a round. */
+sealed interface SessionIntro {
+    /** A mini-lesson of « Les petits mots collés » is offered. */
+    data class LessonOffer(val lesson: AttachedWordsMiniLesson) : SessionIntro
+
+    /** Back from the lesson, done or left midway: « Maintenant, ta séance du jour ». */
+    data class Ready(val lesson: AttachedWordsMiniLesson) : SessionIntro
+}
 
 /** What a session needs from the data (word database and progress). The tests replace it with a fake. */
 interface SessionData {
     val words: List<Word>
     val totalOccurrences: Long
     val cards: Map<Int, ReviewCard>
+
+    /** The attached pronouns may come as new words (their lesson is done). */
+    val pronounsAllowed: Boolean get() = true
 
     fun word(id: Int): Word?
 
@@ -63,7 +81,9 @@ interface SessionData {
 }
 
 /** The real data of the app. */
-class AppSessionData(private val database: WordDatabase, private val progress: ProgressStore) : SessionData {
+class AppSessionData(private val database: WordDatabase, private val progress: ProgressStore, private val settings: SettingsRepository) :
+    SessionData {
+    override val pronounsAllowed get() = AttachedWordsPath.pronounsAllowed(progress.lessons.value, settings.current)
     override val words get() = database.words
     override val totalOccurrences get() = database.totalOccurrences
     override val cards get() = progress.cards.value
@@ -88,7 +108,7 @@ data class SessionPlan(val reviews: List<Int>, val newWords: List<Int>) {
     companion object {
         /** [pace]: the number of new words per day (settings). */
         fun compute(type: SessionType, data: SessionData, today: Long, pace: Int): SessionPlan {
-            val path = LearningPath(data.words, data.totalOccurrences, data.cards, today)
+            val path = LearningPath(data.words, data.totalOccurrences, data.cards, today, data.pronounsAllowed)
             val remaining = (pace - path.learnedToday()).coerceAtLeast(0)
             val reviews = if (type == SessionType.LEARN) emptyList() else path.dueWords().map { it.id }
             val newWords = when (type) {
@@ -120,8 +140,8 @@ data class SessionUiState(
     val knownCount: Int = 0,
     /** The words missed during the session (« Pas su » cards and quiz mistakes), for the end screen. */
     val missed: List<Int> = emptyList(),
-    /** The tip « Les petits mots collés » is offered before the session starts. */
-    val tipIntro: Boolean = false
+    /** The screen shown before the cards of the round, if there is one. */
+    val intro: SessionIntro? = null
 ) {
     /** Progress of the round, from 0 to 1. */
     val progress: Float
@@ -153,10 +173,14 @@ class SessionViewModel(
     private val data: SessionData,
     plan: SessionPlan,
     private val today: Long,
-    offerTip: Boolean = false,
+    /** The mini-lesson to offer now, or null: asked when the session opens, and before 5 more words. */
+    private val lessonToOffer: () -> AttachedWordsMiniLesson? = { null },
+    /** The small attached word to ask again at the end of the session, or null. */
+    private var reminder: AttachedPiece? = null,
     private val clock: () -> Long = SystemClock::uptimeMillis
 ) : ViewModel() {
     private val random = Random(today)
+    private var lessonOffered = false
     private var newWords: List<Int> = plan.newWords
 
     /** Cards to review: a word « pas su » comes back at the end of the queue. */
@@ -180,7 +204,7 @@ class SessionViewModel(
     private val examples = HashMap<Int, String?>()
 
     private val mutableState = MutableStateFlow(
-        SessionUiState(totalCards = plan.reviews.size, newWordsTotal = plan.newWords.size, tipIntro = offerTip)
+        SessionUiState(totalCards = plan.reviews.size, newWordsTotal = plan.newWords.size, intro = nextIntro())
     )
     val state: StateFlow<SessionUiState> = mutableState.asStateFlow()
 
@@ -236,9 +260,22 @@ class SessionViewModel(
 
     private fun accepts(step: Step): Boolean = s.step == step && isReady()
 
-    /** The tip « Les petits mots collés » was answered (or closed): the session starts. */
-    fun closeTipIntro() {
-        s = s.copy(tipIntro = false)
+    /** A mini-lesson, at most one per session. */
+    private fun nextIntro(): SessionIntro? {
+        if (lessonOffered) return null
+        val lesson = lessonToOffer() ?: return null
+        lessonOffered = true
+        return SessionIntro.LessonOffer(lesson)
+    }
+
+    /** « C'est parti »: the lesson opens on top of the session, which says what comes next once it is closed. */
+    fun onLessonOpened() {
+        (s.intro as? SessionIntro.LessonOffer)?.let { s = s.copy(intro = SessionIntro.Ready(it.lesson)) }
+    }
+
+    /** The lesson was put off, or the user is ready: the cards start. */
+    fun closeIntro() {
+        s = s.copy(intro = null)
     }
 
     // ------------------------------------------------------------------ review cards
@@ -353,7 +390,11 @@ class SessionViewModel(
         advance()
     }
 
-    /** Are there words left to learn (for « Encore 5 mots ? »)? */
+    fun closeReminder(step: Step.Reminder) {
+        if (accepts(step)) advance()
+    }
+
+    /** Are there words left to learn (for « Ajouter 5 mots »)? */
     fun hasWordsLeft(): Boolean = learningPath().newWordQueue().isNotEmpty()
 
     /** New words still to learn today to reach [pace] (0 when the goal of the day is reached). */
@@ -364,13 +405,19 @@ class SessionViewModel(
         val next = learningPath().newWordQueue().take(n).map { it.id }
         if (next.isEmpty()) return false
         newWords = next
-        s = s.copy(totalCards = cardQueue.size, cardsDone = 0, newWordsTotal = next.size, newWordsDone = 0f)
+        s = s.copy(
+            totalCards = cardQueue.size,
+            cardsDone = 0,
+            newWordsTotal = next.size,
+            newWordsDone = 0f,
+            intro = nextIntro()
+        )
         introduced.clear()
         advance()
         return true
     }
 
-    private fun learningPath() = LearningPath(data.words, data.totalOccurrences, data.cards, today)
+    private fun learningPath() = LearningPath(data.words, data.totalOccurrences, data.cards, today, data.pronounsAllowed)
 
     // ------------------------------------------------------------------ course
 
@@ -429,6 +476,13 @@ class SessionViewModel(
             showNewWord()
             return
         }
+
+        // 4. A small attached word to remember, once, if the session was not empty.
+        reminder?.takeIf { s.savedWords > 0 }?.let {
+            reminder = null
+            show(Step.Reminder(it))
+            return
+        }
         show(Step.End)
     }
 
@@ -442,13 +496,21 @@ class SessionViewModel(
         fun factory(app: FahimtuApp, type: SessionType): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val today = StudyDay.today()
-                val data = AppSessionData(app.readyDatabase, app.progress)
+                val data = AppSessionData(app.readyDatabase, app.progress, app.settings)
                 SessionViewModel(
                     data,
                     SessionPlan.compute(type, data, today, app.settings.current.pace),
                     today,
-                    // The tip « Les petits mots collés », offered before the first session (decision of 17/12/2026).
-                    offerTip = AttachedWordsTipOffer.shouldOffer(app.progress.lessons.value, app.settings.current, today)
+                    lessonToOffer = {
+                        AttachedWordsPath.toOffer(
+                            app.progress.lessons.value,
+                            app.settings.current,
+                            today,
+                            earlierDays = app.progress.activeDays.value.count { it < today },
+                            learnedWords = app.progress.cards.value.values.count { it.seenOn != null && !it.alreadyKnown }
+                        )
+                    },
+                    reminder = AttachedWordsPath.reminder(app.progress.lessons.value, today)
                 )
             }
         }
