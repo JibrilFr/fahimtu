@@ -66,6 +66,7 @@ import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.Downloads
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import java.util.Locale
@@ -387,10 +388,17 @@ private fun OptionCard(o: ChoiceOption) {
     val c = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
     // Role and state for TalkBack: checkbox (checked or not) or radio button (selected or not).
+    val haptics = rememberAppHaptics()
     val action = if (o.checkbox) {
-        Modifier.toggleable(value = o.selected, role = Role.Checkbox, onValueChange = { o.action() })
+        Modifier.toggleable(value = o.selected, role = Role.Checkbox, onValueChange = {
+            haptics.toggle(it)
+            o.action()
+        })
     } else {
-        Modifier.selectable(selected = o.selected, role = Role.RadioButton, onClick = o.action)
+        Modifier.selectable(selected = o.selected, role = Role.RadioButton, onClick = {
+            haptics.click()
+            o.action()
+        })
     }
     Row(
         Modifier

@@ -90,7 +90,8 @@ import io.github.jibrilfr.fahimtu.ui.words.TipIcon
 import kotlinx.coroutines.launch
 
 /**
- * Home (specification, §6): progress, session of the day, next new words. The tip « Les petits mots collés » is no
+ * Home (specification, §6): progress and session of the day, nothing else to read (the list of the next new words left on
+ * 19/12/2026). The tip « Les petits mots collés » is no
  * longer here (decision of 17/12/2026 in the evening): it is offered before the first session, then in the Words tab.
  */
 @Composable
@@ -242,6 +243,14 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
+                // Where the new words of the day stand, as long as some are left.
+                if (newToday > 0) {
+                    Text(
+                        stringResource(R.string.home_session_counter, learnedToday, settings.pace),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+                    )
+                }
             }
             Spacer(Modifier.width(8.dp))
             Box(
@@ -283,33 +292,5 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
         // ---------------------------------------------------------------- learning to read Arabic
         if (!settings.alphabetKnown && !settings.alphabetTab) AlphabetCard()
-
-        // ---------------------------------------------------------------- next new words, as spaced tiles
-        if (queue.isNotEmpty()) {
-            // With a large font, the counter goes under the title instead of cutting it into two lines.
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(
-                Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp, start = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                itemVerticalAlignment = Alignment.Bottom
-            ) {
-                Text(
-                    stringResource(R.string.home_next_words),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
-                Text(
-                    stringResource(R.string.home_next_words_today, learnedToday, settings.pace),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
-                verticalArrangement = Arrangement.spacedBy(TILE_SPACING)
-            ) {
-                queue.take(5).forEach { w -> NextWordTile(w, kept = cards[w.id]?.kept == true) }
-            }
-        }
     }
 }

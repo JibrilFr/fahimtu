@@ -41,6 +41,7 @@ import io.github.jibrilfr.fahimtu.ui.components.LARGE_SOUND_BUTTON_SIZE
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.games.ChoiceButton
 import io.github.jibrilfr.fahimtu.ui.games.ChoiceState
 import io.github.jibrilfr.fahimtu.ui.games.GameFrame
@@ -242,7 +243,7 @@ private fun QuestionScreen(
     modifier: Modifier = Modifier
 ) {
     val ctx = LocalAppContext.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberAppHaptics()
     // « Quelle syllabe entends-tu ? »: the sound is the question itself, so it plays even with « Lire les sons
     // automatiquement » off (the other sounds wait for a touch).
     LaunchedEffect(round.index) { if (round.selected == null) question.sound?.let { ctx.player.playFile(it) } }
@@ -272,7 +273,7 @@ private fun QuestionScreen(
                     else -> ChoiceState.DIMMED
                 }
                 ChoiceButton(choice, question.arabicChoices, state, onClick = {
-                    haptics.performHapticFeedback(if (i == question.correctIndex) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+                    haptics.answer(i == question.correctIndex)
                     round.selected = i
                     round.results.add(i == question.correctIndex)
                     round.lastActivity = System.currentTimeMillis()

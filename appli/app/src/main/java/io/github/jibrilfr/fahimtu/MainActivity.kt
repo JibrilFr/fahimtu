@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         applySystemBarStyle(dark)
         // The automatic reminder time follows the sessions: it is recomputed at each opening.
         Reminder.schedule(this)
-        // A new version on GitHub? At most once a day, in the background, showing nothing if it fails.
+        // A new version on GitHub? Every 4 hours at most, in the background, showing nothing if it fails.
         if (savedInstanceState == null) app.updater.checkIfDue()
         setContent { AppRoot(app) }
     }

@@ -105,6 +105,7 @@
     <string name="home_session_today">Séance du jour</string>
     <string name="home_session_all_seen">Tu as vu tous les mots</string>
     <string name="home_session_duration">environ\u00A0%1$d\u00A0min</string>
+    <string name="home_session_counter">%1$d / %2$d nouveaux mots aujourd’hui</string>
     <string name="home_only_review">Seulement réviser</string>
     <string name="home_only_learn">Seulement apprendre</string>
     <string name="home_today_summary">Aujourd’hui : %1$s</string>
@@ -124,18 +125,11 @@
         <item quantity="other">%1$d mots revus</item>
     </plurals>
 
-    <!-- Home: next new words, download, Alphabet card -->
-    <string name="home_next_words">Prochains nouveaux mots</string>
-    <string name="home_next_words_today">%1$d / %2$d aujourd’hui</string>
+    <!-- Home: Alphabet card -->
     <string name="cd_home_alphabet_open">Ajouter et ouvrir l’onglet Alphabet</string>
     <string name="home_alphabet_title">Apprends à lire l’arabe</string>
     <string name="home_alphabet_text">Des leçons courtes, lettre par lettre. L’onglet Alphabet s’ajoute en bas.</string>
     <string name="cd_home_alphabet_hide">Masquer ce message</string>
-    <plurals name="home_occurrences">
-        <item quantity="one">%1$d fois dans le Coran</item>
-        <item quantity="many">%1$d fois dans le Coran</item>
-        <item quantity="other">%1$d fois dans le Coran</item>
-    </plurals>
 
     <!-- Home: My progress -->
     <string name="home_progress_title">Ma progression</string>
@@ -551,7 +545,7 @@
     <string name="games_cards_title">Cartes</string>
     <string name="games_cards_description">Recto, verso, dans les deux sens</string>
     <string name="games_quiz_title">Quiz</string>
-    <string name="games_quiz_description">4 choix : arabe, français, phonétique</string>
+    <string name="games_quiz_description">4 choix, dans les deux sens</string>
     <string name="games_pairs_title">Paires</string>
     <string name="games_pairs_description">Relie 5 mots à leur sens</string>
     <string name="games_sprint_title">Sprint</string>
@@ -697,7 +691,7 @@
     <string name="games_cards_prompt_meaning">Que veut dire ce mot ? Touche pour voir</string>
 
     <!-- Games: pairs -->
-    <string name="games_pairs_instruction">Relie chaque mot à son sens, en commençant par le côté que tu veux</string>
+    <string name="games_pairs_instruction">Relie chaque mot à son sens, en commençant par le côté que tu veux. Une erreur ajoute 2 secondes.</string>
     <string name="cd_games_pairs_wrong">Pas la bonne paire</string>
     <string name="cd_games_pairs_found">Paire trouvée</string>
     <plurals name="games_pairs_detail">
@@ -707,8 +701,8 @@
     </plurals>
 
     <!-- Games: sprint -->
-    <string name="games_sprint_intro">Vrai ou faux, le plus vite possible</string>
-    <string name="games_sprint_detail">bonnes réponses en 60 secondes</string>
+    <string name="games_sprint_intro">Vrai ou faux ? Juste : +1 point. Raté : −1 point.</string>
+    <string name="games_sprint_detail">en 60 secondes</string>
     <string name="games_sprint_right">Juste !</string>
     <string name="games_sprint_missed">Raté : ce mot voulait dire « %1$s »</string>
     <string name="games_sprint_means">veut dire</string>
@@ -722,6 +716,8 @@
 
     <!-- Games: quiz and 4-choice games -->
     <string name="games_question_meaning">Que veut dire ce mot ?</string>
+    <string name="games_direction_to_french">Arabe → français</string>
+    <string name="games_direction_to_arabic">Français → arabe</string>
     <string name="games_question_arabic">Quel mot arabe veut dire cela ?</string>
     <string name="games_question_highlighted">Que veut dire le mot surligné ?</string>
     <string name="games_question_root">De quelle racine vient ce mot ?</string>
@@ -1141,7 +1137,7 @@
     <string name="update_check_offline">Impossible de vérifier : pas de connexion.</string>
     <string name="update_check_unavailable">Impossible de vérifier : GitHub ne répond pas. Réessaie plus tard.</string>
     <string name="update_auto_check">Vérifier les mises à jour</string>
-    <string name="update_auto_check_summary">Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.</string>
+    <string name="update_auto_check_summary">Quand tu ouvres l’appli, toutes les 4 heures au plus, elle demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.</string>
 
     <!-- Credits and licenses -->
     <string name="settings_credits_app_version">Fahimtu %1$s · données %2$s</string>
@@ -1276,7 +1272,7 @@
     <string name="common_to_review">À revoir</string>
     <string name="common_ok">OK</string>
     <string name="common_later">Plus tard</string>
-    <string name="common_five_more">Encore 5 mots ?</string>
+    <string name="common_five_more">Ajouter 5 mots à aujourd’hui</string>
     <string name="common_percent">%1$d %%</string>
     <string name="common_known_in_french">Tu connais sûrement déjà ce mot : %1$s</string>
     <string name="common_know_already">Je le connais déjà</string>
