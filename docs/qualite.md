@@ -93,7 +93,7 @@ $env:ANDROID_SERIAL = "emulator-5554"                                # force l'�
 ```
 
 Rapport : `appli/app/build/reports/androidTests/connected/debug/index.html`. Après les tests, l'APK de dev installée
-est celle des tests (même appli) : réinstaller l'APK normale si besoin (`adb install -r app\build\outputs\apk\debug\app-debug.apk`).
+est celle des tests (même appli) : réinstaller l'APK normale si besoin (`adb -s emulator-5554 install -r app\build\outputs\apk\debug\app-debug.apk`).
 
 Sur GitHub, ils ne tournent pas à chaque pull request (une vingtaine de minutes) : onglet **Actions → Vérification →
 Run workflow**, choisir la branche. Le job « Tests d'interface (émulateur) » démarre un émulateur Android 14
