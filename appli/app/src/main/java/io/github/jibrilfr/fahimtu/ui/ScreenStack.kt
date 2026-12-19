@@ -45,7 +45,9 @@ import dev.chrisbanes.haze.HazeState
 import io.github.jibrilfr.fahimtu.ui.alphabet.AlphabetLessonScreen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.games.GameScreen
+import io.github.jibrilfr.fahimtu.ui.home.HistoryDayScreen
 import io.github.jibrilfr.fahimtu.ui.home.MyProgressScreen
+import io.github.jibrilfr.fahimtu.ui.home.SessionHistoryScreen
 import io.github.jibrilfr.fahimtu.ui.session.SessionScreen
 import io.github.jibrilfr.fahimtu.ui.settings.AboutScreen
 import io.github.jibrilfr.fahimtu.ui.settings.DownloadsScreen
@@ -115,6 +117,8 @@ internal fun OpenScreens(nav: Navigator, hazeState: HazeState) {
                             Screen.Downloads -> DownloadsScreen()
                             is Screen.AlphabetLesson -> AlphabetLessonScreen(screen.key)
                             Screen.MyProgress -> MyProgressScreen()
+                            Screen.SessionHistory -> SessionHistoryScreen()
+                            is Screen.HistoryDay -> HistoryDayScreen(screen.day)
                             Screen.AttachedWordsLesson -> AttachedWordsLessonScreen()
                             is Screen.AttachedWordsMiniLesson -> AttachedWordsMiniLessonScreen(screen.number)
                             Screen.About -> AboutScreen()

@@ -90,6 +90,7 @@ internal fun PieceDiscovery(piece: AttachedPiece, word: QuranWord, morpheme: Mor
         Text(stringResource(piece.before), style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         Icon(Icons.Rounded.ArrowDownward, null, tint = c.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
         AnimatedVisibility(shown, enter = fadeIn(tween(400, REVEAL_DELAY_MS)) + slideInVertically(tween(400, REVEAL_DELAY_MS)) { it / 6 }) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 ColoredWord(word, size = 56f)

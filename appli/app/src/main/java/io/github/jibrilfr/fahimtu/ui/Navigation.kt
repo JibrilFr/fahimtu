@@ -68,6 +68,11 @@ sealed interface Screen {
 
     data object MyProgress : Screen
 
+    /** The sessions day by day, and one of these days (a study day). */
+    data object SessionHistory : Screen
+
+    data class HistoryDay(val day: Long) : Screen
+
     /** « Les petits mots collés »: the list of the mini-lessons, and one of them. */
     data object AttachedWordsLesson : Screen
 
@@ -202,6 +207,10 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
 
             Screen.MyProgress -> listOf("ma_progression")
 
+            Screen.SessionHistory -> listOf("historique")
+
+            is Screen.HistoryDay -> listOf("historique_jour", screen.day)
+
             Screen.AttachedWordsLesson -> listOf("lecon_petits_mots")
 
             is Screen.AttachedWordsMiniLesson -> listOf("mini_lecon_petits_mots", screen.number)
@@ -231,6 +240,10 @@ class Navigator(initialTab: Tab = Tab.HOME, initialStack: List<Screen> = emptyLi
                 "lecon_alphabet" -> Screen.AlphabetLesson(p[1])
 
                 "ma_progression" -> Screen.MyProgress
+
+                "historique" -> Screen.SessionHistory
+
+                "historique_jour" -> Screen.HistoryDay(p[1].toLong())
 
                 "lecon_petits_mots" -> Screen.AttachedWordsLesson
 

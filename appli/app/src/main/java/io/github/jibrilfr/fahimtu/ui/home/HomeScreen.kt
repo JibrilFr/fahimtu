@@ -253,8 +253,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                // A touch shows the words of the day, then the history of the other days.
+                modifier = Modifier.padding(bottom = 4.dp).clip(CircleShape)
+                    .clickable(onClickLabel = stringResource(R.string.cd_home_open_history), role = Role.Button) {
+                        ctx.nav.open(Screen.SessionHistory)
+                    }
+                    .padding(horizontal = 16.dp, vertical = 10.dp).align(Alignment.CenterHorizontally)
             )
         }
 

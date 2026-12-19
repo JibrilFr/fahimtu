@@ -27,6 +27,8 @@ class NavigationTest {
             Screen.MyProgress,
             Screen.AttachedWordsLesson,
             Screen.AttachedWordsMiniLesson(2),
+            Screen.SessionHistory,
+            Screen.HistoryDay(20_000),
             Screen.About
         )
         screens.forEach { assertEquals(it, Navigator.decode(Navigator.encode(it))) }
