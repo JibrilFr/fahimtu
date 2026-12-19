@@ -1,6 +1,6 @@
 # Pipeline de préparation des données (phase 0)
 
-Méthode de vérification des sens : [`consignes_verification.md`](consignes_verification.md).
+Méthode de vérification des sens : [`verification_guidelines.md`](verification_guidelines.md).
 
 ## Étapes
 
@@ -8,7 +8,7 @@ Méthode de vérification des sens : [`consignes_verification.md`](consignes_ver
 python pipeline/download.py                 # 1. sources publiques -> sources/
 python -m pytest                            # (tests : typographie, phonétique, notes ; voir docs/qualite.md)
 python pipeline/verification.py prepare 451 9   # 2. dossiers de vérification -> build/verification/
-#   ... vérification des sens (consignes : pipeline/consignes_verification.md) -> data/meanings/batch_XX.json
+#   ... vérification des sens (consignes : pipeline/verification_guidelines.md) -> data/meanings/batch_XX.json
 python pipeline/verification.py merge       # 3. -> data/verified_meanings.json
 python pipeline/build_database.py           # 4. -> build/fahimtu.sqlite et build/rapport.json
 ```
@@ -37,7 +37,7 @@ de la base, les clés JSON de `data/` et les textes affichés restent en frança
 | `roots.py` | Page de Kazimirski de chaque racine (index de l'Arabic Almanac) et sens du Wiktionnaire. `python pipeline/roots.py كتب` affiche la page. |
 | `verification.py` | Prépare les dossiers de vérification des sens et fusionne les résultats |
 | `notes.py` | Sépare, dans les notes des mots, les remarques de travail (sources, corpus, « à vérifier »…) des astuces pour l'utilisateur : `python pipeline/notes.py split` les range dans `note_interne`, jamais envoyé dans l'appli. `build_database.py` filtre aussi et avertit s'il en reste. |
-| `consignes_verification.md` | La méthode et le format de vérification des sens |
+| `verification_guidelines.md` | La méthode et le format de vérification des sens |
 | `build_database.py` | Construit la base SQLite de l'appli et un rapport de contrôle |
 | `logo_icon.py` | Tracé vectoriel du logo « فهم » pour l'icône de l'appli |
 | `tests/` | Tests pytest de la typographie, de la phonétique et des notes (`python -m pytest`) |

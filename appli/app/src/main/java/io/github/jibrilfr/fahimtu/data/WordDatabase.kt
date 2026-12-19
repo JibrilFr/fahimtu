@@ -181,10 +181,6 @@ class WordDatabase(context: Context) {
         return byVerse.values.map { it.toList() }
     }
 
-    /** One precise word of a verse. */
-    fun quranWord(ref: Reference): QuranWord? =
-        surahWords(ref.surah).getOrNull(ref.verse - 1)?.firstOrNull { it.reference.position == ref.position }
-
     /** Translation of all the verses of a surah (without note markers). */
     fun surahTranslation(surah: Int, source: String): Map<Int, String> =
         db.rawQuery("SELECT verset, texte FROM traduction WHERE source = ? AND sourate = ?", arrayOf(source, surah.toString())).use { c ->

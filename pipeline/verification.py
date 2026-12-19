@@ -9,7 +9,7 @@ Each review file gathers, for each word: its word-by-word meanings (QUL French a
 English, grouped and counted), two example verses with two French translations,
 its forms, its root (Wiktionary meaning, Kazimirski page) and the root's family.
 The reviewer cross-checks these sources and writes the chosen meaning in
-data/meanings/batch_XX.json (the JSON keys stay in French: see pipeline/consignes_verification.md).
+data/meanings/batch_XX.json (the JSON keys stay in French: see pipeline/verification_guidelines.md).
 """
 
 import collections
@@ -286,7 +286,7 @@ def merge():
         if e.get("categorie") == "nom propre":
             e["deja_connu_fr"] = None
     explanation = (
-        "Sens vérifiés (méthode : pipeline/consignes_verification.md). "
+        "Sens vérifiés (méthode : pipeline/verification_guidelines.md). "
         "Produit par pipeline/verification.py à partir de data/meanings/."
     )
     write_json(

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Tous les textes affichés par l'appli (voir CONTRIBUTING.md).
-    Clés en anglais, préfixées par écran ; cd_ = descriptions lues par TalkBack ; notif_ = notifications.
+    All the texts displayed by the app, in French (see CONTRIBUTING.md).
+    Keys in English, prefixed by screen; cd_ = descriptions read by TalkBack; notif_ = notifications.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
 
-    <!-- Langue des textes (code de langue : règles du pluriel, voir ui/Plurals.kt) -->
+    <!-- Language of the texts (language code: plural rules, see ui/Plurals.kt) -->
     <string name="app_text_language">fr</string>
 
-    <!-- Coque de l’appli : onglets, préparation, messages -->
+    <!-- App shell: tabs, preparation, messages -->
     <string name="app_tab_home">Accueil</string>
     <string name="app_tab_games">Jeux</string>
     <string name="app_tab_words">Mots</string>
@@ -28,7 +28,7 @@
         <item quantity="other">%1$d nouveaux mots gardés</item>
     </plurals>
 
-    <!-- Mots : catégories et statuts -->
+    <!-- Words: categories and statuses -->
     <string name="word_category_noun">nom</string>
     <string name="word_category_verb">verbe</string>
     <string name="word_category_particle">mot outil</string>
@@ -41,7 +41,7 @@
     <string name="word_status_learning">En cours</string>
     <string name="word_status_learned">Su</string>
 
-    <!-- Réglages : noms des choix (palette, thème, phonétique, traduction) -->
+    <!-- Settings: names of the choices (palette, theme, phonetics, translation) -->
     <string name="prefs_palette_gold">Or</string>
     <string name="prefs_palette_emerald">Émeraude</string>
     <string name="prefs_palette_system">Couleurs du téléphone</string>
@@ -55,7 +55,7 @@
     <string name="prefs_translation_montada">Montada</string>
     <string name="prefs_translation_mukhtasar">Al-Mukhtasar (explication courte)</string>
 
-    <!-- Sons : packs, récitation, erreurs de téléchargement -->
+    <!-- Sounds: packs, recitation, download errors -->
     <string name="audio_pack_alphabet_title">Alphabet</string>
     <string name="audio_pack_alphabet_description">Les 28 lettres, avec a, i, ou</string>
     <string name="audio_pack_letter_names_title">Noms des lettres</string>
@@ -74,7 +74,7 @@
     <string name="cd_audio_download_in_progress">Téléchargement en cours, %1$d %%</string>
     <string name="cd_audio_download_paused">Téléchargement en pause, %1$d %%</string>
 
-    <!-- Accueil : en-tête et carte de progression -->
+    <!-- Home: header and progress card -->
     <string name="home_title">Accueil</string>
     <string name="cd_home_settings">Réglages</string>
     <string name="cd_home_open_progress">Voir ma progression</string>
@@ -98,7 +98,7 @@
         <item quantity="other">Objectif %2$d %% : encore %1$d mots</item>
     </plurals>
 
-    <!-- Accueil : séance du jour -->
+    <!-- Home: session of the day -->
     <string name="cd_home_start_session">Lancer la séance</string>
     <string name="home_session_done">Séance terminée</string>
     <string name="home_session_review">Révision du jour</string>
@@ -124,7 +124,7 @@
         <item quantity="other">%1$d mots revus</item>
     </plurals>
 
-    <!-- Accueil : prochains nouveaux mots, téléchargement, carte Alphabet -->
+    <!-- Home: next new words, download, Alphabet card -->
     <string name="home_next_words">Prochains nouveaux mots</string>
     <string name="home_next_words_today">%1$d / %2$d aujourd’hui</string>
     <string name="cd_home_alphabet_open">Ajouter et ouvrir l’onglet Alphabet</string>
@@ -137,7 +137,7 @@
         <item quantity="other">%1$d fois dans le Coran</item>
     </plurals>
 
-    <!-- Accueil : Ma progression -->
+    <!-- Home: My progress -->
     <string name="home_progress_title">Ma progression</string>
     <string name="home_progress_understood">Tu comprends %1$s %% des mots du Coran</string>
     <string name="home_progress_explanation">Chaque mot compte selon sa jauge de maîtrise et le nombre de fois où il revient dans le Coran : un mot tout juste appris compte un peu, un mot su ou que tu connaissais déjà compte en entier, un mot oublié retombe presque à zéro. « Vus » : les mots que tu as déjà rencontrés au moins une fois.</string>
@@ -176,11 +176,11 @@
         <item quantity="other">Pas su %1$d fois en révision</item>
     </plurals>
 
-    <!-- Séance : astuce avant la première séance -->
+    <!-- Session: tip before the first session -->
     <string name="session_tip_later">Tu la retrouveras dans l’onglet Mots</string>
     <string name="session_tip_never">D’accord. Tu pourras toujours l’ouvrir depuis la fiche d’un mot</string>
 
-    <!-- Séance : arrêter la séance -->
+    <!-- Session: stop the session -->
     <string name="session_stop_title">Arrêter la séance ?</string>
     <string name="session_stop_unsaved_one">Tu n’as pas encore fait le petit quiz sur le dernier mot : il restera à découvrir.</string>
     <string name="session_stop_unsaved_many">Tu n’as pas encore fait le petit quiz sur les %1$d derniers mots : ils resteront à découvrir.</string>
@@ -189,12 +189,12 @@
     <string name="session_stop_text_with_saved">%1$s %2$s</string>
     <string name="session_stop_dismiss">Continuer la séance</string>
 
-    <!-- Séance : barre du haut -->
+    <!-- Session: top bar -->
     <string name="session_counter_review">Révision %1$d / %2$d</string>
     <string name="session_counter_new_word">Nouveau mot %1$d / %2$d</string>
     <string name="session_counter_question">Question %1$d / %2$d</string>
 
-    <!-- Séance : cartes de révision -->
+    <!-- Session: review cards -->
     <string name="session_card_prompt">Touche la carte pour voir la réponse</string>
     <string name="session_recall_soon">Revient tout à l’heure</string>
     <string name="session_recall_tomorrow">Revient demain</string>
@@ -205,7 +205,7 @@
         <item quantity="other">Revient dans %1$d jours</item>
     </plurals>
 
-    <!-- Séance : nouveaux mots et petit quiz -->
+    <!-- Session: new words and short quiz -->
     <string name="session_new_word_badge">Nouveau mot</string>
     <string name="session_to_quiz">Passer au quiz</string>
     <string name="session_quiz_title">Petit quiz</string>
@@ -218,10 +218,10 @@
         <item quantity="other">Révisions finies ! Maintenant, %1$d nouveaux mots.</item>
     </plurals>
 
-    <!-- Séance : formes des mots (modules Pluriels et Formes) -->
+    <!-- Session: forms of the words (Plurals and Verb forms modules) -->
     <string name="session_form_occurrences">%1$s · %2$d fois</string>
 
-    <!-- Séance : fin de séance -->
+    <!-- Session: end of the session -->
     <string name="session_end_title">Bravo, séance terminée !</string>
     <string name="session_end_to_rework">%1$d à retravailler</string>
     <string name="session_end_nothing">Rien à réviser pour l’instant.</string>
@@ -250,7 +250,7 @@
         <item quantity="other">Continuer : %1$d nouveaux mots</item>
     </plurals>
 
-    <!-- Mots : onglet Mots -->
+    <!-- Words: Words tab -->
     <string name="words_title">Mots</string>
     <string name="words_search_placeholder">Français, phonétique ou arabe</string>
     <string name="words_selection_my_words">Mes mots</string>
@@ -280,7 +280,7 @@
         <item quantity="other">%1$d mots gardés depuis ta dernière visite</item>
     </plurals>
 
-    <!-- Mots : filtres et tri -->
+    <!-- Words: filters and sorting -->
     <string name="words_filter_chosen">%1$s : %2$s</string>
     <string name="cd_words_filter_remove">Retirer le filtre %1$s</string>
     <string name="cd_words_filter_chosen">Choisi</string>
@@ -301,7 +301,7 @@
     <string name="words_sort_recently_seen">vus récemment</string>
     <string name="words_sort_kept_recently">gardés récemment</string>
 
-    <!-- Mots : ligne d’un mot dans une liste -->
+    <!-- Words: row of a word in a list -->
     <string name="cd_words_row_kept_part">dans les mots gardés</string>
     <plurals name="words_occurrences">
         <item quantity="one">%1$d fois dans le Coran</item>
@@ -309,7 +309,7 @@
         <item quantity="other">%1$d fois dans le Coran</item>
     </plurals>
 
-    <!-- Mots : versets (carte d’un verset, liste des versets d’un mot) -->
+    <!-- Words: verses (card of a verse, list of the verses of a word) -->
     <string name="words_verse_label">%1$s (%2$d), verset %3$d</string>
     <string name="words_verse_label_no_name">Sourate %1$d, verset %2$d</string>
     <string name="words_verse_opened">Verset ouvert dans le Coran</string>
@@ -329,7 +329,7 @@
         <item quantity="other">dans %1$d versets du Coran</item>
     </plurals>
 
-    <!-- Mots : fiche d’un mot (haut de la fiche) -->
+    <!-- Words: word sheet (top of the sheet) -->
     <string name="cd_words_sheet_report">Signaler une erreur</string>
     <string name="words_sheet_surah_fallback">Sourate %1$d</string>
     <string name="words_sheet_from_verse">%1$s · %2$d:%3$d · mot %4$s</string>
@@ -359,7 +359,7 @@
         <item quantity="other">%2$s · racine %3$s · %1$d fois</item>
     </plurals>
 
-    <!-- Mots : fiche d’un mot (détails) -->
+    <!-- Words: word sheet (details) -->
     <string name="words_sheet_details">Détails</string>
     <string name="cd_words_sheet_help">C\'est quoi, « %1$s » ?</string>
     <string name="cd_words_sheet_help_shown">Explication affichée</string>
@@ -391,12 +391,12 @@
         <item quantity="other">… et %1$d autres</item>
     </plurals>
 
-    <!-- Mots : fiche d’un mot (note personnelle) -->
+    <!-- Words: word sheet (personal note) -->
     <string name="words_sheet_add_note">Ajouter une note</string>
     <string name="words_sheet_my_note">Ma note</string>
     <string name="words_sheet_note_placeholder">Une astuce pour t\'en souvenir…</string>
 
-    <!-- Mots : fiche d’un mot (barre du bas) -->
+    <!-- Words: word sheet (bottom bar) -->
     <string name="words_sheet_kept">Gardé</string>
     <string name="words_sheet_keep">Garder</string>
     <string name="cd_words_sheet_previous">Mot précédent</string>
@@ -405,14 +405,14 @@
     <string name="cd_words_sheet_not_known_state">Pas marqué comme connu</string>
     <string name="words_sheet_unmark_known">Remettre à apprendre</string>
 
-    <!-- Mots : fiche d’un mot (panneau) -->
+    <!-- Words: word sheet (panel) -->
     <string name="cd_words_sheet_handle">Poignée de la fiche</string>
     <string name="cd_words_sheet_expanded">Fiche ouverte en entier</string>
     <string name="cd_words_sheet_preview">Aperçu</string>
     <string name="cd_words_sheet_close">Fermer la fiche</string>
     <string name="cd_words_sheet_expand">Agrandir la fiche</string>
 
-    <!-- Mots : astuce « Les petits mots collés » (leçon et exercices) -->
+    <!-- Words: tip « Les petits mots collés » (lesson and exercises) -->
     <string name="words_attached_tip_name">Les petits mots collés</string>
     <string name="words_attached_intro">En arabe, beaucoup de petits mots s’écrivent collés au mot suivant ou au mot précédent. Par exemple وَٱلْكِتَٰبِ, c’est وَ (et) + ٱلْ (le) + كِتَٰب (livre) : « et le Livre ». Les reconnaître, c’est comprendre beaucoup de mots d’un coup. Cette petite leçon te les montre une fois pour toutes.</string>
     <string name="words_attached_prefixes">Collés au début du mot</string>
@@ -434,7 +434,7 @@
     <string name="words_attached_finish">Terminer</string>
     <string name="words_attached_question">Que veut dire ce petit mot collé ?</string>
 
-    <!-- Mots : astuce « Les petits mots collés » (avant la séance, tuile de l’onglet Mots) -->
+    <!-- Words: tip « Les petits mots collés » (before the session, tile of the Words tab) -->
     <string name="words_attached_intro_title">Avant de commencer : les petits mots collés</string>
     <string name="words_attached_duration">Leçon unique · 3 minutes</string>
     <string name="words_attached_intro_text">En arabe, des petits mots se collent aux autres : وَ « et », ال « le »… Apprends à les reconnaître, ça t’aidera dans chaque verset.</string>
@@ -447,7 +447,7 @@
     <string name="words_attached_example_book">livre</string>
     <string name="words_attached_example_piece">« %1$s »</string>
 
-    <!-- Mots : signaler une erreur (e-mail) -->
+    <!-- Words: report an error (e-mail) -->
     <string name="words_report_subject_word">Erreur sur le mot %1$s (n° %2$d)</string>
     <string name="words_report_subject">Signalement Fahimtu</string>
     <string name="words_report_word">Mot : %1$s (n° %2$d), « %3$s »</string>
@@ -456,7 +456,7 @@
     <string name="words_report_problem">Ce qui ne va pas :</string>
     <string name="words_report_chooser">Signaler une erreur</string>
 
-    <!-- Coran : liste des sourates -->
+    <!-- Quran: list of the surahs -->
     <string name="quran_list_title">Coran</string>
     <string name="quran_search_placeholder">Nom, sens ou numéro</string>
     <string name="quran_list_percent_legend" formatted="false">Le % montre la part des mots de chaque sourate que tu comprends déjà.</string>
@@ -480,7 +480,7 @@
         <item quantity="other">%1$d versets</item>
     </plurals>
 
-    <!-- Coran : en-tête de la sourate -->
+    <!-- Quran: header of the surah -->
     <string name="cd_quran_surah_list">Liste des sourates</string>
     <string name="cd_quran_go_to_verse">Aller au verset</string>
     <string name="quran_translation_chip">Traduction</string>
@@ -496,7 +496,7 @@
     <string name="quran_go_to_verse_confirm">Y aller</string>
     <string name="quran_next_surah">Sourate suivante : %1$d. %2$s</string>
 
-    <!-- Coran : écoute -->
+    <!-- Quran: listening -->
     <string name="cd_quran_play">Écouter</string>
     <string name="cd_quran_pause">Pause</string>
     <string name="cd_quran_go_to_recited_verse">Aller au verset récité</string>
@@ -505,7 +505,7 @@
     <string name="quran_listen_from_start">depuis le début</string>
     <string name="quran_listen_from_verse">depuis le verset %1$d</string>
 
-    <!-- Coran : versets -->
+    <!-- Quran: verses -->
     <string name="cd_quran_word_meaning">« %1$s »</string>
     <string name="cd_quran_see_word_meaning">Voir le sens de ce mot</string>
     <string name="cd_quran_verse_menu">Écouter ou copier ce verset</string>
@@ -516,7 +516,7 @@
     <string name="quran_clip_label">Verset %1$d:%2$d</string>
     <string name="quran_verse_copied">Verset copié</string>
 
-    <!-- Coran : mot du verset (fiche ouverte depuis le Coran) -->
+    <!-- Quran: word of the verse (sheet opened from the Quran) -->
     <string name="quran_word_meaning_here">« %1$s »</string>
     <string name="quran_base_meaning">Sens de base : %1$s</string>
     <string name="quran_open">Ouvrir</string>
@@ -547,7 +547,7 @@
     <string name="quran_tip_review">Revoir l’astuce « %1$s »</string>
     <string name="quran_tip_see">Voir l’astuce « %1$s »</string>
 
-    <!-- Jeux : noms et descriptions des jeux -->
+    <!-- Games: names and descriptions of the games -->
     <string name="games_cards_title">Cartes</string>
     <string name="games_cards_description">Recto, verso, dans les deux sens</string>
     <string name="games_quiz_title">Quiz</string>
@@ -567,7 +567,7 @@
     <string name="games_verb_forms_title">Formes</string>
     <string name="games_verb_forms_description">Reconnais le verbe sous sa forme</string>
 
-    <!-- Jeux : choix des mots (ensembles et filtres) -->
+    <!-- Games: choice of the words (sets and filters) -->
     <string name="games_set_mine">Mes mots</string>
     <string name="games_set_mine_explanation">Les mots déjà vus : appris en séance, ou que tu as marqués « je le connais déjà »</string>
     <string name="games_set_kept">Mots gardés</string>
@@ -578,7 +578,7 @@
     <string name="games_filter_tier_short">%1$s %% du Coran</string>
     <string name="games_two_parts">%1$s · %2$s</string>
 
-    <!-- Jeux : onglet Jeux -->
+    <!-- Games: Games tab -->
     <string name="games_screen_title">Choisis un jeu</string>
     <string name="games_blocker_sound">Télécharge le pack son « Mots » : touche ici</string>
     <string name="games_blocker_plurals">Active le module Pluriels dans les Réglages : touche ici</string>
@@ -643,7 +643,7 @@
         <item quantity="other">%1$d points</item>
     </plurals>
 
-    <!-- Jeux : choix des mots (feuille) -->
+    <!-- Games: choice of the words (sheet) -->
     <string name="games_sheet_title">Avec quels mots ?</string>
     <string name="games_sheet_question_count">Nombre de questions</string>
     <string name="games_sheet_sprint_note">Le Sprint dure toujours 1 minute.</string>
@@ -655,7 +655,7 @@
     <string name="games_sheet_by_theme">Par thème</string>
     <string name="games_sheet_done">C’est bon</string>
 
-    <!-- Jeux : pas assez de mots -->
+    <!-- Games: not enough words -->
     <string name="games_not_enough_mine">Tu n’as pas encore vu assez de mots pour jouer (il en faut %1$d).</string>
     <string name="games_do_session">Faire une séance</string>
     <string name="games_play_all_words">Jouer avec tous les mots</string>
@@ -671,7 +671,7 @@
         <item quantity="other">Seulement %1$d mots avec ce choix : il en faut au moins %2$d.</item>
     </plurals>
 
-    <!-- Jeux : partie en cours -->
+    <!-- Games: game in progress -->
     <string name="games_quit_title">Arrêter la partie ?</string>
     <string name="games_quit_text">Tes réponses déjà données sont gardées, mais le score de cette partie ne sera pas compté.</string>
     <string name="games_quit_dismiss">Continuer à jouer</string>
@@ -680,7 +680,7 @@
     <string name="games_counter">%1$d / %2$d</string>
     <string name="cd_games_quit">Arrêter la partie</string>
 
-    <!-- Jeux : fin de partie -->
+    <!-- Games: end of the game -->
     <string name="games_end_new_record">Nouveau record !</string>
     <string name="games_end_first_record">Ton premier record : à battre la prochaine fois !</string>
     <string name="games_end_no_mistake">Aucune erreur, bravo !</string>
@@ -691,12 +691,12 @@
     <string name="games_end_missed_some_in_review">Ceux que tu as déjà appris reviendront plus tôt dans ta révision. Touche un mot pour revoir sa fiche.</string>
     <string name="cd_games_listen_word">Écouter %1$s</string>
 
-    <!-- Jeux : cartes -->
+    <!-- Games: cards -->
     <string name="games_cards_detail">mots sus</string>
     <string name="games_cards_prompt_to_arabic">Quel est le mot arabe ? Touche pour voir</string>
     <string name="games_cards_prompt_meaning">Que veut dire ce mot ? Touche pour voir</string>
 
-    <!-- Jeux : paires -->
+    <!-- Games: pairs -->
     <string name="games_pairs_instruction">Relie chaque mot à son sens, en commençant par le côté que tu veux</string>
     <string name="cd_games_pairs_wrong">Pas la bonne paire</string>
     <string name="cd_games_pairs_found">Paire trouvée</string>
@@ -706,7 +706,7 @@
         <item quantity="other">pour relier %1$d paires</item>
     </plurals>
 
-    <!-- Jeux : sprint -->
+    <!-- Games: sprint -->
     <string name="games_sprint_intro">Vrai ou faux, le plus vite possible</string>
     <string name="games_sprint_detail">bonnes réponses en 60 secondes</string>
     <string name="games_sprint_right">Juste !</string>
@@ -720,7 +720,7 @@
         <item quantity="other">%1$d s · %2$d points</item>
     </plurals>
 
-    <!-- Jeux : quiz et jeux à 4 choix -->
+    <!-- Games: quiz and 4-choice games -->
     <string name="games_question_meaning">Que veut dire ce mot ?</string>
     <string name="games_question_arabic">Quel mot arabe veut dire cela ?</string>
     <string name="games_question_highlighted">Que veut dire le mot surligné ?</string>
@@ -741,7 +741,7 @@
     <string name="games_correction_base_word">Le mot de base :</string>
     <string name="cd_games_listen_choice">Écouter ce choix</string>
 
-    <!-- Jeux : formes des verbes (personnes) -->
+    <!-- Games: verb forms (persons) -->
     <string name="games_person_1s">je</string>
     <string name="games_person_1p">nous</string>
     <string name="games_person_2ms">tu</string>
@@ -756,7 +756,7 @@
     <string name="games_person_3md">eux deux</string>
     <string name="games_person_3fd">elles deux</string>
 
-    <!-- Alphabet : écran principal -->
+    <!-- Alphabet: main screen -->
     <string name="alphabet_title">Alphabet</string>
     <string name="alphabet_tab_lessons">Leçons</string>
     <string name="alphabet_tab_all_letters">Toutes les lettres</string>
@@ -774,7 +774,7 @@
         <item quantity="other">Leçon %1$d sur %2$d : %3$s. %4$d leçons faites sur %2$d.</item>
     </plurals>
 
-    <!-- Alphabet : étapes et liste des leçons -->
+    <!-- Alphabet: stages and list of the lessons -->
     <string name="alphabet_stage_letters">Les 28 lettres</string>
     <string name="alphabet_vowels_and_signs">Voyelles et signes</string>
     <string name="alphabet_stage_words">Lire des mots</string>
@@ -800,7 +800,7 @@
         <item quantity="other">Étape %1$d, %2$s, %3$d leçons faites sur %4$d</item>
     </plurals>
 
-    <!-- Alphabet : leçon (explication, arrêt, résultat) -->
+    <!-- Alphabet: lesson (explanation, stop, result) -->
     <string name="alphabet_lesson_title_family">Leçon %1$d · %2$s</string>
     <string name="alphabet_quit_title">Arrêter la leçon ?</string>
     <string name="alphabet_quit_dismiss">Continuer la leçon</string>
@@ -827,7 +827,7 @@
         <item quantity="other">Tu as répondu à %1$d questions sur %2$d. Si tu reviens dans l’heure, tu reprendras là où tu en es ; plus tard, les exercices recommenceront au début.</item>
     </plurals>
 
-    <!-- Alphabet : questions des exercices ({â}, {î}, {oû}, {ou} : voyelles écrites selon le réglage Phonétique) -->
+    <!-- Alphabet: questions of the exercises ({â}, {î}, {oû}, {ou}: vowels written according to the Phonetics setting) -->
     <string name="alphabet_q_which_syllable">Quelle syllabe entends-tu ?</string>
     <string name="alphabet_q_read_syllable">Comment se lit cette syllabe ?</string>
     <string name="alphabet_q_where">Où lis-tu « %1$s » ?</string>
@@ -853,7 +853,7 @@
     <string name="alphabet_vowel_ex_nurun">\u200Eو\u200E allonge le « {ou} », puis le tanwin ajoute « {ou}n ».</string>
     <string name="alphabet_vowel_ex_dini">\u200Eي\u200E allonge le « i », puis une kasra : « i ».</string>
 
-    <!-- Alphabet : carte d’une lettre -->
+    <!-- Alphabet: card of a letter -->
     <string name="cd_alphabet_listen_name">Écouter le nom</string>
     <string name="cd_alphabet_listen_name_of">Écouter le nom « %1$s »</string>
     <string name="cd_alphabet_download_letter_names">Télécharger les noms des lettres</string>
@@ -866,7 +866,7 @@
     <string name="alphabet_form_final">fin</string>
     <string name="alphabet_no_join">Ne s’attache jamais à la lettre qui suit : la lettre d’après reprend sa forme de début de mot.</string>
 
-    <!-- Alphabet : leçon des voyelles et signes ({â}, {î}, {oû}, {ou} : voyelles écrites selon le réglage Phonétique) -->
+    <!-- Alphabet: lesson on vowels and signs ({â}, {î}, {oû}, {ou}: vowels written according to the Phonetics setting) -->
     <string name="alphabet_vowels_intro">En arabe, on écrit surtout les consonnes. Les voyelles sont de petits signes au-dessus ou au-dessous des lettres : le Coran les écrit toutes.</string>
     <string name="alphabet_short_vowels_title">Les voyelles courtes</string>
     <string name="alphabet_short_vowels_text">Fatha (un trait dessus) : a. Kasra (un trait dessous) : i. Damma (un petit \u200Eو\u200E dessus) : {ou}. Touche un son pour l’entendre.</string>
@@ -879,7 +879,7 @@
     <string name="alphabet_tanwin_title">Le tanwin</string>
     <string name="alphabet_tanwin_text">La voyelle doublée en fin de mot : on ajoute un « n ». Avec « an », un alif suit souvent : il ne se prononce pas.</string>
 
-    <!-- Alphabet : carte « Signes en plus » (version française, puis académique) -->
+    <!-- Alphabet: « Signes en plus » card (French version, then academic) -->
     <string name="alphabet_extra_signs_title">Signes en plus</string>
     <string name="alphabet_extra_signs_subtitle">Tu les croiseras dans les mots du Coran.</string>
     <string name="alphabet_sign_ta_marbuta_name">tâ\' marbouta</string>
@@ -905,19 +905,19 @@
     <string name="alphabet_sign_alif_wasla_name_academic">alif waṣla</string>
     <string name="alphabet_sign_alif_wasla">Un alif avec un petit signe dessus, au début d’un mot : il ne se prononce pas quand on enchaîne avec le mot d’avant. Fréquent dans le Coran.</string>
 
-    <!-- Alphabet : leçon de lecture de mots -->
+    <!-- Alphabet: word reading lesson -->
     <string name="alphabet_words_intro">Voici de vrais mots du Coran, parmi les plus fréquents. Lis chaque mot, choisis comment il se prononce, puis écoute-le.</string>
 
-    <!-- Alphabet : tableau de toutes les lettres -->
+    <!-- Alphabet: table of all the letters -->
     <string name="alphabet_grid_name">Nom</string>
     <string name="cd_alphabet_cell_name">%1$s. Écouter son nom</string>
     <string name="cd_alphabet_cell_syllable">%1$s. Écouter « %2$s »</string>
 
-    <!-- Alphabet : noms des packs son (message « pas téléchargé ») -->
+    <!-- Alphabet: names of the sound packs (« not downloaded » message) -->
     <string name="alphabet_pack_alphabet">Alphabet</string>
     <string name="alphabet_pack_letter_names">Noms des lettres</string>
 
-    <!-- Premier lancement : bienvenue -->
+    <!-- First launch: welcome -->
     <string name="onboarding_app_meaning">« j’ai compris »</string>
     <plurals name="onboarding_welcome_words">
         <item quantity="one">%1$d mot suffit pour comprendre 80 %% des mots du Coran</item>
@@ -925,18 +925,18 @@
         <item quantity="other">%1$d mots suffisent pour comprendre 80 %% des mots du Coran</item>
     </plurals>
 
-    <!-- Premier lancement : barre du haut, étapes et cartes de choix -->
+    <!-- First launch: top bar, steps and choice cards -->
     <string name="cd_onboarding_step">Étape %1$d sur %2$d</string>
     <string name="cd_onboarding_step_title">Étape %1$d sur %2$d : %3$s</string>
     <string name="onboarding_recommended">Recommandé</string>
 
-    <!-- Premier lancement : alphabet -->
+    <!-- First launch: alphabet -->
     <string name="onboarding_alphabet_title">Tu connais déjà l’alphabet arabe ?</string>
     <string name="onboarding_alphabet_text">Non : un onglet Alphabet apparaît pour l’apprendre. Modifiable à tout moment.</string>
     <string name="onboarding_alphabet_yes">Oui, je sais le lire</string>
     <string name="onboarding_alphabet_no">Non, pas encore</string>
 
-    <!-- Premier lancement : phonétique -->
+    <!-- First launch: phonetics -->
     <string name="onboarding_phonetics_title">Afficher la phonétique ?</string>
     <string name="onboarding_phonetics_text">La phonétique, c’est l’arabe écrit avec nos lettres : كِتَاب se lit « kitâb ». Elle s’affiche avec la réponse, jamais quand tu dois deviner.</string>
     <string name="onboarding_phonetics_yes">Oui</string>
@@ -944,7 +944,7 @@
     <string name="onboarding_phonetics_no">Non</string>
     <string name="onboarding_phonetics_no_detail">L’arabe seul</string>
 
-    <!-- Premier lancement : objectif -->
+    <!-- First launch: goal -->
     <string name="onboarding_goal_title">Ton objectif</string>
     <string name="onboarding_goal_text">Les mots les plus fréquents d’abord : les premiers rapportent le plus.</string>
     <string name="onboarding_goal_option">Comprendre %1$d %% du texte du Coran</string>
@@ -965,7 +965,7 @@
         <item quantity="other">%1$d mois environ</item>
     </plurals>
 
-    <!-- Premier lancement : rythme -->
+    <!-- First launch: pace -->
     <string name="onboarding_pace_title">Ton rythme</string>
     <string name="onboarding_pace_text">Nouveaux mots par jour. C’est un objectif, pas une limite.</string>
     <string name="onboarding_pace_detail">Objectif atteint en %1$s</string>
@@ -975,7 +975,7 @@
         <item quantity="other">%1$d mots par jour</item>
     </plurals>
 
-    <!-- Premier lancement : modules facultatifs -->
+    <!-- First launch: optional modules -->
     <string name="onboarding_modules_title">Aller plus loin ? (facultatif)</string>
     <string name="onboarding_modules_text">Ce n’est pas de la grammaire : tu apprends juste à reconnaître ces formes quand tu les vois dans le Coran. Elles s’ajoutent à tes séances, aux jeux et à la fiche des mots. Tu pourras changer d’avis dans les Réglages.</string>
     <string name="onboarding_plurals_title">Les pluriels</string>
@@ -985,7 +985,7 @@
     <string name="onboarding_forms_detail">il a dit → il dit, dis !</string>
     <string name="onboarding_forms_note">+ le jeu Formes</string>
 
-    <!-- Premier lancement : sons hors ligne -->
+    <!-- First launch: offline sounds -->
     <string name="onboarding_sounds_title">Télécharger les sons pour le hors ligne ?</string>
     <string name="onboarding_sounds_text_with_alphabet">Les lettres de l’alphabet et les mots récités, environ %1$s. Sinon : Réglages → Sons hors ligne, quand tu veux.</string>
     <string name="onboarding_sounds_text">Les mots récités, environ %1$s. Sinon : Réglages → Sons hors ligne, quand tu veux.</string>
@@ -993,7 +993,7 @@
     <string name="onboarding_sounds_wait_wifi">Pas de Wi-Fi pour l’instant : ça commencera tout seul dès que tu seras en Wi-Fi</string>
     <string name="onboarding_sounds_background">En arrière-plan, pendant que tu commences</string>
 
-    <!-- Réglages : liste des sections -->
+    <!-- Settings: list of the sections -->
     <string name="settings_title">Réglages</string>
     <string name="settings_section_learning">Mon apprentissage</string>
     <string name="settings_section_display">Affichage et thème</string>
@@ -1019,13 +1019,13 @@
         <item quantity="other">Objectif %1$d %% · %2$d mots par jour · %3$s</item>
     </plurals>
 
-    <!-- Réglages : messages de l’export et de l’import -->
+    <!-- Settings: export and import messages -->
     <string name="settings_export_done">Progression exportée</string>
     <string name="settings_export_failed">Le fichier n’a pas pu être enregistré. Réessaie, ou choisis un autre endroit.</string>
     <string name="settings_import_done">Progression importée</string>
     <string name="settings_import_invalid">Ce fichier n’est pas une sauvegarde Fahimtu, ou il est abîmé. Ta progression n’a pas changé.</string>
 
-    <!-- Réglages : mon apprentissage -->
+    <!-- Settings: my learning -->
     <string name="settings_goal">Objectif</string>
     <string name="settings_goal_summary">Comprendre %1$d %% des mots du Coran</string>
     <string name="settings_pace">Rythme</string>
@@ -1055,7 +1055,7 @@
         <item quantity="other">%1$d nouveaux mots par jour</item>
     </plurals>
 
-    <!-- Réglages : affichage et thème -->
+    <!-- Settings: display and theme -->
     <string name="settings_palette">Palette</string>
     <string name="settings_theme_mode">Mode</string>
     <string name="settings_theme_auto_summary">Auto : suit le réglage du téléphone</string>
@@ -1075,13 +1075,13 @@
     <string name="settings_blur_unsupported">À partir d’Android 12</string>
     <string name="settings_blur_summary">Coupés en économie d’énergie</string>
 
-    <!-- Réglages : Coran et sons -->
+    <!-- Settings: Quran and sounds -->
     <string name="settings_translation">Traduction</string>
     <string name="settings_reciter">Récitateur</string>
     <string name="settings_auto_play">Lire les sons automatiquement</string>
     <string name="settings_auto_play_summary">Le mot se fait entendre dès qu’il s’affiche</string>
 
-    <!-- Réglages : choix et fenêtres -->
+    <!-- Settings: choices and dialogs -->
     <string name="settings_translation_sheet_title">Traduction du Coran</string>
     <string name="settings_translation_hamidullah_detail">La plus connue, en français classique</string>
     <string name="settings_translation_maach_detail">Récente, en français simple</string>
@@ -1101,13 +1101,13 @@
         <item quantity="other">%1$d mots</item>
     </plurals>
 
-    <!-- Réglages : mes données -->
+    <!-- Settings: my data -->
     <string name="settings_export">Exporter ma progression</string>
     <string name="settings_export_summary">Dans un fichier, pour la garder ou changer de téléphone</string>
     <string name="settings_import">Importer une progression</string>
     <string name="settings_import_summary">Remplace la progression actuelle</string>
 
-    <!-- Réglages : importer une sauvegarde -->
+    <!-- Settings: import a backup -->
     <string name="settings_import_dialog_title">Remplacer ta progression ?</string>
     <string name="settings_import_dialog_confirm">Remplacer</string>
     <string name="settings_import_backup_dated">La sauvegarde du %1$s %2$s ; %3$s. Elle remplacera ta progression actuelle : pense à l’exporter d’abord si tu veux la garder.</string>
@@ -1127,12 +1127,12 @@
         <item quantity="other">tu en as %1$d en ce moment</item>
     </plurals>
 
-    <!-- Réglages : à propos -->
+    <!-- Settings: about -->
     <string name="settings_about_title">Crédits et licences</string>
     <string name="settings_about_summary">Sources des textes et des sons, polices, code</string>
     <string name="settings_report_error">Signaler une erreur</string>
 
-    <!-- Réglages : version et mises à jour -->
+    <!-- Settings: version and updates -->
     <string name="update_version">Version %1$s</string>
     <string name="update_dev_build">Version de test : elle se met à jour à la main.</string>
     <string name="update_checking">Vérification…</string>
@@ -1144,7 +1144,7 @@
     <string name="update_auto_check">Vérifier les mises à jour</string>
     <string name="update_auto_check_summary">Une fois par jour, l’appli demande à GitHub s’il existe une nouvelle version. Rien d’autre n’est envoyé.</string>
 
-    <!-- Crédits et licences -->
+    <!-- Credits and licenses -->
     <string name="settings_credits_app_version">Fahimtu %1$s · données %2$s</string>
     <string name="settings_credits_app_text">Appli gratuite et open source, sous licence GPL-3.0. Tout fonctionne sur ton téléphone, sans compte ni publicité.</string>
     <string name="settings_credits_source_code">Code source sur GitHub</string>
@@ -1176,7 +1176,7 @@
     <string name="settings_credits_fsrs">Algorithme de révision espacée de l’Open Spaced Repetition, licence MIT.</string>
     <string name="settings_credits_report">Les sens français ont été vérifiés en croisant plusieurs traductions et dictionnaires. Une erreur ? Écris à %1$s.</string>
 
-    <!-- Sons hors ligne : écran -->
+    <!-- Offline sounds: screen -->
     <string name="downloads_title">Sons hors ligne</string>
     <string name="downloads_no_space">Pas assez de place sur ton téléphone : libère encore %1$s, puis réessaie.</string>
     <string name="downloads_offline_later">Pas de connexion : le téléchargement commencera dès que le réseau reviendra.</string>
@@ -1192,7 +1192,7 @@
     <string name="downloads_used_space">Espace utilisé</string>
     <string name="downloads_used_space_summary">%1$s · %2$s libres sur ton téléphone</string>
 
-    <!-- Sons hors ligne : récitation du Coran -->
+    <!-- Offline sounds: recitation of the Quran -->
     <string name="downloads_recitation">Récitation du Coran</string>
     <string name="downloads_reciter">Récitateur</string>
     <string name="downloads_full_recitation">Toute la récitation</string>
@@ -1218,7 +1218,7 @@
         <item quantity="other">Supprimer %1$d sourates de %2$s ?</item>
     </plurals>
 
-    <!-- Sons hors ligne : sourate par sourate -->
+    <!-- Offline sounds: surah by surah -->
     <string name="downloads_surah_by_surah">Sourate par sourate</string>
     <string name="downloads_fold_list">Replier la liste</string>
     <string name="downloads_show_all_surahs">Afficher les 114 sourates</string>
@@ -1237,7 +1237,7 @@
         <item quantity="other">%1$d commencées</item>
     </plurals>
 
-    <!-- Sons hors ligne : état et boutons d’un pack ou d’une sourate -->
+    <!-- Offline sounds: state and buttons of a pack or a surah -->
     <string name="downloads_paused_offline">En pause : pas de connexion</string>
     <string name="downloads_paused_wifi">En pause : en attente du Wi-Fi</string>
     <string name="downloads_progress">Téléchargement… %1$d %%</string>
@@ -1261,7 +1261,7 @@
     <string name="cd_downloads_delete_start_named">Supprimer le début de %1$s</string>
     <string name="cd_downloads_download_named">Télécharger %1$s</string>
 
-    <!-- Commun : boutons et messages -->
+    <!-- Common: buttons and messages -->
     <string name="common_cancel">Annuler</string>
     <string name="common_stop">Arrêter</string>
     <string name="common_marked_known">Marqué comme su</string>
@@ -1282,7 +1282,7 @@
     <string name="common_known_in_french">Tu connais sûrement déjà ce mot : %1$s</string>
     <string name="common_know_already">Je le connais déjà</string>
 
-    <!-- Commun : descriptions TalkBack -->
+    <!-- Common: TalkBack descriptions -->
     <string name="cd_common_open_sheet">Ouvrir la fiche</string>
     <string name="cd_common_open_offline_sounds">Ouvrir Sons hors ligne</string>
     <string name="cd_common_close_menu">Fermer le menu</string>
@@ -1296,26 +1296,26 @@
     <string name="cd_common_stop_recitation">Arrêter la récitation</string>
     <string name="cd_common_stop_session">Arrêter la séance</string>
 
-    <!-- Éléments communs : navigation, recherche, menus, choix -->
+    <!-- Shared components: navigation, search, menus, choices -->
     <string name="cd_common_search">Rechercher</string>
     <string name="cd_common_close_search">Fermer la recherche</string>
     <string name="cd_common_clear_search">Effacer la recherche</string>
     <string name="cd_common_selected">Choisi</string>
 
-    <!-- Éléments communs : sons -->
+    <!-- Shared components: sounds -->
     <string name="common_listen">Écouter</string>
     <string name="common_download_sound">Télécharger le son</string>
     <string name="cd_common_listen">Écouter</string>
     <string name="cd_common_download_sounds">Télécharger les sons</string>
 
-    <!-- Éléments communs : cartes des mots -->
+    <!-- Shared components: word cards -->
     <string name="common_see_word_in_verse">Voir le mot dans son verset</string>
     <string name="common_not_known">Pas su</string>
     <string name="common_known">Su</string>
     <string name="cd_common_keep_word">Garder ce mot</string>
     <string name="cd_common_unkeep_word">Retirer des mots gardés</string>
 
-    <!-- Carte de mise à jour et bouton de mise à jour -->
+    <!-- Update card and update button -->
     <string name="update_card_title">Nouvelle version %1$s</string>
     <string name="update_card_text">Installe-la pour avoir les dernières corrections.</string>
     <string name="cd_update_later">Plus tard</string>
@@ -1329,7 +1329,7 @@
     <string name="update_permission_text">Pour installer la mise à jour, Android doit autoriser Fahimtu à installer des applis : active « Autoriser cette source », puis reviens ici.</string>
     <string name="update_open_settings">Ouvrir les réglages</string>
 
-    <!-- Notifications : téléchargements des sons -->
+    <!-- Notifications: sound downloads -->
     <string name="notif_channel_downloads">Téléchargements</string>
     <string name="notif_channel_downloads_description">L’avancement des sons et des mises à jour en cours de téléchargement</string>
     <string name="notif_download_title">Fahimtu télécharge…</string>
@@ -1347,16 +1347,16 @@
         <item quantity="other">%1$d sourates en cours</item>
     </plurals>
 
-    <!-- Notifications : mise à jour de l’appli -->
+    <!-- Notifications: app update -->
     <string name="notif_update_title_downloading">Fahimtu télécharge…</string>
     <string name="notif_update_text_downloading">Téléchargement de la mise à jour · %1$d %%</string>
     <string name="notif_update_title_ready">Mise à jour prête</string>
     <string name="notif_update_text_ready">Touche pour ouvrir Fahimtu et installer la version %1$s</string>
 
-    <!-- Notifications : récitation -->
+    <!-- Notifications: recitation -->
     <string name="notif_recitation_stop">Arrêter</string>
 
-    <!-- Notifications : rappel quotidien -->
+    <!-- Notifications: daily reminder -->
     <string name="notif_channel_reminder">Rappel quotidien</string>
     <string name="notif_channel_reminder_description">Un rappel par jour pour ta séance de mots</string>
     <string name="notif_reminder_title">C’est l’heure de ta séance</string>

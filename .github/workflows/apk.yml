@@ -1,11 +1,11 @@
-# Construit l'APK signé de Fahimtu et le publie dans les Releases.
-# Se lance seulement à la main (Actions → « Construire l'APK ») ou quand on pousse une étiquette v1.2.3.
-# Rien n'est publié tant qu'on ne pousse pas d'étiquette.
+# Builds the signed APK of Fahimtu and publishes it in the Releases.
+# Runs only by hand (Actions → « Construire l'APK ») or when a v1.2.3 tag is pushed.
+# Nothing is published until a tag is pushed.
 #
-# À configurer une fois dans le dépôt (Settings → Secrets and variables → Actions) :
-#   - variable BASE_URL : adresse de la base de mots (fahimtu.sqlite) publiée en Release ;
-#   - secrets FAHIMTU_KEYSTORE_BASE64, FAHIMTU_KEYSTORE_PASSWORD, FAHIMTU_KEY_ALIAS, FAHIMTU_KEY_PASSWORD :
-#     la clé de signature (à sauvegarder aussi ailleurs : sans elle, plus de mise à jour possible).
+# To set up once in the repository (Settings → Secrets and variables → Actions):
+#   - variable BASE_URL: address of the word database (fahimtu.sqlite) published as a Release;
+#   - secrets FAHIMTU_KEYSTORE_BASE64, FAHIMTU_KEYSTORE_PASSWORD, FAHIMTU_KEY_ALIAS, FAHIMTU_KEY_PASSWORD:
+#     the signing key (to be backed up elsewhere too: without it, no update is possible any more).
 name: Construire l'APK
 
 on:
@@ -27,12 +27,12 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # Le SDK Android est déjà installé sur les machines de GitHub (ANDROID_HOME) ; Gradle télécharge
-      # tout seul la plateforme qui manque. (setup-android@v3 échouait en cherchant l'ancien paquet « tools ».)
+      # The Android SDK is already installed on GitHub's machines (ANDROID_HOME); Gradle downloads
+      # the missing platform by itself. (setup-android@v3 failed looking for the old « tools » package.)
       - name: SDK Android
         run: echo "ANDROID_HOME=$ANDROID_HOME" && yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      # La base de mots n'est pas dans Git (elle contient des données tierces) : on la récupère, déjà construite.
+      # The word database is not in Git (it contains third-party data): it is fetched, already built.
       - name: Base de mots
         run: |
           mkdir -p build

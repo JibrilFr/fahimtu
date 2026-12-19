@@ -1,17 +1,17 @@
-# ruff : vérification et mise en forme des scripts Python (pipeline/, research/). Voir docs/qualite.md.
-#   ruff check .            → cherche les erreurs
-#   ruff format --check .   → vérifie la mise en forme (ruff format . pour l'appliquer)
+# ruff: checks and formats the Python scripts (pipeline/). See docs/qualite.md.
+#   ruff check .            → looks for errors
+#   ruff format --check .   → checks the formatting (ruff format . to apply it)
 target-version = "py312"
 line-length = 120
-include = ["pipeline/**/*.py", "research/**/*.py"]
+include = ["pipeline/**/*.py"]
 
 [lint]
-# E/W : style de base, F : erreurs (noms inconnus, imports inutiles…), I : ordre des imports,
-# B : pièges courants, UP : syntaxe Python récente.
+# E/W: basic style, F: errors (unknown names, unused imports…), I: import order,
+# B: common pitfalls, UP: recent Python syntax.
 select = ["E", "W", "F", "I", "B", "UP"]
 
 [lint.isort]
-# Les scripts du pipeline s'importent entre eux par leur nom (python pipeline/build_database.py).
+# The pipeline scripts import each other by name (python pipeline/build_database.py).
 known-first-party = [
     "audio_common", "build_database", "common", "download", "lexicon", "notes", "pack_alphabet", "pack_names",
     "pack_words", "phonetics", "roots", "timings", "timings_others", "typography", "verification",

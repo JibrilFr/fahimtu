@@ -30,7 +30,6 @@ La révision espacée utilise **FSRS**, l'algorithme d'Anki, avec deux boutons s
 | `pipeline/` | Scripts Python qui préparent les données (`pipeline/audio/` pour les sons) |
 | `data/` | Notre propre travail : sens vérifiés, explications des petits mots collés, corrections, noms des sourates |
 | `docs/` | Architecture de l'appli, contrôles de qualité |
-| `research/` | Scripts d'exploration |
 
 Les sons sont dans un dépôt à part, [fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio), publiés en Releases.
 
