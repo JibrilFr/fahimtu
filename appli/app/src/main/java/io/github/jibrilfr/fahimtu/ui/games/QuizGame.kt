@@ -48,6 +48,7 @@ import io.github.jibrilfr.fahimtu.ui.components.Pronunciation
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
 import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.components.soundState
 import io.github.jibrilfr.fahimtu.ui.words.VerseCard
 import io.github.jibrilfr.fahimtu.ui.words.rememberVerse
@@ -59,8 +60,6 @@ sealed interface QuestionPrompt {
     data class Arabic(val text: String) : QuestionPrompt
 
     data class French(val text: String) : QuestionPrompt
-
-    data class Phonetic(val word: Word) : QuestionPrompt
 
     data class Verse(val reference: Reference) : QuestionPrompt
 
@@ -82,6 +81,7 @@ sealed interface QuestionNote {
 /**
  * A 4-choice question. [instruction]: the question asked (string resource). [note]: a detail shown with the correction.
  * [choiceWordIds]: for choices in Arabic, the word of each choice (its phonetics and its sound).
+ * [direction]: for a game that mixes several kinds of questions, which one this is (« Arabe → français »), shown above.
  */
 data class GameQuestion(
     val wordId: Int,
@@ -91,7 +91,8 @@ data class GameQuestion(
     val arabicChoices: Boolean,
     val correctIndex: Int,
     val note: QuestionNote? = null,
-    val choiceWordIds: List<Int>? = null
+    val choiceWordIds: List<Int>? = null,
+    @StringRes val direction: Int? = null
 )
 
 /**
@@ -110,7 +111,7 @@ fun MultipleChoiceGame(
 ) {
     val ctx = LocalAppContext.current
     val display = LocalDisplayOptions.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberAppHaptics()
     val resources = LocalResources.current
     var index by remember(questions) { mutableIntStateOf(0) }
     var selected by remember(questions) { mutableStateOf<Int?>(null) }
@@ -133,6 +134,9 @@ fun MultipleChoiceGame(
     GameFrame(game.title, progress, onQuit, modifier, trailing = stringResource(R.string.games_counter, index + 1, questions.size)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(12.dp))
+            q.direction?.let {
+                Text(stringResource(it), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
             when (val prompt = q.prompt) {
                 is QuestionPrompt.Arabic -> ArabicText(prompt.text, size = 56f)
 
@@ -141,12 +145,6 @@ fun MultipleChoiceGame(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
-
-                is QuestionPrompt.Phonetic -> Text(
-                    if (display.academicPhonetics) prompt.word.academicPhonetic else prompt.word.frenchPhonetic,
-                    style = MaterialTheme.typography.displaySmall,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
 
@@ -193,7 +191,7 @@ fun MultipleChoiceGame(
                     },
                     onClick = {
                         selected = i
-                        haptics.performHapticFeedback(if (i == q.correctIndex) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+                        haptics.answer(i == q.correctIndex)
                         val r = WordResult(q.wordId, i == q.correctIndex)
                         results.add(r)
                         onAnswer(r)
@@ -279,11 +277,7 @@ private fun Correction(q: GameQuestion, word: Word, modifier: Modifier = Modifie
             )
         }
         ArabicText(word.arabic, size = 34f, lineHeightFactor = 1.6f)
-        if (prompt is QuestionPrompt.Phonetic) {
-            SoundButton(word.id, Modifier.padding(top = 4.dp))
-        } else {
-            Pronunciation(word, Modifier.padding(top = 4.dp))
-        }
+        Pronunciation(word, Modifier.padding(top = 4.dp))
         Text(
             word.meaning,
             style = MaterialTheme.typography.titleMedium,
@@ -334,12 +328,13 @@ private fun meaningQuestion(
     return GameQuestion(word.id, instruction, prompt, choices.map { it.meaning }, false, choices.indexOf(word))
 }
 
-/** Quiz: Arabic → French, French → Arabic or phonetics → meaning, in turn. */
+/** Quiz: Arabic → French, then French → Arabic, in turn. Each question says which one it is. */
 fun quizQuestions(database: WordDatabase, words: List<Word>, random: Random): List<GameQuestion> = words.mapIndexedNotNull { i, word ->
-    when (i % 3) {
+    when (i % 2) {
         0 -> meaningQuestion(database, word, random, R.string.games_question_meaning, QuestionPrompt.Arabic(word.arabic))
+            ?.copy(direction = R.string.games_direction_to_french)
 
-        1 -> {
+        else -> {
             val distractors = Games.distractors(database, word, random)
             if (distractors.size < 3) {
                 null
@@ -352,12 +347,11 @@ fun quizQuestions(database: WordDatabase, words: List<Word>, random: Random): Li
                     choices.map { it.arabic },
                     true,
                     choices.indexOf(word),
-                    choiceWordIds = choices.map { it.id }
+                    choiceWordIds = choices.map { it.id },
+                    direction = R.string.games_direction_to_arabic
                 )
             }
         }
-
-        else -> meaningQuestion(database, word, random, R.string.games_question_meaning, QuestionPrompt.Phonetic(word))
     }
 }
 

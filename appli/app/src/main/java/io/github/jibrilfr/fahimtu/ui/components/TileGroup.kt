@@ -98,12 +98,16 @@ object TileGroupScope {
             if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
             label = "tile"
         )
+        val haptics = rememberAppHaptics()
         val action = when {
             checked != null && onCheckedChange != null -> Modifier.toggleable(
                 value = checked,
                 enabled = switchEnabled,
                 role = Role.Switch,
-                onValueChange = onCheckedChange
+                onValueChange = {
+                    haptics.toggle(it)
+                    onCheckedChange(it)
+                }
             )
 
             onClick != null -> Modifier.clickable(onClick = onClick)

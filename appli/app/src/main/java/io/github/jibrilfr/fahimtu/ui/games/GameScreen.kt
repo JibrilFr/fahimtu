@@ -74,6 +74,7 @@ import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.components.soundState
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.random.Random
@@ -332,6 +333,8 @@ private fun GameEnd(
     onQuit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptics = rememberAppHaptics()
+    LaunchedEffect(newRecord) { if (newRecord != null) haptics.success() }
     val ctx = LocalAppContext.current
     val missed = result.results.filter { !it.correct }.map { it.wordId }.distinct().mapNotNull { ctx.database.word(it) }
     Column(

@@ -1,6 +1,7 @@
 package io.github.jibrilfr.fahimtu
 
 import io.github.jibrilfr.fahimtu.data.Integrity
+import io.github.jibrilfr.fahimtu.data.UpdateSchedule
 import io.github.jibrilfr.fahimtu.data.Versions
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals
@@ -50,5 +51,16 @@ class AppUpdaterTest {
         // Wrong size or wrong digest: refused.
         assertFalse(Integrity.matches(2, sha, 3, null))
         assertFalse(Integrity.matches(3, sha, 3, "sha256:" + "0".repeat(64)))
+    }
+
+    @Test
+    fun `a check is due every four hours`() {
+        val hour = 60 * 60 * 1000L
+        val last = 1_000 * hour
+        assertFalse(UpdateSchedule.isCheckDue(last, last + 3 * hour))
+        assertTrue(UpdateSchedule.isCheckDue(last, last + 4 * hour))
+        // Never checked, or the clock of the phone went back: check.
+        assertTrue(UpdateSchedule.isCheckDue(0, last))
+        assertTrue(UpdateSchedule.isCheckDue(last, last - hour))
     }
 }

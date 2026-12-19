@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.components.frostedGlass
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
 
@@ -104,7 +105,7 @@ fun FloatingTabBar(
     compaction: Float = 0f
 ) {
     val density = LocalDensity.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberAppHaptics()
     val n = tabs.size.coerceAtLeast(1)
     var barSize by remember { mutableStateOf(IntSize.Zero) }
     val tabWidth: Dp = with(density) { (barSize.width / n).toDp() }
@@ -193,13 +194,15 @@ fun FloatingTabBar(
                         val under = tabUnder(nx)
                         if (under != hovered) {
                             hovered = under
-                            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                            haptics.tick()
                         }
                     },
                     onDragEnd = {
                         val end = finger?.let { tabUnder(it) }
                         finger = null
                         hovered = null
+                        // The capsule lands: clearer than the ticks of the slide.
+                        haptics.click()
                         if (end != null && end != selected) onSelect(end)
                     },
                     onDragCancel = {
@@ -256,6 +259,7 @@ fun FloatingTabBar(
                         )
                         // Tab role and "selected" state for TalkBack; the name is read only once.
                         .selectable(selected = active, interactionSource = interactions, indication = null, role = Role.Tab) {
+                            haptics.tick()
                             onSelect(tab)
                         }
                         // The name is always read, even when it is not written (compact bar or without names).
