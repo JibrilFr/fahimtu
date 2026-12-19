@@ -28,7 +28,9 @@ class OnboardingTest {
         // The answers come one by one: each can be touched as soon as it shows.
         val ready = hasText(option) and isEnabled() and hasClickAction()
         compose.waitFor(ready)
-        compose.onNode(ready).performScrollTo().performClick()
+        // The welcome screen does not scroll: its button is always visible.
+        runCatching { compose.onNode(ready).performScrollTo() }
+        compose.onNode(ready).performClick()
     }
 
     @Test
