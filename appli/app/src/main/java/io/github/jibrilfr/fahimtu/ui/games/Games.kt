@@ -226,6 +226,19 @@ object Games {
     /** Pairs: never two tiles with the same meaning (nor the same Arabic word) in a game. */
     fun distinctPairWords(words: List<Word>): List<Word> = words.distinctBy { it.meaning.trim().lowercase() }.distinctBy { it.arabic }
 
+    // ------------------------------------------------------------------ scores
+
+    /**
+     * The Sprint score: one point per right answer, one less per mistake, never below 0. Always touching the same button
+     * is right half of the time: it brings nothing (decision of 19/12/2026).
+     */
+    fun sprintScore(results: List<WordResult>): Int = results.sumOf { if (it.correct) 1 else -1 }.coerceAtLeast(0)
+
+    /** The Pairs time, in tenths of a second: the stopwatch, plus 2 seconds per mistake. */
+    fun pairsTime(elapsedMs: Long, mistakes: Int): Int = (elapsedMs / 100).toInt() + mistakes * PAIRS_PENALTY_TENTHS
+
+    private const val PAIRS_PENALTY_TENTHS = 20
+
     // ------------------------------------------------------------------ records (Sprint and Pairs)
 
     /** Changes with each saved record: the tiles of the Games tab update. */
@@ -247,7 +260,7 @@ object Games {
 
     /** Saves the value if it is a record. Sprint: the higher, the better; Pairs: a time, the lower, the better. */
     fun submitRecord(context: Context, game: GameType, value: Int, size: Int = 0): NewRecord? {
-        if (game == GameType.SPRINT && value <= 0) return null // 0 correct answers is not a record
+        if (game == GameType.SPRINT && value <= 0) return null // 0 points is not a record
         val previous = record(context, game, size)
         val better = previous == null || if (game == GameType.PAIRS) value < previous else value > previous
         if (!better) return null

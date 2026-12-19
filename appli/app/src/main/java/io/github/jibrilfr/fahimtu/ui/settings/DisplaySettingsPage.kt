@@ -29,6 +29,7 @@ import io.github.jibrilfr.fahimtu.data.PhoneticStyle
 import io.github.jibrilfr.fahimtu.data.ThemeMode
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import kotlin.math.roundToInt
 
 /** The "Affichage et thème" page: what you see (palette, theme, Arabic size, phonetics, tab labels, blur). */
@@ -41,6 +42,7 @@ internal fun DisplaySettingsPage(
     onOpenDialog: (SettingsDialog) -> Unit
 ) {
     val blurSupported = Build.VERSION.SDK_INT >= 31
+    val haptics = rememberAppHaptics()
     TileGroup {
         HighlightableSetting(SettingItem.PALETTE, blinking) { highlighted ->
             TileRow(
@@ -88,7 +90,11 @@ internal fun DisplaySettingsPage(
                     ) {
                         Slider(
                             settings.arabicSize,
-                            { v -> onUpdate { it.copy(arabicSize = (v * 20).roundToInt() / 20f) } },
+                            { v ->
+                                val size = (v * 20).roundToInt() / 20f
+                                if (size != settings.arabicSize) haptics.tick()
+                                onUpdate { it.copy(arabicSize = size) }
+                            },
                             valueRange = 0.8f..1.6f,
                             steps = 15,
                             // TalkBack would read the position on the bar (« 25 % »): it is given the real size instead.

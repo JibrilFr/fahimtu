@@ -86,6 +86,14 @@ object Versions {
     private fun parts(v: String): List<Long> = clean(v).split('.').map { m -> m.takeWhile { it.isDigit() }.toLongOrNull() ?: 0L }
 }
 
+/** When to ask GitHub for a new version. */
+object UpdateSchedule {
+    private const val CHECK_INTERVAL_MS = 4L * 60 * 60 * 1000
+
+    /** A check is due 4 hours after the [last] one, or if the clock of the phone went back. */
+    fun isCheckDue(last: Long, now: Long): Boolean = now - last !in 0 until CHECK_INTERVAL_MS
+}
+
 /** Verification of the downloaded APK: its size and its SHA-256 digest, when GitHub gives them. */
 object Integrity {
     /** « sha256:AB12… » → « ab12… »; null for another algorithm or an empty field (nothing to compare). */
@@ -108,7 +116,7 @@ object Integrity {
 /**
  * Checking for new versions published on GitHub, download and installation (decisions of 17/12/2026).
  *
- * At most once a day, at launch, the app asks GitHub for the latest published version: a single request,
+ * At launch, if the last check is more than 4 hours old, the app asks GitHub for the latest published version: a single request,
  * without an account, without any data about the user. The result is kept: the Home card also shows
  * on the following launches, until the update or until the user closes it.
  * « Télécharger » fetches the APK into the app cache, checks its size and digest, then opens
@@ -163,13 +171,12 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
         }
     }
 
-    /** At launch: cleans up old APKs, then checks in the background if allowed and if the last check is more than a day old. */
+    /** At launch: cleans up old APKs, then checks in the background if allowed and if the last check is old enough ([UpdateSchedule]). */
     fun checkIfDue() {
         scope.launch { cleanUp() }
         if (isDevBuild || !settings.current.checkForUpdates) return
         val last = prefs.getLong(KEY_LAST_CHECK, 0L)
-        val now = System.currentTimeMillis()
-        if (now - last in 0 until ONE_DAY_MS) return
+        if (!UpdateSchedule.isCheckDue(last, System.currentTimeMillis())) return
         scope.launch {
             delay(3_000) // let the app open first
             check()
@@ -418,7 +425,6 @@ class AppUpdater(private val context: Context, private val settings: SettingsRep
 
         /** Folder in the cache (and FileProvider path, see `res/xml/update_paths.xml`): must not change. */
         const val DIRECTORY = "mise-a-jour"
-        const val ONE_DAY_MS = 24L * 60 * 60 * 1000
         const val NOTIFICATION_INTERVAL_MS = 500L
 
         // Keys of the "mises_a_jour" preferences: stored values, they must not change.

@@ -67,6 +67,7 @@ import io.github.jibrilfr.fahimtu.ui.components.CardFront
 import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.quantityText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
@@ -210,13 +211,13 @@ private fun BigButton(
     icon: ImageVector,
     containerColor: Color,
     tint: Color,
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(24.dp)).background(containerColor).clickable(onClick = onClick).padding(
-            horizontal = 8.dp
-        ),
+        modifier.heightIn(min = 64.dp).alpha(if (enabled) 1f else 0.4f).clip(RoundedCornerShape(24.dp)).background(containerColor)
+            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -233,7 +234,8 @@ private enum class Side { ARABIC, MEANING }
 
 /**
  * Pairs: match 5 Arabic words with their meaning, in rounds of 5. The user can start from either side.
- * Never two tiles with the same meaning. The record is the total time (in tenths of a second), one per number of pairs.
+ * Never two tiles with the same meaning. The record is the total time (in tenths of a second, 2 seconds more per mistake:
+ * see [Games.pairsTime]), one per number of pairs.
  */
 @Composable
 fun PairsGame(
@@ -265,6 +267,9 @@ fun PairsGame(
     var selection by remember(round) { mutableStateOf<Pair<Side, Int>?>(null) }
     var mistake by remember(round) { mutableStateOf<Pair<Int, Int>?>(null) }
     val missed = remember(round) { mutableStateListOf<Int>() }
+    // All the mistakes of the game: each one adds time.
+    var mistakeCount by remember { mutableIntStateOf(0) }
+    val haptics = rememberAppHaptics()
     val total = rounds.sumOf { it.size }
 
     LaunchedEffect(mistake) {
@@ -280,7 +285,7 @@ fun PairsGame(
             if (round + 1 < rounds.size) {
                 round++
             } else {
-                val tenths = (stopwatch / 100).toInt()
+                val tenths = Games.pairsTime(stopwatch, mistakeCount)
                 currentOnFinish(
                     GameResult(
                         results.toList(),
@@ -303,6 +308,7 @@ fun PairsGame(
             // One tile on each side: right pair or mistake. The missed word is the one touched first.
             s.second == id -> {
                 found.add(id)
+                haptics.answer(correct = true)
                 selection = null
                 val r = WordResult(id, id !in missed)
                 results.add(r)
@@ -311,13 +317,15 @@ fun PairsGame(
 
             else -> {
                 if (s.second !in missed) missed.add(s.second)
+                mistakeCount++
+                haptics.answer(correct = false)
                 mistake = if (side == Side.MEANING) s.second to id else id to s.second
                 selection = null
             }
         }
     }
 
-    val tenths = stopwatch / 100
+    val tenths = Games.pairsTime(stopwatch, mistakeCount)
     GameFrame(
         GameType.PAIRS.title,
         (round * 5 + found.size) / total.toFloat(),
@@ -422,7 +430,13 @@ private fun PairTile(
 
 // ====================================================================== Sprint
 
-/** Sprint: 60 seconds of true or false. The score (correct answers) is the record. */
+/** How long the buttons stay off after a mistake. */
+private const val SPRINT_MISTAKE_PAUSE_MS = 1_000L
+
+/**
+ * Sprint: 60 seconds of true or false. The score is the record (see [Games.sprintScore]). After a mistake, the buttons
+ * stay off for a moment: time to read the real meaning, and touching at random no longer pays.
+ */
 @Composable
 fun SprintGame(
     words: List<Word>,
@@ -477,7 +491,7 @@ private fun RunningSprintGame(
 ) {
     val ctx = LocalAppContext.current
     val resources = LocalResources.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberAppHaptics()
     val duration = 60_000L
     // The stopwatch stops when the app goes to the background (and during « Arrêter la partie ? »).
     val elapsed by rememberStopwatch(paused)
@@ -485,6 +499,13 @@ private fun RunningSprintGame(
     var index by remember { mutableIntStateOf(0) }
     // The previous answer: right, or missed with the real meaning. Shown above, without coloring the next question.
     var previous by remember { mutableStateOf<Pair<Boolean, Word>?>(null) }
+    var locked by remember { mutableStateOf(false) }
+    LaunchedEffect(index) {
+        if (locked) {
+            delay(SPRINT_MISTAKE_PAUSE_MS)
+            locked = false
+        }
+    }
 
     // The question: a word and a meaning, right one time out of two.
     val question = remember(index) {
@@ -497,7 +518,7 @@ private fun RunningSprintGame(
     val currentOnFinish by rememberUpdatedState(onFinish)
     LaunchedEffect(finished) {
         if (finished) {
-            val score = results.count { it.correct }
+            val score = Games.sprintScore(results)
             currentOnFinish(
                 GameResult(
                     results.toList(),
@@ -510,13 +531,14 @@ private fun RunningSprintGame(
     }
 
     fun answer(isTrue: Boolean) {
-        if (finished) return
+        if (finished || locked) return
         val correct = isTrue == question.third
-        haptics.performHapticFeedback(if (correct) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+        haptics.answer(correct)
         val r = WordResult(question.first.id, correct)
         results.add(r)
         onAnswer(r)
         previous = correct to question.first
+        locked = !correct
         index++
     }
 
@@ -528,7 +550,7 @@ private fun RunningSprintGame(
         elapsed / duration.toFloat(),
         onQuit,
         modifier,
-        trailing = results.count { it.correct }.let { points ->
+        trailing = Games.sprintScore(results).let { points ->
             pluralText(R.plurals.games_sprint_trailing, points, remaining, points)
         }
     ) {
@@ -569,6 +591,7 @@ private fun RunningSprintGame(
                 Icons.Rounded.Close,
                 c.error.copy(alpha = 0.14f),
                 c.error,
+                !locked,
                 { answer(false) },
                 Modifier.weight(1f)
             )
@@ -577,6 +600,7 @@ private fun RunningSprintGame(
                 Icons.Rounded.Check,
                 appColors.success.copy(alpha = 0.18f),
                 appColors.success,
+                !locked,
                 { answer(true) },
                 Modifier.weight(1f)
             )
