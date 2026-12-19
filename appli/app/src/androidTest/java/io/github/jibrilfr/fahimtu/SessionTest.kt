@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
@@ -81,7 +82,7 @@ class SessionTest {
             assertEquals(pace, testApp.progress.cards.value.values.count { it.seen })
 
             // Back to Home: the summary of the day counts the words seen.
-            compose.onNodeWithText(text(R.string.session_end_back_home)).performClick()
+            compose.onNodeWithText(text(R.string.session_end_back_home)).performScrollTo().performClick()
             val summary = text(R.string.home_today_summary, plural(R.plurals.home_new_words, pace))
             compose.waitForText(summary)
 
