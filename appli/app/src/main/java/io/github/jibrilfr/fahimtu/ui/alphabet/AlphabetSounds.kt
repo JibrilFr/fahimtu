@@ -14,12 +14,12 @@ fun AppContext.playSyllable(letter: Letter, vowel: Vowel) {
     if (file != null) player.playFile(file) else showMissingPack("alphabet", app.getString(R.string.alphabet_pack_alphabet))
 }
 
-/** The name of the letter (« alif », « bâ' »…), from the Letter names pack, or null if it is not downloaded. */
+/** The name of the letter (« alif », « bâ' »…), from the sounds of the alphabet, or null if it is not downloaded. */
 fun AppContext.letterNameSound(letter: Letter): File? =
     File(app.filesDir, "packs/noms/%02d_nom.mp3".format(letter.number)).takeIf { it.exists() }
 
 /** Plays the name of the letter; without the pack, offers to download it. */
 fun AppContext.playLetterName(letter: Letter) {
     val file = letterNameSound(letter)
-    if (file != null) player.playFile(file) else showMissingPack("noms", app.getString(R.string.alphabet_pack_letter_names))
+    if (file != null) player.playFile(file) else showMissingPack("noms", app.getString(R.string.alphabet_pack_alphabet))
 }

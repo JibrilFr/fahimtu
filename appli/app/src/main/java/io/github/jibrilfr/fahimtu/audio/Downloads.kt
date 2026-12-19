@@ -160,8 +160,6 @@ class Downloads(private val context: Context) {
     /** « Télécharger quand même »: this download may go through mobile data, this time only. */
     fun allowMobileData(key: String) {
         mobileAllowed += key
-        // The letter names come with the Alphabet: they follow the same choice.
-        if (key == ALPHABET) mobileAllowed += LETTER_NAMES
         wakeUpSignal.update { it + 1 }
     }
 
@@ -252,13 +250,7 @@ class Downloads(private val context: Context) {
 
     // ------------------------------------------------------------------ packs
 
-    /** The letter names pack, if it is missing or has an update: it is downloaded with the Alphabet pack. */
-    fun letterNamesUpdate(): Pack? = catalog.value.firstOrNull { it.id == LETTER_NAMES }
-        ?.takeIf { p -> installedVersion(LETTER_NAMES)?.let { it < p.version } ?: true }
-
     fun downloadPack(pack: Pack) {
-        // The Alphabet pack brings along the small pack of the letter names (separate license, hence two packs).
-        if (pack.id == ALPHABET) letterNamesUpdate()?.let { downloadPack(it) }
         launchJob(pack.id) {
             val zip = File(context.cacheDir, "${pack.id}.zip")
             try {
@@ -526,13 +518,13 @@ class Downloads(private val context: Context) {
     /** What is missing to store [bytes] (with a safety margin), or 0 if there is room. */
     fun missingSpace(bytes: Long): Long = (bytes + SAFETY_MARGIN - freeSpace()).coerceAtLeast(0)
 
-    /** Space to plan for a pack: the zip, then its unzipped files. */
-    fun packSpaceNeeded(p: Pack): Long = p.size * 2
+    /** Space to plan for these packs: the zips, then their unzipped files. */
+    fun spaceNeeded(packs: List<Pack>): Long = packs.sumOf { it.size } * 2
 
     companion object {
         private const val AUDIO_REPO = "https://github.com/JibrilFr/fahimtu-audio"
 
-        /** The packs of the Alphabet tab: the syllables (a, i, ou) and the letter names. */
+        /** The packs of the Alphabet tab: the syllables (a, i, ou) and the letter names, shown as one (see [PackGroup]). */
         const val ALPHABET = "alphabet"
         const val LETTER_NAMES = "noms"
         private const val INDEX_URL = "https://raw.githubusercontent.com/JibrilFr/fahimtu-audio/main/packs.json"
