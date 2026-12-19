@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.Downloads.Companion.formatSize
-import io.github.jibrilfr.fahimtu.audio.Pack
+import io.github.jibrilfr.fahimtu.audio.PackGroup
 import io.github.jibrilfr.fahimtu.audio.RecitationFiles
 import io.github.jibrilfr.fahimtu.audio.Reciter
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -75,14 +75,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-/** The displayed name of a pack: clearer than its identifier (the identifiers are stored: never change them). */
+/** The displayed name of a row: clearer than its identifier (the identifiers are stored: never change them). */
 @Composable
-private fun packName(pack: Pack) = when (pack.id) {
+private fun groupName(group: PackGroup) = when (group.id) {
     "alphabet" -> stringResource(R.string.downloads_pack_alphabet)
-    "noms" -> stringResource(R.string.downloads_pack_letter_names)
     "mots" -> stringResource(R.string.downloads_pack_words)
-    else -> pack.title
+    else -> group.packs.first().title
 }
+
+@Composable
+private fun groupDescription(group: PackGroup) =
+    if (group.id == "alphabet") stringResource(R.string.downloads_pack_alphabet_description) else group.packs.first().description
 
 /** What the screen knows about the disk, read off the main thread. */
 private class DiskUsage(
@@ -148,7 +151,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
      * Without an allowed network, it starts anyway, paused: it will begin as soon as the connection comes back (or the
      * Wi-Fi, or after « Télécharger quand même »). In airplane mode, mobile data is not offered: there is none.
      */
-    fun startDownload(bytes: Long, key: String, action: () -> Unit) {
+    fun startDownload(bytes: Long, keys: List<String>, action: () -> Unit) {
         val missing = downloads.missingSpace(bytes)
         if (missing > 0) {
             ctx.showMessage(resources.getString(R.string.downloads_no_space, formatSize(missing)))
@@ -162,7 +165,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                 resources.getString(R.string.downloads_no_wifi_later),
                 resources.getString(R.string.downloads_download_anyway)
             ) {
-                downloads.allowMobileData(key)
+                keys.forEach { downloads.allowMobileData(it) }
             }
         }
     }
@@ -217,12 +220,12 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
             // 1. The packs first: small, useful everywhere.
             item {
                 TileGroup(Modifier.padding(top = 12.dp), title = stringResource(R.string.downloads_app_sounds)) {
-                    catalog.forEach { pack ->
-                        val state = states[pack.id]
+                    PackGroup.of(catalog).forEach { group ->
+                        val state = group.state(states, downloads::isInstalled)
                         // Arrived here from « pack manquant »: the row of the right pack blinks a few times.
                         var blinking by remember { mutableStateOf(false) }
                         LaunchedEffect(Unit) {
-                            if (packToHighlight == pack.id) {
+                            if (group.packs.any { it.id == packToHighlight }) {
                                 repeat(3) {
                                     blinking = true
                                     delay(450)
@@ -231,33 +234,41 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                 }
                             }
                         }
-                        val installedVersion = if (disk?.packs?.containsKey(pack.id) == true) downloads.installedVersion(pack.id) else null
-                        val updateAvailable = installedVersion != null && installedVersion < pack.version
-                        val size = disk?.packs?.get(pack.id) ?: pack.size
+                        val onPhone = group.packs.mapNotNull { disk?.packs?.get(it.id) }
+                        // Part of the group is enough: an alphabet without the letter names shows « mise à jour disponible ».
+                        val installed = onPhone.isNotEmpty()
+                        val toDownload = group.toDownload(downloads::installedVersion)
+                        val updateAvailable = installed && toDownload.isNotEmpty()
                         TileRow(
-                            packName(pack),
-                            subtitle = pack.description,
-                            icon = if (pack.id == "alphabet" || pack.id == "noms") Icons.Rounded.TextFields else Icons.Rounded.Headphones,
+                            groupName(group),
+                            subtitle = groupDescription(group),
+                            icon = if (group.id == "alphabet") Icons.Rounded.TextFields else Icons.Rounded.Headphones,
                             highlighted = blinking,
                             below = {
                                 DownloadStatus(
                                     state = state,
-                                    installed = installedVersion != null,
-                                    size = size,
+                                    installed = installed,
+                                    size = if (installed) onPhone.sum() else group.size,
                                     updateAvailable = updateAvailable,
                                     modifier = Modifier.padding(start = 68.dp, end = 16.dp, bottom = 12.dp)
                                 )
                             }
                         ) {
                             DownloadActions(
-                                name = packName(pack),
+                                name = groupName(group),
                                 state = state,
-                                installed = installedVersion != null,
+                                installed = installed,
                                 updateAvailable = updateAvailable,
-                                onDownload = { startDownload(downloads.packSpaceNeeded(pack), pack.id) { downloads.downloadPack(pack) } },
-                                onDelete = { downloads.deletePack(pack.id) },
-                                onCancel = { downloads.cancel(pack.id) },
-                                onAllowMobileData = { downloads.allowMobileData(pack.id) }
+                                onDownload = {
+                                    startDownload(downloads.spaceNeeded(toDownload), toDownload.map { it.id }) {
+                                        toDownload.forEach { downloads.downloadPack(it) }
+                                    }
+                                },
+                                onDelete = { group.packs.forEach { downloads.deletePack(it.id) } },
+                                onCancel = { group.packs.forEach { downloads.cancel(it.id) } },
+                                onAllowMobileData = {
+                                    group.packs.filter { states[it.id]?.active == true }.forEach { downloads.allowMobileData(it.id) }
+                                }
                             )
                         }
                     }
@@ -358,7 +369,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                                 } else if (disk != null) {
                                     if (n < 114) {
                                         IconButton(onClick = {
-                                            startDownload(remainingSize, fullKey) {
+                                            startDownload(remainingSize, listOf(fullKey)) {
                                                 downloads.downloadRecitation(reciter, surahVerseCounts)
                                             }
                                         }) {
@@ -498,7 +509,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                             updateAvailable = false,
                             startedSize = startedSize,
                             onDownload = {
-                                startDownload(estimatedSize(surah.number, surah.verseCount), key) {
+                                startDownload(estimatedSize(surah.number, surah.verseCount), listOf(key)) {
                                     downloads.downloadSurah(reciter, surah.number, surah.verseCount)
                                 }
                             },

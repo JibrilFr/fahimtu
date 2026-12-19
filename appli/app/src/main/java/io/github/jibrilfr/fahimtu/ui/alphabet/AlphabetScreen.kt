@@ -240,7 +240,7 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
                             }
                         }
                     }
-                    // The Alphabet pack also brings the letter names; if it is already there without them, we offer the names alone.
+                    // Both come together; an alphabet installed before the letter names existed only lacks the names.
                     if (!hasSyllableSounds) {
                         SoundsBanner(stringResource(R.string.alphabet_banner_pack)) {
                             ctx.openSoundDownloads("alphabet")
