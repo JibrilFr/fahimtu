@@ -121,7 +121,9 @@ data class AppSettings(
      */
     val attachedWordsTipPostponements: Int = 0,
     /** Study day of the last « Plus tard » (null: never). */
-    val attachedWordsTipPostponedOn: Long? = null
+    val attachedWordsTipPostponedOn: Long? = null,
+    /** The games whose rules were already shown (stored names of the games): they only come by themselves once. */
+    val gameRulesSeen: Set<String> = emptySet()
 ) {
     val phoneticsMode: PhoneticsMode
         get() = when {
@@ -204,6 +206,7 @@ class SettingsRepository(context: Context) {
         putBoolean("lecture_auto_sons", s.autoPlaySounds)
         putInt("astuce_petits_mots_reports", s.attachedWordsTipPostponements)
         putInt("astuce_petits_mots_reportee_le", s.attachedWordsTipPostponedOn?.toInt() ?: -1)
+        putString("regles_jeux_vues", s.gameRulesSeen.sorted().joinToString(","))
     }
 }
 
@@ -242,7 +245,8 @@ internal object StoredSettings {
         "verifier_mises_a_jour" to Kind.BOOLEAN,
         "lecture_auto_sons" to Kind.BOOLEAN,
         "astuce_petits_mots_reports" to Kind.INT,
-        "astuce_petits_mots_reportee_le" to Kind.INT
+        "astuce_petits_mots_reportee_le" to Kind.INT,
+        "regles_jeux_vues" to Kind.STRING
     )
 
     /** The settings from the stored values ([SharedPreferences.getAll]). */
@@ -278,7 +282,8 @@ internal object StoredSettings {
             autoPlaySounds = bool("lecture_auto_sons", false),
             attachedWordsTipPostponements = int("astuce_petits_mots_reports", 0),
             // An Int, not a Long: a backup restored by loadJson writes whole numbers as Int.
-            attachedWordsTipPostponedOn = int("astuce_petits_mots_reportee_le", -1).takeIf { it >= 0 }?.toLong()
+            attachedWordsTipPostponedOn = int("astuce_petits_mots_reportee_le", -1).takeIf { it >= 0 }?.toLong(),
+            gameRulesSeen = typed<String>(values, "regles_jeux_vues").orEmpty().split(',').filterTo(HashSet()) { it.isNotBlank() }
         )
     }
 
