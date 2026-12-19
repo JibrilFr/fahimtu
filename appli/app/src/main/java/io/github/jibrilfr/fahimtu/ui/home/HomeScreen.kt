@@ -243,8 +243,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
-                // Where the new words of the day stand, as long as some are left.
-                if (newToday > 0) {
+                // Where the new words of the day stand, once started and as long as some are left.
+                if (learnedToday > 0 && newToday > 0) {
                     Text(
                         stringResource(R.string.home_session_counter, learnedToday, settings.pace),
                         style = MaterialTheme.typography.bodySmall,
