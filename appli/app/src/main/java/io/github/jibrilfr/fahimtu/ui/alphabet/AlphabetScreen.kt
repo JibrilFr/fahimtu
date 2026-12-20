@@ -8,11 +8,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -227,7 +229,7 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
             item(span = { GridItemSpan(4) }) {
                 Column {
                     ScreenTitle(stringResource(R.string.alphabet_title), Modifier.padding(start = 4.dp, bottom = 12.dp))
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                         listOf(
                             stringResource(R.string.alphabet_tab_lessons),
                             stringResource(R.string.alphabet_tab_all_letters)
@@ -235,7 +237,7 @@ fun AlphabetScreen(modifier: Modifier = Modifier) {
                             SegmentedButton(selectedView == i, {
                                 selectedView = i
                                 menu = null
-                            }, SegmentedButtonDefaults.itemShape(i, 2)) {
+                            }, SegmentedButtonDefaults.itemShape(i, 2), Modifier.fillMaxHeight()) {
                                 // In a large font, the text wraps instead of touching the edge.
                                 Text(label, textAlign = TextAlign.Center, maxLines = 2)
                             }

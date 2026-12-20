@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.ui.components.isLargeFont
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlinx.coroutines.delay
 
@@ -135,6 +136,26 @@ private fun WordTimeline(shown: Int) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 16.dp)
         )
+        val labels = listOf(
+            R.string.onboarding_explanation_today,
+            R.string.onboarding_explanation_tomorrow,
+            R.string.onboarding_explanation_week,
+            R.string.onboarding_explanation_month
+        )
+        if (isLargeFont()) {
+            // Four columns would cut the words in the middle: from top to bottom.
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                labels.forEachIndexed { i, label ->
+                    Appearing(shown > i) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(18.dp).clip(CircleShape).background(if (i == 0) c.tertiary else c.primary))
+                            Text(stringResource(label), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
+            return@Column
+        }
         Row(
             Modifier.fillMaxWidth().drawBehind {
                 // The line behind the four dots, from the middle of the first one to the middle of the last one.
@@ -142,12 +163,7 @@ private fun WordTimeline(shown: Int) {
                 drawLine(c.outlineVariant, Offset(size.width / 8, y), Offset(size.width * 7 / 8, y), 2.dp.toPx())
             }
         ) {
-            listOf(
-                R.string.onboarding_explanation_today,
-                R.string.onboarding_explanation_tomorrow,
-                R.string.onboarding_explanation_week,
-                R.string.onboarding_explanation_month
-            ).forEachIndexed { i, label ->
+            labels.forEachIndexed { i, label ->
                 Appearing(shown > i, Modifier.weight(1f)) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(18.dp).clip(CircleShape).background(if (i == 0) c.tertiary else c.primary))
