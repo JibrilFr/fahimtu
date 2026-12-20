@@ -15,10 +15,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
  * of the phone is respected (nothing vibrates if the user turned it off).
  */
 class AppHaptics(private val feedback: HapticFeedback) {
-    /** The finger slides over a tab, or a slider moves by one step: a light tick. */
+    /** The bottom bar is held, or a slider moves by one step: a light tick. */
     fun tick() = feedback.performHapticFeedback(HapticFeedbackType.SegmentTick)
 
-    /** Something lands or is chosen (tab released, onboarding answer, « Su » / « Pas su »): a clear click. */
+    /** Something lands or is chosen (tab touched or released, onboarding answer, « Su » / « Pas su »): a clear click. */
     fun click() = feedback.performHapticFeedback(HapticFeedbackType.VirtualKey)
 
     /** An answer, right or wrong: the two can be told apart without looking. */
