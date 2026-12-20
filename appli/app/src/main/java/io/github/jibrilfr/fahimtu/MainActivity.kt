@@ -30,6 +30,8 @@ class MainActivity : ComponentActivity() {
         Reminder.schedule(this)
         // A new version on GitHub? Every 4 hours at most, in the background, showing nothing if it fails.
         if (savedInstanceState == null) app.updater.checkIfDue()
+        // Corrected sounds? A card on the Home screen then offers them.
+        if (savedInstanceState == null) app.downloads.checkCorrections()
         setContent { AppRoot(app) }
     }
 
@@ -39,6 +41,6 @@ class MainActivity : ComponentActivity() {
      */
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) app.player?.stopShortSounds()
+        if (!isChangingConfigurations) app.player?.shortSounds?.stop()
     }
 }

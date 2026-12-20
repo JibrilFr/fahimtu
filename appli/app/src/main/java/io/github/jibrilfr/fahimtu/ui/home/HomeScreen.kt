@@ -54,6 +54,7 @@ import io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect
 import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
+import io.github.jibrilfr.fahimtu.ui.components.SoundsUpdateCard
 import io.github.jibrilfr.fahimtu.ui.components.UpdateCard
 import io.github.jibrilfr.fahimtu.ui.components.isLargeFont
 import io.github.jibrilfr.fahimtu.ui.pluralText
@@ -115,6 +116,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
         // ---------------------------------------------------------------- new version on GitHub, at the very top
         UpdateCard(settings.checkForUpdates)
+        SoundsUpdateCard()
 
         // ---------------------------------------------------------------- progress: what you understand, what you have seen
         Column(

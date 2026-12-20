@@ -58,6 +58,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.audio.RecitationState
+import io.github.jibrilfr.fahimtu.audio.ShortSound
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.review.Comprehension
@@ -212,6 +214,13 @@ fun QuranScreen(
     var pressed by remember(surah) { mutableStateOf<Pair<Int, Rect>?>(null) }
     val haptics = rememberAppHaptics()
     val hazeState = rememberHazeState()
+    // A verse said word by word: its words light up like those of the recitation. It stops when leaving the surah.
+    val wordByWord = rememberWordByWord()?.takeIf { it.surah == surah }
+    val spokenPosition by ctx.sounds.spokenPosition.collectAsStateWithLifecycle()
+    val spoken = wordByWord?.let { RecitationState(surah, it.verse, spokenPosition, playing = true) }
+    DisposableEffect(surah) {
+        onDispose { if (ctx.sounds.current.value is ShortSound.WordByWord) ctx.sounds.stop() }
+    }
     BackHandler(enabled = pressed != null) { pressed = null }
 
     // The app reopens where we had stopped. Index 0 = header; verse v is at index v.
@@ -300,6 +309,13 @@ fun QuranScreen(
             val bottom = PlaybackZone.previewTop ?: PlaybackZone.barTop ?: return@LaunchedEffect
             if (r.bottom > bottom - margin) listState.animateScrollBy(r.top - (zoneTopInWindow() + margin))
         }
+        // The same for a verse said word by word.
+        LaunchedEffect(spokenPosition) {
+            val place = spoken?.word?.let { bounds.words[spoken.verse to it] } ?: return@LaunchedEffect
+            val screen = bounds.screen ?: return@LaunchedEffect
+            val bottom = screen.bottom - with(density) { 200.dp.toPx() }
+            if (place.bottom > bottom) listState.animateScrollBy(place.top - (zoneTopInWindow() + margin))
+        }
         // The open word stays visible between the header and the preview of the sheet (which covers the bottom half of the screen).
         // The preview goes up a bit during a recitation (room for the playback bar): we follow its real top.
         val previewTop = PlaybackZone.previewTop
@@ -368,7 +384,7 @@ fun QuranScreen(
                             translationScale = textSize,
                             cards = cards,
                             highlight = settings.highlightKnown,
-                            recited = l?.takeIf { it.surah == surah && it.verse == i + 1 },
+                            recited = (spoken ?: l)?.takeIf { it.surah == surah && it.verse == i + 1 },
                             openPosition = frame?.takeIf { it.verse == i + 1 }?.position,
                             frameAlpha = { frameAlpha.value },
                             bounds = bounds,

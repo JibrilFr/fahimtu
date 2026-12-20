@@ -2,8 +2,6 @@ package io.github.jibrilfr.fahimtu.audio
 
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes as AndroidAudioAttributes
-import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -25,11 +23,9 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import io.github.jibrilfr.fahimtu.AppLog
 import io.github.jibrilfr.fahimtu.R
-import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.VerseTiming
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -189,7 +185,7 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
     fun play(surah: Int, from: Int, to: Int, reciter: Reciter) {
         // Keep the service (and its notification): the new playback takes it over right away.
         stop(service = false)
-        stopShortSounds()
+        shortSounds.stop()
         this.reciter = reciter
         this.surah = surah
         this.firstVerse = from
@@ -256,7 +252,7 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
             retry()
             return
         }
-        stopShortSounds()
+        shortSounds.stop()
         if (p.playbackState == Player.STATE_IDLE) p.prepare()
         p.play()
     }
@@ -332,161 +328,15 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
         }
     }
 
-    // ------------------------------------------------------------------ a word as it is recited in its verse
-
-    private var clip: ExoPlayer? = null
-
-    /** The request (see [shortSoundGeneration]) that [clip] is playing: its end must not hide the sound that followed it. */
-    private var clipGeneration = 0
-
-    private val mutableShortSound = MutableStateFlow<ShortSound?>(null)
-
-    /** The short sound being played, null when there is none. */
-    val shortSound: StateFlow<ShortSound?> = mutableShortSound.asStateFlow()
-
-    private val clipListener = object : Player.Listener {
-        override fun onEvents(player: Player, events: Player.Events) {
-            val over = player.playbackState == Player.STATE_ENDED || player.playerError != null
-            if (over && clipGeneration == shortSoundGeneration) mutableShortSound.value = null
-        }
-    }
-
-    /**
-     * Changes on each stop of the short sounds: a word requested just before leaving the app (timing still
-     * being read) does not start once the app is in the background.
-     */
-    private var shortSoundGeneration = 0
-
-    /**
-     * Immediately stops the short sounds (word, word cut out of the verse, alphabet letter). Called when
-     * leaving the app: they are not media, they do not continue in the background. The recitation does continue
-     * (its service and its notification keep it alive).
-     */
-    fun stopShortSounds() {
-        shortSoundGeneration++
-        clip?.stop()
-        wordPlayer?.release()
-        wordPlayer = null
-        mutableShortSound.value = null
-    }
-
-    /** Only one sound at a time: the recitation pauses, the previous short sound stops. */
-    private fun begin(sound: ShortSound) {
-        if (mutableState.value?.playing == true) pause()
-        stopShortSounds()
-        mutableShortSound.value = sound
-    }
-
-    private fun playClip(source: Uri, startMs: Int, endMs: Int) {
-        val p = clip ?: createExoPlayer(focus = false).also {
-            it.addListener(clipListener)
-            clip = it
-        }
-        clipGeneration = shortSoundGeneration
-        val part = MediaItem.ClippingConfiguration.Builder()
-            .setStartPositionMs(startMs.toLong()).setEndPositionMs(endMs.toLong()).build()
-        p.setMediaItem(MediaItem.Builder().setUri(source).setClippingConfiguration(part).build())
-        p.prepare()
-        p.play()
-    }
-
-    /**
-     * Plays a word of the verse, cut out of the recitation thanks to the word-by-word timing, with the words around it
-     * (see [partAround]): the word is heard exactly as in the verse (and not its base form).
-     */
-    suspend fun playWordInVerse(ref: Reference, reciter: Reciter): WordPlayback {
-        val position = ref.position ?: return WordPlayback.NO_TIMING
-        val key = reciter.timingKey ?: return WordPlayback.NO_TIMING
-        val generation = ++shortSoundGeneration
-        val part = withContext(Dispatchers.IO) { database.timings(key, ref.surah)[ref.verse] }?.partAround(position)
-            ?: return WordPlayback.NO_TIMING
-        val f = reciter.file(context, ref.surah, ref.verse).takeIf { it.exists() && it.length() > 0 }
-        if (f == null && !isOnline()) return WordPlayback.OFFLINE
-        // The app was left, or another sound was asked for, while the timing was being read: play nothing any more.
-        if (generation != shortSoundGeneration) return WordPlayback.STARTED
-        begin(ShortSound.VerseWord(ref))
-        // A breath of margin at the end: the last word is not cut sharply.
-        playClip(f?.let { Uri.fromFile(it) } ?: reciter.url(ref.surah, ref.verse).toUri(), part.first, part.last + 120)
-        return WordPlayback.STARTED
-    }
-
-    // ------------------------------------------------------------------ the sound of a word (« Mots » pack)
-
-    private var wordPlayer: MediaPlayer? = null
-
-    /** The sound of a word in the « Mots » pack (folder `packs/mots/` on the phone: must not change). */
-    fun wordFile(wordId: Int) = File(context.filesDir, "packs/mots/$wordId.mp3")
-
-    private val wordClips = WordClips(File(context.filesDir, "packs/mots/manifest.json"))
-
-    /** [wordOnly]: without the words around it (see [WordClips]). */
-    fun playWord(wordId: Int, wordOnly: Boolean = false): Boolean {
-        val f = wordFile(wordId)
-        if (!f.exists()) return false
-        begin(ShortSound.Word(wordId, wordOnly))
-        if (wordOnly) playOnlyWord(f, wordId) else playWholeClip(f)
-        return true
-    }
-
-    private fun playOnlyWord(f: File, wordId: Int) {
-        val generation = shortSoundGeneration
-        scope.launch {
-            val bounds = withContext(Dispatchers.IO) { wordClips.boundsOf(wordId) }
-            // Another sound was asked for, or the app was left, while the bounds were being read.
-            if (generation != shortSoundGeneration) return@launch
-            if (bounds == null) playWholeClip(f) else playClip(Uri.fromFile(f), bounds.first, bounds.last)
-        }
-    }
-
-    private fun playWholeClip(f: File) {
-        wordPlayer = shortSoundPlayer(f) {
-            setAudioAttributes(AndroidAudioAttributes.Builder().setUsage(AndroidAudioAttributes.USAGE_MEDIA).build())
-        }
-        if (wordPlayer == null) mutableShortSound.value = null
-    }
-
-    /** Plays any sound file (alphabet sounds). */
-    fun playFile(f: File) {
-        if (!f.exists()) return
-        begin(ShortSound.LetterSound(f.path))
-        wordPlayer = shortSoundPlayer(f)
-        if (wordPlayer == null) mutableShortSound.value = null
-    }
-
-    /**
-     * A player for a short sound file, started as soon as it is ready and released at the end. Null if the file cannot
-     * be read (damaged download): the sound is skipped, the rest of the screen keeps working.
-     */
-    private fun shortSoundPlayer(f: File, configure: MediaPlayer.() -> Unit = {}): MediaPlayer? {
-        val p = MediaPlayer()
-        return try {
-            p.configure()
-            p.setDataSource(f.path)
-            p.setOnCompletionListener {
-                it.release()
-                if (wordPlayer == it) {
-                    wordPlayer = null
-                    mutableShortSound.value = null
-                }
-            }
-            // Without its own answer, MediaPlayer then calls the completion listener, which releases it.
-            p.setOnErrorListener { _, what, extra ->
-                AppLog.warn("Sound ${f.name} could not be played ($what, $extra)")
-                false
-            }
-            p.setOnPreparedListener { it.start() }
-            p.prepareAsync()
-            p
-        } catch (e: IOException) {
-            AppLog.warn("Sound ${f.name} could not be read", e)
-            p.release()
-            null
-        } catch (e: IllegalStateException) {
-            AppLog.warn("Sound ${f.name} could not be prepared", e)
-            p.release()
-            null
-        }
-    }
+    /** Words and letters: never over the recitation. */
+    val shortSounds = ShortSounds(
+        context,
+        database,
+        scope,
+        createPlayer = { createExoPlayer(focus = false) },
+        isOnline = ::isOnline,
+        pauseRecitation = { if (mutableState.value?.playing == true) pause() }
+    )
 
     companion object {
         /** The message without a connection (also shown by the sound button of a verse word). */

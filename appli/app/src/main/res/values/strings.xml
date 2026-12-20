@@ -65,7 +65,7 @@
     <string name="audio_pack_letter_names_title">Noms des lettres</string>
     <string name="audio_pack_letter_names_description">Le nom de chaque lettre : alif, bâ\', tâ\'…</string>
     <string name="audio_pack_words_title">Mots</string>
-    <string name="audio_pack_words_description">Chaque mot récité dans son verset (Alafasy)</string>
+    <string name="audio_pack_words_description">Chaque mot seul, et dans son verset</string>
     <string name="audio_error_corrupt_file">Fichier abîmé pendant le téléchargement. Réessaie.</string>
     <string name="audio_error_no_space">Plus assez de place sur ton téléphone.</string>
     <string name="audio_error_server">Le serveur ne répond pas. Réessaie plus tard.</string>
@@ -77,6 +77,11 @@
     <string name="audio_media_title">%1$s, verset %2$d</string>
     <string name="cd_audio_download_in_progress">Téléchargement en cours, %1$d %%</string>
     <string name="cd_audio_download_paused">Téléchargement en pause, %1$d %%</string>
+
+    <!-- Sounds: corrected version of a pack (Home) -->
+    <string name="sounds_update_title">Des sons ont été corrigés</string>
+    <string name="sounds_update_text">Veux-tu les retélécharger ? %1$s</string>
+    <string name="sounds_update_now">Maintenant</string>
 
     <!-- Home: header and progress card -->
     <string name="home_title">Accueil</string>
@@ -575,6 +580,10 @@
     <string name="cd_quran_verse_number">Verset %1$d</string>
     <string name="quran_menu_listen_verse">Écouter ce verset</string>
     <string name="quran_menu_listen_from_verse">Écouter depuis ce verset</string>
+    <string name="quran_menu_word_by_word">Écouter mot à mot</string>
+    <string name="quran_word_by_word_playing">Mot à mot</string>
+    <string name="quran_word_by_word_verse">verset %1$d · toucher pour arrêter</string>
+    <string name="quran_word_by_word_offline">Pas de connexion : ce verset n’a pas encore été écouté mot à mot</string>
     <string name="quran_menu_copy_verse">Copier le verset</string>
     <string name="quran_clip_label">Verset %1$d:%2$d</string>
     <string name="quran_verse_copied">Verset copié</string>
@@ -1274,6 +1283,8 @@
     <string name="settings_credits_timings_text">Le moment où chaque mot est prononcé, pour l’allumer pendant la récitation (API publique de quran.com).</string>
     <string name="settings_credits_words_title">Prononciation des mots</string>
     <string name="settings_credits_words_text">Un extrait par mot, découpé dans la récitation de Mishary Alafasy (EveryAyah) grâce au minutage de quran.com.</string>
+    <string name="settings_credits_single_words_title">Mots prononcés seuls : QuranHive</string>
+    <string name="settings_credits_single_words_text">Le Coran lu mot par mot, publié par QuranHive sur Hugging Face, licence Creative Commons Attribution 4.0. Converti en mono et regroupé par sourate.</string>
     <string name="settings_credits_alphabet_title">Sons de l’alphabet</string>
     <string name="settings_credits_alphabet_text">Jeu de données « Pelafalan Huruf Hijaiyah » (Hugging Face), enregistré par des élèves de l’école Pondok Tahfidz Yanbu’ul Qur’an (Indonésie), licence AFL-3.0.</string>
     <string name="settings_credits_letter_names_title">Noms des lettres</string>
@@ -1418,6 +1429,9 @@
     <!-- Shared components: sounds -->
     <string name="common_listen">Écouter</string>
     <string name="common_download_sound">Télécharger le son</string>
+    <string name="cd_common_choose_listening">Choisir comment écouter</string>
+    <string name="common_listen_single">Écouter le mot seul</string>
+    <string name="common_listen_in_verse">Écouter dans son verset</string>
     <string name="cd_common_stop_sound">Arrêter le son</string>
     <string name="cd_common_listen">Écouter</string>
     <string name="cd_common_download_sounds">Télécharger les sons</string>

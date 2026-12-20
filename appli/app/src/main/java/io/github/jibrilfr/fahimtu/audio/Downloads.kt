@@ -85,6 +85,22 @@ class Downloads(private val context: Context) {
 
     fun isInstalled(id: String) = installedVersion(id) != null
 
+    private val mutablePostponed = MutableStateFlow(System.currentTimeMillis() < prefs.getLong(POSTPONED_UNTIL, 0))
+
+    /** « Plus tard » on the card of the corrected sounds: hidden for a few days. */
+    val correctionsPostponed: StateFlow<Boolean> = mutablePostponed.asStateFlow()
+
+    fun postponeCorrections() {
+        prefs.edit { putLong(POSTPONED_UNTIL, System.currentTimeMillis() + POSTPONED_MS) }
+        mutablePostponed.value = true
+    }
+
+    /** When the app opens: are there corrected sounds? Asked only if sounds are on the phone. */
+    fun checkCorrections() {
+        mutablePostponed.value = System.currentTimeMillis() < prefs.getLong(POSTPONED_UNTIL, 0)
+        if (defaultCatalog.any { isInstalled(it.id) }) refreshCatalog()
+    }
+
     /** Reads `packs-2.json` of the audio repository to know the latest versions (otherwise, the built-in catalog is kept). */
     fun refreshCatalog() {
         scope.launch {
@@ -108,9 +124,7 @@ class Downloads(private val context: Context) {
                         o.optString("sha256").takeIf { it.isNotBlank() }
                     )
                 }
-                // The packs of the index replace those of the built-in catalog; the others stay.
-                mutableCatalog.value = defaultCatalog.map { d -> packs.firstOrNull { it.id == d.id } ?: d } +
-                    packs.filter { p -> defaultCatalog.none { it.id == p.id } }
+                mutableCatalog.value = mergedCatalog(defaultCatalog, packs)
             } catch (e: IOException) {
                 // No network: the built-in catalog stays, the next opening of the screen tries again.
                 AppLog.debug("Sound catalog not refreshed (network)", e)
@@ -559,12 +573,25 @@ class Downloads(private val context: Context) {
                 "mots",
                 context.getString(R.string.audio_pack_words_title),
                 context.getString(R.string.audio_pack_words_description),
-                2,
-                "$AUDIO_REPO/releases/download/mots-v2/pack-mots-v2.zip",
-                72_360_894,
-                "a5de8e69369859ebed03df1ff0568f85b189430722fea01f96edbe824dd1494f"
+                3,
+                "$AUDIO_REPO/releases/download/mots-v3/pack-mots-v3.zip",
+                95_600_456,
+                "a87c1d0e891b34dc1de287f55698526486a9dc3457fa08d0e5c10382fc90680b"
             )
         )
+
+        /** « Plus tard » on the card of the corrected sounds (next to the versions of the packs: not the name of a pack). */
+        private const val POSTPONED_UNTIL = "corrections_reportees"
+        private const val POSTPONED_MS = 3 * 24 * 3600 * 1000L
+
+        /** The packs of the [index] replace the [builtIn] ones, except older versions (index not updated yet); the others stay. */
+        fun mergedCatalog(builtIn: List<Pack>, index: List<Pack>): List<Pack> =
+            builtIn.map { d -> index.firstOrNull { it.id == d.id && it.version >= d.version } ?: d } +
+                index.filter { p -> builtIn.none { it.id == p.id } }
+
+        /** The packs of the phone that have a newer version. */
+        fun corrected(catalog: List<Pack>, installedVersion: (String) -> Int?): List<Pack> =
+            catalog.filter { p -> installedVersion(p.id)?.let { it < p.version } == true }
 
         fun formatSize(bytes: Long): String = when {
             bytes >= 1_000_000_000 -> String.format(Locale.FRANCE, "%.1f Go", bytes / 1e9)

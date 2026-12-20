@@ -79,6 +79,11 @@ class QuranTest {
             // The sheet: the meaning of the word in this verse, in large (« … »), and « Garder ».
             compose.waitForText(text(R.string.quran_word_meaning_here, meaning))
             compose.waitFor(hasText(text(R.string.words_sheet_keep)))
+
+            // Its sound: a long press offers the word on its own or in its verse.
+            compose.onNodeWithContentDescription(text(R.string.cd_quran_listen_word_in_verse)).performTouchInput { longClick() }
+            compose.waitForText(text(R.string.common_listen_single))
+            compose.waitForText(text(R.string.common_listen_in_verse))
         }
     }
 }
