@@ -4,10 +4,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.ui.components.isLargeFont
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import java.util.Locale
 import kotlin.math.floor
@@ -91,20 +95,23 @@ internal fun UnderstandingBar(understood: Double, seen: Double, goal: Int, modif
 @Composable
 internal fun UnderstandingLegend(understood: Double, seen: Double, modifier: Modifier = Modifier) {
     val accent = MaterialTheme.colorScheme.primary
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Dot(accent)
-        Text(
-            stringResource(R.string.home_legend_understood, formatPercent(understood)),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text("  ·  ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Dot(accent.copy(alpha = 0.35f))
-        Text(
-            stringResource(R.string.home_legend_seen, formatPercent(seen)),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    FlowRow(modifier, itemVerticalAlignment = Alignment.CenterVertically) {
+        LegendItem(accent, stringResource(R.string.home_legend_understood, formatPercent(understood)))
+        if (!isLargeFont()) {
+            Text("  ·  ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Spacer(Modifier.width(16.dp))
+        }
+        LegendItem(accent.copy(alpha = 0.35f), stringResource(R.string.home_legend_seen, formatPercent(seen)))
+    }
+}
+
+/** A dot and its text, never separated. */
+@Composable
+private fun LegendItem(color: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Dot(color)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -135,7 +137,11 @@ internal fun SurahHeader(
                 .background(c.surfaceContainerLow).padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
         ) {
             Text(stringResource(R.string.quran_understood_share, understood), style = MaterialTheme.typography.bodyMedium)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The whole row is the switch: easier to touch, and TalkBack reads its name.
+            Row(
+                Modifier.toggleable(highlight, role = Role.Switch) { v -> ctx.settings.update { it.copy(highlightKnown = v) } },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         stringResource(R.string.quran_highlight_known),
@@ -150,7 +156,7 @@ internal fun SurahHeader(
                         )
                     }
                 }
-                Switch(highlight, { v -> ctx.settings.update { it.copy(highlightKnown = v) } })
+                Switch(highlight, onCheckedChange = null, Modifier.padding(vertical = 8.dp))
             }
         }
         if (translationsVisible) {

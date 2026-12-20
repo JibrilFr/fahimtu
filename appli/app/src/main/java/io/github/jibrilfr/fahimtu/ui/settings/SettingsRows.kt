@@ -26,10 +26,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.jibrilfr.fahimtu.ui.components.isLargeFont
 
 /**
  * A row another screen can show (see [openSetting]): when it blinks, the page scrolls
@@ -50,7 +50,7 @@ internal fun HighlightableSetting(setting: SettingItem, blinking: SettingItem?, 
  */
 @Composable
 internal fun ChoiceRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val largeFont = LocalDensity.current.fontScale >= 1.3f
+    val largeFont = isLargeFont()
     if (largeFont && options.any { it.length > 5 }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp).selectableGroup()) {
             options.forEachIndexed { i, option ->
