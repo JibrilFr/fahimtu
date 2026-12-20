@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,18 +37,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -70,7 +67,7 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.LongPressMenu
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
-import kotlin.math.abs
+import io.github.jibrilfr.fahimtu.ui.words.WordSheetPanel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -90,65 +87,11 @@ internal val COMPACT_HEADER_HEIGHT = 56.dp
 /** Surahs long enough to offer « Aller au verset ». */
 private const val GO_TO_VERSE_MIN_VERSES = 20
 
-/** Positions on screen (window pixels) of the verses and of the tracked words: to keep them visible. */
-internal class ReadingBounds {
-    var screen: Rect? = null
-    val verses = HashMap<Int, Rect>()
-    val words = HashMap<Pair<Int, Int>, Rect>()
-
-    /**
-     * All the words shown, with their place (tracked live by Compose, with no computation during scrolling):
-     * to find the word tapped through the scrim of the sheet.
-     */
-    val wordPlaces = HashMap<Pair<Int, Int>, Pair<LayoutCoordinates, QuranWord>>()
-
-    /** The word shown at point [p] (window pixels), if there is one. */
-    fun wordAt(p: Offset): QuranWord? = wordPlaces.values.firstOrNull { (place, _) ->
-        place.isAttached && place.boundsInWindow().contains(p)
-    }?.second
-}
-
-/** The verse at the top of the reading zone (just under the compact header); 0 = header of the surah. */
-private fun LazyListState.topVerse(zoneTop: Float): Int {
-    val info = layoutInfo
-    return info.visibleItemsInfo.firstOrNull { it.offset - info.viewportStartOffset + it.size > zoneTop + 2f }?.index
-        ?: firstVisibleItemIndex
-}
-
-/**
- * The verse being read: the highest one that fits entirely between [top] and [bottom] (pixels from the top of
- * the list); 0 = the header of the surah. A verse taller than the screen never fits entirely: it is then
- * the one at the top of the reading zone.
- */
-private fun LazyListState.readVerse(top: Float, bottom: Float, zoneTop: Float, verseCount: Int): Int {
-    val info = layoutInfo
-    val whole = info.visibleItemsInfo.firstOrNull {
-        val itemTop = it.offset - info.viewportStartOffset
-        it.index <= verseCount && itemTop >= top - 2f && itemTop + it.size <= bottom + 2f
-    }
-    return (whole?.index ?: topVerse(zoneTop)).coerceAtMost(verseCount)
-}
-
 /** A verse counts as read (for « Reprendre ») when it stays on screen this long: a fast scroll does not count. */
 private const val READ_DURATION_MS = 3_000L
 
 /** The frame of the open word stays this long after its sheet is closed, then fades out. */
 private const val FRAME_LINGER_MS = 500L
-
-private suspend fun awaitLayout() = repeat(2) { withFrameNanos { } }
-
-/**
- * Scrolls so that [target] fits between [top] and [bottom] (window pixels).
- * [toTop]: if it goes out, it is brought up to the very top of the zone (recited verse); otherwise the scroll is minimal.
- */
-private suspend fun LazyListState.keepVisible(target: Rect, top: Float, bottom: Float, toTop: Boolean) {
-    val delta = when {
-        target.top < top -> target.top - top
-        target.bottom > bottom -> if (toTop) target.top - top else minOf(target.bottom - bottom, target.top - top)
-        else -> 0f
-    }
-    if (abs(delta) > 1f) animateScrollBy(delta)
-}
 
 /** Quran tab (specification, §9): reading verse by verse, words to tap, recitation. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -233,6 +176,19 @@ fun QuranScreen(
 
         fun zoneTopInWindow() = (bounds.screen?.top ?: 0f) + zoneTop
 
+        // Just under the compact header.
+        val glideOffset = -(zoneTop - with(density) { topMargin.toPx() }).roundToInt()
+
+        // A touch on the player: back to the recited verse, scrolling.
+        LaunchedEffect(ctx.verseRequest) {
+            val n = ctx.verseRequest ?: return@LaunchedEffect
+            try {
+                listState.glideTo(n.coerceIn(0, v.size), glideOffset)
+            } finally {
+                ctx.verseRequest = null
+            }
+        }
+
         /** Brings verse [n] to the top of the reading zone. */
         suspend fun goTo(n: Int) {
             listState.scrollToItem(n)
@@ -293,7 +249,7 @@ fun QuranScreen(
             // A recitation started elsewhere (from the sheet of a word) and followed here also counts for « Reprendre ».
             readingPosition.save(surah, l.verse)
             if (sheetOpen) return@LaunchedEffect
-            if (listState.layoutInfo.visibleItemsInfo.none { it.index == l.verse }) listState.scrollToItem(l.verse)
+            if (listState.layoutInfo.visibleItemsInfo.none { it.index == l.verse }) listState.glideTo(l.verse, glideOffset)
             awaitLayout()
             val verseBounds = bounds.verses[l.verse] ?: return@LaunchedEffect
             val bottom = PlaybackZone.barTop
@@ -316,20 +272,22 @@ fun QuranScreen(
             val bottom = screen.bottom - with(density) { 200.dp.toPx() }
             if (place.bottom > bottom) listState.animateScrollBy(place.top - (zoneTopInWindow() + margin))
         }
-        // The open word stays visible between the header and the preview of the sheet (which covers the bottom half of the screen).
-        // The preview goes up a bit during a recitation (room for the playback bar): we follow its real top.
+        // The whole verse of the open word fits between the header and the preview of the sheet (which covers the bottom
+        // half of the screen); if it is too long, at least the line of the word. The preview goes up a bit during a
+        // recitation (room for the player): we follow its real top.
         val previewTop = PlaybackZone.previewTop
         LaunchedEffect(openWord, previewTop) {
             val r = openWord ?: return@LaunchedEffect
             // Expanded sheet (no preview anymore): nothing to keep visible, the reading does not move behind.
-            if (previewTop == null) return@LaunchedEffect
+            val visibleBottom = (previewTop ?: return@LaunchedEffect) - margin
             readingPosition.markTipSeen()
-            if (listState.layoutInfo.visibleItemsInfo.none { it.index == r.verse }) listState.scrollToItem(r.verse)
+            if (listState.layoutInfo.visibleItemsInfo.none { it.index == r.verse }) listState.glideTo(r.verse, glideOffset)
             awaitLayout()
-            val screen = bounds.screen ?: return@LaunchedEffect
-            val target = bounds.words[r.verse to (r.position ?: 0)] ?: bounds.verses[r.verse] ?: return@LaunchedEffect
-            val visibleBottom = previewTop ?: (screen.top + screen.height * 0.5f)
-            listState.keepVisible(target, zoneTopInWindow() + margin, visibleBottom - margin, toTop = false)
+            val visibleTop = zoneTopInWindow() + margin
+            val verse = bounds.verses[r.verse] ?: return@LaunchedEffect
+            val word = bounds.words[r.verse to (r.position ?: 0)]
+            val target = if (verse.height <= visibleBottom - visibleTop) verse else word ?: verse
+            listState.keepVisible(target, visibleTop, visibleBottom, toTop = false)
         }
 
         // The sheet in preview asks which word is under the finger: a word hidden under the compact header does not count.
@@ -339,7 +297,36 @@ fun QuranScreen(
             PlaybackZone.wordUnderPoint = wordUnderPoint
             onDispose { if (PlaybackZone.wordUnderPoint === wordUnderPoint) PlaybackZone.wordUnderPoint = null }
         }
+        // The sheet leaves the verse of the open word clear: it needs to know where it is, also while it scrolls.
+        val currentOpenVerse by rememberUpdatedState(openWord?.verse)
+
+        fun clearPart(verse: Rect): Rect =
+            if (headerHiddenNow) verse.copy(top = verse.top.coerceIn(zoneTopInWindow(), maxOf(zoneTopInWindow(), verse.bottom))) else verse
+        LaunchedEffect(openWord?.verse, headerHidden) {
+            awaitLayout()
+            PlaybackZone.openVerse = openWord?.verse?.let { bounds.verses[it] }?.let(::clearPart)
+        }
+        DisposableEffect(bounds, listState) {
+            val drag: (Float) -> Float = { delta ->
+                val verse = currentOpenVerse?.let { bounds.verses[it] }
+                val bottom = PlaybackZone.previewTop
+                if (verse == null || bottom == null) {
+                    0f
+                } else {
+                    val allowed = allowedDrag(delta, verse.top, verse.bottom, zoneTopInWindow() + margin, bottom - margin)
+                    -listState.dispatchRawDelta(-allowed)
+                }
+            }
+            PlaybackZone.dragOpenVerse = drag
+            onDispose {
+                if (PlaybackZone.dragOpenVerse === drag) PlaybackZone.dragOpenVerse = null
+                PlaybackZone.openVerse = null
+            }
+        }
         val longSurah = surahInfo.verseCount > GO_TO_VERSE_MIN_VERSES
+        // The preview covers half of the screen, a bit more during a recitation (see [WordSheetPanel]).
+        val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+        val endRoom = windowHeight * (if (l != null) 0.64f else 0.5f) + 24.dp
         Box(modifier.fillMaxSize().onGloballyPositioned { bounds.screen = Rect(it.positionInWindow(), it.size.toSize()) }) {
             CompositionLocalProvider(LocalDisplayOptions provides display.copy(arabicScale = textSize)) {
                 LazyColumn(
@@ -355,8 +342,8 @@ fun QuranScreen(
                         start = 16.dp,
                         end = 16.dp,
                         top = topMargin,
-                        // The bottom stays readable above the playback bar and the tab bar.
-                        bottom = maxOf(200.dp, LocalBottomPadding.current + 72.dp)
+                        // Empty room at the end: even the last verse can rise above the preview of a word sheet.
+                        bottom = maxOf(200.dp, LocalBottomPadding.current + 72.dp, endRoom)
                     )
                 ) {
                     item(key = "entete") {
@@ -396,6 +383,11 @@ fun QuranScreen(
                             },
                             // Lifted by the menu: its place stays empty.
                             modifier = Modifier.graphicsLayer { alpha = if (pressed?.first == i + 1) 0f else 1f }
+                                .onGloballyPositioned {
+                                    if (currentOpenVerse == i + 1) {
+                                        PlaybackZone.openVerse = clearPart(Rect(it.positionInWindow(), it.size.toSize()))
+                                    }
+                                }
                         )
                     }
                     // End of the surah: we move to the next one in one gesture.

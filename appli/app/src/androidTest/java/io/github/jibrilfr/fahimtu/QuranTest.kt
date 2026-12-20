@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.jibrilfr.fahimtu.ui.quran.PlaybackZone
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,6 +80,13 @@ class QuranTest {
             // The sheet: the meaning of the word in this verse, in large (« … »), and « Garder ».
             compose.waitForText(text(R.string.quran_word_meaning_here, meaning))
             compose.waitFor(hasText(text(R.string.words_sheet_keep)))
+
+            // Its verse stays clear, whole, above the sheet.
+            compose.waitOrLog {
+                val sheet = PlaybackZone.previewTop
+                val verse = PlaybackZone.openVerse
+                sheet != null && verse != null && verse.height > 0f && verse.bottom <= sheet
+            }
 
             // Its sound: a long press offers the word on its own or in its verse.
             compose.onNodeWithContentDescription(text(R.string.cd_quran_listen_word_in_verse)).performTouchInput { longClick() }
