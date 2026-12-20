@@ -5,19 +5,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.audio.ShortSound
 import io.github.jibrilfr.fahimtu.data.Word
 import io.github.jibrilfr.fahimtu.ui.AppContext
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -73,56 +73,81 @@ fun SoundCircle(
     description: String?,
     modifier: Modifier = Modifier,
     size: Dp = SOUND_BUTTON_SIZE,
-    icon: ImageVector = Icons.AutoMirrored.Rounded.VolumeUp
+    icon: ImageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+    /** The sound is being heard: a square, and [onClick] stops it. */
+    playing: Boolean = false
 ) {
     val c = MaterialTheme.colorScheme
+    val stopLabel = stringResource(R.string.cd_common_stop_sound)
     // Announced as a button by TalkBack.
     Box(
         modifier.minimumInteractiveComponentSize().size(size).clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f))
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
-    ) { Icon(icon, description, tint = c.onPrimaryContainer, modifier = Modifier.size(size * 0.55f)) }
+    ) {
+        Icon(
+            if (playing) Icons.Rounded.Stop else icon,
+            if (playing) stopLabel else description,
+            tint = c.onPrimaryContainer,
+            modifier = Modifier.size(size * 0.55f)
+        )
+    }
+}
+
+/** Is [sound] being heard? It stops by itself when what shows it leaves the screen (next card, sheet closed). */
+@Composable
+fun rememberSoundPlaying(sound: ShortSound): Boolean {
+    val player = LocalAppContext.current.player
+    val current by player.shortSound.collectAsStateWithLifecycle()
+    DisposableEffect(player, sound) {
+        onDispose { if (player.shortSound.value == sound) player.stopShortSounds() }
+    }
+    return current == sound
+}
+
+/** The [SoundCircle] of a word whose recording is there: plays it, or stops it. [wordOnly]: without the words around it. */
+@Composable
+fun WordSoundCircle(
+    wordId: Int,
+    description: String,
+    modifier: Modifier = Modifier,
+    size: Dp = SOUND_BUTTON_SIZE,
+    wordOnly: Boolean = false
+) {
+    val ctx = LocalAppContext.current
+    val playing = rememberSoundPlaying(ShortSound.Word(wordId, wordOnly))
+    SoundCircle(
+        { if (playing) ctx.player.stopShortSounds() else ctx.playWord(wordId, wordOnly) },
+        description,
+        modifier,
+        size,
+        playing = playing
+    )
 }
 
 /**
- * The sound button of a word: the [SoundCircle] (or an "Écouter" pill with [withLabel], no longer used in the app).
+ * The sound button of a word: the [SoundCircle].
  * Without the pack, a download icon leads to the offline sounds. [autoPlay]: the word plays by itself when it appears,
  * if the setting « Lire les sons automatiquement » is on (see [autoPlays]).
  */
 @Composable
-fun SoundButton(
-    wordId: Int,
-    modifier: Modifier = Modifier,
-    withLabel: Boolean = false,
-    autoPlay: Boolean = false,
-    size: Dp = SOUND_BUTTON_SIZE
-) {
+fun SoundButton(wordId: Int, modifier: Modifier = Modifier, autoPlay: Boolean = false, size: Dp = SOUND_BUTTON_SIZE) {
     val ctx = LocalAppContext.current
     // Updated when a pack is downloaded or deleted.
     val diskVersion by ctx.downloads.diskVersion.collectAsStateWithLifecycle()
     val state = remember(wordId, diskVersion) { ctx.soundState(wordId) }
     if (state == SoundState.NO_RECORDING) return
     if (autoPlays(autoPlay, ctx.settings.current.autoPlaySounds, state)) LaunchedEffect(wordId) { ctx.playWord(wordId) }
-    val c = MaterialTheme.colorScheme
-    val action = { if (state == SoundState.AVAILABLE) ctx.playWord(wordId) else ctx.openSoundDownloads("mots") }
-    val icon = if (state == SoundState.AVAILABLE) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.CloudDownload
-    val description = stringResource(if (state == SoundState.AVAILABLE) R.string.cd_common_listen else R.string.cd_common_download_sounds)
-    if (withLabel) {
-        Row(
-            modifier.clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f)).clickable(onClick = action)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(if (state == SoundState.AVAILABLE) R.string.common_listen else R.string.common_download_sound),
-                color = c.onPrimaryContainer,
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
+    if (state == SoundState.AVAILABLE) {
+        WordSoundCircle(wordId, stringResource(R.string.cd_common_listen), modifier, size)
     } else {
-        SoundCircle(action, description, modifier, size, icon)
+        SoundCircle(
+            { ctx.openSoundDownloads("mots") },
+            stringResource(R.string.cd_common_download_sounds),
+            modifier,
+            size,
+            Icons.Rounded.CloudDownload
+        )
     }
 }
 

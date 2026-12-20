@@ -124,7 +124,7 @@ data class AppSettings(
     val attachedWordsTipPostponements: Int = 0,
     /** Study day of the last « Plus tard » (null: never). */
     val attachedWordsTipPostponedOn: Long? = null,
-    /** The games whose rules were already shown (stored names of the games): they only come by themselves once. */
+    /** The games whose rules were already shown (stored names), and « SEANCE » for the session: they only come by themselves once. */
     val gameRulesSeen: Set<String> = emptySet()
 ) {
     val phoneticsMode: PhoneticsMode

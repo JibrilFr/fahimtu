@@ -75,7 +75,7 @@ val GameType.ruleRes: Int
 /** The time to look at the example before « C'est parti » appears. */
 private const val BUTTON_DELAY_MS = 1_500L
 
-/** The first time a game is opened (decision of 19/12/2026): an animated example and a sentence, then the game. */
+/** The first time a game is opened (decision of 19/12/2026): a sentence and an animated example below, then the game. */
 @Composable
 internal fun GameRulesScreen(game: GameType, onStart: () -> Unit, onQuit: () -> Unit, modifier: Modifier = Modifier) {
     var button by rememberSaveable { mutableStateOf(false) }
@@ -95,8 +95,8 @@ internal fun GameRulesScreen(game: GameType, onStart: () -> Unit, onQuit: () -> 
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
-            GameExample(game)
             Text(stringResource(game.ruleRes), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            GameExample(game)
         }
         // Its place is kept: nothing moves when it arrives.
         Column(Modifier.fillMaxWidth().height(80.dp), verticalArrangement = Arrangement.Center) {
@@ -117,8 +117,8 @@ internal fun GameRulesDialog(game: GameType, onDismiss: () -> Unit) {
         title = { Text(game.title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                GameExample(game)
                 Text(stringResource(game.ruleRes), style = MaterialTheme.typography.bodyLarge)
+                GameExample(game)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_ok)) } }
@@ -127,7 +127,7 @@ internal fun GameRulesDialog(game: GameType, onDismiss: () -> Unit) {
 
 /**
  * A small scene that plays in a loop: the question, then its answer. Decorative for TalkBack, which reads the sentence
- * below.
+ * above.
  */
 @Composable
 private fun GameExample(game: GameType, modifier: Modifier = Modifier) {

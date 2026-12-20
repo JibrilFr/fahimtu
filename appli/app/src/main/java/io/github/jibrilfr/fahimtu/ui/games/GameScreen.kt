@@ -70,8 +70,8 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
-import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
+import io.github.jibrilfr.fahimtu.ui.components.WordSoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.components.soundState
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
@@ -466,6 +466,6 @@ private fun MissedWordRow(word: Word, onClick: () -> Unit) {
                 )
             }
         }
-        if (hasSound) SoundCircle({ ctx.playWord(word.id) }, stringResource(R.string.cd_games_listen_word, word.meaning))
+        if (hasSound) WordSoundCircle(word.id, stringResource(R.string.cd_games_listen_word, word.meaning))
     }
 }

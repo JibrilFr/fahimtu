@@ -2,9 +2,11 @@ package io.github.jibrilfr.fahimtu
 
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.jibrilfr.fahimtu.ui.games.GameType
 import org.junit.Assert.assertEquals
@@ -52,6 +54,15 @@ class GameRulesTest {
             compose.onNodeWithText(text(R.string.games_quiz_title)).performClick()
             compose.waitForText(text(R.string.games_direction_to_french))
             assertFalse(compose.exists(hasText(rule)))
+
+            // From the list: a long press on the tile opens a menu, which leads to the rules.
+            compose.onNodeWithContentDescription(text(R.string.cd_games_quit)).performClick()
+            compose.waitForText(text(R.string.games_quiz_title))
+            compose.onNodeWithText(text(R.string.games_quiz_title)).performTouchInput { longClick() }
+            compose.waitForText(text(R.string.cd_games_rules))
+            assertFalse(compose.exists(hasText(rule)))
+            compose.onNodeWithText(text(R.string.cd_games_rules)).performClick()
+            compose.waitForText(rule)
         }
     }
 }

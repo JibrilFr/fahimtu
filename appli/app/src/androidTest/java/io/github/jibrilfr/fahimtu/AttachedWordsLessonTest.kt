@@ -53,6 +53,9 @@ class AttachedWordsLessonTest {
             compose.waitForText(text(R.string.session_ready_title))
             assertEquals(1, AttachedWordsPath.doneCount(testApp.progress.lessons.value))
             compose.onNodeWithText(text(R.string.common_start)).performClick()
+            // Then, the first time, how the new words go.
+            compose.waitForText(text(R.string.games_rules_start))
+            compose.onNodeWithText(text(R.string.games_rules_start)).performClick()
             compose.waitForText(text(R.string.session_new_word_badge))
         }
     }

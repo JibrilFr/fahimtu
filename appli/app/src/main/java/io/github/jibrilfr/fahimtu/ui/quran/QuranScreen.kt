@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LoadingIndicator
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -53,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.data.Reference
@@ -62,6 +66,8 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.LongPressMenu
+import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -202,6 +208,11 @@ fun QuranScreen(
     var showTextSize by remember { mutableStateOf(false) }
     val display = LocalDisplayOptions.current
     BackHandler(enabled = showTextSize) { showTextSize = false }
+    // The long press on a verse: its number, and where it is on screen.
+    var pressed by remember(surah) { mutableStateOf<Pair<Int, Rect>?>(null) }
+    val haptics = rememberAppHaptics()
+    val hazeState = rememberHazeState()
+    BackHandler(enabled = pressed != null) { pressed = null }
 
     // The app reopens where we had stopped. Index 0 = header; verse v is at index v.
     // The list is only created once the verses are loaded (otherwise the position would be brought back to the start),
@@ -321,7 +332,9 @@ fun QuranScreen(
                         textSize,
                         onStart = { y -> anchor = listState.textSizeAnchorAt(y) },
                         onChange = { size -> ctx.settings.update { it.copy(quranTextSize = size) } }
-                    ),
+                    )
+                        // Only with the menu open: recording the page for the blur would slow down the scrolling.
+                        .then(if (pressed != null) Modifier.hazeSource(hazeState) else Modifier),
                     contentPadding = PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
@@ -358,7 +371,15 @@ fun QuranScreen(
                             recited = l?.takeIf { it.surah == surah && it.verse == i + 1 },
                             openPosition = frame?.takeIf { it.verse == i + 1 }?.position,
                             frameAlpha = { frameAlpha.value },
-                            bounds = bounds
+                            bounds = bounds,
+                            onLongPress = {
+                                bounds.verses[i + 1]?.let {
+                                    haptics.longPress()
+                                    pressed = i + 1 to it
+                                }
+                            },
+                            // Lifted by the menu: its place stays empty.
+                            modifier = Modifier.graphicsLayer { alpha = if (pressed?.first == i + 1) 0f else 1f }
                         )
                     }
                     // End of the surah: we move to the next one in one gesture.
@@ -399,6 +420,36 @@ fun QuranScreen(
                     },
                     onClose = { showTextSize = false }
                 )
+            }
+            pressed?.let { (number, place) ->
+                val verseWords = v[number - 1]
+                val translation = translations[number].takeIf { settings.translationsVisible }
+                LongPressMenu(
+                    place,
+                    bounds.screen?.topLeft ?: Offset.Zero,
+                    hazeState,
+                    RoundedCornerShape(24.dp),
+                    verseActions(number, verseWords, translation),
+                    onDismiss = { pressed = null }
+                ) {
+                    // A picture of the verse: its own bounds, so as not to replace those of the real one.
+                    val pictureBounds = remember { ReadingBounds() }
+                    CompositionLocalProvider(LocalDisplayOptions provides display.copy(arabicScale = textSize)) {
+                        VerseBlock(
+                            number = number,
+                            words = verseWords,
+                            translation = translation,
+                            translationScale = textSize,
+                            cards = cards,
+                            highlight = settings.highlightKnown,
+                            recited = l?.takeIf { it.surah == surah && it.verse == number },
+                            openPosition = null,
+                            frameAlpha = { 0f },
+                            bounds = pictureBounds,
+                            onLongPress = {}
+                        )
+                    }
+                }
             }
         }
         if (showGoToVerse) {
