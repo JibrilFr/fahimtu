@@ -1,5 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.quran
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -24,6 +25,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -59,6 +61,7 @@ import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -196,6 +199,9 @@ fun QuranScreen(
     }
     val bottomPaddingPx by rememberUpdatedState(with(density) { LocalBottomPadding.current.toPx() })
     var showGoToVerse by remember { mutableStateOf(false) }
+    var showTextSize by remember { mutableStateOf(false) }
+    val display = LocalDisplayOptions.current
+    BackHandler(enabled = showTextSize) { showTextSize = false }
 
     // The app reopens where we had stopped. Index 0 = header; verse v is at index v.
     // The list is only created once the verses are loaded (otherwise the position would be brought back to the start),
@@ -213,6 +219,15 @@ fun QuranScreen(
             awaitLayout()
             // The verse settles right under the header: it is the one that will be kept as the reading position.
             if (n > 0) bounds.verses[n]?.let { listState.keepVisible(it, zoneTopInWindow(), Float.MAX_VALUE, toTop = true) }
+        }
+
+        // The size of the text: the line between the fingers (or, with the slider, the top one) stays in place.
+        val textSize = settings.quranTextSize
+        var anchor by remember { mutableStateOf<TextSizeAnchor?>(null) }
+        LaunchedEffect(textSize) {
+            val kept = anchor ?: return@LaunchedEffect
+            awaitLayout()
+            listState.restore(kept)
         }
 
         // As soon as the row of buttons of the large header (back, go to verse, translation) has scrolled away, the
@@ -299,53 +314,61 @@ fun QuranScreen(
         }
         val longSurah = surahInfo.verseCount > GO_TO_VERSE_MIN_VERSES
         Box(modifier.fillMaxSize().onGloballyPositioned { bounds.screen = Rect(it.positionInWindow(), it.size.toSize()) }) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = topMargin,
-                    // The bottom stays readable above the playback bar and the tab bar.
-                    bottom = maxOf(200.dp, LocalBottomPadding.current + 72.dp)
-                )
-            ) {
-                item(key = "entete") {
-                    SurahHeader(
-                        number = surah,
-                        name = surahInfo.name,
-                        meaning = surahInfo.meaning,
-                        verseCount = surahInfo.verseCount,
-                        understood = understood,
-                        playback = l?.takeIf { it.surah == surah },
-                        highlight = settings.highlightKnown,
-                        translationsVisible = settings.translationsVisible,
-                        translationName = settings.translation.label,
-                        showTip = !readingPosition.tipSeen,
-                        onTipDismiss = { readingPosition.markTipSeen() },
-                        onGoToVerse = if (longSurah) ({ showGoToVerse = true }) else null
+            CompositionLocalProvider(LocalDisplayOptions provides display.copy(arabicScale = textSize)) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize().pinchTextSize(
+                        textSize,
+                        onStart = { y -> anchor = listState.textSizeAnchorAt(y) },
+                        onChange = { size -> ctx.settings.update { it.copy(quranTextSize = size) } }
+                    ),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = topMargin,
+                        // The bottom stays readable above the playback bar and the tab bar.
+                        bottom = maxOf(200.dp, LocalBottomPadding.current + 72.dp)
                     )
-                }
-                itemsIndexed(v, key = { i, _ -> "$surah:${i + 1}" }) { i, words ->
-                    VerseBlock(
-                        number = i + 1,
-                        words = words,
-                        translation = translations[i + 1].takeIf { settings.translationsVisible },
-                        cards = cards,
-                        highlight = settings.highlightKnown,
-                        recited = l?.takeIf { it.surah == surah && it.verse == i + 1 },
-                        openPosition = frame?.takeIf { it.verse == i + 1 }?.position,
-                        frameAlpha = { frameAlpha.value },
-                        bounds = bounds
-                    )
-                }
-                // End of the surah: we move to the next one in one gesture.
-                ctx.database.surahs.getOrNull(surah)?.let { next ->
-                    item(key = "suivante") {
-                        FilledTonalButton(
-                            onClick = { ctx.openSurah(next.number, 0) },
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-                        ) { Text(stringResource(R.string.quran_next_surah, next.number, next.name)) }
+                ) {
+                    item(key = "entete") {
+                        SurahHeader(
+                            number = surah,
+                            name = surahInfo.name,
+                            meaning = surahInfo.meaning,
+                            verseCount = surahInfo.verseCount,
+                            understood = understood,
+                            playback = l?.takeIf { it.surah == surah },
+                            highlight = settings.highlightKnown,
+                            translationsVisible = settings.translationsVisible,
+                            translationName = settings.translation.label,
+                            showTip = !readingPosition.tipSeen,
+                            onTipDismiss = { readingPosition.markTipSeen() },
+                            onTextSize = { showTextSize = !showTextSize },
+                            onGoToVerse = if (longSurah) ({ showGoToVerse = true }) else null
+                        )
+                    }
+                    itemsIndexed(v, key = { i, _ -> "$surah:${i + 1}" }) { i, words ->
+                        VerseBlock(
+                            number = i + 1,
+                            words = words,
+                            translation = translations[i + 1].takeIf { settings.translationsVisible },
+                            translationScale = textSize,
+                            cards = cards,
+                            highlight = settings.highlightKnown,
+                            recited = l?.takeIf { it.surah == surah && it.verse == i + 1 },
+                            openPosition = frame?.takeIf { it.verse == i + 1 }?.position,
+                            frameAlpha = { frameAlpha.value },
+                            bounds = bounds
+                        )
+                    }
+                    // End of the surah: we move to the next one in one gesture.
+                    ctx.database.surahs.getOrNull(surah)?.let { next ->
+                        item(key = "suivante") {
+                            FilledTonalButton(
+                                onClick = { ctx.openSurah(next.number, 0) },
+                                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                            ) { Text(stringResource(R.string.quran_next_surah, next.number, next.name)) }
+                        }
                     }
                 }
             }
@@ -355,7 +378,27 @@ fun QuranScreen(
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
-                CompactSurahHeader(surah, surahInfo.name, onGoToVerse = if (longSurah) ({ showGoToVerse = true }) else null)
+                CompactSurahHeader(
+                    surah,
+                    surahInfo.name,
+                    onTextSize = { showTextSize = !showTextSize },
+                    onGoToVerse = if (longSurah) ({ showGoToVerse = true }) else null
+                )
+            }
+            AnimatedVisibility(
+                showTextSize,
+                Modifier.padding(top = statusBar + COMPACT_HEADER_HEIGHT + 4.dp),
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                TextSizePanel(
+                    textSize,
+                    onChange = { size ->
+                        if (anchor == null || size != textSize) anchor = listState.textSizeAnchorAt(zoneTop)
+                        ctx.settings.update { it.copy(quranTextSize = size) }
+                    },
+                    onClose = { showTextSize = false }
+                )
             }
         }
         if (showGoToVerse) {

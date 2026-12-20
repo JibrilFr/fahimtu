@@ -93,6 +93,8 @@ data class AppSettings(
     val formsModule: Boolean = false,
     val translation: Translation = Translation.HAMIDULLAH,
     val arabicSize: Float = 1f,
+    /** The size of the text in the Quran tab, Arabic and translation. Until it is first stored, it follows [arabicSize]. */
+    val quranTextSize: Float = 1f,
     val palette: Palette = Palette.GOLD,
     val themeMode: ThemeMode = ThemeMode.AUTO,
     val blur: Boolean = true,
@@ -191,6 +193,7 @@ class SettingsRepository(context: Context) {
         putBoolean("module_formes", s.formsModule)
         putString("traduction", s.translation.storedName)
         putFloat("taille_arabe", s.arabicSize)
+        putFloat("taille_coran", s.quranTextSize)
         putString("palette", s.palette.storedName)
         putString("mode", s.themeMode.storedName)
         putBoolean("flou", s.blur)
@@ -231,6 +234,7 @@ internal object StoredSettings {
         "module_formes" to Kind.BOOLEAN,
         "traduction" to Kind.STRING,
         "taille_arabe" to Kind.FLOAT,
+        "taille_coran" to Kind.FLOAT,
         "palette" to Kind.STRING,
         "mode" to Kind.STRING,
         "flou" to Kind.BOOLEAN,
@@ -267,6 +271,7 @@ internal object StoredSettings {
             formsModule = bool("module_formes", false),
             translation = enum(values, "traduction", Translation.HAMIDULLAH),
             arabicSize = (typed<Number>(values, "taille_arabe"))?.toFloat() ?: 1f,
+            quranTextSize = (typed<Number>(values, "taille_coran") ?: typed<Number>(values, "taille_arabe"))?.toFloat() ?: 1f,
             palette = enum(values, "palette", Palette.GOLD),
             themeMode = enum(values, "mode", ThemeMode.AUTO),
             blur = bool("flou", true),

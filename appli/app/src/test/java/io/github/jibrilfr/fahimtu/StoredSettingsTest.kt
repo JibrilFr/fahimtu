@@ -75,4 +75,11 @@ class StoredSettingsTest {
         assertEquals(emptySet<String>(), StoredSettings.read(mapOf("regles_jeux_vues" to "")).gameRulesSeen)
         assertEquals(setOf("QUIZ", "PAIRES"), StoredSettings.read(mapOf("regles_jeux_vues" to "PAIRES,QUIZ")).gameRulesSeen)
     }
+
+    @Test
+    fun `the size of the Quran text follows the Arabic size until it has its own`() {
+        assertEquals(1f, StoredSettings.read(emptyMap<String, Any>()).quranTextSize)
+        assertEquals(1.3f, StoredSettings.read(mapOf("taille_arabe" to 1.3f)).quranTextSize)
+        assertEquals(0.9f, StoredSettings.read(mapOf("taille_arabe" to 1.3f, "taille_coran" to 0.9f)).quranTextSize)
+    }
 }

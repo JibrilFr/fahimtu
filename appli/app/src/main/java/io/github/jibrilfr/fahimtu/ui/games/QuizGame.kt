@@ -51,6 +51,9 @@ import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.components.soundState
+import io.github.jibrilfr.fahimtu.ui.quran.ColoredWord
+import io.github.jibrilfr.fahimtu.ui.quran.PartTiles
+import io.github.jibrilfr.fahimtu.ui.quran.loadVerseWord
 import io.github.jibrilfr.fahimtu.ui.words.VerseCard
 import io.github.jibrilfr.fahimtu.ui.words.rememberVerse
 import kotlin.random.Random
@@ -271,6 +274,12 @@ private fun Correction(q: GameQuestion, word: Word, modifier: Modifier = Modifie
             .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // The highlighted word as it is in the verse, its attached parts in color, when it has some.
+        val verseWord = loadVerseWord((prompt as? QuestionPrompt.Verse)?.reference)?.word?.takeIf { it.parts.size > 1 }
+        if (verseWord != null) {
+            ColoredWord(verseWord, size = 38f)
+            PartTiles(verseWord, Modifier.padding(top = 4.dp, bottom = 12.dp))
+        }
         if (otherForm) {
             Text(
                 stringResource(
