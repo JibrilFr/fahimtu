@@ -10,18 +10,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.AppSettings
@@ -29,8 +27,9 @@ import io.github.jibrilfr.fahimtu.data.PhoneticStyle
 import io.github.jibrilfr.fahimtu.data.PhoneticsMode
 import io.github.jibrilfr.fahimtu.data.ThemeMode
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.TextSizeSlider
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
-import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
+import io.github.jibrilfr.fahimtu.ui.quran.QuranTextSize
 import kotlin.math.roundToInt
 
 /** The "Affichage et thème" page: what you see (palette, theme, Arabic size, phonetics, tab labels, blur). */
@@ -43,7 +42,6 @@ internal fun DisplaySettingsPage(
     onOpenDialog: (SettingsDialog) -> Unit
 ) {
     val blurSupported = Build.VERSION.SDK_INT >= 31
-    val haptics = rememberAppHaptics()
     TileGroup {
         HighlightableSetting(SettingItem.PALETTE, blinking) { highlighted ->
             TileRow(
@@ -78,10 +76,9 @@ internal fun DisplaySettingsPage(
             )
         }
         HighlightableSetting(SettingItem.ARABIC_SIZE, blinking) { highlighted ->
-            val percent = stringResource(R.string.common_percent, arabicPercent)
             TileRow(
                 stringResource(R.string.settings_arabic_size),
-                subtitle = percent,
+                subtitle = stringResource(R.string.settings_arabic_size_summary, arabicPercent),
                 icon = Icons.Rounded.Translate,
                 highlighted = highlighted,
                 below = {
@@ -89,21 +86,31 @@ internal fun DisplaySettingsPage(
                         Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Slider(
+                        TextSizeSlider(
                             settings.arabicSize,
-                            { v ->
-                                val size = (v * 20).roundToInt() / 20f
-                                if (size != settings.arabicSize) haptics.tick()
-                                onUpdate { it.copy(arabicSize = size) }
-                            },
-                            valueRange = 0.8f..1.6f,
-                            steps = 15,
-                            // TalkBack would read the position on the bar (« 25 % »): it is given the real size instead.
-                            modifier = Modifier.weight(1f).semantics { stateDescription = percent }
+                            0.8f..1.6f,
+                            { size -> onUpdate { it.copy(arabicSize = size) } },
+                            Modifier.weight(1f)
                         )
                         Spacer(Modifier.size(12.dp))
                         ArabicText("كِتَاب", size = 22f)
                     }
+                }
+            )
+        }
+        HighlightableSetting(SettingItem.QURAN_TEXT_SIZE, blinking) { highlighted ->
+            TileRow(
+                stringResource(R.string.settings_quran_text_size),
+                subtitle = stringResource(R.string.settings_quran_text_size_summary, (settings.quranTextSize * 100).roundToInt()),
+                icon = Icons.Rounded.FormatSize,
+                highlighted = highlighted,
+                below = {
+                    TextSizeSlider(
+                        settings.quranTextSize,
+                        QuranTextSize.RANGE,
+                        { size -> onUpdate { it.copy(quranTextSize = size) } },
+                        Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp)
+                    )
                 }
             )
         }
