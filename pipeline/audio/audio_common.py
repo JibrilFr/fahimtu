@@ -74,14 +74,21 @@ def sha256(path):
     return h.hexdigest()
 
 
-def write_pack(folder, pack_name, version, zip_path, extra=None):
+def write_pack(folder, pack_name, version, zip_path, extra=None, details=None):
     """Writes manifest.json (version, files, sizes, SHA-256) and the pack zip.
+
+    `details`: more keys for some files, by file name without extension.
 
     The manifest keys (French) are read by the app: never rename them."""
     folder = Path(folder)
     files = sorted(p for p in folder.rglob("*.mp3"))
     items = [
-        {"fichier": p.relative_to(folder.parent).as_posix(), "taille": p.stat().st_size, "sha256": sha256(p)}
+        {
+            "fichier": p.relative_to(folder.parent).as_posix(),
+            "taille": p.stat().st_size,
+            "sha256": sha256(p),
+            **(details or {}).get(p.stem, {}),
+        }
         for p in files
     ]
     manifest = {
@@ -103,12 +110,13 @@ def write_pack(folder, pack_name, version, zip_path, extra=None):
     return manifest
 
 
-def normalize_encode(src, cut_filter, dest, duration_s, target=-18, fade=0.015, bitrate="64k", sr=44100):
+def normalize_encode(src, cut_filter, dest, duration_s, target=-18, fade=0.015, bitrate="64k", sr=44100, fade_out=None):
     """Cuts (ffmpeg filter `cut_filter`), normalizes and encodes to mono MP3.
 
     Normalization: two-pass loudnorm (target in LUFS); for clips too short for the
     loudnorm measurement (< 0.4 s), mean volume brought to target - 1 dB, peak <= -2 dB.
-    Fade in and fade out of `fade` seconds."""
+    Fade in of `fade` seconds, fade out of `fade_out` seconds (by default, the same)."""
+    fade_out = fade if fade_out is None else fade_out
     output = ffmpeg(
         "-i",
         src,
@@ -130,7 +138,7 @@ def normalize_encode(src, cut_filter, dest, duration_s, target=-18, fade=0.015, 
         mean = float(output.split("mean_volume:")[1].split("dB")[0])
         peak = float(output.split("max_volume:")[1].split("dB")[0])
         norm = f"volume={min(target - 1 - mean, -2 - peak):.1f}dB"
-    fades = f"afade=t=in:d={fade},afade=t=out:st={max(0.0, duration_s - fade):.3f}:d={fade}"
+    fades = f"afade=t=in:d={fade},afade=t=out:st={max(0.0, duration_s - fade_out):.3f}:d={fade_out}"
     Path(dest).parent.mkdir(parents=True, exist_ok=True)
     ffmpeg(
         "-i",
