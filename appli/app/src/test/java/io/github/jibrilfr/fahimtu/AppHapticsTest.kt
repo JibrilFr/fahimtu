@@ -18,7 +18,7 @@ class AppHapticsTest {
     )
 
     @Test
-    fun `landing on a tab is clearer than sliding over it`() {
+    fun `landing on a tab is clearer than holding the bar`() {
         haptics.tick()
         haptics.click()
         assertEquals(listOf(HapticFeedbackType.SegmentTick, HapticFeedbackType.VirtualKey), played)
