@@ -1,6 +1,7 @@
 package io.github.jibrilfr.fahimtu
 
 import io.github.jibrilfr.fahimtu.audio.Downloads
+import io.github.jibrilfr.fahimtu.audio.Pack
 import io.github.jibrilfr.fahimtu.audio.RecitationFiles
 import io.github.jibrilfr.fahimtu.audio.Reciter
 import org.junit.Assert.assertEquals
@@ -41,5 +42,21 @@ class DownloadsTest {
         val summary = RecitationFiles.summary(files, listOf(1 to 7, 112 to 4, 114 to 6))
         assertEquals(mapOf(1 to 70L), summary.complete)
         assertEquals(mapOf(112 to 13L), summary.started)
+    }
+
+    @Test
+    fun `the catalog never goes back to an older version`() {
+        fun pack(id: String, version: Int) = Pack(id, id, "", version, "", 0, null)
+        val merged =
+            Downloads.mergedCatalog(listOf(pack("noms", 1), pack("mots", 3)), listOf(pack("noms", 2), pack("mots", 2), pack("autre", 1)))
+        assertEquals(listOf("noms" to 2, "mots" to 3, "autre" to 1), merged.map { it.id to it.version })
+    }
+
+    @Test
+    fun `only the sounds of the phone with a newer version are offered again`() {
+        fun pack(id: String, version: Int) = Pack(id, id, "", version, "", 0, null)
+        val catalog = listOf(pack("alphabet", 1), pack("noms", 2), pack("mots", 3))
+        val installed = mapOf("alphabet" to 1, "mots" to 2)
+        assertEquals(listOf("mots"), Downloads.corrected(catalog, installed::get).map { it.id })
     }
 }

@@ -246,7 +246,7 @@ private fun QuestionScreen(
     val haptics = rememberAppHaptics()
     // « Quelle syllabe entends-tu ? »: the sound is the question itself, so it plays even with « Lire les sons
     // automatiquement » off (the other sounds wait for a touch).
-    LaunchedEffect(round.index) { if (round.selected == null) question.sound?.let { ctx.player.playFile(it) } }
+    LaunchedEffect(round.index) { if (round.selected == null) question.sound?.let { ctx.sounds.playFile(it) } }
     GameFrame(title, round.index / total.toFloat(), onQuit, modifier, trailing = "${round.index + 1} / $total") {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -255,7 +255,7 @@ private fun QuestionScreen(
             Spacer(Modifier.height(16.dp))
             if (question.sound != null) {
                 SoundCircle(
-                    { ctx.player.playFile(question.sound) },
+                    { ctx.sounds.playFile(question.sound) },
                     stringResource(R.string.cd_common_listen_again),
                     size = LARGE_SOUND_BUTTON_SIZE
                 )

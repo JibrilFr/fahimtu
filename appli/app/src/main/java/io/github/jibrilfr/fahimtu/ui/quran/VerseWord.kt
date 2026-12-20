@@ -59,7 +59,7 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
-import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
+import io.github.jibrilfr.fahimtu.ui.components.TwoWaySoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.rememberSoundPlaying
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
@@ -224,36 +224,44 @@ fun VerseWordContent(loaded: LoadedVerseWord, base: Word?, modifier: Modifier = 
     }
 }
 
-/** The sound button of the word as it is recited in the verse, with the words around it (the base form if it has no timing). */
+/**
+ * The sound button of a word of the Quran: the word on its own, exactly as it is written here; a long press also offers it
+ * in the recitation, with the words around it (decision of 20/12/2026).
+ */
 @Composable
 fun VerseSoundButton(ref: Reference, wordId: Int, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val ctx = LocalAppContext.current
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
-    val playing = rememberSoundPlaying(ShortSound.VerseWord(ref))
-    val play: () -> Unit = {
-        scope.launch {
-            when (ctx.player.playWordInVerse(ref, ctx.settings.current.reciter)) {
-                WordPlayback.STARTED -> Unit
+    val single = rememberSoundPlaying(ShortSound.SingleWord(ref))
+    val inVerse = rememberSoundPlaying(ShortSound.VerseWord(ref))
 
-                WordPlayback.OFFLINE -> ctx.showMessage(
-                    resources.getString(AudioPlayer.NO_CONNECTION),
-                    resources.getString(R.string.quran_open)
-                ) { ctx.openSoundDownloads() }
+    fun recited() = scope.launch {
+        when (ctx.sounds.playWordInVerse(ref, ctx.settings.current.reciter)) {
+            WordPlayback.STARTED -> Unit
 
-                WordPlayback.NO_TIMING -> {
-                    ctx.playWord(wordId)
-                    ctx.showMessage(resources.getString(R.string.quran_word_no_timing))
-                }
+            WordPlayback.OFFLINE -> ctx.showMessage(
+                resources.getString(AudioPlayer.NO_CONNECTION),
+                resources.getString(R.string.quran_open)
+            ) { ctx.openSoundDownloads() }
+
+            WordPlayback.NO_TIMING -> {
+                ctx.playWord(wordId)
+                ctx.showMessage(resources.getString(R.string.quran_word_no_timing))
             }
         }
     }
-    SoundCircle(
-        { if (playing) ctx.player.stopShortSounds() else play() },
+
+    // Without a connection or without a sound of its own: the recitation, which may be on the phone.
+    fun alone() = scope.launch { if (ctx.sounds.playSingleWord(ref) != WordPlayback.STARTED) recited() }
+    TwoWaySoundCircle(
+        playing = single || inVerse,
         stringResource(R.string.cd_quran_listen_word_in_verse),
+        onClick = { alone() },
+        onSingle = { alone() },
+        onInVerse = { recited() },
         modifier,
-        size,
-        playing = playing
+        size
     )
 }
 

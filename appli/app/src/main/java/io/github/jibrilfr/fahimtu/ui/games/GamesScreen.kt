@@ -158,7 +158,7 @@ fun GamesScreen(modifier: Modifier = Modifier) {
     val missing by produceState<Map<GameType, Int>>(emptyMap(), words, audio) {
         value = withContext(Dispatchers.IO) {
             GameType.entries.mapNotNull { game ->
-                Games.missingReason(game, words, ctx.database) { id -> audio && ctx.player.wordFile(id).exists() }?.let { game to it }
+                Games.missingReason(game, words, ctx.database) { id -> audio && ctx.sounds.wordFile(id).exists() }?.let { game to it }
             }.toMap()
         }
     }

@@ -132,6 +132,12 @@ fun AboutScreen(modifier: Modifier = Modifier) {
                 }
                 Tile {
                     Credit(
+                        stringResource(R.string.settings_credits_single_words_title),
+                        stringResource(R.string.settings_credits_single_words_text)
+                    )
+                }
+                Tile {
+                    Credit(
                         stringResource(R.string.settings_credits_alphabet_title),
                         stringResource(R.string.settings_credits_alphabet_text)
                     )
