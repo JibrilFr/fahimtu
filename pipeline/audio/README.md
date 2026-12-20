@@ -7,7 +7,7 @@ Rapport de la dernière préparation : `build/audio/RAPPORT.md`.
 ```powershell
 python pipeline/audio/timings.py [--check]        # 1. minutage mot par mot d'Alafasy -> build/audio/minutage_alafasy.json
 python pipeline/audio/timings_others.py           #    minutage de Husary, Minshawi et Abdul Basit -> build/audio/minutage_{nom}.json
-python pipeline/audio/pack_words.py [--limit N]   # 2. pack Mots  -> build/audio/packs/mots/ + pack-mots-v1.zip
+python pipeline/audio/pack_words.py [--limit N]   # 2. pack Mots  -> build/audio/packs/v2/mots/ + pack-mots-v2.zip
 python pipeline/audio/pack_alphabet.py [--per-sound]  # 3. pack Alphabet -> build/audio/packs/alphabet/ + pack-alphabet-v1.zip
 python pipeline/audio/pack_names.py               # 4. pack Noms des lettres -> build/audio/packs/noms/ + pack-noms-v1.zip
 ```
@@ -40,7 +40,7 @@ octet pour octet (vérifié par SHA-256) : le minutage par verset vaut pour les 
 | `audio_common.py` | Chemins, téléchargement par curl, appels à ffmpeg, normalisation + encodage MP3, manifeste et zip des packs |
 | `timings.py` | Télécharge les segments (114 + 114 réponses JSON dans `sources/audio/qurancom/`), contrôle la couverture et écrit les deux fichiers de minutage |
 | `timings_others.py` | (ajouté par l'agent de l'appli) même minutage pour Husary, Minshawi et Abdul Basit -> `build/audio/minutage_{nom}.json` |
-| `pack_words.py` | Choisit une occurrence par mot, télécharge les versets nécessaires dans `sources/audio/alafasy/versets/`, découpe, normalise, encode ; listes `mots_selection.csv`, `mots_douteux.csv`, `mots_ignores.csv` |
+| `pack_words.py` | Choisit une occurrence par mot, garde 2 mots avant et 1 après, télécharge les versets nécessaires dans `sources/audio/alafasy/versets/`, découpe, normalise, encode ; listes `mots_selection.csv`, `mots_douteux.csv`, `mots_ignores.csv` |
 | `pack_names.py` | Télécharge l'enregistrement de Commons (SHA-1 vérifié), le découpe aux silences en 28 noms (ordre hijâ'î vérifié), normalise, encode, ajoute crédits et licence au zip |
 | `pack_alphabet.py` | Télécharge et décompresse le dataset, mesure les ~8 900 prises, présélectionne une prise par son, encode ; liste `alphabet_selection.csv` pour la validation à l'oreille |
 
