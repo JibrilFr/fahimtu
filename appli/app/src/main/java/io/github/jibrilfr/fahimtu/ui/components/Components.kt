@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.data.Status
@@ -63,3 +64,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.primary
     )
 }
+
+/** A font at least 30 % larger (Android accessibility setting): what stands side by side goes one below the other. */
+@Composable
+fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= 1.3f
