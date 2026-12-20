@@ -72,6 +72,7 @@ fun SoundsUpdateCard(modifier: Modifier = Modifier) {
                     state?.error != null -> state.error
                     state?.waitingForWifi == true && state.offline -> stringResource(R.string.downloads_paused_offline)
                     state?.waitingForWifi == true -> stringResource(R.string.downloads_paused_wifi)
+                    state?.active == true -> stringResource(R.string.update_downloading, (state.progress * 100).toInt())
                     else -> stringResource(R.string.sounds_update_text, Downloads.formatSize(packs.sumOf { it.size }))
                 },
                 style = MaterialTheme.typography.bodyMedium,
