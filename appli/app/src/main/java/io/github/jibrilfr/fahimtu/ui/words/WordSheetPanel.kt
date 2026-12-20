@@ -2,7 +2,10 @@ package io.github.jibrilfr.fahimtu.ui.words
 
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -38,14 +41,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -68,6 +79,7 @@ import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.frostedGlass
 import io.github.jibrilfr.fahimtu.ui.quran.PlaybackZone
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -163,10 +175,29 @@ fun WordSheetPanel(
         val openness = ((height - offset.value) / (height - top)).coerceIn(0f, 1f)
         val scrim = remember { ScrimPosition() }
         Box(
-            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * openness))
+            Modifier.fillMaxSize()
                 .onPlaced { scrim.coordinates = it }
+                .drawBehind {
+                    val verse = if (preview != null && !covered) scrim.local(PlaybackZone.openVerse) else null
+                    if (verse == null || preview == null) {
+                        drawRect(Color.Black.copy(alpha = 0.35f * openness))
+                    } else {
+                        // As a preview, the verse stays clear; it darkens like the rest while the sheet goes up.
+                        val shown = ((height - offset.value) / (height - preview)).coerceIn(0f, 1f)
+                        val expansion = ((preview - offset.value) / (preview - top)).coerceIn(0f, 1f)
+                        val dark = AROUND_VERSE * shown
+                        clearVerse(verse, dark, dark * expansion)
+                    }
+                }
+                // A verse too long for the room above the preview scrolls under the finger, without closing the sheet.
+                .draggable(
+                    rememberDraggableState { d -> PlaybackZone.dragOpenVerse?.invoke(d) },
+                    Orientation.Vertical,
+                    enabled = fromVerse != null && !expanded,
+                    onDragStopped = { velocity -> flingVerse(velocity) }
+                )
                 // Touching outside closes the sheet. From the Quran, as a preview, touching another word of the verse
-                // (visible above) directly opens its sheet, with a single touch.
+                // (left clear above) directly opens its sheet, with a single touch; the other verses close it.
                 .pointerInput(fromVerse) {
                     detectTapGestures { point ->
                         val word = if (fromVerse != null && !expanded && ctx.nav.stack.size == 1) {
@@ -176,10 +207,10 @@ fun WordSheetPanel(
                         } else {
                             null
                         }
-                        if (word != null && word.reference != fromVerse) {
-                            ctx.nav.replaceTop(Screen.WordSheet(word.wordId, word.reference))
-                        } else {
-                            close()
+                        when {
+                            word == null || fromVerse == null || word.reference.verse != fromVerse.verse -> close()
+                            word.reference != fromVerse -> ctx.nav.replaceTop(Screen.WordSheet(word.wordId, word.reference))
+                            else -> close()
                         }
                     }
                 }
@@ -325,7 +356,39 @@ fun WordSheetPanel(
     }
 }
 
-/** Where the scrim of the sheet is (to find, in window coordinates, the place touched). */
+/** Where the scrim of the sheet is (to go from its own coordinates to those of the window, and back). */
 private class ScrimPosition {
     var coordinates: LayoutCoordinates? = null
+
+    /** A place of the window, in the scrim. */
+    fun local(place: Rect?): Rect? {
+        val c = coordinates?.takeIf { it.isAttached } ?: return null
+        return place?.takeIf { it.height > 0f }?.translate(-c.positionInWindow())
+    }
+}
+
+/** How dark the other verses get around the one whose word is open. */
+private const val AROUND_VERSE = 0.5f
+
+/** Darkens everything ([around]) except the place of the verse, which has its own darkness ([inside]). */
+private fun DrawScope.clearVerse(verse: Rect, around: Float, inside: Float) {
+    val place = RoundRect(verse, CornerRadius(24.dp.toPx()))
+    val path = Path().apply {
+        fillType = PathFillType.EvenOdd
+        addRect(Rect(Offset.Zero, size))
+        addRoundRect(place)
+    }
+    drawPath(path, Color.Black.copy(alpha = around))
+    if (inside > 0f) drawPath(Path().apply { addRoundRect(place) }, Color.Black.copy(alpha = inside))
+}
+
+/** The movement goes on a little once the finger is lifted, and stops at the end of the verse. */
+private suspend fun flingVerse(velocity: Float) {
+    var last = 0f
+    AnimationState(initialValue = 0f, initialVelocity = velocity).animateDecay(exponentialDecay()) {
+        val delta = value - last
+        last = value
+        val used = PlaybackZone.dragOpenVerse?.invoke(delta) ?: 0f
+        if (abs(delta - used) > 0.5f) cancelAnimation()
+    }
 }

@@ -569,6 +569,8 @@
     <string name="cd_quran_pause">Pause</string>
     <string name="cd_quran_go_to_recited_verse">Aller au verset récité</string>
     <string name="quran_playback_verse">Verset %1$d · %2$s</string>
+    <string name="quran_playback_verse_short">verset %1$d</string>
+    <string name="cd_quran_expand_player">Agrandir le lecteur</string>
     <string name="cd_quran_listen_recitation">Écouter la récitation</string>
     <string name="quran_listen_from_start">depuis le début</string>
     <string name="quran_listen_from_verse">depuis le verset %1$d</string>

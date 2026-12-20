@@ -2,6 +2,7 @@ package io.github.jibrilfr.fahimtu.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -49,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -58,7 +58,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -73,8 +72,7 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.games.GamesScreen
 import io.github.jibrilfr.fahimtu.ui.home.HomeScreen
-import io.github.jibrilfr.fahimtu.ui.quran.ListeningPill
-import io.github.jibrilfr.fahimtu.ui.quran.PlaybackBar
+import io.github.jibrilfr.fahimtu.ui.quran.PlayerPill
 import io.github.jibrilfr.fahimtu.ui.quran.QuranScreen
 import io.github.jibrilfr.fahimtu.ui.quran.SurahListScreen
 import io.github.jibrilfr.fahimtu.ui.words.WordsScreen
@@ -187,7 +185,13 @@ internal fun MainShell(app: FahimtuApp, database: WordDatabase) {
     // above it, over the whole width. A touch there never reaches the content behind.
     val tabAreaTop = barBottom + barHeight * 1.5f
     // With the « Écouter » pill, the area goes up to a little above it: aiming at the pill does not open a word.
-    val protectedAreaTop = if (pillVisible) maxOf(tabAreaTop, playbackBottom + pillHeight + 8.dp) else tabAreaTop
+    val protectedAreaTop = if (pillVisible ||
+        (playbackBarVisible && compact)
+    ) {
+        maxOf(tabAreaTop, playbackBottom + pillHeight + 8.dp)
+    } else {
+        tabAreaTop
+    }
     // The lists leave this room at the bottom so as not to end under the bars (nor in the protected area).
     // (Computed without the pill: its room is already in topOfBars, and the margin does not move when it hides.)
     // Always with the expanded bar: nothing jumps in the lists when it becomes compact.
@@ -277,36 +281,22 @@ internal fun MainShell(app: FahimtuApp, database: WordDatabase) {
 
             OpenScreens(nav, haze)
 
-            // Recitation in progress: the small playback bar, above the tabs… and above an open word sheet.
-            // Surah open without recitation: the « Écouter » pill at the same place; the bar replaces it smoothly.
-            val bottomSlot = when {
-                playbackBarVisible -> BottomSlot.PLAYBACK_BAR
-                pillVisible -> BottomSlot.LISTEN_PILL
-                else -> BottomSlot.NOTHING
-            }
-            AnimatedContent(
-                targetState = bottomSlot,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = playbackBottom, start = 16.dp, end = 16.dp),
-                contentAlignment = Alignment.BottomCenter,
-                transitionSpec = {
-                    (fadeIn(tween(220, delayMillis = 60)) + scaleIn(tween(220, delayMillis = 60), initialScale = 0.92f))
-                        .togetherWith(fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.92f))
-                },
-                label = "bottomSlot"
-            ) { slot ->
-                when (slot) {
-                    BottomSlot.PLAYBACK_BAR -> PlaybackBar(
-                        if (top == null) haze else null,
-                        Modifier.onSizeChanged { playbackBarHeight = with(density) { it.height.toDp() } }
-                    )
-
-                    BottomSlot.LISTEN_PILL -> ListeningPill(
-                        haze,
-                        Modifier.onSizeChanged { pillHeight = with(density) { it.height.toDp() } }
-                    )
-
-                    BottomSlot.NOTHING -> Unit
-                }
+            // The player, above the tabs… and above an open word sheet: « Écouter » when a surah is open, then the
+            // recitation in progress. The same pill in both cases: it changes size.
+            AnimatedVisibility(
+                playbackBarVisible || pillVisible,
+                Modifier.align(Alignment.BottomCenter).padding(bottom = playbackBottom, start = 16.dp, end = 16.dp),
+                enter = fadeIn(tween(220, delayMillis = 60)) + scaleIn(tween(220, delayMillis = 60), initialScale = 0.92f),
+                exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.92f)
+            ) {
+                PlayerPill(
+                    if (top == null) haze else null,
+                    // With a word sheet open, the tab bar is hidden and nothing scrolls: in full.
+                    compact = compact && top == null,
+                    onExpand = { compact = false },
+                    onFullHeight = { playbackBarHeight = with(density) { it.toDp() } },
+                    onSmallHeight = { pillHeight = with(density) { it.toDp() } }
+                )
             }
 
             // The messages go in front of everything, word sheet included.
@@ -320,9 +310,6 @@ internal fun MainShell(app: FahimtuApp, database: WordDatabase) {
         }
     }
 }
-
-/** What takes the place above the tab bar: the playback bar, the « Écouter » pill, or nothing. */
-private enum class BottomSlot { NOTHING, LISTEN_PILL, PLAYBACK_BAR }
 
 /**
  * Tab change: towards a tab on the right, the current screen slides a little to the left while fading out, then the
