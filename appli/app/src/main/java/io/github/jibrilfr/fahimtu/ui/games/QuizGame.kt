@@ -28,8 +28,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,9 +44,8 @@ import io.github.jibrilfr.fahimtu.ui.components.LARGE_SOUND_BUTTON_SIZE
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.Pronunciation
 import io.github.jibrilfr.fahimtu.ui.components.QuestionPhonetic
-import io.github.jibrilfr.fahimtu.ui.components.SoundButton
-import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
+import io.github.jibrilfr.fahimtu.ui.components.WordSoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.components.soundState
 import io.github.jibrilfr.fahimtu.ui.quran.ColoredWord
@@ -164,11 +161,12 @@ fun MultipleChoiceGame(
                     // The Écoute game: the sound is the question, so it plays even with « Lire les sons
                     // automatiquement » off. Only the word: with those around it, one could not tell which one to guess.
                     LaunchedEffect(index) { ctx.playWord(prompt.wordId, wordOnly = true) }
-                    SoundCircle(
-                        { ctx.playWord(prompt.wordId, wordOnly = true) },
+                    WordSoundCircle(
+                        prompt.wordId,
                         stringResource(R.string.cd_common_listen_again),
                         Modifier.padding(8.dp),
-                        size = LARGE_SOUND_BUTTON_SIZE
+                        size = LARGE_SOUND_BUTTON_SIZE,
+                        wordOnly = true
                     )
                 }
             }
@@ -193,7 +191,7 @@ fun MultipleChoiceGame(
                     state,
                     subtitle = phonetic,
                     trailingContent = if (hasSound) {
-                        { SoundCircle({ ctx.playWord(choiceWord.id) }, listenLabel) }
+                        { WordSoundCircle(choiceWord.id, listenLabel) }
                     } else {
                         null
                     },

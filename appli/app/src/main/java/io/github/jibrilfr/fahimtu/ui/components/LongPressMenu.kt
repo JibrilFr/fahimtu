@@ -7,11 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -56,10 +60,13 @@ class WindowBounds {
     var rect: Rect? = null
 }
 
+/** A line of the menu of a long press. */
+class LongPressAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
+
 /**
  * The long press on a card, as on the Alphabet lessons (and the icons of Android's home screen): the rest of the
  * screen gets blurred ([blurSource]: the Haze source of the screen), the card stays sharp and lifts a little, and a
- * small one-action menu opens just below it (above it if there is no room). Touching elsewhere closes it; so does
+ * small menu ([actions]) opens just below it (above it if there is no room). Touching elsewhere closes it; so does
  * back (to be wired by the screen with a `BackHandler`).
  *
  * [bounds]: the place of the card in the window; [origin]: the place of the box that contains this menu.
@@ -71,10 +78,8 @@ fun LongPressMenu(
     origin: Offset,
     blurSource: HazeState,
     shape: Shape,
-    label: String,
-    icon: ImageVector,
+    actions: List<LongPressAction>,
     onDismiss: () -> Unit,
-    onAction: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -132,8 +137,11 @@ fun LongPressMenu(
                         }
                         // Opaque background under the card: otherwise the shadow shows through a translucent background.
                         .background(c.background)
-                        .pointerInput(Unit) { detectTapGestures { onDismiss() } }
-                ) { content() }
+                ) {
+                    content()
+                    // Over the card: it is only a picture of the real one, a touch closes the menu.
+                    Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { onDismiss() } })
+                }
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = c.surfaceContainerHigh,
@@ -146,13 +154,20 @@ fun LongPressMenu(
                         transformOrigin = TransformOrigin(0.1f, if (below) 0f else 1f)
                     }
                 ) {
-                    Row(
-                        Modifier.clickable(onClick = onAction).padding(start = 16.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(icon, null, tint = c.primary)
-                        Spacer(Modifier.width(12.dp))
-                        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Column(Modifier.width(IntrinsicSize.Max)) {
+                        actions.forEach { action ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                                    onDismiss()
+                                    action.onClick()
+                                }.padding(start = 16.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(action.icon, null, tint = c.primary)
+                                Spacer(Modifier.width(12.dp))
+                                Text(action.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            }
+                        }
                     }
                 }
             },
@@ -168,10 +183,15 @@ fun LongPressMenu(
             val menu = measurables[1].measure(Constraints(maxWidth = (width - 2 * margin).coerceAtLeast(0)))
             layout(width, height) {
                 card.place(place.left.roundToInt(), place.top.roundToInt())
-                // Just below the card; above it if the menu would go under the bottom bars.
+                // Just below the card; above it if the menu would go under the bottom bars; over it if it fills the screen.
                 val yBelow = place.bottom.roundToInt() + gap
                 val fitsBelow = yBelow + menu.height <= height - bottomPadding.roundToPx()
-                val y = if (fitsBelow) yBelow else (place.top.roundToInt() - gap - menu.height).coerceAtLeast(top.roundToPx())
+                val yAbove = place.top.roundToInt() - gap - menu.height
+                val y = when {
+                    fitsBelow -> yBelow
+                    yAbove >= top.roundToPx() -> yAbove
+                    else -> height - bottomPadding.roundToPx() - menu.height
+                }
                 val x = place.left.roundToInt().coerceIn(margin, (width - margin - menu.width).coerceAtLeast(margin))
                 below = fitsBelow
                 menu.place(x, y)

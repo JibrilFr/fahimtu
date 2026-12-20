@@ -1,7 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.quran
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,15 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +35,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -54,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.AudioPlayer
+import io.github.jibrilfr.fahimtu.audio.ShortSound
 import io.github.jibrilfr.fahimtu.audio.WordPlayback
 import io.github.jibrilfr.fahimtu.data.Morpheme
 import io.github.jibrilfr.fahimtu.data.QuranWord
@@ -64,6 +59,8 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
+import io.github.jibrilfr.fahimtu.ui.components.rememberSoundPlaying
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
@@ -227,43 +224,37 @@ fun VerseWordContent(loaded: LoadedVerseWord, base: Word?, modifier: Modifier = 
     }
 }
 
-/** The sound button of the word as it is recited in the verse (falls back on the base form if it has no timing). */
+/** The sound button of the word as it is recited in the verse, with the words around it (the base form if it has no timing). */
 @Composable
 fun VerseSoundButton(ref: Reference, wordId: Int, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val ctx = LocalAppContext.current
-    val c = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
-    // The same circle as the sound button of the app (SoundButton), which plays here the word cut out of the recitation.
-    Box(
-        modifier.minimumInteractiveComponentSize().size(size).clip(CircleShape)
-            .background(c.primaryContainer.copy(alpha = 0.7f))
-            .clickable(role = Role.Button) {
-                scope.launch {
-                    when (ctx.player.playWordInVerse(ref, ctx.settings.current.reciter)) {
-                        WordPlayback.STARTED -> Unit
+    val playing = rememberSoundPlaying(ShortSound.VerseWord(ref))
+    val play: () -> Unit = {
+        scope.launch {
+            when (ctx.player.playWordInVerse(ref, ctx.settings.current.reciter)) {
+                WordPlayback.STARTED -> Unit
 
-                        WordPlayback.OFFLINE -> ctx.showMessage(
-                            resources.getString(AudioPlayer.NO_CONNECTION),
-                            resources.getString(R.string.quran_open)
-                        ) { ctx.openSoundDownloads() }
+                WordPlayback.OFFLINE -> ctx.showMessage(
+                    resources.getString(AudioPlayer.NO_CONNECTION),
+                    resources.getString(R.string.quran_open)
+                ) { ctx.openSoundDownloads() }
 
-                        WordPlayback.NO_TIMING -> {
-                            ctx.playWord(wordId)
-                            ctx.showMessage(resources.getString(R.string.quran_word_no_timing))
-                        }
-                    }
+                WordPlayback.NO_TIMING -> {
+                    ctx.playWord(wordId)
+                    ctx.showMessage(resources.getString(R.string.quran_word_no_timing))
                 }
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            Icons.AutoMirrored.Rounded.VolumeUp,
-            stringResource(R.string.cd_quran_listen_word_in_verse),
-            tint = c.onPrimaryContainer,
-            modifier = Modifier.size(size * 0.55f)
-        )
+            }
+        }
     }
+    SoundCircle(
+        { if (playing) ctx.player.stopShortSounds() else play() },
+        stringResource(R.string.cd_quran_listen_word_in_verse),
+        modifier,
+        size,
+        playing = playing
+    )
 }
 
 /** The role of a part, in one word: Article, Préposition, Pronom… (the base word: its category). */

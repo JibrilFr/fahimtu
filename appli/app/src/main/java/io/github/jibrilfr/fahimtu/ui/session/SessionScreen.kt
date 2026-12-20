@@ -87,8 +87,12 @@ fun SessionScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val ctx = LocalAppContext.current
+    val settings by ctx.settings.settings.collectAsStateWithLifecycle()
     val intro = state.intro
-    if (intro != null) {
+    // The first time, just before the first new word: how it goes.
+    val explanationDue = state.step is Step.NewWord && NEW_WORDS_EXPLANATION !in settings.gameRulesSeen
+    if (intro != null || explanationDue) {
         SessionIntroScreen(
             intro,
             state,
@@ -99,7 +103,6 @@ fun SessionScreen(
         return
     }
 
-    val ctx = LocalAppContext.current
     val markedKnown = stringResource(R.string.common_marked_known)
 
     // Leaving in the middle of a group would lose the words introduced but not yet quizzed: we ask first.
@@ -209,10 +212,10 @@ fun SessionScreen(
     }
 }
 
-/** Before the cards: a mini-lesson to do, then « Maintenant, ta séance du jour ». */
+/** Before the cards: a mini-lesson to do, then « Maintenant, ta séance du jour ». Null: how the new words go, the first time. */
 @Composable
 private fun SessionIntroScreen(
-    intro: SessionIntro,
+    intro: SessionIntro?,
     state: SessionUiState,
     onLessonOpen: () -> Unit,
     onStart: () -> Unit,
@@ -220,6 +223,13 @@ private fun SessionIntroScreen(
 ) {
     val ctx = LocalAppContext.current
     when (intro) {
+        null -> NewWordsExplanation(
+            state.newWordsTotal,
+            onStart = { ctx.settings.update { it.copy(gameRulesSeen = it.gameRulesSeen + NEW_WORDS_EXPLANATION) } },
+            onClose = { ctx.nav.close() },
+            modifier = modifier
+        )
+
         is SessionIntro.LessonOffer -> {
             val laterMessage = stringResource(R.string.session_tip_later)
             val neverMessage = stringResource(R.string.session_tip_never)

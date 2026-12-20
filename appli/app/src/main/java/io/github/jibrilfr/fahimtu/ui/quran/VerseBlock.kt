@@ -1,11 +1,11 @@
 package io.github.jibrilfr.fahimtu.ui.quran
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +29,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,12 +41,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +75,7 @@ private const val KEPT_MASTERY_THRESHOLD = 0.5f
  * A verse of the open surah: its words to tap (highlighted when known, the recited word and the open word stand out),
  * its number (menu: listen, copy) and, if shown, its translation.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun VerseBlock(
     number: Int,
@@ -90,16 +90,18 @@ internal fun VerseBlock(
     openPosition: Int?,
     /** Opacity of its frame: read only when drawing (the fade does not recompose the verse). */
     frameAlpha: () -> Float,
-    bounds: ReadingBounds
+    bounds: ReadingBounds,
+    /** A long press anywhere on the verse. */
+    onLongPress: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val ctx = LocalAppContext.current
-    val context = LocalContext.current
-    val resources = LocalResources.current
     val display = LocalDisplayOptions.current
     val scale = display.arabicScale
     val appColors = LocalAppColors.current
     val c = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
+    val currentOnLongPress by rememberUpdatedState(onLongPress)
     val verseBackground by animateColorAsState(
         if (recited != null) c.primaryContainer.copy(alpha = 0.35f) else Color.Transparent,
         label = "verset"
@@ -112,7 +114,6 @@ internal fun VerseBlock(
         color = c.onSurface
     )
     val shape = RoundedCornerShape(12.dp)
-    val surah = words.firstOrNull()?.reference?.surah ?: 0
     // The verse leaves the screen: its words can no longer be tapped.
     DisposableEffect(number, words) {
         onDispose { words.forEach { bounds.wordPlaces.remove(number to (it.reference.position ?: 0)) } }
@@ -168,15 +169,18 @@ internal fun VerseBlock(
                     val pronunciation = VersePhonetics.transcribe(w.form, display.academicPhonetics)
                     contentDescription = listOfNotNull(pronunciation, meaningDescription).joinToString(", ")
                 }
-                .clickable(onClickLabel = stringResource(R.string.cd_quran_see_word_meaning)) {
-                    ctx.nav.open(Screen.WordSheet(w.wordId, w.reference))
-                }
+                .combinedClickable(
+                    onClickLabel = stringResource(R.string.cd_quran_see_word_meaning),
+                    onLongClickLabel = stringResource(R.string.cd_quran_verse_menu),
+                    onLongClick = onLongPress
+                ) { ctx.nav.open(Screen.WordSheet(w.wordId, w.reference)) }
                 .padding(horizontal = 5.dp)
         )
     }
 
     Column(
-        Modifier.fillMaxWidth()
+        modifier.fillMaxWidth()
+            .pointerInput(Unit) { detectTapGestures(onLongPress = { currentOnLongPress() }) }
             .onGloballyPositioned { bounds.verses[number] = Rect(it.positionInWindow(), it.size.toSize()) }
             .padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(verseBackground)
             .padding(vertical = 10.dp, horizontal = 4.dp)
@@ -207,23 +211,12 @@ internal fun VerseBlock(
                         // The menu reads from left to right, like the rest of the app.
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem({ Text(stringResource(R.string.quran_menu_listen_verse)) }, {
-                                    menu = false
-                                    ctx.playQuran(surah, number, number)
-                                })
-                                DropdownMenuItem({ Text(stringResource(R.string.quran_menu_listen_from_verse)) }, {
-                                    menu = false
-                                    ctx.playQuran(surah, number, ctx.database.surahs[surah - 1].verseCount)
-                                })
-                                DropdownMenuItem({ Text(stringResource(R.string.quran_menu_copy_verse)) }, {
-                                    menu = false
-                                    val text =
-                                        words.joinToString(" ") { it.form } + (translation?.let { "\n$it" } ?: "") + "\n($surah:$number)"
-                                    val label = resources.getString(R.string.quran_clip_label, surah, number)
-                                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                        .setPrimaryClip(ClipData.newPlainText(label, text))
-                                    ctx.showMessage(resources.getString(R.string.quran_verse_copied))
-                                })
+                                verseActions(number, words, translation).forEach { action ->
+                                    DropdownMenuItem({ Text(action.label) }, {
+                                        menu = false
+                                        action.onClick()
+                                    })
+                                }
                             }
                         }
                     }

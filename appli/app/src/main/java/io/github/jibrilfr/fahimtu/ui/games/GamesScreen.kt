@@ -1,5 +1,6 @@
 package io.github.jibrilfr.fahimtu.ui.games
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.AutoStories
@@ -65,7 +67,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -75,6 +83,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.data.Category
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -83,6 +93,8 @@ import io.github.jibrilfr.fahimtu.ui.ScrollToTopEffect
 import io.github.jibrilfr.fahimtu.ui.SessionType
 import io.github.jibrilfr.fahimtu.ui.components.ChoiceList
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.LongPressAction
+import io.github.jibrilfr.fahimtu.ui.components.LongPressMenu
 import io.github.jibrilfr.fahimtu.ui.components.ScreenTitle
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
@@ -132,6 +144,12 @@ fun GamesScreen(modifier: Modifier = Modifier) {
     var count by rememberSaveable { mutableIntStateOf(10) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var rulesOf by rememberSaveable { mutableStateOf<GameType?>(null) }
+    // The long press on a tile: the rest gets blurred and a menu opens under the tile.
+    var pressed by remember { mutableStateOf<Pair<GameType, Rect>?>(null) }
+    val tileBounds = remember { HashMap<GameType, Rect>() }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val hazeState = rememberHazeState()
+    BackHandler(enabled = pressed != null) { pressed = null }
     val haptics = rememberAppHaptics()
     val words = remember(source, cards) { WordSource.words(source, ctx.database, cards) }
     val themes = remember(ctx.database) { ctx.database.words.mapNotNull { it.theme }.distinct().sorted() }
@@ -172,48 +190,64 @@ fun GamesScreen(modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
     ScrollToTopEffect { listState.animateScrollToItem(0) }
 
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
-            bottom = LocalBottomPadding.current
-        ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item { ScreenTitle(stringResource(R.string.games_screen_title), Modifier.padding(start = 4.dp)) }
-        item { SourceChip(source, count, words.size) { sheetOpen = true } }
-        if (words.size < MIN_WORDS) item { NotEnoughWordsCard(source, words.size) { source = it } }
-        // Two tiles per row, of the same height.
-        items(games.chunked(2)) { row ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { (game, b) ->
-                    val size = if (game == GameType.PAIRS) count else 0
-                    val record = if (game == GameType.SPRINT || game == GameType.PAIRS) Games.record(context, game, size) else null
-                    GameTile(game, count, b, record, modifier = Modifier.weight(1f), onLongClick = {
-                        haptics.longPress()
-                        rulesOf = game
-                    }, onClick = {
-                        when (b) {
-                            null -> ctx.nav.open(Screen.Game(game, source, count))
+    fun recordOf(game: GameType): Int? = when (game) {
+        GameType.PAIRS -> Games.record(context, game, count)
+        GameType.SPRINT -> Games.record(context, game, 0)
+        else -> null
+    }
 
-                            is Blocker.ActionNeeded -> b.action()
+    Box(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
+                bottom = LocalBottomPadding.current
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item { ScreenTitle(stringResource(R.string.games_screen_title), Modifier.padding(start = 4.dp)) }
+            item { SourceChip(source, count, words.size) { sheetOpen = true } }
+            if (words.size < MIN_WORDS) item { NotEnoughWordsCard(source, words.size) { source = it } }
+            // Two tiles per row, of the same height.
+            items(games.chunked(2)) { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { (game, b) ->
+                        val place = Modifier.weight(1f).onGloballyPositioned { tileBounds[game] = it.boundsInWindow() }
+                            // Lifted by the menu: its place stays empty.
+                            .graphicsLayer { alpha = if (pressed?.first == game) 0f else 1f }
+                        GameTile(game, count, b, recordOf(game), modifier = place, onLongClick = {
+                            haptics.longPress()
+                            tileBounds[game]?.let { pressed = game to it }
+                        }, onClick = {
+                            when (b) {
+                                null -> ctx.nav.open(Screen.Game(game, source, count))
 
-                            is Blocker.MissingWords ->
-                                if (allWithoutFilter) {
-                                    ctx.showMessage(b.reason)
-                                } else {
-                                    ctx.showMessage(
-                                        resources.getString(R.string.games_missing_among_these, b.reason),
-                                        resources.getString(R.string.games_set_all)
-                                    ) { source = "tous" }
-                                }
-                        }
-                    })
+                                is Blocker.ActionNeeded -> b.action()
+
+                                is Blocker.MissingWords ->
+                                    if (allWithoutFilter) {
+                                        ctx.showMessage(b.reason)
+                                    } else {
+                                        ctx.showMessage(
+                                            resources.getString(R.string.games_missing_among_these, b.reason),
+                                            resources.getString(R.string.games_set_all)
+                                        ) { source = "tous" }
+                                    }
+                            }
+                        })
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+
+        pressed?.let { (game, bounds) ->
+            val rules = LongPressAction(stringResource(R.string.cd_games_rules), Icons.AutoMirrored.Rounded.HelpOutline) { rulesOf = game }
+            LongPressMenu(bounds, origin, hazeState, RoundedCornerShape(28.dp), listOf(rules), onDismiss = { pressed = null }) {
+                GameTile(game, count, blocker(game), recordOf(game), onClick = {}, onLongClick = {}, Modifier.fillMaxSize())
             }
         }
     }
