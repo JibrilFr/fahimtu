@@ -8,7 +8,13 @@ sealed interface ShortSound {
     /** A word of the « Mots » pack; [only]: without the words around it. */
     data class Word(val id: Int, val only: Boolean = false) : ShortSound
 
-    /** A word in its verse, cut out of the recitation. */
+    /** A word of the Quran said on its own. */
+    data class SingleWord(val reference: Reference) : ShortSound
+
+    /** A whole verse, one word after the other. */
+    data class WordByWord(val surah: Int, val verse: Int) : ShortSound
+
+    /** A word in its verse, cut out of the recitation with the words around it. */
     data class VerseWord(val reference: Reference) : ShortSound
 
     /** A sound of the Alphabet, under a second. */

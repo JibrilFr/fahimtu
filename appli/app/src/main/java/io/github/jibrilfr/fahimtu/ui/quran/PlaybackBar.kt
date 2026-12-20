@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -46,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.RecitationState
+import io.github.jibrilfr.fahimtu.audio.ShortSound
 import io.github.jibrilfr.fahimtu.data.QuranWord
 import io.github.jibrilfr.fahimtu.ui.AppContext
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
@@ -130,6 +132,10 @@ fun PlaybackBar(blurState: HazeState?, modifier: Modifier = Modifier) {
     val state = playback
     DisposableEffect(state != null) { onDispose { PlaybackZone.barTop = null } }
     if (state == null) return
+    if (rememberWordByWord() != null) {
+        WordByWordPill(blurState, modifier)
+        return
+    }
     val surah = ctx.database.surahs.getOrNull(state.surah - 1)
     Row(
         modifier.widthIn(max = 420.dp)
@@ -178,6 +184,10 @@ fun ListeningPill(blurState: HazeState?, modifier: Modifier = Modifier) {
     val p = ctx.quranPosition
     val verseCount = ctx.database.surahs.getOrNull(p.surah - 1)?.verseCount ?: return
     val fromVerse = p.verse.coerceIn(1, verseCount)
+    if (rememberWordByWord() != null) {
+        WordByWordPill(blurState, modifier)
+        return
+    }
     Row(
         modifier
             .frostedGlass(blurState, CircleShape)
@@ -200,6 +210,43 @@ fun ListeningPill(blurState: HazeState?, modifier: Modifier = Modifier) {
                 } else {
                     stringResource(R.string.quran_listen_from_verse, fromVerse)
                 },
+                style = MaterialTheme.typography.bodySmall,
+                color = c.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+/** The verse being said word by word, null when there is none. */
+@Composable
+internal fun rememberWordByWord(): ShortSound.WordByWord? {
+    val current by LocalAppContext.current.sounds.current.collectAsStateWithLifecycle()
+    return current as? ShortSound.WordByWord
+}
+
+/** In place of « Écouter » while a verse is said word by word: which one, and a touch to stop. */
+@Composable
+private fun WordByWordPill(blurState: HazeState?, modifier: Modifier = Modifier) {
+    val ctx = LocalAppContext.current
+    val c = MaterialTheme.colorScheme
+    val verse = rememberWordByWord()?.verse ?: return
+    Row(
+        modifier
+            .frostedGlass(blurState, CircleShape)
+            .border(0.5.dp, c.outlineVariant.copy(alpha = 0.6f), CircleShape)
+            .clickable(onClickLabel = stringResource(R.string.cd_common_stop_sound)) { ctx.sounds.stop() }
+            .padding(start = 6.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Stop, null, Modifier.size(22.dp), tint = c.onPrimary)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(stringResource(R.string.quran_word_by_word_playing), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(
+                stringResource(R.string.quran_word_by_word_verse, verse),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.onSurfaceVariant,
                 maxLines = 1
