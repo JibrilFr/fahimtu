@@ -228,6 +228,19 @@ class AppContext(
         nav.tab = Tab.QURAN
     }
 
+    /** The verse that the open surah must scroll to (a touch on the player); null once done. */
+    var verseRequest by mutableStateOf<Int?>(null)
+
+    /** Back to a verse: scrolling if its surah is on screen, otherwise by opening it. */
+    fun returnToVerse(surah: Int, verse: Int) {
+        if (nav.tab == Tab.QURAN && surahOpen && quranPosition.surah == surah) {
+            nav.closeAll()
+            verseRequest = verse
+        } else {
+            openSurah(surah, verse)
+        }
+    }
+
     /** Recites from [fromVerse] to [toVerse] with the chosen reciter. */
     fun recite(surah: Int, fromVerse: Int, toVerse: Int) = player.play(surah, fromVerse, toVerse, settings.current.reciter)
 }
