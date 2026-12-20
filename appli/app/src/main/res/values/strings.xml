@@ -529,6 +529,10 @@
     <string name="cd_quran_surah_list">Liste des sourates</string>
     <string name="cd_quran_go_to_verse">Aller au verset</string>
     <string name="quran_translation_chip">Traduction</string>
+    <string name="cd_common_close">Fermer</string>
+    <string name="cd_quran_text_size">Taille du texte</string>
+    <string name="quran_text_size_title">Taille du texte : %1$d %%</string>
+    <string name="quran_text_size_pinch">Tu peux aussi écarter ou rapprocher deux doigts sur le texte.</string>
     <string name="quran_header_surah_number">sourate %1$d</string>
     <string name="quran_understood_share">Tu comprends %1$d %% des mots</string>
     <string name="quran_highlight_known">Surligner les mots que je connais</string>
@@ -1155,6 +1159,9 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_arabic_size">Taille de l’arabe</string>
+    <string name="settings_arabic_size_summary">%1$d %% · partout sauf dans le Coran</string>
+    <string name="settings_quran_text_size">Taille du texte du Coran</string>
+    <string name="settings_quran_text_size_summary">%1$d %% · arabe et traduction</string>
     <string name="settings_phonetics">Phonétique</string>
     <string name="settings_phonetics_never_summary">Jamais affichée : l’arabe seul</string>
     <string name="settings_phonetics_answer_summary">Avec la réponse, jamais quand tu dois deviner</string>

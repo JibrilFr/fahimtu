@@ -81,6 +81,8 @@ internal fun VerseBlock(
     number: Int,
     words: List<QuranWord>,
     translation: String?,
+    /** Size of the translation (1 = normal); that of the Arabic comes from [LocalDisplayOptions]. */
+    translationScale: Float,
     cards: Map<Int, ReviewCard>,
     highlight: Boolean,
     recited: RecitationState?,
@@ -231,7 +233,9 @@ internal fun VerseBlock(
         if (translation != null) {
             Text(
                 translation,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.let {
+                    it.copy(fontSize = it.fontSize * translationScale, lineHeight = it.lineHeight * translationScale)
+                },
                 color = c.onSurfaceVariant,
                 modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp)
             )

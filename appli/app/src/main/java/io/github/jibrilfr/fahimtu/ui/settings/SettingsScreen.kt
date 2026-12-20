@@ -92,6 +92,7 @@ enum class SettingItem(val section: SettingsSection) {
     PALETTE(SettingsSection.DISPLAY),
     THEME_MODE(SettingsSection.DISPLAY),
     ARABIC_SIZE(SettingsSection.DISPLAY),
+    QURAN_TEXT_SIZE(SettingsSection.DISPLAY),
     PHONETICS(SettingsSection.DISPLAY),
     TAB_LABELS(SettingsSection.DISPLAY),
     BLUR(SettingsSection.DISPLAY),
