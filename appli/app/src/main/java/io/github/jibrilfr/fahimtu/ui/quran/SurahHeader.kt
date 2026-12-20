@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SubtitlesOff
@@ -71,6 +72,7 @@ internal fun SurahHeader(
     translationName: String,
     showTip: Boolean,
     onTipDismiss: () -> Unit,
+    onTextSize: () -> Unit,
     onGoToVerse: (() -> Unit)?
 ) {
     val ctx = LocalAppContext.current
@@ -86,6 +88,7 @@ internal fun SurahHeader(
             onGoToVerse?.let {
                 IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, stringResource(R.string.cd_quran_go_to_verse)) }
             }
+            IconButton(onClick = onTextSize) { Icon(Icons.Rounded.FormatSize, stringResource(R.string.cd_quran_text_size)) }
             FilterChip(
                 selected = translationsVisible,
                 onClick = { ctx.settings.update { it.copy(translationsVisible = !it.translationsVisible) } },
@@ -184,7 +187,7 @@ internal fun SurahHeader(
 
 /** The compact header that stays at the top once the large header has scrolled away: back, surah name, go to verse. */
 @Composable
-internal fun CompactSurahHeader(number: Int, name: String, onGoToVerse: (() -> Unit)?) {
+internal fun CompactSurahHeader(number: Int, name: String, onTextSize: () -> Unit, onGoToVerse: (() -> Unit)?) {
     val ctx = LocalAppContext.current
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
@@ -207,6 +210,7 @@ internal fun CompactSurahHeader(number: Int, name: String, onGoToVerse: (() -> U
         onGoToVerse?.let {
             IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, stringResource(R.string.cd_quran_go_to_verse)) }
         }
+        IconButton(onClick = onTextSize) { Icon(Icons.Rounded.FormatSize, stringResource(R.string.cd_quran_text_size)) }
     }
 }
 
