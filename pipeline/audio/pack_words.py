@@ -1,4 +1,4 @@
-"""« Words » pack: a short recited clip (Mishary Alafasy) for each of the first 1,956 words.
+"""« Words » pack: a short recited clip (Mishary Alafasy) for each of the first 1,956 words, heard in its verse.
 
 Usage: python pipeline/audio/pack_words.py [--force] [--limit N]
 
@@ -16,13 +16,16 @@ Method:
    word's typical duration (avoid clips that are too short or very stretched).
 3. For words without an occurrence at the end of a verse, listen (energy measurement) to the 3
    best occurrences and keep the one followed by a real pause, if there is one.
-4. Cut in the verse's EveryAyah file: inner bounds snapped to the nearest energy dip
+4. Keep the context (version 2 of the pack): the 2 words before and the word after, in the same verse. Nothing after
+   the word if the reciter pauses there (the clip then ends cleanly); only 1 word before if 2 would be too long.
+5. Cut in the verse's EveryAyah file: inner bounds snapped to the nearest energy dip
    (±50 ms), silences trimmed, 60 ms margin where there is a pause, 25 ms otherwise
-   (the segments are contiguous: 60 ms would bite into the next word), 15 ms fade,
-   two-pass loudnorm (-18 LUFS), mono, MP3 64 kb/s.
+   (the segments are contiguous: 60 ms would bite into the next word), short fade (longer where the
+   recitation goes on), two-pass loudnorm (-18 LUFS), mono, MP3 64 kb/s.
+   The manifest says where the word itself starts and ends in its clip: the listening game plays only that part.
 Attached pronouns (ـهُ, ـكُمْ…) never exist on their own: they are ignored.
 
-Outputs: build/audio/packs/mots/{lemma_id}.mp3 + manifest.json, build/audio/packs/pack-mots-v1.zip,
+Outputs: build/audio/packs/v2/mots/{lemma_id}.mp3 + manifest.json, build/audio/packs/pack-mots-v2.zip,
 build/audio/mots_selection.csv, build/audio/mots_douteux.csv, build/audio/mots_ignores.csv.
 The pack folder and file names, and the cached JSON keys, stay in French: the app and earlier builds use them.
 """
@@ -35,25 +38,31 @@ import sqlite3
 import subprocess
 import sys
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from statistics import median
 
 from audio_common import AUDIO_BUILD, AUDIO_SOURCES, DATABASE, curl, normalize_encode, write_pack
 
 FORCE = "--force" in sys.argv
 LIMIT = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None  # for testing
-VERSION = "1"
+VERSION = "2"
 VERSE_URL = "https://everyayah.com/data/Alafasy_128kbps/{s:03d}{v:03d}.mp3"
 VERSES_DIR = AUDIO_SOURCES / "alafasy" / "versets"
-PACK = AUDIO_BUILD / "packs" / "mots"
+PACK = AUDIO_BUILD / "packs" / "v2" / "mots"
 SR = 16000  # analysis sample rate (energy measurements only)
 FRAME = 0.010  # 10 ms analysis frames
 EDGE_MARGIN = 0.060
 INNER_MARGIN = 0.025
 SNAP_RADIUS = 0.050
 FADE = 0.015
+FLOWING_FADE_IN = 0.040  # the recitation was already going on before the clip
+FLOWING_FADE_OUT = 0.150  # … or goes on after it
+WORDS_BEFORE = 2
+MAX_BEFORE_MS = 6000  # beyond (very stretched vowels), only one word before
 SHORT_MS = 250
 LONG_MS = 3000
 LISTEN_COUNT = 3
+ENCODERS = 6
 MAX_EXTENSION = 1.5
 
 
@@ -232,15 +241,59 @@ def choose(lid, arabic, occ):
     return measured[0]
 
 
-def encode(c, dest):
-    margin_left = EDGE_MARGIN if c["pause_avant"] else INNER_MARGIN
-    margin_right = EDGE_MARGIN if c["pause_apres"] else INNER_MARGIN
-    t0 = max(0.0, c["t0"] - margin_left)
-    t1 = min(c["duree_fichier"], c["t1"] + margin_right)
-    src = verse_audio(c["s"], c["v"])
-    d = t1 - t0
-    normalize_encode(src, f"atrim=start={t0:.3f}:end={t1:.3f},asetpts=PTS-STARTPTS", dest, d, fade=FADE)
-    return round(d * 1000)
+def context_range(segs, i, pause_after):
+    """Indexes of the first and last segments of the clip of the word `segs[i]` ([position, start_ms, end_ms])."""
+    first = max(0, i - WORDS_BEFORE)
+    while first < i - 1 and segs[i][1] - segs[first][1] > MAX_BEFORE_MS:
+        first += 1
+    last = i if pause_after or i + 1 >= len(segs) else i + 1
+    return first, last
+
+
+def clip_bounds(c, segs, word_count):
+    """The bounds of the clip in the verse file, with its fades, and those of the word in the clip (seconds)."""
+    i = next(k for k, x in enumerate(segs) if x[0] == c["p"])
+    first, last = context_range(segs, i, c["pause_apres"])
+
+    def neighbour(k):
+        return measure(
+            {
+                "s": c["s"],
+                "v": c["v"],
+                "debut": segs[k][1],
+                "fin": segs[k][2],
+                "premier": k == 0,
+                "dernier": k == len(segs) - 1 and segs[k][-1 if len(segs[k]) == 4 else 0] == word_count,
+            }
+        )
+
+    a = c if first == i else neighbour(first)
+    b = c if last == i else neighbour(last)
+    t0 = max(0.0, a["t0"] - (EDGE_MARGIN if a["pause_avant"] else INNER_MARGIN))
+    t1 = min(c["duree_fichier"], b["t1"] + (EDGE_MARGIN if b["pause_apres"] else INNER_MARGIN))
+    word_start = max(t0, c["t0"] - (EDGE_MARGIN if c["pause_avant"] else INNER_MARGIN))
+    word_end = min(t1, c["t1"] + (EDGE_MARGIN if c["pause_apres"] else INNER_MARGIN))
+    return {
+        "t0": t0,
+        "t1": t1,
+        "fade_in": FADE if a["pause_avant"] else FLOWING_FADE_IN,
+        "fade_out": FADE if b["pause_apres"] else FLOWING_FADE_OUT,
+        "word": (word_start - t0, word_end - t0),
+        "before": i - first,
+        "after": last - i,
+    }
+
+
+def encode(c, clip, dest):
+    t0, t1 = clip["t0"], clip["t1"]
+    normalize_encode(
+        verse_audio(c["s"], c["v"]),
+        f"atrim=start={t0:.3f}:end={t1:.3f},asetpts=PTS-STARTPTS",
+        dest,
+        t1 - t0,
+        fade=clip["fade_in"],
+        fade_out=clip["fade_out"],
+    )
 
 
 def main():
@@ -252,19 +305,33 @@ def main():
     selection, ignored, doubtful = {}, [], []
     if LIMIT:
         lemmas = dict(list(lemmas.items())[:LIMIT])
+    timings = json.loads((AUDIO_BUILD / "minutage_alafasy.json").read_text(encoding="utf-8"))["sourates"]
+    con = sqlite3.connect(DATABASE)
+    word_counts = {
+        (s, v): n for s, v, n in con.execute("SELECT sourate, verset, max(position) FROM mot GROUP BY sourate, verset")
+    }
+    details, jobs = {}, []
+    pool = ThreadPoolExecutor(ENCODERS)
     for n, (lid, (arabic, cat, meaning)) in enumerate(lemmas.items(), 1):
         dest = PACK / f"{lid}.mp3"
-        if lid in previous and dest.exists():
-            c = previous[lid]
-        else:
+        if n % 100 == 0:
+            print(f"{n}/{len(lemmas)}", flush=True)
+        # The occurrences already chosen are kept (--force chooses them again).
+        c = previous.get(lid)
+        if c is None:
             c = choose(lid, arabic, by_lemma.get(lid, []))
             if c is None:
                 reason = "pronom collé, jamais seul" if arabic.startswith("ـ") else "aucune occurrence minutée"
                 ignored.append((lid, arabic, cat, reason))
                 continue
-            c["duree_extrait_ms"] = encode(c, dest)
-            if n % 50 == 0:
-                print(f"{n}/{len(lemmas)}")
+        clip = clip_bounds(c, timings[str(c["s"])]["versets"][c["v"] - 1][2], word_counts[(c["s"], c["v"])])
+        # The energies are measured here, one verse at a time; only the encoding runs in parallel.
+        if FORCE or not dest.exists():
+            jobs.append(pool.submit(encode, c, clip, dest))
+        c["duree_extrait_ms"] = round((clip["t1"] - clip["t0"]) * 1000)
+        c["mots_avant"], c["mots_apres"] = clip["before"], clip["after"]
+        # French keys: read by the app.
+        details[str(lid)] = {"mot_debut_ms": round(clip["word"][0] * 1000), "mot_fin_ms": round(clip["word"][1] * 1000)}
         selection[lid] = c
         reasons = []
         sound_ms = round((c["t1"] - c["t0"]) * 1000)
@@ -299,6 +366,9 @@ def main():
                     VERSE_URL.format(s=c["s"], v=c["v"]),
                 )
             )
+    for job in jobs:
+        job.result()  # an error in an encoding stops everything
+    pool.shutdown()
     selection_path.write_text(json.dumps(selection, ensure_ascii=False), encoding="utf-8")
     # Clips of words no longer chosen are removed from the pack
     for p in PACK.glob("*.mp3"):
@@ -362,12 +432,14 @@ def main():
         PACK,
         "mots",
         VERSION,
-        AUDIO_BUILD / "packs" / "pack-mots-v1.zip",
+        AUDIO_BUILD / "packs" / "pack-mots-v2.zip",
         {
             "recitateur": "Mishary Rashid Alafasy",
             "source": "EveryAyah (Alafasy_128kbps), découpé avec le minutage de quran.com",
             "format": "MP3 mono 64 kb/s, 44,1 kHz, -18 LUFS",
+            "contexte": "2 mots avant, 1 mot après ; mot_debut_ms et mot_fin_ms situent le mot dans l'extrait",
         },
+        details,
     )
     print(f"Extraits : {len(selection)} / {len(lemmas)} ; ignorés : {len(ignored)} ; douteux : {len(doubtful)}")
     print(f"Pack : {manifest['taille_totale'] / 1e6:.1f} Mo")

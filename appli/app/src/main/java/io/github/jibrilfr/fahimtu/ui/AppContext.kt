@@ -167,9 +167,12 @@ class AppContext(
     /** Is the « Mots » sound pack downloaded? */
     fun isWordAudioAvailable(): Boolean = downloads.isInstalled("mots")
 
-    /** Plays the recited word, if the sound pack is there. Otherwise, a message says where to download it. */
-    fun playWord(wordId: Int) {
-        if (player.playWord(wordId)) return
+    /**
+     * Plays the recited word, if the sound pack is there. Otherwise, a message says where to download it.
+     * [wordOnly]: without the words of the verse around it.
+     */
+    fun playWord(wordId: Int, wordOnly: Boolean = false) {
+        if (player.playWord(wordId, wordOnly)) return
         if (!isWordAudioAvailable()) {
             showMissingPack("mots", app.getString(R.string.audio_pack_words_title))
         } else {
