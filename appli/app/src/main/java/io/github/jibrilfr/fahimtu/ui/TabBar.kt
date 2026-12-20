@@ -5,7 +5,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -44,18 +45,19 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -73,6 +75,7 @@ import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.components.frostedGlass
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -82,8 +85,10 @@ import kotlin.math.roundToInt
  *   behind the selected tab (icon and name).
  * - The name is written under each icon, all the time (setting « Noms sous les icônes », on by default);
  *   without the names, the bar only has the icons.
- * - Like iOS's « Liquid Glass » bar, the finger can rest anywhere on the bar and slide: the capsule lifts, follows
- *   the finger, and lands on the tab where the finger is lifted, which opens.
+ * - Like iOS's « Liquid Glass » bar, the finger can rest anywhere on the bar and slide: the bar grows a little and lights
+ *   up under the finger, the capsule fills more of it and follows the finger, then lands on the tab where the finger is
+ *   lifted, which opens. A light vibration when the bar is held, a clear one on the tab, held or simply touched
+ *   (decision of 20/12/2026).
  * - The Words tab carries a badge: the number of kept words not looked at yet.
  * - When the page scrolls down, the bar becomes compact: a smaller, narrower and shorter pill, with the icons only
  *   ([compaction], from 0 = expanded to 1 = compact, animated by the shell). The tab names are still read by TalkBack.
@@ -117,9 +122,12 @@ fun FloatingTabBar(
     val labelFold = c.coerceIn(0f, 1f)
     val labelsVisible = showLabels && labelFold < 0.999f
 
-    // Finger on the bar: horizontal position of the finger (null when not dragging).
+    // Finger held on the bar: its horizontal position (null otherwise).
     var finger by remember { mutableStateOf<Dp?>(null) }
     var hovered by remember { mutableStateOf<Tab?>(null) }
+
+    // Where the light is: it fades out where the finger was lifted.
+    var lightX by remember { mutableStateOf(0.dp) }
 
     fun tabUnder(x: Dp): Tab = if (currentTabWidth <= 0.dp) selected else tabs[(x / currentTabWidth).toInt().coerceIn(0, tabs.lastIndex)]
 
@@ -161,7 +169,16 @@ fun FloatingTabBar(
         },
         label = "right"
     )
-    val lifted by animateFloatAsState(if (f != null) 1f else 0f, spring(stiffness = Spring.StiffnessMedium), label = "lifted")
+    val lifted by animateFloatAsState(if (f != null) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow), label = "lifted")
+    val currentSelected by rememberUpdatedState(selected)
+    val currentOnSelect by rememberUpdatedState(onSelect)
+    val barPadding = lerpDp(6.dp, COMPACT_PADDING, c)
+    // On the light bar, already almost white, a light of the accent color: white would not show.
+    val lightColor = if (LocalAppColors.current.isDark) {
+        Color.White.copy(alpha = 0.16f)
+    } else {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
+    }
     val shape = CircleShape
     val (capsuleColor, selectedColor) = capsuleColors()
 
@@ -176,38 +193,37 @@ fun FloatingTabBar(
                 val p = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
                 layout(p.width, p.height) { p.place(0, 0) }
             }
+            .graphicsLayer {
+                scaleX = 1f + HELD_GROWTH * lifted
+                scaleY = 1f + HELD_GROWTH * lifted
+            }
             // A more opaque tint than the ordinary glass: a colored area passing below (button, card) no longer makes
             // the unselected icons unreadable.
             .frostedGlass(hazeState, shape, opacity = BAR_OPACITY)
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
-            .padding(lerpDp(6.dp, COMPACT_PADDING, c))
-            .pointerInput(tabs, selected) {
-                detectHorizontalDragGestures(
-                    onDragStart = { o ->
-                        finger = o.x.toDp()
-                        hovered = tabUnder(o.x.toDp())
+            .drawBehind { heldLight((lightX + barPadding).toPx(), lifted, lightColor) }
+            .padding(barPadding)
+            .pointerInput(tabs) {
+                detectHold(
+                    onStart = { x ->
+                        finger = x.toDp()
+                        lightX = x.toDp()
+                        hovered = tabUnder(x.toDp())
+                        haptics.tick()
                     },
-                    onHorizontalDrag = { change, delta ->
-                        change.consume()
-                        val nx = (finger ?: 0.dp) + delta.toDp()
-                        finger = nx
-                        val under = tabUnder(nx)
-                        if (under != hovered) {
-                            hovered = under
-                            haptics.tick()
-                        }
+                    onMove = { x ->
+                        finger = x.toDp()
+                        lightX = x.toDp()
+                        hovered = tabUnder(x.toDp())
                     },
-                    onDragEnd = {
+                    onEnd = { released ->
                         val end = finger?.let { tabUnder(it) }
                         finger = null
                         hovered = null
-                        // The capsule lands: clearer than the ticks of the slide.
-                        haptics.click()
-                        if (end != null && end != selected) onSelect(end)
-                    },
-                    onDragCancel = {
-                        finger = null
-                        hovered = null
+                        if (released) {
+                            haptics.click()
+                            if (end != null && end != currentSelected) currentOnSelect(end)
+                        }
                     }
                 )
             }
@@ -219,16 +235,14 @@ fun FloatingTabBar(
                     val l = size.width / n
                     val x = l * left
                     val w = l * (right - left).coerceAtLeast(0f)
-                    // The capsule "lifts" a little under the finger, like a drop of glass.
-                    val e = 1f + 0.08f * lifted
-                    scale(e, pivot = Offset(x + w / 2f, size.height / 2f)) {
-                        drawRoundRect(
-                            capsuleColor.copy(alpha = 1f - 0.35f * lifted),
-                            topLeft = Offset(x, 0f),
-                            size = Size(w, size.height),
-                            cornerRadius = CornerRadius(minOf(w, size.height) / 2f)
-                        )
-                    }
+                    // Held, the capsule takes part of the margin of the bar, on all sides.
+                    val grow = (barPadding * CAPSULE_GROWTH).toPx() * lifted
+                    drawRoundRect(
+                        capsuleColor.copy(alpha = 1f - 0.25f * lifted),
+                        topLeft = Offset(x - grow, -grow),
+                        size = Size(w + 2 * grow, size.height + 2 * grow),
+                        cornerRadius = CornerRadius(minOf(w, size.height) / 2f + grow)
+                    )
                 }
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically
@@ -242,7 +256,7 @@ fun FloatingTabBar(
                 val interactions = remember { MutableInteractionSource() }
                 val pressed by interactions.collectIsPressedAsState()
                 val pressScale by animateFloatAsState(
-                    if (pressed) 0.9f else 1f,
+                    if (pressed && f == null) 0.9f else 1f,
                     spring(stiffness = Spring.StiffnessMedium),
                     label = "press"
                 )
@@ -259,7 +273,7 @@ fun FloatingTabBar(
                         )
                         // Tab role and "selected" state for TalkBack; the name is read only once.
                         .selectable(selected = active, interactionSource = interactions, indication = null, role = Role.Tab) {
-                            haptics.tick()
+                            haptics.click()
                             onSelect(tab)
                         }
                         // The name is always read, even when it is not written (compact bar or without names).
@@ -300,6 +314,55 @@ fun FloatingTabBar(
             }
         }
     }
+}
+
+/**
+ * The finger held on the bar: after a short moment without moving, or as soon as it slides sideways. A quick touch is left
+ * to the tab under the finger. Positions are horizontal, in pixels; [onEnd]: false if the gesture was cancelled.
+ */
+private suspend fun PointerInputScope.detectHold(onStart: (Float) -> Unit, onMove: (Float) -> Unit, onEnd: (released: Boolean) -> Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        var x = down.position.x
+        var touching = true
+        withTimeoutOrNull(HOLD_MS) {
+            while (true) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                if (change == null || !change.pressed) {
+                    touching = false
+                    break
+                }
+                x = change.position.x
+                if (abs(x - down.position.x) > viewConfiguration.touchSlop) break
+            }
+        }
+        if (!touching) return@awaitEachGesture
+        onStart(x)
+        var released = false
+        try {
+            while (true) {
+                // Before the tabs: once the bar is held, they no longer see the finger (no touch counted twice).
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                change.consume()
+                if (!change.pressed) {
+                    released = true
+                    break
+                }
+                onMove(change.position.x)
+            }
+        } finally {
+            onEnd(released)
+        }
+    }
+}
+
+/** The bar lights up a little when it is held, more around the finger ([x]), very diffuse. */
+private fun DrawScope.heldLight(x: Float, strength: Float, color: Color) {
+    if (strength <= 0.001f) return
+    val light = color.copy(alpha = color.alpha * strength)
+    drawRect(light.copy(alpha = light.alpha * 0.25f))
+    val radius = size.height * 2.2f
+    drawRect(Brush.radialGradient(listOf(light, light.copy(alpha = 0f)), Offset(x, size.height / 2f), radius))
 }
 
 /** The name under the icon of a tab (TalkBack reads the name of the tab itself, not this text). */
@@ -365,6 +428,13 @@ internal fun capsuleColors(): Pair<Color, Color> {
 
 /** Opacity of the bar's glass tint (0.48 for the ordinary glass). */
 private const val BAR_OPACITY = 0.72f
+
+/** A touch longer than this holds the bar. */
+private const val HOLD_MS = 200L
+
+/** Held: how much the bar grows, and the share of its margin that the capsule takes. */
+private const val HELD_GROWTH = 0.035f
+private const val CAPSULE_GROWTH = 0.6f
 
 private val ICON_SIZE = 24.dp
 private val HEIGHT_WITH_LABELS = 56.dp
