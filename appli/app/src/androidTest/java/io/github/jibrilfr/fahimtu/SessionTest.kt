@@ -56,7 +56,10 @@ class SessionTest {
             compose.waitForHome()
             compose.onNodeWithText(text(R.string.home_session_today)).performClick()
 
-            // The first new word, at once: the lessons on the small attached words only come on the third day.
+            // The first time, how it goes; the lessons on the small attached words only come on the third day.
+            compose.waitForText(plural(R.plurals.session_explanation_discover, pace))
+            compose.waitForText(text(R.string.games_rules_start))
+            compose.onNodeWithText(text(R.string.games_rules_start)).performClick()
             compose.waitFor(hasText(text(R.string.session_new_word_badge)))
 
             // New words (« Suivant », « Passer au quiz ») then quiz (any answer, then « Suivant »), until the end screen.

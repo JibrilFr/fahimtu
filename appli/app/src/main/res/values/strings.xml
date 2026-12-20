@@ -187,6 +187,20 @@
     <string name="session_tip_later">Tu la retrouveras dans l’onglet Mots</string>
     <string name="session_tip_never">D’accord. Tu la retrouveras dans l’onglet Mots si tu changes d’avis</string>
 
+    <!-- Session: how the new words go, the first time -->
+    <string name="session_explanation_title">Tes nouveaux mots</string>
+    <plurals name="session_explanation_discover">
+        <item quantity="one">D’abord, tu découvres %1$d mot. Prends le temps de le retenir.</item>
+        <item quantity="many">D’abord, tu découvres %1$d mots, un par un. Prends le temps de les retenir.</item>
+        <item quantity="other">D’abord, tu découvres %1$d mots, un par un. Prends le temps de les retenir.</item>
+    </plurals>
+    <plurals name="session_explanation_quiz">
+        <item quantity="one">Ensuite, %1$d question pour voir si tu l’as retenu. Te tromper n’est pas grave.</item>
+        <item quantity="many">Ensuite, %1$d questions pour voir si tu les as retenus. Te tromper n’est pas grave.</item>
+        <item quantity="other">Ensuite, %1$d questions pour voir si tu les as retenus. Te tromper n’est pas grave.</item>
+    </plurals>
+    <string name="session_explanation_again">Puis on recommence avec les suivants, jusqu’à %1$d mots.</string>
+
     <!-- Session: stop the session -->
     <string name="session_ready_lesson_done">Leçon terminée !</string>
     <string name="session_ready_title">Maintenant, ta séance du jour</string>
@@ -538,7 +552,7 @@
     <string name="quran_highlight_known">Surligner les mots que je connais</string>
     <string name="quran_highlight_legend">Mots vus en clair, mots retenus en plus foncé</string>
     <string name="quran_translation_name">Traduction : %1$s</string>
-    <string name="quran_tip_tap">Touche un mot pour voir son sens, et le numéro d’un verset pour l’écouter ou le copier.</string>
+    <string name="quran_tip_tap">Touche un mot pour voir son sens. Reste appuyé sur un verset pour l’écouter à partir de là, ou le copier.</string>
     <string name="quran_compact_title">%1$d. %2$s</string>
     <string name="quran_go_to_verse_title">Aller au verset</string>
     <string name="quran_go_to_verse_field">Numéro, de 1 à %1$d</string>
@@ -1404,6 +1418,7 @@
     <!-- Shared components: sounds -->
     <string name="common_listen">Écouter</string>
     <string name="common_download_sound">Télécharger le son</string>
+    <string name="cd_common_stop_sound">Arrêter le son</string>
     <string name="cd_common_listen">Écouter</string>
     <string name="cd_common_download_sounds">Télécharger les sons</string>
 

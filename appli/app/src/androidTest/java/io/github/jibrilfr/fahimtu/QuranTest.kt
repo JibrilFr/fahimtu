@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -67,6 +68,12 @@ class QuranTest {
             val node = compose.onAllNodes(word)[visible]
             val description = node.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
             val meaning = description.substringAfter(open).substringBefore(close).trimEnd(',', ';', '.', ' ')
+
+            // A long press on the verse: its menu; a touch elsewhere closes it.
+            node.performTouchInput { longClick() }
+            compose.waitForText(text(R.string.quran_menu_listen_from_verse))
+            compose.onNodeWithContentDescription(text(R.string.cd_common_close_menu)).performClick()
+            compose.waitForGone(hasText(text(R.string.quran_menu_listen_from_verse)))
             node.performClick()
 
             // The sheet: the meaning of the word in this verse, in large (« … »), and « Garder ».
