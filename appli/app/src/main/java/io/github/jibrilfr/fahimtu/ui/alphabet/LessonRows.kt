@@ -87,6 +87,7 @@ import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
 import io.github.jibrilfr.fahimtu.ui.components.TILE_SPACING
 import io.github.jibrilfr.fahimtu.ui.components.TileShape
 import io.github.jibrilfr.fahimtu.ui.components.isBlurEnabled
+import io.github.jibrilfr.fahimtu.ui.components.isLargeFont
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
@@ -277,7 +278,7 @@ private fun LessonRowContent(lesson: Lesson, state: LessonState, shape: Shape) {
                     fontWeight = FontWeight.SemiBold,
                     color = c.onPrimaryContainer,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.widthIn(max = 84.dp)
+                    modifier = Modifier.widthIn(max = if (isLargeFont()) 136.dp else 84.dp)
                 )
             }
 

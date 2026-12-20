@@ -4,12 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -161,7 +164,11 @@ fun RecallButtons(
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberAppHaptics()
-    Row(modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Flexible height: with a large font, the buttons grow together instead of cutting the text.
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 80.dp).height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         AnswerButton(
             stringResource(R.string.common_not_known),
             notKnownDetail,
@@ -200,7 +207,8 @@ private fun RowScope.AnswerButton(
     onClick: () -> Unit
 ) {
     Column(
-        Modifier.weight(1f).fillMaxWidth().clip(shape).background(background).clickable(onClick = onClick).padding(vertical = 8.dp),
+        Modifier.weight(1f).fillMaxHeight().clip(shape).background(background).clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -209,6 +217,13 @@ private fun RowScope.AnswerButton(
             Spacer(Modifier.width(8.dp))
             Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = content)
         }
-        if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.8f))
+        if (detail != null) {
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = content.copy(alpha = 0.8f),
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
