@@ -85,7 +85,7 @@ class Downloads(private val context: Context) {
 
     fun isInstalled(id: String) = installedVersion(id) != null
 
-    /** Reads `packs.json` of the audio repository to know the latest versions (otherwise, the built-in catalog is kept). */
+    /** Reads `packs-2.json` of the audio repository to know the latest versions (otherwise, the built-in catalog is kept). */
     fun refreshCatalog() {
         scope.launch {
             try {
@@ -527,12 +527,14 @@ class Downloads(private val context: Context) {
         /** The packs of the Alphabet tab: the syllables (a, i, ou) and the letter names, shown as one (see [PackGroup]). */
         const val ALPHABET = "alphabet"
         const val LETTER_NAMES = "noms"
-        private const val INDEX_URL = "https://raw.githubusercontent.com/JibrilFr/fahimtu-audio/main/packs.json"
+
+        /** `packs.json` stays for the versions up to 0.6.0: their listening game would play the whole clips of the words pack 2. */
+        private const val INDEX_URL = "https://raw.githubusercontent.com/JibrilFr/fahimtu-audio/main/packs-2.json"
 
         /** Margin kept free on the phone after a download. */
         private const val SAFETY_MARGIN = 100_000_000L
 
-        /** Built-in catalog, if `packs.json` cannot be reached (sizes and digests of `packs.json`, version 1). */
+        /** Built-in catalog, if `packs-2.json` cannot be reached (same sizes and digests). */
         fun builtInCatalog(context: Context) = listOf(
             Pack(
                 "alphabet",
@@ -557,10 +559,10 @@ class Downloads(private val context: Context) {
                 "mots",
                 context.getString(R.string.audio_pack_words_title),
                 context.getString(R.string.audio_pack_words_description),
-                1,
-                "$AUDIO_REPO/releases/download/mots-v1/pack-mots-v1.zip",
-                25_756_852,
-                "19080904d1198e21fa076b4a96add52b3f047a6c41a2981649091d7a9e0b5ac4"
+                2,
+                "$AUDIO_REPO/releases/download/mots-v2/pack-mots-v2.zip",
+                72_360_894,
+                "a5de8e69369859ebed03df1ff0568f85b189430722fea01f96edbe824dd1494f"
             )
         )
 

@@ -393,17 +393,50 @@ class AudioPlayer(private val context: Context, private val database: WordDataba
     /** The sound of a word in the « Mots » pack (folder `packs/mots/` on the phone: must not change). */
     fun wordFile(wordId: Int) = File(context.filesDir, "packs/mots/$wordId.mp3")
 
-    fun playWord(wordId: Int): Boolean {
+    private val wordClips = WordClips(File(context.filesDir, "packs/mots/manifest.json"))
+
+    /** [wordOnly]: without the words around it (see [WordClips]). */
+    fun playWord(wordId: Int, wordOnly: Boolean = false): Boolean {
         val f = wordFile(wordId)
         if (!f.exists()) return false
+        if (wordOnly) {
+            playOnlyWord(f, wordId)
+        } else {
+            playWholeClip(f)
+        }
+        return true
+    }
+
+    private fun playOnlyWord(f: File, wordId: Int) {
+        val generation = ++shortSoundGeneration
+        scope.launch {
+            val bounds = withContext(Dispatchers.IO) { wordClips.boundsOf(wordId) }
+            // Another sound was asked for, or the app was left, while the bounds were being read.
+            if (generation != shortSoundGeneration) return@launch
+            if (bounds == null) {
+                playWholeClip(f)
+                return@launch
+            }
+            if (mutableState.value?.playing == true) pause()
+            wordPlayer?.release()
+            wordPlayer = null
+            val p = clip ?: createExoPlayer(focus = false).also { clip = it }
+            val part = MediaItem.ClippingConfiguration.Builder()
+                .setStartPositionMs(bounds.first.toLong()).setEndPositionMs(bounds.last.toLong()).build()
+            p.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(f)).setClippingConfiguration(part).build())
+            p.prepare()
+            p.play()
+        }
+    }
+
+    private fun playWholeClip(f: File) {
+        shortSoundGeneration++
         if (mutableState.value?.playing == true) pause()
         clip?.stop()
         wordPlayer?.release()
         wordPlayer = shortSoundPlayer(f) {
             setAudioAttributes(AndroidAudioAttributes.Builder().setUsage(AndroidAudioAttributes.USAGE_MEDIA).build())
         }
-        // A file that cannot be read is logged by shortSoundPlayer: the pack is there, no message about a missing one.
-        return true
     }
 
     /** Plays any sound file (alphabet sounds). */
