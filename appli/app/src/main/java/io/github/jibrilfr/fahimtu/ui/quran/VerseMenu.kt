@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.runtime.Composable
@@ -28,6 +29,9 @@ internal fun verseActions(number: Int, words: List<QuranWord>, translation: Stri
             ctx.playQuran(surah, number, ctx.database.surahs[surah - 1].verseCount)
         },
         LongPressAction(stringResource(R.string.quran_menu_listen_verse), Icons.Rounded.RepeatOne) { ctx.playQuran(surah, number, number) },
+        LongPressAction(stringResource(R.string.quran_menu_word_by_word), Icons.Rounded.GraphicEq) {
+            ctx.playWordByWord(surah, number, words.size)
+        },
         LongPressAction(stringResource(R.string.quran_menu_copy_verse), Icons.Rounded.ContentCopy) {
             val text = words.joinToString(" ") { it.form } + (translation?.let { "\n$it" } ?: "") + "\n($surah:$number)"
             val label = resources.getString(R.string.quran_clip_label, surah, number)

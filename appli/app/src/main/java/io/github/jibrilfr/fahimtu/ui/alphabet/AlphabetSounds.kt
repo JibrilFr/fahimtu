@@ -11,7 +11,7 @@ fun AppContext.syllableSound(letter: Letter, vowel: Vowel): File? =
 /** Plays the syllable; without the pack, offers to download it. */
 fun AppContext.playSyllable(letter: Letter, vowel: Vowel) {
     val file = syllableSound(letter, vowel)
-    if (file != null) player.playFile(file) else showMissingPack("alphabet", app.getString(R.string.alphabet_pack_alphabet))
+    if (file != null) sounds.playFile(file) else showMissingPack("alphabet", app.getString(R.string.alphabet_pack_alphabet))
 }
 
 /** The name of the letter (« alif », « bâ' »…), from the sounds of the alphabet, or null if it is not downloaded. */
@@ -21,5 +21,5 @@ fun AppContext.letterNameSound(letter: Letter): File? =
 /** Plays the name of the letter; without the pack, offers to download it. */
 fun AppContext.playLetterName(letter: Letter) {
     val file = letterNameSound(letter)
-    if (file != null) player.playFile(file) else showMissingPack("noms", app.getString(R.string.alphabet_pack_alphabet))
+    if (file != null) sounds.playFile(file) else showMissingPack("noms", app.getString(R.string.alphabet_pack_alphabet))
 }

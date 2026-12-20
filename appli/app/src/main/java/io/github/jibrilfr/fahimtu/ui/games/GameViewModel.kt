@@ -105,7 +105,11 @@ class GameViewModel(
 
                             GameType.LISTENING -> {
                                 val player = checkNotNull(app.player)
-                                listeningQuestions(database, words.filter { player.wordFile(it.id).exists() }.take(count), random)
+                                listeningQuestions(
+                                    database,
+                                    words.filter { player.shortSounds.wordFile(it.id).exists() }.take(count),
+                                    random
+                                )
                             }
 
                             GameType.PLURALS -> pluralQuestions(database, words, count, random)

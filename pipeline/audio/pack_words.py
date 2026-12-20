@@ -8,7 +8,8 @@ Requirements: build/fahimtu.sqlite (pipeline/build_database.py) and build/audio/
 Method:
 1. For each base word (lemma) with a tier, list its occurrences where it is the
    main "mot" (part with role "mot") and has a timing of its own.
-2. Rank the occurrences:
+2. Rank the occurrences. First those that sound like the base word of the card, apart from the ending (version 3 of the
+   pack, see word_forms.py: « il a dit », not « je dis »), then:
    - level 0: the word is alone (no prefix or suffix attached);
    - level 1: only the article ال attached;
    - level 2: other attached parts (و, ب, pronouns…): clip marked as doubtful.
@@ -25,7 +26,9 @@ Method:
    The manifest says where the word itself starts and ends in its clip: the listening game plays only that part.
 Attached pronouns (ـهُ, ـكُمْ…) never exist on their own: they are ignored.
 
-Outputs: build/audio/packs/v2/mots/{lemma_id}.mp3 + manifest.json, build/audio/packs/pack-mots-v2.zip,
+6. Next to each clip, the same word said on its own (`{lemma_id}-seul.mp3`, QuranHive: run quran_words.py first).
+
+Outputs: build/audio/packs/v3/mots/{lemma_id}.mp3 + manifest.json, build/audio/packs/pack-mots-v3.zip,
 build/audio/mots_selection.csv, build/audio/mots_douteux.csv, build/audio/mots_ignores.csv.
 The pack folder and file names, and the cached JSON keys, stay in French: the app and earlier builds use them.
 """
@@ -41,14 +44,17 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from statistics import median
 
+from quran_words import cached
+from word_forms import same_form
+
 from audio_common import AUDIO_BUILD, AUDIO_SOURCES, DATABASE, curl, normalize_encode, write_pack
 
 FORCE = "--force" in sys.argv
 LIMIT = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None  # for testing
-VERSION = "2"
+VERSION = "3"
 VERSE_URL = "https://everyayah.com/data/Alafasy_128kbps/{s:03d}{v:03d}.mp3"
 VERSES_DIR = AUDIO_SOURCES / "alafasy" / "versets"
-PACK = AUDIO_BUILD / "packs" / "v2" / "mots"
+PACK = AUDIO_BUILD / "packs" / "v3" / "mots"
 SR = 16000  # analysis sample rate (energy measurements only)
 FRAME = 0.010  # 10 ms analysis frames
 EDGE_MARGIN = 0.060
@@ -205,6 +211,7 @@ def candidates():
                     "v": v,
                     "p": p,
                     "forme": form,
+                    "meme_forme": same_form(piece[0], lemmas[lid][0]),
                     "niveau": level,
                     "debut": seg[1],
                     "fin": seg[2],
@@ -222,6 +229,7 @@ def choose(lid, arabic, occ):
         return None
     if not occ:
         return None
+    occ = [o for o in occ if o["meme_forme"]] or occ
     best_level = min(o["niveau"] for o in occ)
     occ = [o for o in occ if o["niveau"] == best_level]
     typical = median(o["duree"] for o in occ)
@@ -230,7 +238,17 @@ def choose(lid, arabic, occ):
         out_of_range = not (SHORT_MS + 50 <= o["duree"] <= 2500)
         # at almost equal duration (100 ms steps), an already downloaded verse saves a download
         downloaded = (VERSES_DIR / f"{o['s']:03d}{o['v']:03d}.mp3").exists()
-        return (not o["dernier"], out_of_range, round(abs(o["duree"] - typical) / 100), not downloaded, o["s"], o["v"])
+        # « yawman » at the end of a verse is said « yawmâ »: the other endings are closer to the base word.
+        long_ending = "\u064b" in o["forme"][-3:]
+        return (
+            long_ending,
+            not o["dernier"],
+            out_of_range,
+            round(abs(o["duree"] - typical) / 100),
+            not downloaded,
+            o["s"],
+            o["v"],
+        )
 
     occ.sort(key=sort_key)
     if occ[0]["dernier"]:
@@ -325,6 +343,10 @@ def main():
                 ignored.append((lid, arabic, cat, reason))
                 continue
         clip = clip_bounds(c, timings[str(c["s"])]["versets"][c["v"] - 1][2], word_counts[(c["s"], c["v"])])
+        single, spoken = PACK / f"{lid}-seul.mp3", cached(c["s"], c["v"], c["p"])
+        if spoken.exists() and (FORCE or not single.exists()):
+            PACK.mkdir(parents=True, exist_ok=True)
+            single.write_bytes(spoken.read_bytes())
         # The energies are measured here, one verse at a time; only the encoding runs in parallel.
         if FORCE or not dest.exists():
             jobs.append(pool.submit(encode, c, clip, dest))
@@ -343,6 +365,8 @@ def main():
             reasons.append("pas en fin de verset, enchaîné au mot suivant")
         if c.get("fin_incertaine"):
             reasons.append("fin du mot incertaine (le son continue après le minutage)")
+        if not c["meme_forme"]:
+            reasons.append("autre forme que le mot de la carte")
         if c["niveau"] == 2:
             reasons.append("morceaux collés")
         if c["chute_fin_db"] < 6 and not c["pause_apres"]:
@@ -372,7 +396,7 @@ def main():
     selection_path.write_text(json.dumps(selection, ensure_ascii=False), encoding="utf-8")
     # Clips of words no longer chosen are removed from the pack
     for p in PACK.glob("*.mp3"):
-        if int(p.stem) not in selection:
+        if int(p.stem.removesuffix("-seul")) not in selection:
             p.unlink()
 
     with open(AUDIO_BUILD / "mots_selection.csv", "w", newline="", encoding="utf-8-sig") as f:
@@ -432,9 +456,10 @@ def main():
         PACK,
         "mots",
         VERSION,
-        AUDIO_BUILD / "packs" / "pack-mots-v2.zip",
+        AUDIO_BUILD / "packs" / "pack-mots-v3.zip",
         {
             "recitateur": "Mishary Rashid Alafasy",
+            "mots_seuls": "QuranHive (Hugging Face, CC BY 4.0)",
             "source": "EveryAyah (Alafasy_128kbps), découpé avec le minutage de quran.com",
             "format": "MP3 mono 64 kb/s, 44,1 kHz, -18 LUFS",
             "contexte": "2 mots avant, 1 mot après ; mot_debut_ms et mot_fin_ms situent le mot dans l'extrait",

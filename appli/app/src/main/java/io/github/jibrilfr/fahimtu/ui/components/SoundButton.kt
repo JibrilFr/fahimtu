@@ -1,16 +1,20 @@
 package io.github.jibrilfr.fahimtu.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,7 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +52,7 @@ enum class SoundState { AVAILABLE, PACK_MISSING, NO_RECORDING }
  */
 fun AppContext.soundState(wordId: Int): SoundState = when {
     !isWordAudioAvailable() -> SoundState.PACK_MISSING
-    player.wordFile(wordId).exists() -> SoundState.AVAILABLE
+    sounds.wordFile(wordId).exists() -> SoundState.AVAILABLE
     else -> SoundState.NO_RECORDING
 }
 
@@ -75,14 +81,20 @@ fun SoundCircle(
     size: Dp = SOUND_BUTTON_SIZE,
     icon: ImageVector = Icons.AutoMirrored.Rounded.VolumeUp,
     /** The sound is being heard: a square, and [onClick] stops it. */
-    playing: Boolean = false
+    playing: Boolean = false,
+    onLongClick: (() -> Unit)? = null
 ) {
     val c = MaterialTheme.colorScheme
     val stopLabel = stringResource(R.string.cd_common_stop_sound)
     // Announced as a button by TalkBack.
     Box(
         modifier.minimumInteractiveComponentSize().size(size).clip(CircleShape).background(c.primaryContainer.copy(alpha = 0.7f))
-            .clickable(role = Role.Button, onClick = onClick),
+            .combinedClickable(
+                role = Role.Button,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.cd_common_choose_listening) else null
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -97,15 +109,56 @@ fun SoundCircle(
 /** Is [sound] being heard? It stops by itself when what shows it leaves the screen (next card, sheet closed). */
 @Composable
 fun rememberSoundPlaying(sound: ShortSound): Boolean {
-    val player = LocalAppContext.current.player
-    val current by player.shortSound.collectAsStateWithLifecycle()
-    DisposableEffect(player, sound) {
-        onDispose { if (player.shortSound.value == sound) player.stopShortSounds() }
+    val sounds = LocalAppContext.current.sounds
+    val current by sounds.current.collectAsStateWithLifecycle()
+    DisposableEffect(sounds, sound) {
+        onDispose { if (sounds.current.value == sound) sounds.stop() }
     }
     return current == sound
 }
 
-/** The [SoundCircle] of a word whose recording is there: plays it, or stops it. [wordOnly]: without the words around it. */
+/**
+ * The [SoundCircle] of something that can be heard in two ways: the touch calls [onClick] (or stops what is playing), a long
+ * press opens a small menu to choose between the word on its own ([onSingle]) and in its verse ([onInVerse]).
+ */
+@Composable
+fun TwoWaySoundCircle(
+    playing: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    onSingle: () -> Unit,
+    onInVerse: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = SOUND_BUTTON_SIZE
+) {
+    val ctx = LocalAppContext.current
+    val haptics = rememberAppHaptics()
+    var menu by remember { mutableStateOf(false) }
+    Box(modifier) {
+        SoundCircle(
+            { if (playing) ctx.sounds.stop() else onClick() },
+            description,
+            size = size,
+            playing = playing,
+            onLongClick = {
+                haptics.longPress()
+                menu = true
+            }
+        )
+        DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp)) {
+            DropdownMenuItem({ Text(stringResource(R.string.common_listen_single)) }, {
+                menu = false
+                onSingle()
+            }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.VolumeUp, null) })
+            DropdownMenuItem({ Text(stringResource(R.string.common_listen_in_verse)) }, {
+                menu = false
+                onInVerse()
+            }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, null) })
+        }
+    }
+}
+
+/** The sound circle of a word whose recording is there: plays it, or stops it. [wordOnly]: without the words around it. */
 @Composable
 fun WordSoundCircle(
     wordId: Int,
@@ -115,14 +168,28 @@ fun WordSoundCircle(
     wordOnly: Boolean = false
 ) {
     val ctx = LocalAppContext.current
-    val playing = rememberSoundPlaying(ShortSound.Word(wordId, wordOnly))
-    SoundCircle(
-        { if (playing) ctx.player.stopShortSounds() else ctx.playWord(wordId, wordOnly) },
-        description,
-        modifier,
-        size,
-        playing = playing
-    )
+    val single = rememberSoundPlaying(ShortSound.Word(wordId, only = true))
+    val inVerse = rememberSoundPlaying(ShortSound.Word(wordId, only = false))
+    if (wordOnly) {
+        // The question of the listening game: no choice, the words around would blur which one to guess.
+        SoundCircle(
+            { if (single) ctx.sounds.stop() else ctx.playWord(wordId, wordOnly = true) },
+            description,
+            modifier,
+            size,
+            playing = single
+        )
+    } else {
+        TwoWaySoundCircle(
+            playing = single || inVerse,
+            description,
+            onClick = { ctx.playWord(wordId) },
+            onSingle = { ctx.playWord(wordId, wordOnly = true) },
+            onInVerse = { ctx.playWord(wordId) },
+            modifier,
+            size
+        )
+    }
 }
 
 /**

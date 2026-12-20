@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.core.content.edit
 import io.github.jibrilfr.fahimtu.FahimtuApp
 import io.github.jibrilfr.fahimtu.R
+import io.github.jibrilfr.fahimtu.audio.WordPlayback
 import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.review.ReviewCard
@@ -162,6 +163,9 @@ class AppContext(
     fun today() = StudyDay.today()
 
     val player get() = app.player!!
+
+    /** Words and letters (the recitation is in [player]). */
+    val sounds get() = player.shortSounds
     val downloads get() = app.downloads
 
     /** Is the « Mots » sound pack downloaded? */
@@ -172,11 +176,19 @@ class AppContext(
      * [wordOnly]: without the words of the verse around it.
      */
     fun playWord(wordId: Int, wordOnly: Boolean = false) {
-        if (player.playWord(wordId, wordOnly)) return
+        if (sounds.playWord(wordId, wordOnly)) return
         if (!isWordAudioAvailable()) {
             showMissingPack("mots", app.getString(R.string.audio_pack_words_title))
         } else {
             showMessage(app.getString(R.string.app_no_recording_attached_word))
+        }
+    }
+
+    /** Says a verse word by word (the menu that asked for it closes: in the scope of the app). */
+    fun playWordByWord(surah: Int, verse: Int, wordCount: Int) {
+        scope.launch {
+            val result = sounds.playWordByWord(surah, verse, wordCount)
+            if (result != WordPlayback.STARTED) showMessage(app.getString(R.string.quran_word_by_word_offline))
         }
     }
 

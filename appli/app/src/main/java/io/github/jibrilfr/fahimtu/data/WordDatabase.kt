@@ -219,6 +219,12 @@ class WordDatabase(context: Context) {
         }
     }
 
+    /** How many words of the Quran come before verse [verse] of the surah [surah]. */
+    fun wordCountBefore(surah: Int, verse: Int): Int = db.rawQuery(
+        "SELECT COUNT(*) FROM mot WHERE sourate < ? OR (sourate = ? AND verset < ?)",
+        arrayOf(surah.toString(), surah.toString(), verse.toString())
+    ).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
     private fun meta(key: String): String? =
         db.rawQuery("SELECT valeur FROM meta WHERE cle = ?", arrayOf(key)).use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
