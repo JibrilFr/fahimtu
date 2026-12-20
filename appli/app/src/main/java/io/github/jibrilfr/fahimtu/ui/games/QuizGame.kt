@@ -162,10 +162,10 @@ fun MultipleChoiceGame(
 
                 is QuestionPrompt.Sound -> {
                     // The Écoute game: the sound is the question, so it plays even with « Lire les sons
-                    // automatiquement » off.
-                    LaunchedEffect(index) { ctx.playWord(prompt.wordId) }
+                    // automatiquement » off. Only the word: with those around it, one could not tell which one to guess.
+                    LaunchedEffect(index) { ctx.playWord(prompt.wordId, wordOnly = true) }
                     SoundCircle(
-                        { ctx.playWord(prompt.wordId) },
+                        { ctx.playWord(prompt.wordId, wordOnly = true) },
                         stringResource(R.string.cd_common_listen_again),
                         Modifier.padding(8.dp),
                         size = LARGE_SOUND_BUTTON_SIZE
