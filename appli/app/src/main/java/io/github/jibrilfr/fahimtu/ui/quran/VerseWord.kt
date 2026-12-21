@@ -59,7 +59,9 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.TwoWaySoundCircle
+import io.github.jibrilfr.fahimtu.ui.components.rememberFormPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.rememberSoundPlaying
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
@@ -343,6 +345,7 @@ fun PartTiles(word: QuranWord, modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 ArabicText(p.form, size = 26f, color = color, lineHeightFactor = 1.6f)
+                SmallPhonetic(rememberFormPhonetic(p.form), color = color)
                 Text(
                     partRole(p, morpheme, partWord),
                     style = MaterialTheme.typography.labelMedium,
@@ -395,7 +398,12 @@ fun UnderstandWord(word: QuranWord, modifier: Modifier = Modifier, title: @Compo
                     Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.10f))
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center
-                ) { ArabicText(p.form, size = 22f, color = color, lineHeightFactor = 1.6f) }
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        ArabicText(p.form, size = 22f, color = color, lineHeightFactor = 1.6f)
+                        SmallPhonetic(rememberFormPhonetic(p.form), color = color)
+                    }
+                }
                 Spacer(Modifier.width(12.dp))
                 Text(explanation.isolateArabic(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }

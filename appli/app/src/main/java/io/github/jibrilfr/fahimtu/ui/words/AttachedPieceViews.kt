@@ -42,7 +42,10 @@ import io.github.jibrilfr.fahimtu.data.Reference
 import io.github.jibrilfr.fahimtu.data.WordDatabase
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
+import io.github.jibrilfr.fahimtu.ui.components.basePhonetic
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
+import io.github.jibrilfr.fahimtu.ui.components.rememberFormPhonetic
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.quran.ColoredWord
 import io.github.jibrilfr.fahimtu.ui.quran.partColor
@@ -86,7 +89,10 @@ internal fun PieceDiscovery(piece: AttachedPiece, word: QuranWord, morpheme: Mor
     val base = LocalAppContext.current.database.word(word.wordId)
     val shown = remember(piece) { MutableTransitionState(false).apply { targetState = true } }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        base?.let { ArabicText(it.arabic, size = 34f, color = c.onSurfaceVariant, lineHeightFactor = 1.6f) }
+        base?.let {
+            ArabicText(it.arabic, size = 34f, color = c.onSurfaceVariant, lineHeightFactor = 1.6f)
+            SmallPhonetic(basePhonetic(it))
+        }
         Text(stringResource(piece.before), style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         Icon(Icons.Rounded.ArrowDownward, null, tint = c.onSurfaceVariant)
@@ -94,6 +100,7 @@ internal fun PieceDiscovery(piece: AttachedPiece, word: QuranWord, morpheme: Mor
         AnimatedVisibility(shown, enter = fadeIn(tween(400, REVEAL_DELAY_MS)) + slideInVertically(tween(400, REVEAL_DELAY_MS)) { it / 6 }) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 ColoredWord(word, size = 56f)
+                SmallPhonetic(rememberFormPhonetic(word.form), style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(piece.after),
                     style = MaterialTheme.typography.headlineSmall,
@@ -137,7 +144,12 @@ private fun PieceTile(morpheme: Morpheme, color: Color, size: Float = 26f) {
         Modifier.widthIn(min = 72.dp).clip(RoundedCornerShape(14.dp)).background(color.copy(alpha = 0.14f))
             .padding(horizontal = 12.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
-    ) { ArabicText(morpheme.arabic.orEmpty(), size = size, color = color, lineHeightFactor = 1.6f) }
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            ArabicText(morpheme.arabic.orEmpty(), size = size, color = color, lineHeightFactor = 1.6f)
+            morpheme.arabic?.let { SmallPhonetic(rememberFormPhonetic(it), color = color) }
+        }
+    }
 }
 
 /**
@@ -153,6 +165,7 @@ internal fun PieceQuestion(piece: AttachedPiece, word: QuranWord, seed: Long, on
     var chosen by remember(piece, seed) { mutableStateOf<Morpheme?>(null) }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         ColoredWord(word, size = 48f)
+        SmallPhonetic(rememberFormPhonetic(word.form), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(8.dp))
         PieceTile(right, pieceColor(piece, word), size = 34f)
         Text(
