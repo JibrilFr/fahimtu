@@ -44,9 +44,11 @@ import io.github.jibrilfr.fahimtu.ui.components.LARGE_SOUND_BUTTON_SIZE
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.Pronunciation
 import io.github.jibrilfr.fahimtu.ui.components.QuestionPhonetic
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.SoundState
 import io.github.jibrilfr.fahimtu.ui.components.WordSoundCircle
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
+import io.github.jibrilfr.fahimtu.ui.components.rememberFormPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.soundState
 import io.github.jibrilfr.fahimtu.ui.quran.ColoredWord
 import io.github.jibrilfr.fahimtu.ui.quran.PartTiles
@@ -141,8 +143,16 @@ fun MultipleChoiceGame(
             when (val prompt = q.prompt) {
                 is QuestionPrompt.Arabic -> {
                     ArabicText(prompt.text, size = 56f)
-                    // Not under a plural or a verb form: only the pronunciation of the base word is known.
-                    word?.takeIf { it.arabic == prompt.text }?.let { QuestionPhonetic(it) }
+                    // Under a plural or a verb form, its pronunciation is computed from the vowelled text.
+                    if (word != null && word.arabic == prompt.text) {
+                        QuestionPhonetic(word)
+                    } else {
+                        SmallPhonetic(
+                            rememberFormPhonetic(prompt.text, pause = true),
+                            onQuestion = true,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
                 }
 
                 is QuestionPrompt.French -> Text(
@@ -276,6 +286,7 @@ private fun Correction(q: GameQuestion, word: Word, modifier: Modifier = Modifie
         val verseWord = loadVerseWord((prompt as? QuestionPrompt.Verse)?.reference)?.word?.takeIf { it.parts.size > 1 }
         if (verseWord != null) {
             ColoredWord(verseWord, size = 38f)
+            SmallPhonetic(rememberFormPhonetic(verseWord.form), style = MaterialTheme.typography.titleSmall)
             PartTiles(verseWord, Modifier.padding(top = 4.dp, bottom = 12.dp))
         }
         if (otherForm) {

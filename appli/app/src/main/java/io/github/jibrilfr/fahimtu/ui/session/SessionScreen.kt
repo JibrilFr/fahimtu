@@ -69,7 +69,9 @@ import io.github.jibrilfr.fahimtu.ui.components.CardShape
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.components.QuestionPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.RecallButtons
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.WordCardContent
+import io.github.jibrilfr.fahimtu.ui.components.basePhonetic
 import io.github.jibrilfr.fahimtu.ui.components.rememberAppHaptics
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.words.ATTACHED_WORDS_TIP_DECLINED
@@ -591,7 +593,10 @@ private fun SessionEnd(
                         .padding(vertical = 6.dp, horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ArabicText(w.arabic, size = 24f, modifier = Modifier.width(96.dp))
+                    Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        ArabicText(w.arabic, size = 24f)
+                        SmallPhonetic(basePhonetic(w))
+                    }
                     Spacer(Modifier.width(12.dp))
                     Text(w.meaning, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 }

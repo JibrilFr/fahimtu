@@ -56,7 +56,9 @@ import io.github.jibrilfr.fahimtu.review.ReviewCard
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.SoundButton
+import io.github.jibrilfr.fahimtu.ui.components.rememberFormPhonetic
 import io.github.jibrilfr.fahimtu.ui.games.formLabel
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.pluralText
@@ -328,6 +330,7 @@ private fun FormTiles(forms: List<WordForm>, here: WordForm?, tileBackground: Co
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 ArabicText(f.form, size = 22f)
+                SmallPhonetic(rememberFormPhonetic(f.form, pause = true))
                 Text(
                     stringResource(R.string.words_sheet_form_count, formLabel(f.description), f.occurrences),
                     style = MaterialTheme.typography.labelSmall,
