@@ -27,6 +27,8 @@ import io.github.jibrilfr.fahimtu.data.WordForm
 import io.github.jibrilfr.fahimtu.data.WordSearch
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
+import io.github.jibrilfr.fahimtu.ui.components.rememberFormPhonetic
 import io.github.jibrilfr.fahimtu.ui.games.formLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -64,7 +66,10 @@ fun ColumnScope.ModuleForms(word: Word, modifier: Modifier = Modifier) {
     ) {
         forms.forEach { f ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ArabicText(f.form, size = 24f)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    ArabicText(f.form, size = 24f)
+                    SmallPhonetic(rememberFormPhonetic(f.form, pause = true))
+                }
                 Spacer(Modifier.width(12.dp))
                 Text(
                     stringResource(R.string.session_form_occurrences, formLabel(f.description), f.occurrences),

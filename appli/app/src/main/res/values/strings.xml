@@ -1426,8 +1426,6 @@
     <string name="cd_common_selected">Choisi</string>
 
     <!-- Shared components: sounds -->
-    <string name="common_listen">Écouter</string>
-    <string name="common_download_sound">Télécharger le son</string>
     <string name="cd_common_choose_listening">Choisir comment écouter</string>
     <string name="common_listen_single">Écouter le mot seul</string>
     <string name="common_listen_in_verse">Écouter dans son verset</string>

@@ -55,6 +55,8 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
+import io.github.jibrilfr.fahimtu.ui.components.basePhonetic
 import io.github.jibrilfr.fahimtu.ui.isolateArabic
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
@@ -198,6 +200,7 @@ internal fun ColumnScope.FamilyGrid(word: Word, family: List<Word>, cardBackgrou
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 ArabicText(w.arabic, size = 22f, color = c)
+                SmallPhonetic(basePhonetic(w))
                 Text(
                     w.meaning.isolateArabic(),
                     style = MaterialTheme.typography.labelSmall,

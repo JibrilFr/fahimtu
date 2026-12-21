@@ -38,7 +38,9 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
 import io.github.jibrilfr.fahimtu.ui.components.LocalBottomPadding
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.components.basePhonetic
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -118,6 +120,7 @@ private fun VersesHeader(word: Word, total: Int?) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         ArabicText(word.arabic, size = 40f, lineHeightFactor = 1.6f)
+        SmallPhonetic(basePhonetic(word), style = MaterialTheme.typography.titleMedium)
         Text(
             stringResource(R.string.words_verses_meaning, word.meaning),
             style = MaterialTheme.typography.titleLarge,

@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
+import io.github.jibrilfr.fahimtu.ui.components.rememberFormPhonetic
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 
@@ -124,6 +126,7 @@ private fun AttachedWordsExample() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         ArabicText("وَٱلْكِتَٰبُ", size = 40f, lineHeightFactor = 1.6f)
+        SmallPhonetic(rememberFormPhonetic("وَٱلْكِتَٰبُ"), style = MaterialTheme.typography.titleSmall)
         Text(
             stringResource(R.string.words_attached_example_meaning),
             style = MaterialTheme.typography.titleMedium,
