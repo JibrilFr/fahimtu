@@ -8,6 +8,7 @@ Pas besoin de savoir programmer pour aider : la plupart des contributions utiles
 
 - [Signaler une erreur](#signaler-une-erreur)
 - [Proposer une amélioration](#proposer-une-amélioration)
+- [Organisation du dépôt](#organisation-du-dépôt)
 - [Construire l'appli](#construire-lappli)
 - [Proposer une modification (pull request)](#proposer-une-modification-pull-request)
 - [Règles du code](#règles-du-code)
@@ -39,6 +40,17 @@ Tu préfères ne pas écrire en public ? Envoie un message à **fahimtu.rule960@
 Ouvre une issue avec le formulaire « Idée ou amélioration » : explique le besoin (ce qui te manque, ce qui est pénible) avant la solution. Pour un gros changement, attends qu'on en ait discuté dans l'issue avant d'écrire du code : ça évite de travailler pour rien.
 
 Jette un œil aux [issues existantes](https://github.com/JibrilFr/fahimtu/issues?q=is%3Aissue) avant de proposer : la question a peut-être déjà été posée.
+
+## Organisation du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `appli/` | L'appli Android : Kotlin, Jetpack Compose, Material 3 Expressive |
+| `pipeline/` | Scripts Python qui préparent les données (`pipeline/audio/` pour les sons) |
+| `data/` | Notre propre travail : sens vérifiés, explications des petits mots collés, corrections, noms des sourates |
+| `docs/` | Architecture de l'appli, contrôles de qualité |
+
+Les sons sont dans un dépôt à part, [fahimtu-audio](https://github.com/JibrilFr/fahimtu-audio), publiés en Releases.
 
 ## Construire l'appli
 

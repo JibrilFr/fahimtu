@@ -1,21 +1,27 @@
-# ruff: checks and formats the Python scripts (pipeline/). See docs/qualite.md.
-#   ruff check .            → looks for errors
-#   ruff format --check .   → checks the formatting (ruff format . to apply it)
+# Settings of the development tools of the pipeline (not needed to run it). See docs/qualite.md.
+#   python -m ruff check pipeline           → looks for errors
+#   python -m ruff format --check pipeline  → checks the formatting (ruff format pipeline to apply it)
+#   python -m pytest pipeline               → tests (typography, phonetics, notes…)
+
+[tool.ruff]
 target-version = "py312"
 line-length = 120
-include = ["pipeline/**/*.py"]
 
-[lint]
+[tool.ruff.lint]
 # E/W: basic style, F: errors (unknown names, unused imports…), I: import order,
 # B: common pitfalls, UP: recent Python syntax.
 select = ["E", "W", "F", "I", "B", "UP"]
 
-[lint.isort]
+[tool.ruff.lint.isort]
 # The pipeline scripts import each other by name (python pipeline/build_database.py).
 known-first-party = [
     "audio_common", "build_database", "common", "download", "lexicon", "notes", "pack_alphabet", "pack_names",
     "pack_words", "phonetics", "roots", "timings", "timings_others", "typography", "verification",
 ]
 
-[format]
+[tool.ruff.format]
 quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

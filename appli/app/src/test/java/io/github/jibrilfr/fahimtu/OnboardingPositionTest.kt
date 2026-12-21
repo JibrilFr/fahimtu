@@ -37,6 +37,15 @@ class OnboardingPositionTest {
     }
 
     @Test
+    fun `the phonetics of the Quran follows « Toujours » until it is switched itself`() {
+        assertFalse(StoredSettings.read(emptyMap<String, Any>()).quranPhonetics)
+        assertTrue(StoredSettings.read(mapOf("phonetique" to true, "phonetique_toujours" to true)).quranPhonetics)
+        assertFalse(StoredSettings.read(mapOf("phonetique" to false, "phonetique_toujours" to true)).quranPhonetics)
+        assertFalse(StoredSettings.read(mapOf("phonetique_toujours" to true, "phonetique_coran" to false)).quranPhonetics)
+        assertTrue(StoredSettings.read(mapOf("phonetique_coran" to true)).quranPhonetics)
+    }
+
+    @Test
     fun `the phonetics has three modes, and the old setting keeps its meaning`() {
         assertEquals(PhoneticsMode.WITH_ANSWER, AppSettings().phoneticsMode)
         // Stored by the versions before the third choice.

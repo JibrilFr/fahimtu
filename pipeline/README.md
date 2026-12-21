@@ -6,7 +6,7 @@ Méthode de vérification des sens : [`verification_guidelines.md`](verification
 
 ```powershell
 python pipeline/download.py                 # 1. sources publiques -> sources/
-python -m pytest                            # (tests : typographie, phonétique, notes ; voir docs/qualite.md)
+python -m pytest pipeline                   # (tests : typographie, phonétique, notes ; voir docs/qualite.md)
 python pipeline/verification.py prepare 451 9   # 2. dossiers de vérification -> build/verification/
 #   ... vérification des sens (consignes : pipeline/verification_guidelines.md) -> data/meanings/batch_XX.json
 python pipeline/verification.py merge       # 3. -> data/verified_meanings.json
@@ -40,7 +40,7 @@ de la base, les clés JSON de `data/` et les textes affichés restent en frança
 | `verification_guidelines.md` | La méthode et le format de vérification des sens |
 | `build_database.py` | Construit la base SQLite de l'appli et un rapport de contrôle |
 | `logo_icon.py` | Tracé vectoriel du logo « فهم » pour l'icône de l'appli |
-| `tests/` | Tests pytest de la typographie, de la phonétique et des notes (`python -m pytest`) |
+| `tests/` | Tests pytest de la typographie, de la phonétique et des notes (`python -m pytest pipeline`) |
 
 ## Base produite : `build/fahimtu.sqlite`
 

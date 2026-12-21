@@ -7,6 +7,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -28,6 +29,10 @@ class RecitationService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        // The small icon of the app in the status bar, like its other notifications (not the one of Media3).
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_notification) }
+        )
         // Restarted by the system without a recitation in progress (after the process ended, for example): nothing to do.
         val player = app.player?.takeIf { it.hasExoPlayer && it.exoPlayer.mediaItemCount > 0 } ?: run {
             stopSelf()
