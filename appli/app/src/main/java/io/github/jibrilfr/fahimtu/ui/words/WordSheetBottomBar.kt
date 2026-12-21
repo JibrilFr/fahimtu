@@ -24,7 +24,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -87,9 +86,12 @@ internal fun WordSheetBottomBar(
             if (fromVerse != null) {
                 val previous = inVerse?.previous
                 val next = inVerse?.next
-                OutlinedIconButton(
+                // A pill as tall as the two buttons around it.
+                OutlinedButton(
                     onClick = { previous?.let { ctx.nav.replaceTop(Screen.WordSheet(it.wordId, it.reference)) } },
-                    enabled = previous != null
+                    enabled = previous != null,
+                    modifier = Modifier.fillMaxHeight(),
+                    contentPadding = PaddingValues(horizontal = 14.dp)
                 ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.cd_words_sheet_previous)) }
                 FilledTonalButton(
                     onClick = { next?.let { ctx.nav.replaceTop(Screen.WordSheet(it.wordId, it.reference)) } },

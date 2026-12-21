@@ -9,8 +9,8 @@ Ces outils vérifient le code automatiquement. Ils tournent sur GitHub à chaque
 | Tests d'interface (Compose) | Les parcours importants marchent dans la vraie appli, sur un émulateur | `appli/app/src/androidTest/` |
 | Android Lint | Erreurs propres à Android (ressources, compatibilité, Compose…) | `lint { … }` dans `appli/app/build.gradle.kts` |
 | ktlint (+ règles Compose) | Mise en forme du Kotlin, bonnes pratiques Compose | `.editorconfig` à la racine |
-| ruff | Erreurs et mise en forme du Python (`pipeline/`) | `ruff.toml` à la racine |
-| Tests du pipeline (pytest) | Typographie, phonétique, tri des notes | `pipeline/tests/`, `pytest.ini` à la racine |
+| ruff | Erreurs et mise en forme du Python (`pipeline/`) | `pipeline/pyproject.toml` |
+| Tests du pipeline (pytest) | Typographie, phonétique, tri des notes | `pipeline/tests/`, `pipeline/pyproject.toml` |
 | Dependabot | Propose chaque mois les mises à jour des bibliothèques | `.github/dependabot.yml` |
 
 ## Textes de l'appli
@@ -50,10 +50,10 @@ Rapports : `appli/app/build/reports/` (lint : `lint-results-debug.html`, ktlint 
 Python (depuis la racine) :
 
 ```powershell
-python -m pip install -r requirements-dev.txt   # une fois : installe ruff et pytest
-python -m ruff check .                          # erreurs (ajouter --fix pour corriger ce qui peut l'être)
-python -m ruff format .                         # remet en forme
-python -m pytest                                # tests du pipeline
+python -m pip install -r pipeline/requirements-dev.txt   # une fois : installe ruff et pytest
+python -m ruff check pipeline                            # erreurs (ajouter --fix pour corriger ce qui peut l'être)
+python -m ruff format pipeline                           # remet en forme
+python -m pytest pipeline                                # tests du pipeline
 ```
 
 ## Tests d'interface

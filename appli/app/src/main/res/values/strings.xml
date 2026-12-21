@@ -349,11 +349,7 @@
     <string name="words_verse_label_no_name">Sourate %1$d, verset %2$d</string>
     <string name="words_verse_opened">Verset ouvert dans le Coran</string>
     <string name="words_verse_opened_back">Revenir</string>
-    <string name="cd_words_verse_pause">Mettre en pause</string>
-    <string name="words_verse_loading">Chargement…</string>
-    <string name="words_verse_playing">Récitation en cours</string>
-    <string name="words_verse_paused">En pause</string>
-    <string name="words_verse_listen">Écouter</string>
+    <string name="cd_words_verse_listen">Écouter le verset</string>
     <string name="words_verse_open_in_quran">Ouvrir dans le Coran</string>
     <string name="words_verses_title">Dans le Coran</string>
     <string name="words_verses_meaning">« %1$s »</string>
@@ -547,7 +543,8 @@
     <!-- Quran: header of the surah -->
     <string name="cd_quran_surah_list">Liste des sourates</string>
     <string name="cd_quran_go_to_verse">Aller au verset</string>
-    <string name="quran_translation_chip">Traduction</string>
+    <string name="cd_quran_translation_toggle">Traduction des versets</string>
+    <string name="cd_quran_phonetics_toggle">Phonétique sous les mots</string>
     <string name="cd_common_close">Fermer</string>
     <string name="cd_quran_text_size">Taille du texte</string>
     <string name="quran_text_size_title">Taille du texte : %1$d %%</string>

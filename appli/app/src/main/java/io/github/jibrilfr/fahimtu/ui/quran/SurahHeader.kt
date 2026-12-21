@@ -19,16 +19,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Subtitles
-import androidx.compose.material.icons.rounded.SubtitlesOff
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -42,11 +43,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,10 +57,11 @@ import io.github.jibrilfr.fahimtu.R
 import io.github.jibrilfr.fahimtu.audio.RecitationState
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
 import io.github.jibrilfr.fahimtu.ui.pluralText
 
 /**
- * The large header of the open surah, first item of the reading list: actions (back, go to verse, translation),
+ * The large header of the open surah, first item of the reading list: actions (back, go to verse, text size, phonetics, translation),
  * name and meaning, share of the words understood, highlighting switch, one-time tip, basmala.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -71,6 +75,7 @@ internal fun SurahHeader(
     playback: RecitationState?,
     highlight: Boolean,
     translationsVisible: Boolean,
+    phoneticsVisible: Boolean,
     translationName: String,
     showTip: Boolean,
     onTipDismiss: () -> Unit,
@@ -91,15 +96,14 @@ internal fun SurahHeader(
                 IconButton(onClick = it) { Icon(Icons.Rounded.FormatListNumbered, stringResource(R.string.cd_quran_go_to_verse)) }
             }
             IconButton(onClick = onTextSize) { Icon(Icons.Rounded.FormatSize, stringResource(R.string.cd_quran_text_size)) }
-            FilterChip(
-                selected = translationsVisible,
-                onClick = { ctx.settings.update { it.copy(translationsVisible = !it.translationsVisible) } },
-                label = { Text(stringResource(R.string.quran_translation_chip)) },
-                leadingIcon = {
-                    Icon(if (translationsVisible) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff, null, Modifier.size(18.dp))
-                },
-                modifier = Modifier.padding(end = 4.dp)
-            )
+            // Two switches side by side: lit when on, like a selected chip.
+            HeaderToggle(phoneticsVisible, Icons.Rounded.Abc, stringResource(R.string.cd_quran_phonetics_toggle)) {
+                ctx.settings.update { it.copy(quranPhonetics = !it.quranPhonetics) }
+            }
+            HeaderToggle(translationsVisible, Icons.Rounded.Translate, stringResource(R.string.cd_quran_translation_toggle)) {
+                ctx.settings.update { it.copy(translationsVisible = !it.translationsVisible) }
+            }
+            Spacer(Modifier.width(4.dp))
         }
         // The title fits on one line (it shrinks rather than being cut in the middle of a word), the subtitle below.
         Text(
@@ -187,6 +191,19 @@ internal fun SurahHeader(
         }
         if (number != 1 && number != 9) {
             ArabicText(BASMALA, size = 26f, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
+            if (phoneticsVisible) {
+                val academic = LocalDisplayOptions.current.academicPhonetics
+                val words = BASMALA.split(' ')
+                Text(
+                    remember(academic) {
+                        words.mapIndexed { i, w -> VersePhonetics.transcribe(w, academic, pause = i == words.lastIndex) }.joinToString(" ")
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
@@ -243,4 +260,18 @@ internal fun GoToVerseDialog(verseCount: Int, onDismiss: () -> Unit, onChoose: (
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
+}
+
+/** A switch of the action bar: the icon alone, on a lit background when it is on. */
+@Composable
+private fun HeaderToggle(on: Boolean, icon: ImageVector, description: String, onToggle: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    IconToggleButton(
+        checked = on,
+        onCheckedChange = { onToggle() },
+        colors = IconButtonDefaults.iconToggleButtonColors(
+            checkedContainerColor = c.secondaryContainer,
+            checkedContentColor = c.onSecondaryContainer
+        )
+    ) { Icon(icon, description) }
 }
