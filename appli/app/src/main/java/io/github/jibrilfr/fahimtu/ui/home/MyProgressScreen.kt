@@ -44,8 +44,10 @@ import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.Tab
 import io.github.jibrilfr.fahimtu.ui.components.ArabicText
+import io.github.jibrilfr.fahimtu.ui.components.SmallPhonetic
 import io.github.jibrilfr.fahimtu.ui.components.TileGroup
 import io.github.jibrilfr.fahimtu.ui.components.TitleBar
+import io.github.jibrilfr.fahimtu.ui.components.basePhonetic
 import io.github.jibrilfr.fahimtu.ui.pluralText
 import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 import io.github.jibrilfr.fahimtu.ui.words.WordsTabRequest
@@ -233,7 +235,10 @@ fun MyProgressScreen(modifier: Modifier = Modifier) {
                             subtitle = pluralText(R.plurals.home_progress_missed, n, n),
                             onClick = { ctx.nav.open(Screen.WordSheet(w.id)) }
                         ) {
-                            ArabicText(w.arabic, size = 22f)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                ArabicText(w.arabic, size = 22f)
+                                SmallPhonetic(basePhonetic(w))
+                            }
                         }
                     }
                 }
