@@ -108,6 +108,11 @@ data class AppSettings(
     val reciter: Reciter = Reciter.ALAFASY,
     val highlightKnown: Boolean = true,
     val translationsVisible: Boolean = true,
+    /**
+     * The pronunciation under each word of the Quran (decision of 21/12/2026). Its own switch, in the Quran tab: until it
+     * is first stored, it follows « Toujours » of the phonetics (the people who said they cannot read yet).
+     */
+    val quranPhonetics: Boolean = false,
     /** Downloads on Wi-Fi only. */
     val wifiOnly: Boolean = true,
     /** At launch, every 4 hours at most, ask GitHub whether a new version exists (decisions of 17 and 19/12/2026). */
@@ -204,6 +209,7 @@ class SettingsRepository(context: Context) {
         putString("recitateur", s.reciter.storedName)
         putBoolean("surligner_connus", s.highlightKnown)
         putBoolean("traductions_visibles", s.translationsVisible)
+        putBoolean("phonetique_coran", s.quranPhonetics)
         putBoolean("wifi_seulement", s.wifiOnly)
         putBoolean("verifier_mises_a_jour", s.checkForUpdates)
         putBoolean("lecture_auto_sons", s.autoPlaySounds)
@@ -245,6 +251,7 @@ internal object StoredSettings {
         "recitateur" to Kind.STRING,
         "surligner_connus" to Kind.BOOLEAN,
         "traductions_visibles" to Kind.BOOLEAN,
+        "phonetique_coran" to Kind.BOOLEAN,
         "wifi_seulement" to Kind.BOOLEAN,
         "verifier_mises_a_jour" to Kind.BOOLEAN,
         "lecture_auto_sons" to Kind.BOOLEAN,
@@ -282,6 +289,7 @@ internal object StoredSettings {
             reciter = enum(values, "recitateur", Reciter.ALAFASY),
             highlightKnown = bool("surligner_connus", true),
             translationsVisible = bool("traductions_visibles", true),
+            quranPhonetics = bool("phonetique_coran", bool("phonetique", true) && bool("phonetique_toujours", false)),
             wifiOnly = bool("wifi_seulement", true),
             checkForUpdates = bool("verifier_mises_a_jour", true),
             autoPlaySounds = bool("lecture_auto_sons", false),

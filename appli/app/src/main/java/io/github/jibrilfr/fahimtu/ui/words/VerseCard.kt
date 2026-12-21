@@ -2,9 +2,6 @@ package io.github.jibrilfr.fahimtu.ui.words
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,29 +10,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -53,6 +43,8 @@ import io.github.jibrilfr.fahimtu.ui.AppContext
 import io.github.jibrilfr.fahimtu.ui.LocalAppContext
 import io.github.jibrilfr.fahimtu.ui.Screen
 import io.github.jibrilfr.fahimtu.ui.components.LocalDisplayOptions
+import io.github.jibrilfr.fahimtu.ui.components.SoundCircle
+import io.github.jibrilfr.fahimtu.ui.quran.VersePhonetics
 import io.github.jibrilfr.fahimtu.ui.theme.ArabicFont
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -129,7 +121,9 @@ fun VerseCard(
             .padding(16.dp)
     ) {
         if (v != null) {
-            VerseArabicText(v, reference.position, size = arabicSize)
+            // The word being recited lights up, like in the Quran tab.
+            VerseArabicText(v, reference.position, size = arabicSize, recited = playback?.word?.takeIf { playingHere })
+            if (openable) VersePronunciation(v, reference.position)
             if (withTranslation && v.translation != null) {
                 Text(v.translation, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
             }
@@ -145,92 +139,15 @@ fun VerseCard(
         )
         if (openable) {
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                val p = playback
-                when {
-                    // This verse is playing: its state, and what to pause or stop it. The button stays the same while
-                    // loading (an indicator inside): it does not vanish under the finger when the sound loads in
-                    // bursts, and pause works from the very first moment.
-                    playingHere && p != null && p.error == null -> {
-                        // In a circle, like all the sound buttons of the app.
-                        val c = MaterialTheme.colorScheme
-                        Box(
-                            Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
-                                .background(c.primaryContainer.copy(alpha = 0.7f))
-                                .clickable(role = Role.Button) { if (p.playing) ctx.player.pause() else ctx.player.resume() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            when {
-                                p.loading -> {
-                                    CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 2.5.dp, color = c.onPrimaryContainer)
-                                    Icon(
-                                        Icons.Rounded.Pause,
-                                        stringResource(R.string.cd_words_verse_pause),
-                                        Modifier.size(16.dp),
-                                        tint = c.onPrimaryContainer
-                                    )
-                                }
-
-                                p.playing -> Icon(
-                                    Icons.Rounded.Pause,
-                                    stringResource(R.string.cd_words_verse_pause),
-                                    Modifier.size(22.dp),
-                                    tint = c.onPrimaryContainer
-                                )
-
-                                else -> Icon(
-                                    Icons.Rounded.PlayArrow,
-                                    stringResource(R.string.cd_common_resume),
-                                    Modifier.size(22.dp),
-                                    tint = c.onPrimaryContainer
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            when {
-                                p.loading -> stringResource(R.string.words_verse_loading)
-                                p.playing -> stringResource(R.string.words_verse_playing)
-                                else -> stringResource(R.string.words_verse_paused)
-                            },
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    // The same circle as during playback: the button does not change shape when the recitation starts.
-                    else -> Row(
-                        Modifier.clip(CircleShape).clickable(role = Role.Button) {
-                            ctx.recite(reference.surah, reference.verse, reference.verse)
-                        }
-                            .padding(end = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val c = MaterialTheme.colorScheme
-                        Box(
-                            Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape)
-                                .background(c.primaryContainer.copy(alpha = 0.7f)),
-                            contentAlignment = Alignment.Center
-                        ) { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp), tint = c.onPrimaryContainer) }
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.words_verse_listen), style = MaterialTheme.typography.labelLarge, color = c.primary)
-                    }
-                }
-                if (playingHere) {
-                    IconButton(onClick = { ctx.player.stop() }) {
-                        Icon(
-                            Icons.Rounded.Stop,
-                            stringResource(R.string.cd_common_stop_recitation),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
+                // The sound circle of the whole app; during the recitation, a square that stops it.
+                SoundCircle(
+                    onClick = { if (playingHere) ctx.player.stop() else ctx.recite(reference.surah, reference.verse, reference.verse) },
+                    description = stringResource(R.string.cd_words_verse_listen),
+                    playing = playingHere && playback?.error == null
+                )
                 Spacer(Modifier.weight(1f))
                 // Not during a session or a game: the current exercise is not left.
-                // During playback the row is full: the button moves to its own line, on the right.
-                if (!ctx.nav.isInSessionOrGame && !playingHere) OpenInQuranButton(ctx, reference, wordId)
-            }
-            if (playingHere && !ctx.nav.isInSessionOrGame) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { OpenInQuranButton(ctx, reference, wordId) }
+                if (!ctx.nav.isInSessionOrGame) OpenInQuranButton(ctx, reference, wordId)
             }
             if (playingHere) {
                 playback?.error?.let {
@@ -250,19 +167,28 @@ private fun OpenInQuranButton(ctx: AppContext, reference: Reference, wordId: Int
     }
 }
 
-/** The Arabic text of a verse, the word at [position] (counted from 1) highlighted. */
+/**
+ * The Arabic text of a verse, the word at [position] (counted from 1) highlighted, and the word at [recited] lit
+ * while the verse is heard.
+ */
 @Composable
-fun VerseArabicText(verse: Verse, position: Int?, modifier: Modifier = Modifier, size: Float = 22f) {
+fun VerseArabicText(verse: Verse, position: Int?, modifier: Modifier = Modifier, size: Float = 22f, recited: Int? = null) {
     val scale = LocalDisplayOptions.current.arabicScale
     val accent = MaterialTheme.colorScheme.primary
     val highlight = MaterialTheme.colorScheme.primaryContainer
+    val heard = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
     val text = buildAnnotatedString {
         verse.words.forEachIndexed { i, word ->
             if (i > 0) append(' ')
-            if (position == i + 1) {
-                withStyle(SpanStyle(color = accent, background = highlight, fontWeight = FontWeight.Bold)) { append(word) }
-            } else {
-                append(word)
+            val studied = position == i + 1
+            when {
+                studied -> withStyle(
+                    SpanStyle(color = accent, background = if (recited == i + 1) heard else highlight, fontWeight = FontWeight.Bold)
+                ) { append(word) }
+
+                recited == i + 1 -> withStyle(SpanStyle(background = heard)) { append(word) }
+
+                else -> append(word)
             }
         }
     }
@@ -277,5 +203,35 @@ fun VerseArabicText(verse: Verse, position: Int?, modifier: Modifier = Modifier,
             textDirection = TextDirection.Rtl,
             color = MaterialTheme.colorScheme.onSurface
         )
+    )
+}
+
+/** The pronunciation of a whole verse (setting « Phonétique »), the word at [position] in bold. */
+@Composable
+private fun VersePronunciation(verse: Verse, position: Int?) {
+    val display = LocalDisplayOptions.current
+    if (!display.phonetics) return
+    val r = verse.reference
+    val words = remember(verse, display.academicPhonetics) {
+        verse.words.mapIndexed { i, w ->
+            VersePhonetics.transcribe(
+                w,
+                display.academicPhonetics,
+                pause = i == verse.words.lastIndex,
+                isolatedLetters = i == 0 && (r.verse == 1 || (r.surah == 42 && r.verse == 2))
+            )
+        }
+    }
+    val text = buildAnnotatedString {
+        words.forEachIndexed { i, w ->
+            if (i > 0) append(' ')
+            if (position == i + 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(w) } else append(w)
+        }
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp)
     )
 }
