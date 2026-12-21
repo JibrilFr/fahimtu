@@ -150,17 +150,17 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: pipeline/requirements-dev.txt
 
       - name: Installer ruff et pytest
-        run: python -m pip install -r requirements-dev.txt
+        run: python -m pip install -r pipeline/requirements-dev.txt
 
       - name: Erreurs (ruff check)
-        run: ruff check --output-format=github .
+        run: ruff check --output-format=github pipeline
 
       - name: Mise en forme (ruff format)
-        run: ruff format --check .
+        run: ruff format --check pipeline
 
-      # Pipeline tests (typography, phonetics, notes): pipeline/tests/, settings in pytest.ini.
+      # Pipeline tests (typography, phonetics, notes): pipeline/tests/, settings in pipeline/pyproject.toml.
       - name: Tests (pytest)
-        run: python -m pytest
+        run: python -m pytest pipeline

@@ -168,7 +168,7 @@ internal fun ColumnScope.StandaloneWordContent(word: Word, card: ReviewCard, roo
 
 /**
  * The « Forme de base » card (from the Quran), a thin border without background: on the left the meaning and the
- * category, on the right the Arabic and its sound button; below, where we are with this word and « Je le connais déjà ».
+ * category, on the right the Arabic, its pronunciation and its sound button; below, where we are with this word and « Je le connais déjà ».
  */
 @Composable
 internal fun BaseFormCard(word: Word, card: ReviewCard, root: Root?) {
@@ -186,7 +186,17 @@ internal fun BaseFormCard(word: Word, card: ReviewCard, root: Root?) {
                 Text(categoryLine(word, root, withCount = true), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             Spacer(Modifier.width(8.dp))
-            ArabicText(word.arabic, size = 30f, color = LocalAppColors.current.categoryColor(word.category), lineHeightFactor = 1.6f)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                ArabicText(word.arabic, size = 30f, color = LocalAppColors.current.categoryColor(word.category), lineHeightFactor = 1.6f)
+                val display = LocalDisplayOptions.current
+                if (display.phonetics) {
+                    Text(
+                        if (display.academicPhonetics) word.academicPhonetic else word.frenchPhonetic,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = c.onSurfaceVariant
+                    )
+                }
+            }
             SoundButton(word.id, size = 40.dp)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

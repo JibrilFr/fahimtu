@@ -24,9 +24,9 @@ updates:
       actions:
         patterns: ["*"]
 
-  # Python development tools (requirements-dev.txt).
+  # Python development tools (pipeline/requirements-dev.txt).
   - package-ecosystem: pip
-    directory: /
+    directory: /pipeline
     schedule:
       interval: monthly
     commit-message:

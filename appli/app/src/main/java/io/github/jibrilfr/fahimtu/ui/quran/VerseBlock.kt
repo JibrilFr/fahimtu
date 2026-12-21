@@ -47,6 +47,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -72,7 +73,7 @@ import io.github.jibrilfr.fahimtu.ui.theme.LocalAppColors
 private const val KEPT_MASTERY_THRESHOLD = 0.5f
 
 /**
- * A verse of the open surah: its words to tap (highlighted when known, the recited word and the open word stand out),
+ * A verse of the open surah: its words to tap, with their pronunciation if asked (highlighted when known, the recited word and the open word stand out),
  * its number (menu: listen, copy) and, if shown, its translation.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
@@ -85,6 +86,8 @@ internal fun VerseBlock(
     translationScale: Float,
     cards: Map<Int, ReviewCard>,
     highlight: Boolean,
+    /** The pronunciation under each word (switch of the Quran tab). */
+    phonetics: Boolean,
     recited: RecitationState?,
     /** Position of the word open in the sheet (or whose sheet has just closed), if it is in this verse. */
     openPosition: Int?,
@@ -133,9 +136,8 @@ internal fun VerseBlock(
             else -> c.primary.copy(alpha = if (appColors.isDark) 0.22f else 0.14f)
         }
         val meaningDescription = w.meaningHere?.let { stringResource(R.string.cd_quran_word_meaning, it) }
-        Text(
-            w.form,
-            style = style,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 // We only track the place of the words that matter: the recited word and the open word.
                 .then(
@@ -175,7 +177,27 @@ internal fun VerseBlock(
                     onLongClick = onLongPress
                 ) { ctx.nav.open(Screen.WordSheet(w.wordId, w.reference)) }
                 .padding(horizontal = 5.dp)
-        )
+        ) {
+            Text(w.form, style = style)
+            if (phonetics) {
+                val r = w.reference
+                val pronunciation = remember(w.form, display.academicPhonetics) {
+                    VersePhonetics.transcribe(
+                        w.form,
+                        display.academicPhonetics,
+                        pause = w === words.lastOrNull(),
+                        isolatedLetters = r.position == 1 && (r.verse == 1 || (r.surah == 42 && r.verse == 2))
+                    )
+                }
+                // Read by TalkBack with the word already (see its description).
+                Text(
+                    pronunciation,
+                    style = MaterialTheme.typography.labelMedium.let { it.copy(fontSize = it.fontSize * scale) },
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp).clearAndSetSemantics {}
+                )
+            }
+        }
     }
 
     Column(
