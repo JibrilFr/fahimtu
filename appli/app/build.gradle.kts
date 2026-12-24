@@ -129,9 +129,9 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
-    implementation("androidx.core:core-ktx:1.17.0")
-    implementation("dev.chrisbanes.haze:haze:2.2.0")
-    implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("dev.chrisbanes.haze:haze:2.3.0")
+    implementation("dev.chrisbanes.haze:haze-blur:2.3.0")
     // Recitation "like a music app": player, notification, audio focus (specification, §16).
     implementation("androidx.media3:media3-exoplayer:1.8.0")
     implementation("androidx.media3:media3-session:1.8.0")
@@ -139,9 +139,9 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // The real org.json in unit tests (android.jar only has empty stubs): reading backups, damaged or not.
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.json:json:20261213")
     // ViewModel tests: a test Main dispatcher and virtual time (same version as the coroutines of the app).
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 
     // Interface tests (./gradlew connectedDebugAndroidTest, docs/qualite.md).
     androidTestImplementation(composeBom)
